@@ -96,6 +96,7 @@ impl FromStr for InputType {
 pub enum Setting {
     Gain(Gain),
     Input(InputType),
+    Phantom(bool),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -126,6 +127,7 @@ pub enum CommandKey {
     Query(Query),
     Gain(Channel),
     Input(Channel),
+    Phantom(Channel),
     Mixer { mix: Mix, slot: MixerSlot },
     Routing { bank: u8 },
 }
@@ -160,6 +162,15 @@ impl Command {
         })
     }
 
+    pub fn phantom(channel: Channel, enabled: bool) -> Self {
+        Self {
+            kind: CommandKind::Preamp {
+                channel,
+                setting: Setting::Phantom(enabled),
+            },
+        }
+    }
+
     pub fn mixer(mix: Mix, slot: MixerSlot, state: MixerState) -> Self {
         Self {
             kind: CommandKind::Mixer { mix, slot, state },
@@ -187,6 +198,10 @@ impl Command {
                 channel,
                 setting: Setting::Input(_),
             } => CommandKey::Input(channel),
+            CommandKind::Preamp {
+                channel,
+                setting: Setting::Phantom(_),
+            } => CommandKey::Phantom(channel),
             CommandKind::Mixer { mix, slot, .. } => CommandKey::Mixer { mix, slot },
             CommandKind::Routing { table } => CommandKey::Routing { bank: table.bank() },
         }
@@ -208,6 +223,7 @@ impl Command {
                 (report[16], report[18]) = match setting {
                     Setting::Gain(gain) => (0x50, gain.db() as u8),
                     Setting::Input(input) => (0x4f, input.byte()),
+                    Setting::Phantom(enabled) => (0x51, u8::from(enabled)),
                 };
             }
             CommandKind::Mixer { mix, slot, state } => {
@@ -243,6 +259,9 @@ impl fmt::Display for Command {
                 match setting {
                     Setting::Gain(gain) => write!(f, "gain {:+} dB", gain.db()),
                     Setting::Input(input) => write!(f, "input {input}"),
+                    Setting::Phantom(enabled) => {
+                        write!(f, "48V {}", if enabled { "on" } else { "off" })
+                    }
                 }
             }
             CommandKind::Mixer { mix, slot, state } => write!(

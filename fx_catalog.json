@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "catalog_id": "antelope_discrete8_synergy_core_fx",
   "updated_on": "2026-12-02",
   "device": {
@@ -13,11 +13,17 @@
     "control_panel_version": null
   },
   "scope": {
-    "coverage": "All FX entries visible in the supplied menu screenshots, partial control inventories from six FX panels, and capture-derived chain insertion/removal mappings for three effects on AFX track 1 (plus Tremolo bypass). No parameter wire encodings are decoded.",
+    "coverage": "All FX entries visible in the supplied menu screenshots, partial control inventories from six FX panels, and capture-derived chain mappings for 40 effects (37 new insertion mappings from fx_list_1 through fx_list_6 plus the three original insertion/removal mappings). Tremolo bypass is mapped. Two new codes were captured under demo labels; full-license equivalence is unverified. No parameter wire encodings are decoded.",
     "is_complete_vendor_catalog": false,
     "ownership_scope": "This user and these screenshots only.",
     "fx_usb_capture_files_found": [
-      "Captures/ch1_fx_add_remove.pcap"
+      "Captures/ch1_fx_add_remove.pcap",
+      "Captures/fx_list_1.pcap",
+      "Captures/fx_list_2.pcap",
+      "Captures/fx_list_3.pcap",
+      "Captures/fx_list_4.pcap",
+      "Captures/fx_list_5.pcap",
+      "Captures/fx_list_6.pcap"
     ],
     "hardware_queried": false
   },
@@ -463,6 +469,211 @@
         "full_320_byte_report_reconstructions_verified": 20,
         "successful_out_completions": 20
       }
+    },
+    {
+      "id": "capture_fx_list_1",
+      "kind": "usbpcap",
+      "path": "Captures/fx_list_1.pcap",
+      "sha256": "afdbb97411068f286bff4b7d8135498b526276afc4a55d2423c0b09f75105e92",
+      "notes_path": "Captures/files.txt",
+      "analysis_path": "analysis/fx/fx_lists.json",
+      "rea_evidence_path": "analysis/fx/fx_lists.rea.json",
+      "rea_evidence_ids": [
+        "ev_30b648a3aead0448fa7a6ccd84285ba481a3e4a13bacdfa9804cdd75e6cdf65f"
+      ],
+      "coverage": {
+        "total_frames": 22562,
+        "duration_seconds": 45.008174,
+        "truncated_records": 0,
+        "outgoing_reports": 24,
+        "chain_writes": 8,
+        "availability_queries": 16,
+        "availability_replies": 16,
+        "unmapped_configuration_writes": 0,
+        "max_active_chain_entries": 8,
+        "full_320_byte_report_reconstructions_verified": 24,
+        "rea_payload_matches_verified": 24,
+        "successful_out_completions": 24
+      },
+      "effect_ids": [
+        "veq_1a",
+        "vmeq_5",
+        "veq_hlf",
+        "bae_1073",
+        "veq_55b",
+        "uk_69",
+        "neu_pev",
+        "neu_w492"
+      ]
+    },
+    {
+      "id": "capture_fx_list_2",
+      "kind": "usbpcap",
+      "path": "Captures/fx_list_2.pcap",
+      "sha256": "2b5e8d8ee5002b76490b32f5d58148a3b786b7c437ac911c207886dfc80e3396",
+      "notes_path": "Captures/files.txt",
+      "analysis_path": "analysis/fx/fx_lists.json",
+      "rea_evidence_path": "analysis/fx/fx_lists.rea.json",
+      "rea_evidence_ids": [
+        "ev_8aef3ed053f66fe2a295cf524fbdf9df48ac4dfe634244a6b5e8452282e99a12"
+      ],
+      "coverage": {
+        "total_frames": 32093,
+        "duration_seconds": 64.084435,
+        "truncated_records": 0,
+        "outgoing_reports": 24,
+        "chain_writes": 8,
+        "availability_queries": 16,
+        "availability_replies": 16,
+        "unmapped_configuration_writes": 0,
+        "max_active_chain_entries": 8,
+        "full_320_byte_report_reconstructions_verified": 24,
+        "rea_payload_matches_verified": 24,
+        "successful_out_completions": 24
+      },
+      "effect_ids": [
+        "neu_w495",
+        "veq_4k_orange",
+        "veq_4k_black",
+        "veq_stu_089",
+        "veq_ha32c",
+        "mg4_plus",
+        "audio_baton",
+        "filtek_mk3"
+      ]
+    },
+    {
+      "id": "capture_fx_list_3",
+      "kind": "usbpcap",
+      "path": "Captures/fx_list_3.pcap",
+      "sha256": "55dafa40939ab40092c2236fd32a74f080b1b812e58e966127d041a2968db358",
+      "notes_path": "Captures/files.txt",
+      "analysis_path": "analysis/fx/fx_lists.json",
+      "rea_evidence_path": "analysis/fx/fx_lists.rea.json",
+      "rea_evidence_ids": [
+        "ev_966bce84d039bd2806cbc990b38d4f33cce72abe579bebe113daeb53613c3ab0"
+      ],
+      "coverage": {
+        "total_frames": 19756,
+        "duration_seconds": 39.402092,
+        "truncated_records": 0,
+        "outgoing_reports": 24,
+        "chain_writes": 8,
+        "availability_queries": 16,
+        "availability_replies": 16,
+        "unmapped_configuration_writes": 0,
+        "max_active_chain_entries": 8,
+        "full_320_byte_report_reconstructions_verified": 24,
+        "rea_payload_matches_verified": 24,
+        "successful_out_completions": 24
+      },
+      "effect_ids": [
+        "gyratec_xiv",
+        "fet_a76",
+        "x903",
+        "vca160",
+        "liverpool",
+        "gyratec_x",
+        "tube_176",
+        "stay_levin"
+      ]
+    },
+    {
+      "id": "capture_fx_list_4",
+      "kind": "usbpcap",
+      "path": "Captures/fx_list_4.pcap",
+      "sha256": "77ba4c140e19d3eee86070ad144c826a8bb978c330abf89594823f5471e9042a",
+      "notes_path": "Captures/files.txt",
+      "analysis_path": "analysis/fx/fx_lists.json",
+      "rea_evidence_path": "analysis/fx/fx_lists.rea.json",
+      "rea_evidence_ids": [
+        "ev_b71af09763e5fcd042c8ffc88fd4cb61d871cc2add63ee73b4f470570a9c03c8"
+      ],
+      "coverage": {
+        "total_frames": 20860,
+        "duration_seconds": 41.651137,
+        "truncated_records": 0,
+        "outgoing_reports": 25,
+        "chain_writes": 8,
+        "availability_queries": 16,
+        "availability_replies": 16,
+        "unmapped_configuration_writes": 1,
+        "max_active_chain_entries": 8,
+        "full_320_byte_report_reconstructions_verified": 24,
+        "rea_payload_matches_verified": 25,
+        "successful_out_completions": 25
+      },
+      "effect_ids": [
+        "alt_436c",
+        "smt_100a",
+        "fet_a78",
+        "ba_6a",
+        "tubechild670",
+        "impresser",
+        "bae10dcf",
+        "opto_2a"
+      ]
+    },
+    {
+      "id": "capture_fx_list_5",
+      "kind": "usbpcap",
+      "path": "Captures/fx_list_5.pcap",
+      "sha256": "63fb5c70c32d00fb37e4bfe6c9af1849cd5001bbb74d8eff4bd19ee76dea201e",
+      "notes_path": "Captures/files.txt",
+      "analysis_path": "analysis/fx/fx_lists.json",
+      "rea_evidence_path": "analysis/fx/fx_lists.rea.json",
+      "rea_evidence_ids": [
+        "ev_13ec8971bfed82099e47e1dc1ccc384abf1d2541895a72532bdfcc63df42a339"
+      ],
+      "coverage": {
+        "total_frames": 18925,
+        "duration_seconds": 37.800158,
+        "truncated_records": 0,
+        "outgoing_reports": 12,
+        "chain_writes": 3,
+        "availability_queries": 8,
+        "availability_replies": 8,
+        "unmapped_configuration_writes": 1,
+        "max_active_chain_entries": 3,
+        "full_320_byte_report_reconstructions_verified": 11,
+        "rea_payload_matches_verified": 12,
+        "successful_out_completions": 12
+      },
+      "effect_ids": [
+        "comp_4k_strip",
+        "comp_4k_bus",
+        "neu_473a"
+      ]
+    },
+    {
+      "id": "capture_fx_list_6",
+      "kind": "usbpcap",
+      "path": "Captures/fx_list_6.pcap",
+      "sha256": "0dd5dbcd5e0f5877688595d86a6b48ff0cc045d8694a685646c7decfc5af5445",
+      "notes_path": "Captures/files.txt",
+      "analysis_path": "analysis/fx/fx_lists.json",
+      "rea_evidence_path": "analysis/fx/fx_lists.rea.json",
+      "rea_evidence_ids": [
+        "ev_0e5cbccbc14069e7735904c83e06dbf848983ca8e1d13ee7bb3e3e3c4f974924"
+      ],
+      "coverage": {
+        "total_frames": 12431,
+        "duration_seconds": 24.816373,
+        "truncated_records": 0,
+        "outgoing_reports": 8,
+        "chain_writes": 2,
+        "availability_queries": 6,
+        "availability_replies": 6,
+        "unmapped_configuration_writes": 0,
+        "max_active_chain_entries": 2,
+        "full_320_byte_report_reconstructions_verified": 8,
+        "rea_payload_matches_verified": 8,
+        "successful_out_completions": 8
+      },
+      "effect_ids": [
+        "diode609",
+        "brainiac"
+      ]
     }
   ],
   "categories": [
@@ -3190,12 +3401,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 6,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_1"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_1"
+        ],
+        "effect_id_hex": "0x06",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_1",
+          "frame": 3405,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 1,
+          "action_label": "VEQ-1A",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3225,12 +3458,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 5,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_1"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_1"
+        ],
+        "effect_id_hex": "0x05",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_1",
+          "frame": 5747,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 2,
+          "action_label": "VMEQ-5",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3260,12 +3515,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 11,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_1"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_1"
+        ],
+        "effect_id_hex": "0x0b",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_1",
+          "frame": 7999,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 3,
+          "action_label": "VEQ-HLF",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3295,12 +3572,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 7,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_1"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_1"
+        ],
+        "effect_id_hex": "0x07",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_1",
+          "frame": 10453,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 4,
+          "action_label": "BAE-1073",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3435,12 +3734,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 28,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_1"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_1"
+        ],
+        "effect_id_hex": "0x1c",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_1",
+          "frame": 12615,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 8,
+          "action_label": "VEQ-55B",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3470,12 +3791,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 12,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_1"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_1"
+        ],
+        "effect_id_hex": "0x0c",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_1",
+          "frame": 14865,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 9,
+          "action_label": "UK-69",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3540,12 +3883,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 13,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_1"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_1"
+        ],
+        "effect_id_hex": "0x0d",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_1",
+          "frame": 17333,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 11,
+          "action_label": "NEU-PEV",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3575,12 +3940,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 15,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_1"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_1"
+        ],
+        "effect_id_hex": "0x0f",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_1",
+          "frame": 19701,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 12,
+          "action_label": "NEU-W492",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3610,12 +3997,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 20,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_2"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_2"
+        ],
+        "effect_id_hex": "0x14",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_2",
+          "frame": 3335,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 13,
+          "action_label": "NEU-W495",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3680,12 +4089,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 17,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_2"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_2"
+        ],
+        "effect_id_hex": "0x11",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_2",
+          "frame": 7703,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 15,
+          "action_label": "VEQ-4K ORANGE",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3715,12 +4146,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 18,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_2"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_2"
+        ],
+        "effect_id_hex": "0x12",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_2",
+          "frame": 13287,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 16,
+          "action_label": "VEQ-4K BLACK",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3855,12 +4308,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 21,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_2"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_2"
+        ],
+        "effect_id_hex": "0x15",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_2",
+          "frame": 16013,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 20,
+          "action_label": "VEQ-STU 089",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3890,12 +4365,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 26,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_2"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_2"
+        ],
+        "effect_id_hex": "0x1a",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_2",
+          "frame": 20489,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 21,
+          "action_label": "VEQ-HA32C",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3960,12 +4457,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 68,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_2"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_2"
+        ],
+        "effect_id_hex": "0x44",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_2",
+          "frame": 23277,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 23,
+          "action_label": "MG4+",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -3995,12 +4514,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 69,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_2"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_2"
+        ],
+        "effect_id_hex": "0x45",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_2",
+          "frame": 27431,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 24,
+          "action_label": "Audio / Baton",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4030,12 +4571,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 71,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_2"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_2"
+        ],
+        "effect_id_hex": "0x47",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_2",
+          "frame": 30901,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 25,
+          "action_label": "Filtek MK3",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4100,12 +4663,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 77,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_3"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_3"
+        ],
+        "effect_id_hex": "0x4d",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_3",
+          "frame": 2831,
+          "menu_source_id": "menu_vintage_eqs",
+          "menu_row": 27,
+          "action_label": "Gyratec XIV",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4135,12 +4720,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 9,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_3"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_3"
+        ],
+        "effect_id_hex": "0x09",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_3",
+          "frame": 5535,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 1,
+          "action_label": "FET-A76",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4170,12 +4777,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 29,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_3"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_3"
+        ],
+        "effect_id_hex": "0x1d",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_3",
+          "frame": 7453,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 2,
+          "action_label": "X903",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4205,12 +4834,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 33,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_3"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_3"
+        ],
+        "effect_id_hex": "0x21",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_3",
+          "frame": 10853,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 3,
+          "action_label": "VCA160",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4240,12 +4891,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 31,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_3"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_3"
+        ],
+        "effect_id_hex": "0x1f",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_3",
+          "frame": 12933,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 4,
+          "action_label": "Liverpool",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4275,12 +4948,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 30,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_3"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_3"
+        ],
+        "effect_id_hex": "0x1e",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_3",
+          "frame": 14787,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 5,
+          "action_label": "Gyratec X",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4310,12 +5005,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 32,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_3"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_3"
+        ],
+        "effect_id_hex": "0x20",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_3",
+          "frame": 16695,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 6,
+          "action_label": "Tube 176",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4345,12 +5062,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 34,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_3"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_3"
+        ],
+        "effect_id_hex": "0x22",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_3",
+          "frame": 18701,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 7,
+          "action_label": "Stay-Levin",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4380,12 +5119,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 35,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_4"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_4"
+        ],
+        "effect_id_hex": "0x23",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_4",
+          "frame": 3255,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 8,
+          "action_label": "ALT-436C",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4415,12 +5176,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 36,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_4"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_4"
+        ],
+        "effect_id_hex": "0x24",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_4",
+          "frame": 5237,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 9,
+          "action_label": "SMT-100A",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4450,12 +5233,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 37,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_4"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_4"
+        ],
+        "effect_id_hex": "0x25",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_4",
+          "frame": 7499,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 10,
+          "action_label": "FET-A78",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4485,12 +5290,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 38,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_4"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_4"
+        ],
+        "effect_id_hex": "0x26",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_4",
+          "frame": 11151,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 11,
+          "action_label": "BA-6A",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4520,12 +5347,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 41,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_4"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_4"
+        ],
+        "effect_id_hex": "0x29",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_4",
+          "frame": 13001,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 12,
+          "action_label": "Tubechild670",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4555,12 +5404,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 42,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_4"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_4"
+        ],
+        "effect_id_hex": "0x2a",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_4",
+          "frame": 14829,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 13,
+          "action_label": "Impresser",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4590,12 +5461,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 50,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_4"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_4"
+        ],
+        "effect_id_hex": "0x32",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_4",
+          "frame": 16725,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 14,
+          "action_label": "BAE10DCF",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4625,12 +5518,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 59,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_4"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_4"
+        ],
+        "effect_id_hex": "0x3b",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_4",
+          "frame": 19763,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 15,
+          "action_label": "Opto 2A",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4660,12 +5575,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 64,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_5"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_5"
+        ],
+        "effect_id_hex": "0x40",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_5",
+          "frame": 3087,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 16,
+          "action_label": "Comp-4K-Strip",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4695,12 +5632,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 63,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_5"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_5"
+        ],
+        "effect_id_hex": "0x3f",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_5",
+          "frame": 5275,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 17,
+          "action_label": "Comp-4K-Bus",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4709,7 +5668,9 @@
       "name": "NEU-473A",
       "category_id": "vintage_compressors",
       "menu_order": 18,
-      "aliases": [],
+      "aliases": [
+        "DEMO-NEU-473A"
+      ],
       "ownership": {
         "status": "owned",
         "basis": "user_interpretation_of_menu_appearance",
@@ -4730,14 +5691,38 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 80,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_5"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_5"
+        ],
+        "effect_id_hex": "0x50",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_5",
+          "frame": 7315,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 18,
+          "action_label": "DEMO-NEU-473A",
+          "captured_variant": "demo"
+        }
       },
-      "notes": []
+      "notes": [
+        "DEMO-NEU-473A was selected in fx_list_5.pcap according to the action notes. The captured code is associated with this base entry; equivalence to the full-license variant is unverified."
+      ]
     },
     {
       "id": "diode609",
@@ -4765,12 +5750,34 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 82,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_6"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_6"
+        ],
+        "effect_id_hex": "0x52",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_6",
+          "frame": 2931,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 19,
+          "action_label": "Diode609",
+          "captured_variant": "not_specified"
+        }
       },
       "notes": []
     },
@@ -4779,7 +5786,9 @@
       "name": "Brainiac",
       "category_id": "vintage_compressors",
       "menu_order": 20,
-      "aliases": [],
+      "aliases": [
+        "DEMO-Brainiac"
+      ],
       "ownership": {
         "status": "owned",
         "basis": "user_interpretation_of_menu_appearance",
@@ -4800,14 +5809,38 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_insertion_partially_decoded",
+        "effect_id": 85,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_fx_list_6"
+          ]
+        },
         "remove_command": null,
         "parameter_addressing": null,
-        "capture_ids": []
+        "capture_ids": [
+          "capture_fx_list_6"
+        ],
+        "effect_id_hex": "0x55",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ],
+        "effect_id_evidence": {
+          "source_id": "capture_fx_list_6",
+          "frame": 5425,
+          "menu_source_id": "menu_vintage_compressors",
+          "menu_row": 20,
+          "action_label": "DEMO-Brainiac",
+          "captured_variant": "demo"
+        }
       },
-      "notes": []
+      "notes": [
+        "DEMO-Brainiac was selected in fx_list_6.pcap according to the action notes. The captured code is associated with this base entry; equivalence to the full-license variant is unverified."
+      ]
     },
     {
       "id": "drum_all_nite",
@@ -5869,7 +6902,7 @@
     "ownership_unknown_count": 0,
     "effects_with_panel_screenshots": 6,
     "visually_documented_control_count": 47,
-    "protocol_decoded_effect_count": 3,
+    "protocol_decoded_effect_count": 40,
     "by_category": [
       {
         "category_id": "modulation",
@@ -5920,25 +6953,35 @@
         "not_owned_count": 0
       }
     ],
-    "effects_with_chain_protocol_mapping": 3,
+    "effects_with_chain_protocol_mapping": 40,
     "effects_with_bypass_capture": 1,
-    "effects_with_parameter_protocol_mapping": 0
+    "effects_with_parameter_protocol_mapping": 0,
+    "effects_with_insertion_capture": 40,
+    "effects_with_removal_capture": 3,
+    "effects_with_demo_label_capture": 2
   },
   "open_questions": [
-    "Chain insertion/removal is partially decoded for AFX track 1 and three effect types; Tremolo bypass is mapped. Other track addressing, instance allocation/reuse, remaining effect IDs, chain readback and all parameter IDs/encodings need captures.",
+    "Chain insertion has capture evidence for 40 effect entries, with removal for the original three effects and bypass for Tremolo only. Other track addressing, allocation/reuse, remaining effect IDs, chain readback and parameter IDs/encodings need captures.",
     "Most parameter ranges, units, increments and factory defaults are not visible.",
     "Unlabelled footswitch behavior and some switch polarities or mode selections require interaction or capture.",
     "Per-effect FPGA/DSP assignment, resource costs, latency, instance limits and chain constraints are unknown.",
     "The other 86 FX do not yet have control-panel screenshots in this folder.",
-    "The fixed chain region has room for eight pairs; only four populated entries were observed. Hardware maximum chain length, empty-chain removal and DELETE ALL are unverified.",
+    "Eight populated chain entries are now captured, matching the user-reported maximum. Resource-dependent limits, empty-chain removal and DELETE ALL remain unverified.",
     "The 0x15 and 0x0c query replies resemble availability counts. Their resource equations and whether a query is necessary before insertion are unverified.",
-    "Instance tags survive compaction, but their scope across tracks and the correct allocator need multi-track and remove/re-add recordings."
+    "Instance tags survive compaction, but their scope across tracks and the correct allocator need multi-track and remove/re-add recordings.",
+    "Do DEMO-NEU-473A and DEMO-Brainiac use the same type codes as their full-license counterparts? Why did subsequent effects become unavailable in fx_list_5 and fx_list_6?"
   ],
   "fx_chain_protocol": {
     "id": "afx_chain_track1_v1",
     "status": "partially_decoded",
     "source_ids": [
-      "capture_ch1_fx_add_remove"
+      "capture_ch1_fx_add_remove",
+      "capture_fx_list_1",
+      "capture_fx_list_2",
+      "capture_fx_list_3",
+      "capture_fx_list_4",
+      "capture_fx_list_5",
+      "capture_fx_list_6"
     ],
     "context": {
       "observed_afx_track": 1,
@@ -5950,7 +6993,7 @@
     "out_endpoint": 1,
     "in_endpoint": 130,
     "chain_write": {
-      "confidence": "derived_for_this_capture",
+      "confidence": "derived_from_original_and_six_sequential_fx_captures",
       "report_byte_0": 112,
       "meaningful_length_field_le_u32_at_4": 35,
       "fixed_bytes_16_18": [
@@ -5972,8 +7015,8 @@
       ],
       "fixed_entry_region_length_bytes": 16,
       "candidate_entry_positions": 8,
-      "candidate_entry_positions_confidence": "inferred from fixed length, not proof of hardware capacity",
-      "max_active_entries_captured": 4,
+      "candidate_entry_positions_confidence": "all eight positions populated in fx_list_1 through fx_list_4",
+      "max_active_entries_captured": 8,
       "hardware_max_chain_length": null,
       "empty_pair_observed": [
         0,
@@ -5985,6 +7028,67 @@
       "instance_allocation_scope": null,
       "instance_reuse_policy": null,
       "padding": "All bytes outside the listed header, prefix and entry region were zero in every observed chain write.",
+      "frame_numbers_by_source": {
+        "capture_ch1_fx_add_remove": [
+          2585,
+          6239,
+          9283,
+          12525,
+          24909,
+          27643,
+          29975
+        ],
+        "capture_fx_list_1": [
+          3405,
+          5747,
+          7999,
+          10453,
+          12615,
+          14865,
+          17333,
+          19701
+        ],
+        "capture_fx_list_2": [
+          3335,
+          7703,
+          13287,
+          16013,
+          20489,
+          23277,
+          27431,
+          30901
+        ],
+        "capture_fx_list_3": [
+          2831,
+          5535,
+          7453,
+          10853,
+          12933,
+          14787,
+          16695,
+          18701
+        ],
+        "capture_fx_list_4": [
+          3255,
+          5237,
+          7499,
+          11151,
+          13001,
+          14829,
+          16725,
+          19763
+        ],
+        "capture_fx_list_5": [
+          3087,
+          5275,
+          7315
+        ],
+        "capture_fx_list_6": [
+          2931,
+          5425
+        ]
+      },
+      "hardware_max_chain_length_reported_by_user": 8,
       "frame_numbers": [
         2585,
         6239,
@@ -5993,7 +7097,8 @@
         24909,
         27643,
         29975
-      ]
+      ],
+      "frame_numbers_source_id": "capture_ch1_fx_add_remove"
     },
     "instance_enable_write": {
       "confidence": "derived_for_tremolo_instances_0_and_1",
@@ -6127,11 +7232,12 @@
     },
     "limitations": [
       "Historical capture analysis only; no FX commands have been added to the engine/CLI/GUI or sent to hardware.",
-      "Only AFX track 1 and three effect types are named by the action notes. Other track addressing is unverified.",
+      "The original capture names AFX track 1; all six new captures use the same selector byte 0. Other track addressing is unverified.",
       "Instance tags remain stable when entries move up; allocation scope, reuse and global uniqueness remain unknown.",
-      "A fixed region accommodates eight byte pairs, but only up to four active entries were captured. Maximum supported chain length is unknown.",
+      "Eight populated entries are captured in fx_list_1 through fx_list_4, matching the user-reported maximum of eight inserts. Limits under other resource/processor combinations remain unknown.",
       "Availability counts and resource interpretations are inferred, not decoded limits or FPGA/DSP assignment.",
-      "FX parameter addressing/initialization, chain readback, acknowledgements and BYPASS ALL/DELETE ALL remain unknown."
+      "FX parameter semantics, chain readback, device-state acknowledgements and BYPASS ALL/DELETE ALL remain unknown. Two 0xd5 configuration writes are preserved but not decoded.",
+      "NEU-473A and Brainiac codes are captured under DEMO labels; full-license equivalence and the cause of subsequent menu disabling remain unverified."
     ]
   }
 }

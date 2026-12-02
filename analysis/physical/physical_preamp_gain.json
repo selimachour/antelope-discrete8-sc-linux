@@ -1,0 +1,487 @@
+{
+  "capture_path": "Captures/physical_preamp_gain.pcap",
+  "sha256": "a4a825dda06adff5402644fe8059be11c2c36db5d4acfede8ed6531d27c384ce",
+  "bytes": 5073883,
+  "total_frames": 25002,
+  "truncated_records": 0,
+  "duration_seconds": 50.11661,
+  "segments": [
+    {
+      "first_frame": 15,
+      "first_time": 0.020561,
+      "gain_db": -11,
+      "input_raw": 0,
+      "count": 160,
+      "last_frame": 651,
+      "last_time": 1.292574,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 655,
+      "first_time": 1.300564,
+      "gain_db": -12,
+      "input_raw": 0,
+      "count": 201,
+      "last_frame": 1455,
+      "last_time": 3.024564,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 1459,
+      "first_time": 3.0326,
+      "gain_db": -11,
+      "input_raw": 0,
+      "count": 198,
+      "last_frame": 2247,
+      "last_time": 4.608567,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 2251,
+      "first_time": 4.616602,
+      "gain_db": -10,
+      "input_raw": 0,
+      "count": 250,
+      "last_frame": 3247,
+      "last_time": 6.608583,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 3251,
+      "first_time": 6.616585,
+      "gain_db": -9,
+      "input_raw": 0,
+      "count": 210,
+      "last_frame": 4087,
+      "last_time": 8.288578,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 4091,
+      "first_time": 8.296568,
+      "gain_db": -8,
+      "input_raw": 0,
+      "count": 220,
+      "last_frame": 4967,
+      "last_time": 10.048595,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 4971,
+      "first_time": 10.056576,
+      "gain_db": -7,
+      "input_raw": 0,
+      "count": 215,
+      "last_frame": 5827,
+      "last_time": 11.768577,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 5831,
+      "first_time": 11.776582,
+      "gain_db": -6,
+      "input_raw": 0,
+      "count": 240,
+      "last_frame": 6787,
+      "last_time": 13.688575,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 6791,
+      "first_time": 13.696579,
+      "gain_db": -5,
+      "input_raw": 0,
+      "count": 232,
+      "last_frame": 7715,
+      "last_time": 15.544576,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 7719,
+      "first_time": 15.552566,
+      "gain_db": -4,
+      "input_raw": 0,
+      "count": 273,
+      "last_frame": 8807,
+      "last_time": 17.728593,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 8811,
+      "first_time": 17.736569,
+      "gain_db": -3,
+      "input_raw": 0,
+      "count": 237,
+      "last_frame": 9755,
+      "last_time": 19.624582,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 9759,
+      "first_time": 19.632579,
+      "gain_db": -2,
+      "input_raw": 0,
+      "count": 248,
+      "last_frame": 10747,
+      "last_time": 21.608579,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 10751,
+      "first_time": 21.616595,
+      "gain_db": -1,
+      "input_raw": 0,
+      "count": 257,
+      "last_frame": 11775,
+      "last_time": 23.664572,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 11779,
+      "first_time": 23.672585,
+      "gain_db": 0,
+      "input_raw": 0,
+      "count": 368,
+      "last_frame": 13247,
+      "last_time": 26.608582,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 13251,
+      "first_time": 26.616587,
+      "gain_db": 2,
+      "input_raw": 1,
+      "count": 325,
+      "last_frame": 14547,
+      "last_time": 29.208608,
+      "mode": "line",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 14551,
+      "first_time": 29.216581,
+      "gain_db": 0,
+      "input_raw": 2,
+      "count": 348,
+      "last_frame": 15939,
+      "last_time": 31.992591,
+      "mode": "instrument",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 15943,
+      "first_time": 32.000586,
+      "gain_db": 0,
+      "input_raw": 0,
+      "count": 556,
+      "last_frame": 18163,
+      "last_time": 36.440577,
+      "mode": "mic",
+      "phantom_power": false
+    },
+    {
+      "first_frame": 18167,
+      "first_time": 36.448579,
+      "gain_db": 0,
+      "input_raw": 16,
+      "count": 723,
+      "last_frame": 21055,
+      "last_time": 42.224605,
+      "mode": "mic",
+      "phantom_power": true
+    },
+    {
+      "first_frame": 21059,
+      "first_time": 42.232594,
+      "gain_db": 0,
+      "input_raw": 0,
+      "count": 986,
+      "last_frame": 24999,
+      "last_time": 50.112597,
+      "mode": "mic",
+      "phantom_power": false
+    }
+  ],
+  "schema_version": "1.0.0",
+  "hardware_accessed": false,
+  "target": {
+    "bus": 1,
+    "device_address": 2
+  },
+  "rea_evidence_ids": [
+    "ev_e6d1af1cbe85259c07e0e787ee7058819ec139e0088861e3b4eb0bab8af092ec",
+    "ev_2c2334f581db3aa2c11bf86b15d2da6b0c981087f5fb6737981c81795c991c53"
+  ],
+  "coverage": {
+    "nonempty_endpoint_01_reports": 0,
+    "query_replies_75": 0,
+    "status_reports_73": 6247,
+    "other_periodic_reports_83": 6248,
+    "total_in_reports_320": 12495,
+    "all_status_state_fields_validated": true,
+    "sampled_reports_cross_checked_with_rea": 38
+  },
+  "transitions": [
+    {
+      "before_frame": 651,
+      "after_frame": 655,
+      "time_seconds": 1.300564,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 245,
+          "new": 244
+        }
+      ]
+    },
+    {
+      "before_frame": 1455,
+      "after_frame": 1459,
+      "time_seconds": 3.0326,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 244,
+          "new": 245
+        }
+      ]
+    },
+    {
+      "before_frame": 2247,
+      "after_frame": 2251,
+      "time_seconds": 4.616602,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 245,
+          "new": 246
+        }
+      ]
+    },
+    {
+      "before_frame": 3247,
+      "after_frame": 3251,
+      "time_seconds": 6.616585,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 246,
+          "new": 247
+        }
+      ]
+    },
+    {
+      "before_frame": 4087,
+      "after_frame": 4091,
+      "time_seconds": 8.296568,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 247,
+          "new": 248
+        }
+      ]
+    },
+    {
+      "before_frame": 4967,
+      "after_frame": 4971,
+      "time_seconds": 10.056576,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 248,
+          "new": 249
+        }
+      ]
+    },
+    {
+      "before_frame": 5827,
+      "after_frame": 5831,
+      "time_seconds": 11.776582,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 249,
+          "new": 250
+        }
+      ]
+    },
+    {
+      "before_frame": 6787,
+      "after_frame": 6791,
+      "time_seconds": 13.696579,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 250,
+          "new": 251
+        }
+      ]
+    },
+    {
+      "before_frame": 7715,
+      "after_frame": 7719,
+      "time_seconds": 15.552566,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 251,
+          "new": 252
+        }
+      ]
+    },
+    {
+      "before_frame": 8807,
+      "after_frame": 8811,
+      "time_seconds": 17.736569,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 252,
+          "new": 253
+        }
+      ]
+    },
+    {
+      "before_frame": 9755,
+      "after_frame": 9759,
+      "time_seconds": 19.632579,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 253,
+          "new": 254
+        }
+      ]
+    },
+    {
+      "before_frame": 10747,
+      "after_frame": 10751,
+      "time_seconds": 21.616595,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 254,
+          "new": 255
+        }
+      ]
+    },
+    {
+      "before_frame": 11775,
+      "after_frame": 11779,
+      "time_seconds": 23.672585,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 255,
+          "new": 0
+        }
+      ]
+    },
+    {
+      "before_frame": 13247,
+      "after_frame": 13251,
+      "time_seconds": 26.616587,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 0,
+          "new": 2
+        },
+        {
+          "offset": 41,
+          "old": 0,
+          "new": 1
+        }
+      ]
+    },
+    {
+      "before_frame": 14547,
+      "after_frame": 14551,
+      "time_seconds": 29.216581,
+      "changed_settings_bytes": [
+        {
+          "offset": 33,
+          "old": 2,
+          "new": 0
+        },
+        {
+          "offset": 41,
+          "old": 1,
+          "new": 2
+        }
+      ]
+    },
+    {
+      "before_frame": 15939,
+      "after_frame": 15943,
+      "time_seconds": 32.000586,
+      "changed_settings_bytes": [
+        {
+          "offset": 41,
+          "old": 2,
+          "new": 0
+        }
+      ]
+    },
+    {
+      "before_frame": 18163,
+      "after_frame": 18167,
+      "time_seconds": 36.448579,
+      "changed_settings_bytes": [
+        {
+          "offset": 41,
+          "old": 0,
+          "new": 16
+        }
+      ]
+    },
+    {
+      "before_frame": 21055,
+      "after_frame": 21059,
+      "time_seconds": 42.232594,
+      "changed_settings_bytes": [
+        {
+          "offset": 41,
+          "old": 16,
+          "new": 0
+        }
+      ]
+    }
+  ],
+  "readback": {
+    "report_family_hex": "73",
+    "channel": 1,
+    "gain_offset": 33,
+    "input_and_flags_offset": 41,
+    "phantom_power_mask_hex": "10",
+    "mode_rule": "raw_input & ~0x10; only known mode codes 0,1,2 are decoded; all other bits preserved",
+    "confidence": "derived on CH1 from labelled physical gain/mode/48V actions; other channels and flag+line/instrument combinations inferred"
+  },
+  "observations": [
+    "The host sends no nonempty interrupt OUT reports; physical changes are visible in periodic IN reports without per-change query or set commands.",
+    "Mic -> line coincides with gain 0 -> +2 dB; line -> instrument returns to 0 dB. Read both state fields rather than assuming gain survives mode changes.",
+    "Only byte 41 changes in the settings region 16..115 at each 48V toggle.",
+    "The recording begins at -11 dB before the change to -12 dB at 1.300564 s."
+  ],
+  "limitations": [
+    "Only preamp 1 was changed in this capture.",
+    "No host command for switching phantom power is present; its write encoding remains unknown.",
+    "No monitor/master-volume control was exercised in these notes.",
+    "USB interrupt-IN reads/polling still occur; zero endpoint-01 commands does not mean no host USB traffic."
+  ]
+}

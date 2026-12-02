@@ -9,6 +9,64 @@ fn run(args: &[&str]) -> Output {
 }
 
 #[test]
+fn phantom_cli_encodes_only_explicit_boolean_sets_without_device_access() {
+    for (channel, power, byte) in [("1", "on", "00"), ("8", "off", "07"), ("all", "on", "00")] {
+        let output = run(&[
+            "--dry-run",
+            "--json",
+            "--device",
+            "/does/not/exist",
+            "phantom",
+            channel,
+            power,
+        ]);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let v: Value = serde_json::from_slice(&output.stdout).unwrap();
+        let commands = v["commands"].as_array().unwrap();
+        assert_eq!(commands.len(), if channel == "all" { 8 } else { 1 });
+        for (index, command) in commands.iter().enumerate() {
+            assert_eq!(command["parameter"], "phantom_power");
+            assert_eq!(command["value"], power == "on");
+            assert_eq!(command["device_confirmed"], false);
+            let report = command["report_hex"].as_str().unwrap();
+            let address = if channel == "all" {
+                format!("{index:02x}")
+            } else {
+                byte.to_string()
+            };
+            let mut expected = vec![0u8; 320];
+            expected[0] = 0x70;
+            expected[4] = 0x13;
+            expected[16] = 0x51;
+            expected[17] = u8::from_str_radix(&address, 16).unwrap();
+            expected[18] = u8::from(power == "on");
+            assert_eq!(
+                report,
+                expected
+                    .iter()
+                    .map(|b| format!("{b:02x}"))
+                    .collect::<String>()
+            );
+        }
+    }
+    for args in [
+        ["phantom", "0", "on"],
+        ["phantom", "9", "off"],
+        ["phantom", "1", "toggle"],
+        ["phantom", "1", "16"],
+    ] {
+        let output = run(&["--device", "/does/not/exist", args[0], args[1], args[2]]);
+        assert!(!output.status.success());
+        assert!(output.stdout.is_empty());
+        assert!(!String::from_utf8_lossy(&output.stderr).contains("No such file"));
+    }
+}
+
+#[test]
 fn dry_run_encodes_negative_gain_without_opening_explicit_device() {
     let output = run(&[
         "--dry-run",

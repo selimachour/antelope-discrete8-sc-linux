@@ -96,6 +96,16 @@ impl Transport for SimulatedTransport {
             self.incoming.push_back(reply);
         } else if report[0] == 0x70 {
             match report[16] {
+                0x51 if report[17] < 8 && report[18] <= 1 => {
+                    let p = &mut self.state.preamps[usize::from(report[17])];
+                    p.raw_input = (p.raw_input & !PreampState::PHANTOM_POWER_MASK)
+                        | if report[18] == 1 {
+                            PreampState::PHANTOM_POWER_MASK
+                        } else {
+                            0
+                        };
+                    self.incoming.push_back(self.preamps());
+                }
                 0x50 | 0x4f if report[17] < 8 => {
                     let p = &mut self.state.preamps[usize::from(report[17])];
                     if report[16] == 0x50 {
@@ -142,13 +152,38 @@ mod tests {
     use super::*;
     use crate::{Incoming, decode_report};
     #[test]
+    fn phantom_sets_are_independent_idempotent_and_notify_readback() {
+        let mut transport = SimulatedTransport::default();
+        transport.state.preamps[7].raw_input = 0x20;
+        transport.state.preamps[7].input = None;
+        let original = transport.snapshot();
+        for enabled in [true, true, false, false] {
+            transport
+                .write_report(&Command::phantom(crate::Channel::new(8).unwrap(), enabled).report())
+                .unwrap();
+            let Incoming::Preamps(states) =
+                decode_report(&transport.read_report().unwrap().unwrap()).unwrap()
+            else {
+                panic!("notification")
+            };
+            assert_eq!(&states[..7], &original.preamps[..7]);
+            assert_eq!(states[7].raw_input, if enabled { 0x30 } else { 0x20 });
+            assert_eq!(states[7].input, None);
+            assert_eq!(states[7].gain, original.preamps[7].gain);
+            assert_eq!(states[7].phantom_power(), enabled);
+            assert_eq!(transport.snapshot().monitor1, original.monitor1);
+            assert_eq!(transport.snapshot().routing, original.routing);
+        }
+    }
+
+    #[test]
     fn synthetic_status_roundtrips_unknown_bytes_without_guessing_modes() {
         let mut transport = SimulatedTransport::default();
-        transport.state.preamps[3].raw_input = 0x10;
+        transport.state.preamps[3].raw_input = 0x20;
         let Incoming::Preamps(values) = decode_report(&transport.preamps()).unwrap() else {
             panic!("preamps")
         };
-        assert_eq!(values[3].raw_input, 0x10);
+        assert_eq!(values[3].raw_input, 0x20);
         assert!(values[3].input.is_none());
     }
 }

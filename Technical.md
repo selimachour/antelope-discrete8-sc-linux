@@ -6,7 +6,7 @@ This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPME
 
 ## How to use this document
 
-For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9 and 10 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
+For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–13 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
 
 ## Evidence and confidence
 
@@ -15,7 +15,7 @@ For a new implementation, start with **section 11: Standalone implementation con
 - **Inferred:** generalization to uncaptured channels or intermediate values, possible header-field meanings, and proposed application architecture.
 - **Unknown:** other mix identities/addresses, remaining report fields and hardware behavior not established by these recordings.
 
-No new commands were sent to hardware during this analysis or implementation. The original README records that preamp-1 gain control was previously tested successfully from Linux. Monitor 1 mixer commands and shared mixer input-source routing are implemented in the Rust engine, CLI and GUI. Source routing is verified against all 57 source messages in the six routing recordings; preamp/input and mixer messages add another 68 golden comparisons (including 12 mute/solo writes). Live mixer operation has not yet been tested against hardware during this development session.
+No new commands were sent to hardware during this analysis or implementation. The original README records that preamp-1 gain control was previously tested successfully from Linux. Monitor 1 mixer commands and shared mixer input-source routing are implemented in the Rust engine, CLI and GUI. Source routing is verified against all 57 source messages in the six routing recordings; preamp/input and mixer messages add another 68 golden comparisons (including 12 mute/solo writes). Four additional 48V writes are verified in section 13 and implemented in the engine, CLI and GUI. Live mixer operation has not yet been tested against hardware during this development session.
 
 ## 1. Transport and common framing
 
@@ -405,7 +405,7 @@ All entries remain for the lifetime of the GUI, including across disconnect/reco
 - **Pair preservation:** change pan while holding a nonzero attenuation, then change volume while holding a noncentered pan, on the same slot. The slot-32 volume capture already shows preserved noncenter pan; the complementary nonzero-volume pan capture is still missing.
 - **Additional controls:** capture master mix level and stereo link separately. Capture both strip mute and solo enabled together, plus solo interactions across channels. More source-edit captures on intermediate slots and changed internal processing paths would strengthen the current reference interpretation.
 
-Phantom power, pad, polarity, low cut, headphone/monitor output controls, FX parameter commands, clock controls and sample-rate commands remain outside the decoded command set. FX chain operations on AFX track 1 are analyzed separately in section 9.
+Phantom-power writes, pad, polarity, low cut, headphone/monitor output controls, FX parameter commands, clock controls and sample-rate commands remain outside the decoded command set. Phantom-power readback is described in section 12. FX chain operations on AFX track 1 are analyzed separately in section 9.
 
 ## 9. AFX insertion, removal and bypass — track 1
 
@@ -653,7 +653,7 @@ The existing captures contain **31 preamp gain/input actions**. For each action,
 
 The known startup then adds 36 later preamp-1 gain writes. Each new value appears at byte 33 in a following `73` report before the next gain command. These are state updates, not an echo of the original command or a decoded transaction acknowledgement.
 
-Known initial preamp values include CH2 mic/+21 dB and CH4 mic/+22 dB, matching the supplied notes. In the older startup, CH4's input byte is **`10`**, outside the captured input enum. Preserve that raw value as unknown; do not silently mask bits or claim it means mic. Whether extra flags share this field or it represents another mode needs a controlled capture.
+Known initial preamp values include CH2 mic/+21 dB and CH4 mic/+22 dB, matching the supplied notes. In the older startup, CH4's input byte is **`10`**. It was initially left unknown. The later physical-control capture (section 12) establishes `10` as the 48V flag on CH1; the shared-field interpretation of CH4 is therefore Mic/48V-on. Other unknown bits remain preserved.
 
 Full per-action counts, hashes, first-match timings and Evidence IDs are in [preamp_readback.json](analysis/startup/preamp_readback.json); complete sampled Evidence is in [preamp_readback.rea.json](analysis/startup/preamp_readback.rea.json). The former preamp-2 byte-34 lead is now derived across all five gain settings.
 
@@ -701,6 +701,7 @@ Sections 1–5, 9 and 10 are the wire specification for the **decoded subset**. 
 
 - USB Discrete 8 SC `23e5:a2b4`, vendor HID interface 3. Audio interfaces are independent. Discover Linux nodes through `/sys/class/hidraw/*/device/uevent`: `HID_ID` must identify USB bus `0003`, vendor `23e5`, product `a2b4`. Map the directory name to `/dev/hidrawN`. Validate an explicitly chosen node the same way; require selection if multiple matching devices exist.
 - Open the validated HID node for reading and writing, nonblocking. A session owns the node and closes it on disconnect, timeout or I/O failure. Do not detach the audio driver. Linux normally performs USB/HID enumeration; replaying the Windows enumeration or all 77 startup queries is not part of this implementation.
+- On Linux, grant the logged-in user access with a udev rule such as `KERNEL=="hidraw*", ATTRS{idVendor}=="23e5", ATTRS{idProduct}=="a2b4", TAG+="uaccess"` in `/etc/udev/rules.d/70-antelope-discrete8.rules`, then reload udev rules and reconnect the unit. An access error must be reported; do not open an unrelated HID node or detach drivers as a fallback. Root is not required for normal operation after permissions are configured.
 - All application reports are **320 bytes**. Offsets are zero-based within that report. Keep unknown/reserved outgoing bytes zero, using the exact layouts below. The working controller writes one 320-byte report without prepending a report-ID byte. Never split a report into multiple writes or retry the remainder of a short write.
 - Perform one read per input report. Reject short/oversized reports instead of concatenating them into a fabricated frame. Treat nonblocking “would block” as no report available; distinguish it from EOF, disconnect and other I/O errors.
 - Unsigned scalar bytes and little-endian u32 fields are used unless specified. Preamp gain alone uses signed i8 two's complement; mixer level uses positive attenuation. Channel numbers for preamps are 1…8 in an API but zero-based on writes; mixer slots are 1…32 both in an API and on writes.
@@ -713,7 +714,7 @@ Sections 1–5, 9 and 10 are the wire specification for the **decoded subset**. 
 2. Send `query(0x04, 0)` to obtain Monitor 1. Then send `query(0x03, bank)` for each bank `08`…`0c`, **one request at a time**, accepting only a `75` reply whose u32 selector and u32 argument exactly match the outstanding request. Process periodic reports between replies. Query order is an implementation choice; these six request shapes are all present in both startup captures.
 3. Validate all 32 mixer states and assemble all five raw routing tables before enabling mixer/source edits. Require a preamp report before presenting the session as synchronized. Preserve unknown input modes/gains as unknown; do not substitute a device value of zero. A malformed snapshot or missing response must not fall back to a captured profile or replay defaults.
 4. Populate controls from the completed snapshot. Rendering/populating controls generates **no setting writes**. User edits send only the affected setting, whole mixer strip state, or routing table(s).
-5. Continue decoding `73` reports for current preamp state. While a gain/input edit is queued or awaiting a matching state report, keep its requested draft separate from the last observed value; older incoming reports must not undo newer edits. Bound that wait, then reconcile to observed state if the device does not match.
+5. Continue decoding `73` reports for current preamp state. While a gain/input/48V edit is queued or awaiting a matching state report, keep its requested draft separate from the last observed value; older incoming reports must not undo newer edits. Bound that wait, then reconcile to observed state if the device does not match.
 6. Mixer/routing changes from other writers are not yet decoded in periodic traffic. An explicit refresh repeats the six queries and replaces those snapshots while controls are temporarily disabled. Read snapshots atomically; do not combine routing banks from different refreshes. Do not claim continuous external mixer synchronization.
 7. Disconnect/failure clears queued writes and readiness. Reconnect starts from a fresh read; never replay previous drafts. Keep a log of every outgoing query/setting attempt and its exact 320 bytes. Simulated preview must never open/discover hardware and must label its synthetic values/reports.
 
@@ -726,6 +727,7 @@ Every recipe starts with 320 zero bytes; listed fields are the only assigned byt
 | Operation | Assigned bytes |
 | --- | --- |
 | Gain `ch, db` | `0=70, 4=13, 16=50, 17=ch-1, 18=db & ff` |
+| 48V `ch, enabled` | `0=70, 4=13, 16=51, 17=ch-1, 18=1` for on or `0` for off |
 | Input `ch, mode` | `0=70, 4=13, 16=4f, 17=ch-1, 18=mode` (`0` mic, `1` line, `2` instrument on CH1/2) |
 | Monitor 1 `slot, db, pan, mute, solo` | `0=70, 4=16, 16=d4, 17=04, 18=00, 19=slot, 20=-db, 21=(pan+32) OR (40 if mute) OR (80 if solo)` |
 | Routing `bank, entries[32]` | `0=70, 4=53, 16=d3, 17=41, 18=bank`, then 64 raw entry bytes at 19…82 |
@@ -739,7 +741,7 @@ Hex constants above omit the `0x` prefix. Gain range is −12…65 dB; Monitor 1
 
 Require report length 320, zero bytes 1…3 and the u32le value 320 at bytes 4…7 for decoded incoming families. Preserve or ignore opaque fields; do not use them as editable state. Unknown report families/selectors can be ignored without losing the session.
 
-- `73`: gain for channel `c` is signed byte `32+c`; input is raw byte `40+c`. Accept gain only within −12…65. Recognized input codes are 0/1, plus 2 on CH1/2. Preserve unknown raw bytes (including `10`) rather than masking flags, clamping or selecting a guessed icon.
+- `73`: gain for channel `c` is signed byte `32+c`; input is raw byte `40+c`. Accept gain only within −12…65. Clear only the known phantom-power flag `10` to decode input mode; recognize 0/1, plus 2 on CH1/2. Preserve the full raw byte and all other unknown bits. Expose 48V as `bool(raw & 10)`; raw `20`/`30` remain unknown modes/flags. See section 12 for validation and inferred combinations.
 - `75`, selector 4/argument 0: for slot `n`, attenuation at `16+2*n`, packed pan/flags at `17+2*n`. Reject attenuation >90 or low-six-bit pan outside 2…62. Decode negative attenuation, pan offset −32, and flag bits `40`/`80`. Decode all 32 successfully before publishing the block; bytes 16–17 and 82 onward remain opaque.
 - `75`, selector 3/argument bank 8…12: byte 16 must equal the requested bank. Copy 64 bytes 17…80 into the raw table. Retain unknown group codes/internal references. Other returned routing banks are outside this source-control subset.
 - No `75` reply to a setting write is required by the observed protocol. Do not mark an arbitrary next incoming packet as that write's acknowledgement.
@@ -759,8 +761,98 @@ These vectors need no original recording. All unlisted bytes are zero; total len
 1. Preamp 2 gain −12: `0=70,4=13,16=50,17=01,18=f4`.
 2. Monitor 1 slot 32, −20 dB, pan +15, mute+solo: `0=70,4=16,16..21=d4 04 00 20 14 ef`.
 3. Monitor 1 query: `0=74,4=10,8=04`; bank-0a query additionally uses selector `03` at 8 and `0a` at 12.
-4. Synthetic `73` reply: `0=73,4..7=40 01 00 00`, bytes 33…40 = `0a 15 00 16 10 f4 fa fa`, bytes 41…48 = `02 00 01 10 00 00 01 01`. It decodes gains `[10,21,0,22,16,-12,-6,-6]`; CH1 instrument, CH2 mic, CH3 line, CH4 **unknown raw 10**, CH5/6 mic and CH7/8 line. This deliberately tests unknown-mode preservation, not a factory default.
+4. Synthetic `73` reply: `0=73,4..7=40 01 00 00`, bytes 33…40 = `0a 15 00 16 10 f4 fa fa`, bytes 41…48 = `02 00 01 20 00 00 01 01`. It decodes gains `[10,21,0,22,16,-12,-6,-6]`; CH1 instrument, CH2 mic, CH3 line, CH4 **unknown raw 20**, CH5/6 mic and CH7/8 line. This deliberately tests unknown-mode preservation, not a factory default. Setting CH4's input byte to `10` instead must produce Mic/48V-on, preserving the raw byte.
 5. Synthetic `75` Monitor 1 reply: `0=75,4..7=40 01 00 00,8=04`. Fill each slot `n` with `reply[16+2*n]=90` and `reply[17+2*n]=32`; override byte 18 with `14`, byte 19 with `14`, byte 21 with `60`, byte 23 with `a0`, byte 28 with `0a`. Expect CH1 −20/pan−12, CH2 mute, CH3 solo, CH6 −10; all other generated strips −90/center. Setting byte 18 to `5b` or a pan byte to `01` must reject the complete block.
 6. Synthetic routing reply for bank 08: `0=75,4..7=40 01 00 00,8=03,12=08,16=08`; fill bytes 17…80 with `[00,00]` pairs. It is a raw bank with all entries preamp 1. To build a complete source fixture, pair it with banks 09…0c containing `[04,N]` at slot N for N=0…31. All 32 resolve to preamp 1; changing slot 32 to preamp 2 changes only bank-08 entry 31. A separate direct fixture uses `[09,00]` in every downstream slot; changing slot 32 then produces four writes.
 
 Also test interleaved `73`/`83` packets while waiting for `75`, a mismatched selector/index, unknown input modes, malformed/short reads, duplicate bank replies, missing replies/deadline, disconnect during initialization, and rendering/readback producing no setting writes. Preview must generate the same request shapes without any capture dependency or hardware access.
+
+## 12. Physical preamp controls and phantom-power readback
+
+The controlled recording `physical_preamp_gain.pcap` changes **preamp 1 on the physical interface**: select −12 dB, step up to 0 dB, select Line, Instrument, then Mic, enable 48V and disable it. The capture begins at −11 dB before the initial change to −12 dB. No master monitor/headphone control is documented in this recording.
+
+### Independent notification evidence
+
+There are **zero nonempty interrupt OUT reports on endpoint 01** and no `75` query replies. Nevertheless, the continuous `73` reports follow all physical actions. This establishes an independent device-state update path for these preamp controls; the observed updates do not depend on the Windows panel sending a per-change set/query report.
+
+USB interrupt-IN requests/polling continue as normal. Initial descriptor/configuration requests are present; “zero OUT control reports” does not mean the host generated no USB traffic. The physical knob/button action timestamps were not independently recorded, so report cadence does not establish end-to-end control latency.
+
+The file contains 5,073,883 bytes, 25,002 frames and 50.116610 seconds, with no truncated records. Its 12,495 nonempty 320-byte interrupt-IN reports consist of 6,247 `73` reports and 6,248 `83` reports. All 6,247 decoded preamp states were checked; the first/last report of each of 19 state segments was independently cross-checked with REA/TShark (38 samples).
+
+| Time from capture start | CH1 gain at byte 33 | Input/flags byte 41 | Physical action / state |
+| --- | --- | --- | --- |
+| 0.020561 s | −11 | `00` | State before the first documented change |
+| 1.300564 s | −12 | `00` | Set −12 dB |
+| 3.032600…23.672585 s | −11…0, one dB per step | `00` | Increase gain to 0 dB |
+| 26.616587 s | +2 | `01` | Select Line |
+| 29.216581 s | 0 | `02` | Select Instrument |
+| 32.000586 s | 0 | `00` | Return to Mic |
+| 36.448579 s | 0 | `10` | Enable 48V |
+| 42.232594 s | 0 | `00` | Disable 48V |
+
+At the two 48V transitions, only byte 41 changes within the settings region 16…115: `00 → 10 → 00`. At the Line/Instrument transitions, bytes 33 and 41 change together. This demonstrates that input-mode changes can accompany gain changes; it does not establish whether gain is reset or restored from per-mode memory.
+
+### Input-mode/flags decoding rule
+
+The byte at `40 + channel` in a `73` report packs the known input mode and a **48V flag at bit 4 (`0x10`)**:
+
+```text
+raw_input     = report[40 + channel]
+phantom_power = bool(raw_input & 0x10)
+mode_code     = raw_input & ~0x10
+input_type    = {0: MIC, 1: LINE, 2: INSTRUMENT}.get(mode_code)
+```
+
+Clear **only** the established `10` flag when decoding mode. Do not mask the entire upper nibble or silently discard unknown flags: raw `20` and `30` still represent unknown input modes/flags, with the original byte preserved. Instrument remains validated only on inputs 1/2. A raw `10` means Mic with 48V on, not an unknown fourth input selection.
+
+The 48V flag is derived directly on **CH1**. Applying the same flag to other preamp fields, or combining it with Line/Instrument, follows the inferred shared byte layout; those combinations were not exercised here. In particular, the former unknown raw `10` on CH4 in the original startup can now be interpreted as Mic/48V-on under that shared-layout inference.
+
+This is an **incoming state rule**. It does not define a host command for switching phantom power. No such command is present in this physical-controls capture; the later application capture in section 13 establishes it. Keep the existing `4f` input-write values `00/01/02`; do not copy a packed incoming byte such as `10` into that write or invent a 48V write opcode.
+
+### Implementation and verification
+
+The engine now decodes input mode after removing the known flag, retains `raw_input`, and exposes `PreampState::phantom_power()`. CLI `status --json` includes `phantom_power` for each preamp. The GUI therefore retains the Mic input indication when 48V is enabled. That initial readback implementation introduced no write operation; section 13 now specifies and implements switching.
+
+Capture-free tests cover `00/01/02`, Mic+48V (`10`), inferred mode/flag combinations (`11/12`), unknown bits (`20/30/13`) and the instrument-channel restriction. The original unknown-value vectors now use `20`, while `10` is tested as an established flag. An integration regression checks every recorded preamp status and its complete gain/mode/48V transition sequence, including the absence of endpoint-01 commands. Other preamp gains, including CH2 +21 dB and CH4 +22 dB, remain unchanged throughout the recording.
+
+- Capture SHA-256: `a4a825dda06adff5402644fe8059be11c2c36db5d4acfede8ed6531d27c384ce`.
+- Full action/state ledger: [analysis/physical/physical_preamp_gain.json](analysis/physical/physical_preamp_gain.json).
+- Complete independent Evidence: [analysis/physical/physical_preamp_gain.rea.json](analysis/physical/physical_preamp_gain.rea.json).
+- OUT scan Evidence: `ev_e6d1af1cbe85259c07e0e787ee7058819ec139e0088861e3b4eb0bab8af092ec`, filter `usb.endpoint_address == 0x01 && usb.data_len > 0`, zero matches after scanning to EOF.
+- Selected status Evidence: `ev_2c2334f581db3aa2c11bf86b15d2da6b0c981087f5fb6737981c81795c991c53`, explicit first/last frame set for all 19 segments, all 38 matches returned. Both REA calls use no input-packet limit and `match_limit: null`, with no diagnostics.
+
+This capture independently validates continuous physical preamp synchronization and resolves the former `10` ambiguity. Generic command acknowledgements, unsolicited mixer/routing state changes and master output controls remain separate questions. No device was accessed during this analysis or its tests.
+
+
+## 13. Per-preamp 48V switching
+
+`48v_on_off.pcap` records Windows-panel CH1 on, CH1 off, CH8 on, CH8 off. All four writes have identical framing to gain/input writes, with **opcode `51`**. The 21.539318-second capture has 10,943 complete frames and 83 nonempty endpoint-01 reports: four 48V reports and 79 incidental Monitor 1 strip writes. The mixer writes are not prerequisites or part of the 48V command.
+
+Start with exactly 320 zero bytes and assign:
+
+| Offset | Value |
+| --- | --- |
+| 0 | `70` |
+| 4 | `13` (same captured framing as gain/input; length interpretation remains a hypothesis) |
+| 16 | `51` |
+| 17 | preamp number minus one (`00`…`07`) |
+| 18 | `01` to enable, `00` to disable |
+
+All other bytes stay zero, including 19…319. This is an explicit Boolean **set**, not a toggle; repeated on/off requests retain the selected state. Validate channels 1…8 before encoding. Do not send the incoming packed flag `10` as the outgoing value. No gain, input-selection, routing, mixer, unlock or subscription command is needed.
+
+| Action | OUT frame / time | Bytes 16…18 | First changed `73` frame / time | Input/flags change |
+| --- | --- | --- | --- | --- |
+| CH1 on | 1467 / 2.917272 s | `51 00 01` | 1473 / 2.927288 s | byte 41 `00 → 10` |
+| CH1 off | 2915 / 5.811119 s | `51 00 00` | 2923 / 5.823317 s | byte 41 `10 → 00` |
+| CH8 on | 5229 / 10.434772 s | `51 07 01` | 5237 / 10.447300 s | byte 48 `00 → 10` |
+| CH8 off | 7631 / 15.142679 s | `51 07 00` | 7637 / 15.151320 s | byte 48 `10 → 00` |
+
+The first changed states follow the writes by 10.016, 12.198, 12.528 and 8.641 ms respectively. These are observed host-capture intervals, not a guaranteed latency or a dedicated acknowledgement. Every gain and the other preamp mode/flag bytes remain unchanged across these four transitions. Both affected inputs are Mic throughout. CH1 and CH8 addressing/readback are directly verified; CH2…7 use the contiguous shared preamp layout. Enabling 48V while Line/Instrument is selected, and the device's behavior when subsequently changing mode, remain unmeasured. Do not automatically switch mode or gain when a user edits 48V.
+
+The engine API is `Command::phantom(Channel, bool)` with its own per-channel queue key. The GUI exposes one immediate `48V` button per preamp, populated from the startup/periodic `73` flag. It is disabled until synchronized, sends only the affected command, and reconciles pending/recent drafts against observed state using the same bounded wait as gain/input. Refresh/readback never writes 48V. The CLI provides `d8ctl phantom 1 on`, `d8ctl phantom 8 off`, and explicit `all`; `--dry-run --json` shows exact reports without opening hardware. A successful write is not reported as device-confirmed.
+
+Capture-free vectors: CH1 on has nonzero bytes `0=70,4=13,16=51,18=01`; CH8 off has nonzero bytes `0=70,4=13,16=51,17=07`. Both are 320 bytes. A synthetic device applies the Boolean to only bit `10` of the selected preamp's raw status and queues a `73` notification, preserving gain, mode and other channels. This models the captured Mic transitions; inferred mode combinations are not hardware claims.
+
+- Capture SHA-256: `4db736afea3880d10c40a2755931e31b946e7481551fd98580c4ede09cf92f0b`.
+- Ledger: [analysis/physical/48v_on_off.json](analysis/physical/48v_on_off.json).
+- Independent packet Evidence: [analysis/physical/48v_on_off.rea.json](analysis/physical/48v_on_off.rea.json), EOF scan with all 83 nonempty OUT reports.

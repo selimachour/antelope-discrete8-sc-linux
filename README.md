@@ -16,7 +16,7 @@ and shared source routing have since been decoded from captures; see Technical.m
 observed bytes, inferred routing paths and remaining limits. Other command families remain unknown.
 
 `d8ctl.py` implements the preamp gain and input-type commands below. The Rust engine,
-CLI and GUI also implement the mixer and shared source-routing commands.
+CLI and GUI also implement per-preamp 48V switching, the mixer and shared source-routing commands.
 
 ## Device
 
@@ -57,7 +57,7 @@ The fields seen so far:
 |---|---|---|
 | 0 | `0x70` | message type, "set parameter" |
 | 4 | `0x13` | constant in all captured commands |
-| 16 | parameter id | `0x50` = preamp gain, `0x4f` = input type |
+| 16 | parameter id | `0x50` = preamp gain, `0x4f` = input type, `0x51` = 48V |
 | 17 | channel | zero based: channel 1 is `0x00`, channel 8 is `0x07` |
 | 18 | value | see below |
 | all others | `0x00` | |
@@ -81,6 +81,10 @@ The value is the gain in dB as a **signed 8-bit integer** (two's complement), ra
 | mic | `0x00` |
 | line | `0x01` |
 | instrument | `0x02` |
+
+### 48V phantom power (parameter `0x51`)
+
+Byte 18 is `01` for on and `00` for off; byte 17 selects preamp 1…8 as zero-based 0…7. CH1 and CH8 are verified against application writes and periodic `0x73` state changes. The GUI has a `48V` button per preamp; CLI: `d8ctl phantom 1 on` / `d8ctl phantom 8 off`. See [Technical.md, section 13](Technical.md#13-per-preamp-48v-switching) for exact bytes and evidence.
 
 ### Example: set preamp 2 to +20 dB
 
@@ -108,7 +112,7 @@ Two things worth knowing about the data:
 
 ## Status reports and readback (device to host)
 
-Later analysis identified preamp state in periodic `0x73` reports: signed gain at offset `32 + channel`, and an input-mode byte at `40 + channel` (one-based channels). The recorded input enum is mic=0, line=1, instrument=2; unknown raw values such as `0x10` remain unresolved. Gain/input sweeps validate 31 changes against all 22,113 settled reports. Some unlabelled channels still rely on the inferred contiguous layout.
+Later analysis identified preamp state in periodic `0x73` reports: signed gain at offset `32 + channel`, and an input-mode byte at `40 + channel` (one-based channels). The recorded input enum is mic=0, line=1, instrument=2 after clearing the known `0x10` phantom-power flag; other unknown bits remain preserved. Physical CH1 changes independently confirm gain, mode and 48V readback with no outgoing control reports. Gain/input sweeps validate 31 changes against all 22,113 settled reports. Some unlabelled channels still rely on the inferred contiguous layout.
 
 The startup captures also identify explicit `0x74` requests and `0x75` replies: selector `0x04`, argument 0 returns Monitor 1's 32 strip states, while selector `0x03` reads routing banks. The labelled second startup confirms the mixer volume/pan/mute/solo fields. `0x83` remains largely undecoded, and a generic write acknowledgement or subscription/renewal mechanism has not been identified.
 
@@ -117,7 +121,7 @@ See [Technical.md, section 10](Technical.md#10-startup-queries-and-settings-read
 ## Not yet explored
 
 Everything else the control panel does, including:
-- phantom power (+48 V), pad, phase invert, low cut
+- pad, phase invert, low cut
 - monitor and headphone output levels, routing, and mixer functions beyond Monitor 1 strip volume/pan/mute/solo
 - the Synergy Core effects and DSP
 - sample rate and clock source

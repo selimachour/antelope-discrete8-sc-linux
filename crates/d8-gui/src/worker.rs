@@ -245,6 +245,19 @@ mod tests {
             panic!("preamp readback")
         };
         assert_eq!(values[1].gain.unwrap().db(), -12);
+        let phantom = Command::phantom(Channel::new(8).unwrap(), true);
+        requests.send(Request::Send(phantom)).unwrap();
+        let Event::Report(entry) = next(&events) else {
+            panic!("48V write log")
+        };
+        assert_eq!(entry.report, phantom.report());
+        assert_eq!(entry.outcome, Outcome::Preview);
+        assert!(matches!(next(&events), Event::Sent(sent) if sent == phantom));
+        let Event::Preamps(values) = next(&events) else {
+            panic!("48V readback")
+        };
+        assert!(values[7].phantom_power());
+        assert!(values[..7].iter().all(|state| !state.phantom_power()));
         requests.send(Request::Refresh).unwrap();
         for _ in 0..6 {
             let Event::Report(entry) = next(&events) else {
@@ -256,6 +269,7 @@ mod tests {
             panic!("snapshot")
         };
         assert_eq!(snapshot.preamps[1].gain.unwrap().db(), -12);
+        assert!(snapshot.preamps[7].phantom_power());
         requests.send(Request::Disconnect).unwrap();
         assert!(matches!(next(&events), Event::Disconnected));
     }

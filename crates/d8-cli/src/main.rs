@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 use d8_engine::{
     Channel, Command, CommandKind, DeviceSnapshot, Engine, Gain, HidTransport, InputType, Mix,
     MixerSlot, MixerSource, MixerState, RoutingLayout, Setting, discover_devices, startup_commands,
@@ -45,6 +45,18 @@ impl FromStr for Channels {
     }
 }
 
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum PowerState {
+    On,
+    Off,
+}
+
+impl PowerState {
+    fn enabled(self) -> bool {
+        matches!(self, Self::On)
+    }
+}
+
 #[derive(Subcommand)]
 enum Action {
     /// Read preamps, Monitor 1 and shared routing; sends queries, never settings.
@@ -67,6 +79,14 @@ enum Action {
         /// Input number 1-8, or all.
         channel: Channels,
         kind: InputType,
+    },
+    /// Set 48V phantom power explicitly on or off.
+    #[command(alias = "48v")]
+    Phantom {
+        /// Preamp number 1-8, or all.
+        channel: Channels,
+        #[arg(value_enum)]
+        state: PowerState,
     },
     /// Write complete volume/pan/mute/solo state; only monitor1 (alias mon1) is decoded.
     Mixer {
@@ -118,6 +138,11 @@ fn commands(action: &Action) -> d8_engine::Result<Plan> {
             .iter()
             .map(|channel| Command::input(*channel, *kind))
             .collect::<d8_engine::Result<_>>()?,
+        Action::Phantom { channel, state } => channel
+            .0
+            .iter()
+            .map(|channel| Command::phantom(*channel, state.enabled()))
+            .collect(),
         Action::Devices => Vec::new(),
         Action::Status { .. } => startup_commands().to_vec(),
         Action::Mixer {
@@ -169,6 +194,7 @@ fn command_json(command: Command, preview: bool) -> Value {
             let (parameter, value) = match setting {
                 Setting::Gain(gain) => ("gain", json!(gain.db())),
                 Setting::Input(kind) => ("input", json!(kind.to_string())),
+                Setting::Phantom(enabled) => ("phantom_power", json!(enabled)),
             };
             json!({"channel": channel.number(), "parameter": parameter, "value": value})
         }
@@ -193,7 +219,7 @@ fn command_json(command: Command, preview: bool) -> Value {
 fn snapshot_json(snapshot: &DeviceSnapshot) -> Value {
     let preamps: Vec<_> = snapshot.preamps.iter().enumerate().map(|(index, state)| json!({
         "channel":index+1,"gain_db":state.gain.map(|gain|gain.db()),"input":state.input.map(|kind|kind.to_string()),
-        "raw_gain":state.raw_gain,"raw_input":state.raw_input,
+        "raw_gain":state.raw_gain,"raw_input":state.raw_input,"phantom_power":state.phantom_power(),
     })).collect();
     let monitor1: Vec<_> = snapshot.monitor1.iter().enumerate().map(|(index,state)| json!({
         "slot":index+1,"volume_db":state.volume_db(),"pan":state.pan(),"mute":state.mute(),"solo":state.solo(),
@@ -254,7 +280,11 @@ fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error
                     || format!("unknown (0x{:02x})", state.raw_input),
                     |input| input.to_string(),
                 );
-                println!("Preamp {}: {gain}, {input}", index + 1);
+                println!(
+                    "Preamp {}: {gain}, {input}, 48V {}",
+                    index + 1,
+                    if state.phantom_power() { "on" } else { "off" }
+                );
             }
             for (index, state) in snapshot.monitor1.iter().enumerate() {
                 println!(

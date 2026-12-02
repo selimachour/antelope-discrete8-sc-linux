@@ -1,0 +1,3097 @@
+{
+  "schema_version": "1.0.0",
+  "notes_path": "Captures/files.txt",
+  "hardware_accessed": false,
+  "method": "Match each appended chain pair to sequential enabled menu entries in the user-labelled range. Verify full OUT payloads independently with raw USBPcap parsing and REA/TShark.",
+  "rea_evidence_path": "analysis/fx/fx_lists.rea.json",
+  "limitations": [
+    "Effect names derive from user action notes and screenshot order; they are not transmitted as strings in these reports.",
+    "DEMO-NEU-473A and DEMO-Brainiac are associated with their existing base catalog entries. Equivalence of demo and full-license wire IDs is unverified.",
+    "Dynamic menu disabling is reported by the user; DSP exhaustion, demo restrictions and the resource equations are not established.",
+    "Two additional 0xd5 configuration writes are retained as raw reports. Parameter names, values, defaults and addressing are not decoded.",
+    "All chain writes use selector 0; other track addressing, bypass, removals and allocator reuse are not tested by these six captures."
+  ],
+  "captures": [
+    {
+      "source_id": "capture_fx_list_1",
+      "capture_path": "Captures/fx_list_1.pcap",
+      "sha256": "afdbb97411068f286bff4b7d8135498b526276afc4a55d2423c0b09f75105e92",
+      "action_notes": "fx_list_1.pcap: available vintage eqs from VEQ-1A to NEU-W492",
+      "rea_evidence_id": "ev_30b648a3aead0448fa7a6ccd84285ba481a3e4a13bacdfa9804cdd75e6cdf65f",
+      "coverage": {
+        "total_frames": 22562,
+        "duration_seconds": 45.008174,
+        "truncated_records": 0,
+        "outgoing_reports": 24,
+        "chain_writes": 8,
+        "availability_queries": 16,
+        "availability_replies": 16,
+        "unmapped_configuration_writes": 0,
+        "max_active_chain_entries": 8,
+        "full_320_byte_report_reconstructions_verified": 24,
+        "rea_payload_matches_verified": 24,
+        "successful_out_completions": 24
+      },
+      "effect_mappings": [
+        {
+          "effect_catalog_id": "veq_1a",
+          "action_label": "VEQ-1A",
+          "effect_code": 6,
+          "effect_code_hex": "0x06",
+          "instance_tag": 0,
+          "insert_position": 1,
+          "frame": 3405
+        },
+        {
+          "effect_catalog_id": "vmeq_5",
+          "action_label": "VMEQ-5",
+          "effect_code": 5,
+          "effect_code_hex": "0x05",
+          "instance_tag": 0,
+          "insert_position": 2,
+          "frame": 5747
+        },
+        {
+          "effect_catalog_id": "veq_hlf",
+          "action_label": "VEQ-HLF",
+          "effect_code": 11,
+          "effect_code_hex": "0x0b",
+          "instance_tag": 0,
+          "insert_position": 3,
+          "frame": 7999
+        },
+        {
+          "effect_catalog_id": "bae_1073",
+          "action_label": "BAE-1073",
+          "effect_code": 7,
+          "effect_code_hex": "0x07",
+          "instance_tag": 0,
+          "insert_position": 4,
+          "frame": 10453
+        },
+        {
+          "effect_catalog_id": "veq_55b",
+          "action_label": "VEQ-55B",
+          "effect_code": 28,
+          "effect_code_hex": "0x1c",
+          "instance_tag": 0,
+          "insert_position": 5,
+          "frame": 12615
+        },
+        {
+          "effect_catalog_id": "uk_69",
+          "action_label": "UK-69",
+          "effect_code": 12,
+          "effect_code_hex": "0x0c",
+          "instance_tag": 0,
+          "insert_position": 6,
+          "frame": 14865
+        },
+        {
+          "effect_catalog_id": "neu_pev",
+          "action_label": "NEU-PEV",
+          "effect_code": 13,
+          "effect_code_hex": "0x0d",
+          "instance_tag": 0,
+          "insert_position": 7,
+          "frame": 17333
+        },
+        {
+          "effect_catalog_id": "neu_w492",
+          "action_label": "NEU-W492",
+          "effect_code": 15,
+          "effect_code_hex": "0x0f",
+          "instance_tag": 0,
+          "insert_position": 8,
+          "frame": 19701
+        }
+      ],
+      "outgoing": [
+        {
+          "frame": 1399,
+          "time_seconds": 2.775457,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 1402,
+          "usb_status": 0
+        },
+        {
+          "frame": 1415,
+          "time_seconds": 2.803735,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 1418,
+          "usb_status": 0
+        },
+        {
+          "frame": 3405,
+          "time_seconds": 6.778781,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 06 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 6,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3408,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "veq_1a",
+          "action_label": "VEQ-1A"
+        },
+        {
+          "frame": 4013,
+          "time_seconds": 7.99102,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 4016,
+          "usb_status": 0
+        },
+        {
+          "frame": 4021,
+          "time_seconds": 8.002973,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 4024,
+          "usb_status": 0
+        },
+        {
+          "frame": 5747,
+          "time_seconds": 11.450505,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 06 00 05 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 6,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 5,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5750,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "vmeq_5",
+          "action_label": "VMEQ-5"
+        },
+        {
+          "frame": 6289,
+          "time_seconds": 12.530945,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 6292,
+          "usb_status": 0
+        },
+        {
+          "frame": 6297,
+          "time_seconds": 12.543681,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 6300,
+          "usb_status": 0
+        },
+        {
+          "frame": 7999,
+          "time_seconds": 15.941735,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 06 00 05 00 0b 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 6,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 5,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 11,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 8002,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "veq_hlf",
+          "action_label": "VEQ-HLF"
+        },
+        {
+          "frame": 8607,
+          "time_seconds": 17.154904,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 8610,
+          "usb_status": 0
+        },
+        {
+          "frame": 8615,
+          "time_seconds": 17.166748,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 8618,
+          "usb_status": 0
+        },
+        {
+          "frame": 10453,
+          "time_seconds": 20.836912,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 06 00 05 00 0b 00 07 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 6,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 5,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 11,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 7,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 10456,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "bae_1073",
+          "action_label": "BAE-1073"
+        },
+        {
+          "frame": 11115,
+          "time_seconds": 22.162822,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 11118,
+          "usb_status": 0
+        },
+        {
+          "frame": 11123,
+          "time_seconds": 22.174462,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 11126,
+          "usb_status": 0
+        },
+        {
+          "frame": 12615,
+          "time_seconds": 25.15454,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 06 00 05 00 0b 00 07 00 1c 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 6,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 5,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 11,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 7,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 28,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 12618,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "veq_55b",
+          "action_label": "VEQ-55B"
+        },
+        {
+          "frame": 13147,
+          "time_seconds": 26.213411,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13150,
+          "usb_status": 0
+        },
+        {
+          "frame": 13155,
+          "time_seconds": 26.226752,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13158,
+          "usb_status": 0
+        },
+        {
+          "frame": 14865,
+          "time_seconds": 29.64276,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 06 00 05 00 0b 00 07 00 1c 00 0c 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 6,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 5,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 11,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 7,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 28,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 12,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 14868,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "uk_69",
+          "action_label": "UK-69"
+        },
+        {
+          "frame": 15327,
+          "time_seconds": 30.562628,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 15330,
+          "usb_status": 0
+        },
+        {
+          "frame": 15335,
+          "time_seconds": 30.574867,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 15338,
+          "usb_status": 0
+        },
+        {
+          "frame": 17333,
+          "time_seconds": 34.565088,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 06 00 05 00 0b 00 07 00 1c 00 0c 00 0d 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 6,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 5,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 11,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 7,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 28,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 12,
+              "instance_tag": 0
+            },
+            {
+              "position": 7,
+              "effect_code": 13,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 17336,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "neu_pev",
+          "action_label": "NEU-PEV"
+        },
+        {
+          "frame": 18027,
+          "time_seconds": 35.950506,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 18030,
+          "usb_status": 0
+        },
+        {
+          "frame": 18035,
+          "time_seconds": 35.962653,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 18038,
+          "usb_status": 0
+        },
+        {
+          "frame": 19701,
+          "time_seconds": 39.288806,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 06 00 05 00 0b 00 07 00 1c 00 0c 00 0d 00 0f 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 6,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 5,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 11,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 7,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 28,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 12,
+              "instance_tag": 0
+            },
+            {
+              "position": 7,
+              "effect_code": 13,
+              "instance_tag": 0
+            },
+            {
+              "position": 8,
+              "effect_code": 15,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 19704,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "neu_w492",
+          "action_label": "NEU-W492"
+        }
+      ],
+      "availability_reply_frames": [
+        {
+          "frame": 1407,
+          "selector": 21
+        },
+        {
+          "frame": 1423,
+          "selector": 12
+        },
+        {
+          "frame": 4019,
+          "selector": 21
+        },
+        {
+          "frame": 4027,
+          "selector": 12
+        },
+        {
+          "frame": 6295,
+          "selector": 21
+        },
+        {
+          "frame": 6303,
+          "selector": 12
+        },
+        {
+          "frame": 8613,
+          "selector": 21
+        },
+        {
+          "frame": 8621,
+          "selector": 12
+        },
+        {
+          "frame": 11121,
+          "selector": 21
+        },
+        {
+          "frame": 11129,
+          "selector": 12
+        },
+        {
+          "frame": 13153,
+          "selector": 21
+        },
+        {
+          "frame": 13161,
+          "selector": 12
+        },
+        {
+          "frame": 15333,
+          "selector": 21
+        },
+        {
+          "frame": 15341,
+          "selector": 12
+        },
+        {
+          "frame": 18033,
+          "selector": 21
+        },
+        {
+          "frame": 18041,
+          "selector": 12
+        }
+      ]
+    },
+    {
+      "source_id": "capture_fx_list_2",
+      "capture_path": "Captures/fx_list_2.pcap",
+      "sha256": "2b5e8d8ee5002b76490b32f5d58148a3b786b7c437ac911c207886dfc80e3396",
+      "action_notes": "fx_list_2.pcap: available vintage eqs from NEU-W495 to FILTER-MK3",
+      "rea_evidence_id": "ev_8aef3ed053f66fe2a295cf524fbdf9df48ac4dfe634244a6b5e8452282e99a12",
+      "coverage": {
+        "total_frames": 32093,
+        "duration_seconds": 64.084435,
+        "truncated_records": 0,
+        "outgoing_reports": 24,
+        "chain_writes": 8,
+        "availability_queries": 16,
+        "availability_replies": 16,
+        "unmapped_configuration_writes": 0,
+        "max_active_chain_entries": 8,
+        "full_320_byte_report_reconstructions_verified": 24,
+        "rea_payload_matches_verified": 24,
+        "successful_out_completions": 24
+      },
+      "effect_mappings": [
+        {
+          "effect_catalog_id": "neu_w495",
+          "action_label": "NEU-W495",
+          "effect_code": 20,
+          "effect_code_hex": "0x14",
+          "instance_tag": 0,
+          "insert_position": 1,
+          "frame": 3335
+        },
+        {
+          "effect_catalog_id": "veq_4k_orange",
+          "action_label": "VEQ-4K ORANGE",
+          "effect_code": 17,
+          "effect_code_hex": "0x11",
+          "instance_tag": 0,
+          "insert_position": 2,
+          "frame": 7703
+        },
+        {
+          "effect_catalog_id": "veq_4k_black",
+          "action_label": "VEQ-4K BLACK",
+          "effect_code": 18,
+          "effect_code_hex": "0x12",
+          "instance_tag": 0,
+          "insert_position": 3,
+          "frame": 13287
+        },
+        {
+          "effect_catalog_id": "veq_stu_089",
+          "action_label": "VEQ-STU 089",
+          "effect_code": 21,
+          "effect_code_hex": "0x15",
+          "instance_tag": 0,
+          "insert_position": 4,
+          "frame": 16013
+        },
+        {
+          "effect_catalog_id": "veq_ha32c",
+          "action_label": "VEQ-HA32C",
+          "effect_code": 26,
+          "effect_code_hex": "0x1a",
+          "instance_tag": 0,
+          "insert_position": 5,
+          "frame": 20489
+        },
+        {
+          "effect_catalog_id": "mg4_plus",
+          "action_label": "MG4+",
+          "effect_code": 68,
+          "effect_code_hex": "0x44",
+          "instance_tag": 0,
+          "insert_position": 6,
+          "frame": 23277
+        },
+        {
+          "effect_catalog_id": "audio_baton",
+          "action_label": "Audio / Baton",
+          "effect_code": 69,
+          "effect_code_hex": "0x45",
+          "instance_tag": 0,
+          "insert_position": 7,
+          "frame": 27431
+        },
+        {
+          "effect_catalog_id": "filtek_mk3",
+          "action_label": "Filtek MK3",
+          "effect_code": 71,
+          "effect_code_hex": "0x47",
+          "instance_tag": 0,
+          "insert_position": 8,
+          "frame": 30901
+        }
+      ],
+      "outgoing": [
+        {
+          "frame": 1055,
+          "time_seconds": 2.096136,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 1058,
+          "usb_status": 0
+        },
+        {
+          "frame": 1063,
+          "time_seconds": 2.107279,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 1066,
+          "usb_status": 0
+        },
+        {
+          "frame": 3335,
+          "time_seconds": 6.645619,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 14 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 20,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3338,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "neu_w495",
+          "action_label": "NEU-W495"
+        },
+        {
+          "frame": 3939,
+          "time_seconds": 7.849088,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3942,
+          "usb_status": 0
+        },
+        {
+          "frame": 3947,
+          "time_seconds": 7.863115,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3950,
+          "usb_status": 0
+        },
+        {
+          "frame": 7703,
+          "time_seconds": 15.371135,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 14 00 11 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 20,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 17,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7706,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "veq_4k_orange",
+          "action_label": "VEQ-4K ORANGE"
+        },
+        {
+          "frame": 8257,
+          "time_seconds": 16.4734,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 8260,
+          "usb_status": 0
+        },
+        {
+          "frame": 8265,
+          "time_seconds": 16.487108,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 8268,
+          "usb_status": 0
+        },
+        {
+          "frame": 13287,
+          "time_seconds": 26.526193,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 14 00 11 00 12 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 20,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 17,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 18,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13290,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "veq_4k_black",
+          "action_label": "VEQ-4K BLACK"
+        },
+        {
+          "frame": 13805,
+          "time_seconds": 27.561131,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13808,
+          "usb_status": 0
+        },
+        {
+          "frame": 13813,
+          "time_seconds": 27.575411,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13816,
+          "usb_status": 0
+        },
+        {
+          "frame": 16013,
+          "time_seconds": 31.96982,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 14 00 11 00 12 00 15 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 20,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 17,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 18,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 21,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 16016,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "veq_stu_089",
+          "action_label": "VEQ-STU 089"
+        },
+        {
+          "frame": 16793,
+          "time_seconds": 33.529001,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 16796,
+          "usb_status": 0
+        },
+        {
+          "frame": 16801,
+          "time_seconds": 33.543166,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 16804,
+          "usb_status": 0
+        },
+        {
+          "frame": 20489,
+          "time_seconds": 40.91394,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 14 00 11 00 12 00 15 00 1a 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 20,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 17,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 18,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 21,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 26,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 20492,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "veq_ha32c",
+          "action_label": "VEQ-HA32C"
+        },
+        {
+          "frame": 20877,
+          "time_seconds": 41.687971,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 20880,
+          "usb_status": 0
+        },
+        {
+          "frame": 20885,
+          "time_seconds": 41.698722,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 20888,
+          "usb_status": 0
+        },
+        {
+          "frame": 23277,
+          "time_seconds": 46.47856,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 14 00 11 00 12 00 15 00 1a 00 44 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 20,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 17,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 18,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 21,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 26,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 68,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 23280,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "mg4_plus",
+          "action_label": "MG4+"
+        },
+        {
+          "frame": 23781,
+          "time_seconds": 47.480451,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 23784,
+          "usb_status": 0
+        },
+        {
+          "frame": 23789,
+          "time_seconds": 47.495001,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 23792,
+          "usb_status": 0
+        },
+        {
+          "frame": 27431,
+          "time_seconds": 54.774885,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 14 00 11 00 12 00 15 00 1a 00 44 00 45 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 20,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 17,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 18,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 21,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 26,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 68,
+              "instance_tag": 0
+            },
+            {
+              "position": 7,
+              "effect_code": 69,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 27434,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "audio_baton",
+          "action_label": "Audio / Baton"
+        },
+        {
+          "frame": 28197,
+          "time_seconds": 56.304197,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 28200,
+          "usb_status": 0
+        },
+        {
+          "frame": 28205,
+          "time_seconds": 56.315152,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 28208,
+          "usb_status": 0
+        },
+        {
+          "frame": 30901,
+          "time_seconds": 61.703648,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 14 00 11 00 12 00 15 00 1a 00 44 00 45 00 47 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 20,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 17,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 18,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 21,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 26,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 68,
+              "instance_tag": 0
+            },
+            {
+              "position": 7,
+              "effect_code": 69,
+              "instance_tag": 0
+            },
+            {
+              "position": 8,
+              "effect_code": 71,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 30904,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "filtek_mk3",
+          "action_label": "Filtek MK3"
+        }
+      ],
+      "availability_reply_frames": [
+        {
+          "frame": 1061,
+          "selector": 21
+        },
+        {
+          "frame": 1069,
+          "selector": 12
+        },
+        {
+          "frame": 3945,
+          "selector": 21
+        },
+        {
+          "frame": 3953,
+          "selector": 12
+        },
+        {
+          "frame": 8263,
+          "selector": 21
+        },
+        {
+          "frame": 8271,
+          "selector": 12
+        },
+        {
+          "frame": 13811,
+          "selector": 21
+        },
+        {
+          "frame": 13819,
+          "selector": 12
+        },
+        {
+          "frame": 16799,
+          "selector": 21
+        },
+        {
+          "frame": 16807,
+          "selector": 12
+        },
+        {
+          "frame": 20883,
+          "selector": 21
+        },
+        {
+          "frame": 20891,
+          "selector": 12
+        },
+        {
+          "frame": 23787,
+          "selector": 21
+        },
+        {
+          "frame": 23795,
+          "selector": 12
+        },
+        {
+          "frame": 28203,
+          "selector": 21
+        },
+        {
+          "frame": 28211,
+          "selector": 12
+        }
+      ]
+    },
+    {
+      "source_id": "capture_fx_list_3",
+      "capture_path": "Captures/fx_list_3.pcap",
+      "sha256": "55dafa40939ab40092c2236fd32a74f080b1b812e58e966127d041a2968db358",
+      "action_notes": "fx_list_3.pcap: last vintage eq Gyratec XIV Then available compressors from FET-A76 to Stay-levin",
+      "rea_evidence_id": "ev_966bce84d039bd2806cbc990b38d4f33cce72abe579bebe113daeb53613c3ab0",
+      "coverage": {
+        "total_frames": 19756,
+        "duration_seconds": 39.402092,
+        "truncated_records": 0,
+        "outgoing_reports": 24,
+        "chain_writes": 8,
+        "availability_queries": 16,
+        "availability_replies": 16,
+        "unmapped_configuration_writes": 0,
+        "max_active_chain_entries": 8,
+        "full_320_byte_report_reconstructions_verified": 24,
+        "rea_payload_matches_verified": 24,
+        "successful_out_completions": 24
+      },
+      "effect_mappings": [
+        {
+          "effect_catalog_id": "gyratec_xiv",
+          "action_label": "Gyratec XIV",
+          "effect_code": 77,
+          "effect_code_hex": "0x4d",
+          "instance_tag": 0,
+          "insert_position": 1,
+          "frame": 2831
+        },
+        {
+          "effect_catalog_id": "fet_a76",
+          "action_label": "FET-A76",
+          "effect_code": 9,
+          "effect_code_hex": "0x09",
+          "instance_tag": 0,
+          "insert_position": 2,
+          "frame": 5535
+        },
+        {
+          "effect_catalog_id": "x903",
+          "action_label": "X903",
+          "effect_code": 29,
+          "effect_code_hex": "0x1d",
+          "instance_tag": 0,
+          "insert_position": 3,
+          "frame": 7453
+        },
+        {
+          "effect_catalog_id": "vca160",
+          "action_label": "VCA160",
+          "effect_code": 33,
+          "effect_code_hex": "0x21",
+          "instance_tag": 0,
+          "insert_position": 4,
+          "frame": 10853
+        },
+        {
+          "effect_catalog_id": "liverpool",
+          "action_label": "Liverpool",
+          "effect_code": 31,
+          "effect_code_hex": "0x1f",
+          "instance_tag": 0,
+          "insert_position": 5,
+          "frame": 12933
+        },
+        {
+          "effect_catalog_id": "gyratec_x",
+          "action_label": "Gyratec X",
+          "effect_code": 30,
+          "effect_code_hex": "0x1e",
+          "instance_tag": 0,
+          "insert_position": 6,
+          "frame": 14787
+        },
+        {
+          "effect_catalog_id": "tube_176",
+          "action_label": "Tube 176",
+          "effect_code": 32,
+          "effect_code_hex": "0x20",
+          "instance_tag": 0,
+          "insert_position": 7,
+          "frame": 16695
+        },
+        {
+          "effect_catalog_id": "stay_levin",
+          "action_label": "Stay-Levin",
+          "effect_code": 34,
+          "effect_code_hex": "0x22",
+          "instance_tag": 0,
+          "insert_position": 8,
+          "frame": 18701
+        }
+      ],
+      "outgoing": [
+        {
+          "frame": 935,
+          "time_seconds": 1.854897,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 938,
+          "usb_status": 0
+        },
+        {
+          "frame": 943,
+          "time_seconds": 1.86937,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 946,
+          "usb_status": 0
+        },
+        {
+          "frame": 2831,
+          "time_seconds": 5.640465,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 4d 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 77,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 2834,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "gyratec_xiv",
+          "action_label": "Gyratec XIV"
+        },
+        {
+          "frame": 4255,
+          "time_seconds": 8.48449,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 4258,
+          "usb_status": 0
+        },
+        {
+          "frame": 4263,
+          "time_seconds": 8.49676,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 4266,
+          "usb_status": 0
+        },
+        {
+          "frame": 5535,
+          "time_seconds": 11.035151,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 4d 00 09 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 77,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 9,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5538,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "fet_a76",
+          "action_label": "FET-A76"
+        },
+        {
+          "frame": 5995,
+          "time_seconds": 11.951281,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5998,
+          "usb_status": 0
+        },
+        {
+          "frame": 6003,
+          "time_seconds": 11.964789,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 6006,
+          "usb_status": 0
+        },
+        {
+          "frame": 7453,
+          "time_seconds": 14.85929,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 4d 00 09 00 1d 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 77,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 9,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 29,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7456,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "x903",
+          "action_label": "X903"
+        },
+        {
+          "frame": 7833,
+          "time_seconds": 15.616365,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7836,
+          "usb_status": 0
+        },
+        {
+          "frame": 7841,
+          "time_seconds": 15.628731,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7844,
+          "usb_status": 0
+        },
+        {
+          "frame": 10853,
+          "time_seconds": 21.64913,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 4d 00 09 00 1d 00 21 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 77,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 9,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 29,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 33,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 10856,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "vca160",
+          "action_label": "VCA160"
+        },
+        {
+          "frame": 11239,
+          "time_seconds": 22.417743,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 11242,
+          "usb_status": 0
+        },
+        {
+          "frame": 11247,
+          "time_seconds": 22.428305,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 11250,
+          "usb_status": 0
+        },
+        {
+          "frame": 12933,
+          "time_seconds": 25.79736,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 4d 00 09 00 1d 00 21 00 1f 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 77,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 9,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 29,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 33,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 31,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 12936,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "liverpool",
+          "action_label": "Liverpool"
+        },
+        {
+          "frame": 13297,
+          "time_seconds": 26.520343,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13300,
+          "usb_status": 0
+        },
+        {
+          "frame": 13305,
+          "time_seconds": 26.533021,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13308,
+          "usb_status": 0
+        },
+        {
+          "frame": 14787,
+          "time_seconds": 29.492999,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 4d 00 09 00 1d 00 21 00 1f 00 1e 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 77,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 9,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 29,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 33,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 31,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 30,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 14790,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "gyratec_x",
+          "action_label": "Gyratec X"
+        },
+        {
+          "frame": 15143,
+          "time_seconds": 30.199635,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 15146,
+          "usb_status": 0
+        },
+        {
+          "frame": 15151,
+          "time_seconds": 30.212317,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 15154,
+          "usb_status": 0
+        },
+        {
+          "frame": 16695,
+          "time_seconds": 33.295342,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 4d 00 09 00 1d 00 21 00 1f 00 1e 00 20 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 77,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 9,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 29,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 33,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 31,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 30,
+              "instance_tag": 0
+            },
+            {
+              "position": 7,
+              "effect_code": 32,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 16698,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "tube_176",
+          "action_label": "Tube 176"
+        },
+        {
+          "frame": 16973,
+          "time_seconds": 33.847952,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 16976,
+          "usb_status": 0
+        },
+        {
+          "frame": 16981,
+          "time_seconds": 33.860589,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 16984,
+          "usb_status": 0
+        },
+        {
+          "frame": 18701,
+          "time_seconds": 37.296798,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 4d 00 09 00 1d 00 21 00 1f 00 1e 00 20 00 22 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 77,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 9,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 29,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 33,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 31,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 30,
+              "instance_tag": 0
+            },
+            {
+              "position": 7,
+              "effect_code": 32,
+              "instance_tag": 0
+            },
+            {
+              "position": 8,
+              "effect_code": 34,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 18704,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "stay_levin",
+          "action_label": "Stay-Levin"
+        }
+      ],
+      "availability_reply_frames": [
+        {
+          "frame": 941,
+          "selector": 21
+        },
+        {
+          "frame": 949,
+          "selector": 12
+        },
+        {
+          "frame": 4261,
+          "selector": 21
+        },
+        {
+          "frame": 4269,
+          "selector": 12
+        },
+        {
+          "frame": 6001,
+          "selector": 21
+        },
+        {
+          "frame": 6009,
+          "selector": 12
+        },
+        {
+          "frame": 7839,
+          "selector": 21
+        },
+        {
+          "frame": 7847,
+          "selector": 12
+        },
+        {
+          "frame": 11245,
+          "selector": 21
+        },
+        {
+          "frame": 11253,
+          "selector": 12
+        },
+        {
+          "frame": 13303,
+          "selector": 21
+        },
+        {
+          "frame": 13311,
+          "selector": 12
+        },
+        {
+          "frame": 15149,
+          "selector": 21
+        },
+        {
+          "frame": 15157,
+          "selector": 12
+        },
+        {
+          "frame": 16979,
+          "selector": 21
+        },
+        {
+          "frame": 16987,
+          "selector": 12
+        }
+      ]
+    },
+    {
+      "source_id": "capture_fx_list_4",
+      "capture_path": "Captures/fx_list_4.pcap",
+      "sha256": "77ba4c140e19d3eee86070ad144c826a8bb978c330abf89594823f5471e9042a",
+      "action_notes": "fx_list_4.pcap: available vintage compressors from ALT-436C to Opto 2A",
+      "rea_evidence_id": "ev_b71af09763e5fcd042c8ffc88fd4cb61d871cc2add63ee73b4f470570a9c03c8",
+      "coverage": {
+        "total_frames": 20860,
+        "duration_seconds": 41.651137,
+        "truncated_records": 0,
+        "outgoing_reports": 25,
+        "chain_writes": 8,
+        "availability_queries": 16,
+        "availability_replies": 16,
+        "unmapped_configuration_writes": 1,
+        "max_active_chain_entries": 8,
+        "full_320_byte_report_reconstructions_verified": 24,
+        "rea_payload_matches_verified": 25,
+        "successful_out_completions": 25
+      },
+      "effect_mappings": [
+        {
+          "effect_catalog_id": "alt_436c",
+          "action_label": "ALT-436C",
+          "effect_code": 35,
+          "effect_code_hex": "0x23",
+          "instance_tag": 0,
+          "insert_position": 1,
+          "frame": 3255
+        },
+        {
+          "effect_catalog_id": "smt_100a",
+          "action_label": "SMT-100A",
+          "effect_code": 36,
+          "effect_code_hex": "0x24",
+          "instance_tag": 0,
+          "insert_position": 2,
+          "frame": 5237
+        },
+        {
+          "effect_catalog_id": "fet_a78",
+          "action_label": "FET-A78",
+          "effect_code": 37,
+          "effect_code_hex": "0x25",
+          "instance_tag": 0,
+          "insert_position": 3,
+          "frame": 7499
+        },
+        {
+          "effect_catalog_id": "ba_6a",
+          "action_label": "BA-6A",
+          "effect_code": 38,
+          "effect_code_hex": "0x26",
+          "instance_tag": 0,
+          "insert_position": 4,
+          "frame": 11151
+        },
+        {
+          "effect_catalog_id": "tubechild670",
+          "action_label": "Tubechild670",
+          "effect_code": 41,
+          "effect_code_hex": "0x29",
+          "instance_tag": 0,
+          "insert_position": 5,
+          "frame": 13001
+        },
+        {
+          "effect_catalog_id": "impresser",
+          "action_label": "Impresser",
+          "effect_code": 42,
+          "effect_code_hex": "0x2a",
+          "instance_tag": 0,
+          "insert_position": 6,
+          "frame": 14829
+        },
+        {
+          "effect_catalog_id": "bae10dcf",
+          "action_label": "BAE10DCF",
+          "effect_code": 50,
+          "effect_code_hex": "0x32",
+          "instance_tag": 0,
+          "insert_position": 7,
+          "frame": 16725
+        },
+        {
+          "effect_catalog_id": "opto_2a",
+          "action_label": "Opto 2A",
+          "effect_code": 59,
+          "effect_code_hex": "0x3b",
+          "instance_tag": 0,
+          "insert_position": 8,
+          "frame": 19763
+        }
+      ],
+      "outgoing": [
+        {
+          "frame": 1031,
+          "time_seconds": 2.05345,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 1034,
+          "usb_status": 0
+        },
+        {
+          "frame": 1041,
+          "time_seconds": 2.06971,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 1044,
+          "usb_status": 0
+        },
+        {
+          "frame": 3255,
+          "time_seconds": 6.491931,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 23 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 35,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3258,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "alt_436c",
+          "action_label": "ALT-436C"
+        },
+        {
+          "frame": 3697,
+          "time_seconds": 7.371625,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3700,
+          "usb_status": 0
+        },
+        {
+          "frame": 3705,
+          "time_seconds": 7.38544,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3708,
+          "usb_status": 0
+        },
+        {
+          "frame": 5237,
+          "time_seconds": 10.44462,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 23 00 24 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 35,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 36,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5240,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "smt_100a",
+          "action_label": "SMT-100A"
+        },
+        {
+          "frame": 5611,
+          "time_seconds": 11.190943,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5614,
+          "usb_status": 0
+        },
+        {
+          "frame": 5619,
+          "time_seconds": 11.201656,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5622,
+          "usb_status": 0
+        },
+        {
+          "frame": 7499,
+          "time_seconds": 14.95682,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 23 00 24 00 25 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 35,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 36,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 37,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7502,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "fet_a78",
+          "action_label": "FET-A78"
+        },
+        {
+          "frame": 7517,
+          "time_seconds": 14.987902,
+          "report_length": 320,
+          "kind": "unmapped_configuration_write",
+          "raw_report_hex": "70000000190000000000000000000000d5072500232651120100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "meaningful_length_field_le_u32_at_4": 25,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7520,
+          "usb_status": 0
+        },
+        {
+          "frame": 7847,
+          "time_seconds": 15.643511,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7850,
+          "usb_status": 0
+        },
+        {
+          "frame": 7855,
+          "time_seconds": 15.657535,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7858,
+          "usb_status": 0
+        },
+        {
+          "frame": 11151,
+          "time_seconds": 22.283219,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 23 00 24 00 25 00 26 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 35,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 36,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 37,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 38,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 11154,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "ba_6a",
+          "action_label": "BA-6A"
+        },
+        {
+          "frame": 11669,
+          "time_seconds": 23.31521,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 11672,
+          "usb_status": 0
+        },
+        {
+          "frame": 11677,
+          "time_seconds": 23.329677,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 11680,
+          "usb_status": 0
+        },
+        {
+          "frame": 13001,
+          "time_seconds": 25.972862,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 23 00 24 00 25 00 26 00 29 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 35,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 36,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 37,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 38,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 41,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13004,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "tubechild670",
+          "action_label": "Tubechild670"
+        },
+        {
+          "frame": 13403,
+          "time_seconds": 26.771157,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13406,
+          "usb_status": 0
+        },
+        {
+          "frame": 13411,
+          "time_seconds": 26.785925,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 13414,
+          "usb_status": 0
+        },
+        {
+          "frame": 14829,
+          "time_seconds": 29.616752,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 23 00 24 00 25 00 26 00 29 00 2a 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 35,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 36,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 37,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 38,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 41,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 42,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 14832,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "impresser",
+          "action_label": "Impresser"
+        },
+        {
+          "frame": 15253,
+          "time_seconds": 30.459187,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 15256,
+          "usb_status": 0
+        },
+        {
+          "frame": 15261,
+          "time_seconds": 30.474659,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 15264,
+          "usb_status": 0
+        },
+        {
+          "frame": 16725,
+          "time_seconds": 33.397721,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 23 00 24 00 25 00 26 00 29 00 2a 00 32 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 35,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 36,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 37,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 38,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 41,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 42,
+              "instance_tag": 0
+            },
+            {
+              "position": 7,
+              "effect_code": 50,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 16728,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "bae10dcf",
+          "action_label": "BAE10DCF"
+        },
+        {
+          "frame": 17325,
+          "time_seconds": 34.595115,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 17330,
+          "usb_status": 0
+        },
+        {
+          "frame": 17335,
+          "time_seconds": 34.61001,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 17338,
+          "usb_status": 0
+        },
+        {
+          "frame": 19763,
+          "time_seconds": 39.461704,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 23 00 24 00 25 00 26 00 29 00 2a 00 32 00 3b 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 35,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 36,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 37,
+              "instance_tag": 0
+            },
+            {
+              "position": 4,
+              "effect_code": 38,
+              "instance_tag": 0
+            },
+            {
+              "position": 5,
+              "effect_code": 41,
+              "instance_tag": 0
+            },
+            {
+              "position": 6,
+              "effect_code": 42,
+              "instance_tag": 0
+            },
+            {
+              "position": 7,
+              "effect_code": 50,
+              "instance_tag": 0
+            },
+            {
+              "position": 8,
+              "effect_code": 59,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 19766,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "opto_2a",
+          "action_label": "Opto 2A"
+        }
+      ],
+      "availability_reply_frames": [
+        {
+          "frame": 1037,
+          "selector": 21
+        },
+        {
+          "frame": 1047,
+          "selector": 12
+        },
+        {
+          "frame": 3703,
+          "selector": 21
+        },
+        {
+          "frame": 3711,
+          "selector": 12
+        },
+        {
+          "frame": 5617,
+          "selector": 21
+        },
+        {
+          "frame": 5625,
+          "selector": 12
+        },
+        {
+          "frame": 7853,
+          "selector": 21
+        },
+        {
+          "frame": 7861,
+          "selector": 12
+        },
+        {
+          "frame": 11675,
+          "selector": 21
+        },
+        {
+          "frame": 11683,
+          "selector": 12
+        },
+        {
+          "frame": 13409,
+          "selector": 21
+        },
+        {
+          "frame": 13417,
+          "selector": 12
+        },
+        {
+          "frame": 15259,
+          "selector": 21
+        },
+        {
+          "frame": 15267,
+          "selector": 12
+        },
+        {
+          "frame": 17333,
+          "selector": 21
+        },
+        {
+          "frame": 17341,
+          "selector": 12
+        }
+      ]
+    },
+    {
+      "source_id": "capture_fx_list_5",
+      "capture_path": "Captures/fx_list_5.pcap",
+      "sha256": "63fb5c70c32d00fb37e4bfe6c9af1849cd5001bbb74d8eff4bd19ee76dea201e",
+      "action_notes": "fx_list_5.pcap: available vintage compressors from Comp-4K-Strip to DEMO-NEU-473A (only three in this list as all of them got grayed out, maybe not enough dsp)",
+      "rea_evidence_id": "ev_13ec8971bfed82099e47e1dc1ccc384abf1d2541895a72532bdfcc63df42a339",
+      "coverage": {
+        "total_frames": 18925,
+        "duration_seconds": 37.800158,
+        "truncated_records": 0,
+        "outgoing_reports": 12,
+        "chain_writes": 3,
+        "availability_queries": 8,
+        "availability_replies": 8,
+        "unmapped_configuration_writes": 1,
+        "max_active_chain_entries": 3,
+        "full_320_byte_report_reconstructions_verified": 11,
+        "rea_payload_matches_verified": 12,
+        "successful_out_completions": 12
+      },
+      "effect_mappings": [
+        {
+          "effect_catalog_id": "comp_4k_strip",
+          "action_label": "Comp-4K-Strip",
+          "effect_code": 64,
+          "effect_code_hex": "0x40",
+          "instance_tag": 0,
+          "insert_position": 1,
+          "frame": 3087
+        },
+        {
+          "effect_catalog_id": "comp_4k_bus",
+          "action_label": "Comp-4K-Bus",
+          "effect_code": 63,
+          "effect_code_hex": "0x3f",
+          "instance_tag": 0,
+          "insert_position": 2,
+          "frame": 5275
+        },
+        {
+          "effect_catalog_id": "neu_473a",
+          "action_label": "DEMO-NEU-473A",
+          "effect_code": 80,
+          "effect_code_hex": "0x50",
+          "instance_tag": 0,
+          "insert_position": 3,
+          "frame": 7315
+        }
+      ],
+      "outgoing": [
+        {
+          "frame": 1035,
+          "time_seconds": 2.053793,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 1038,
+          "usb_status": 0
+        },
+        {
+          "frame": 1043,
+          "time_seconds": 2.066733,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 1046,
+          "usb_status": 0
+        },
+        {
+          "frame": 3087,
+          "time_seconds": 6.149301,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 40 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 64,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3090,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "comp_4k_strip",
+          "action_label": "Comp-4K-Strip"
+        },
+        {
+          "frame": 3103,
+          "time_seconds": 6.178331,
+          "report_length": 320,
+          "kind": "unmapped_configuration_write",
+          "raw_report_hex": "70000000220000000000000000000000d5104000000000003232320000006464000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "meaningful_length_field_le_u32_at_4": 34,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3106,
+          "usb_status": 0
+        },
+        {
+          "frame": 3495,
+          "time_seconds": 6.958897,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3498,
+          "usb_status": 0
+        },
+        {
+          "frame": 3503,
+          "time_seconds": 6.970613,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3506,
+          "usb_status": 0
+        },
+        {
+          "frame": 5275,
+          "time_seconds": 10.5094,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 40 00 3f 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 64,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 63,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5278,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "comp_4k_bus",
+          "action_label": "Comp-4K-Bus"
+        },
+        {
+          "frame": 5815,
+          "time_seconds": 11.587053,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5818,
+          "usb_status": 0
+        },
+        {
+          "frame": 5823,
+          "time_seconds": 11.598897,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5826,
+          "usb_status": 0
+        },
+        {
+          "frame": 7315,
+          "time_seconds": 14.577131,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 40 00 3f 00 50 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 64,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 63,
+              "instance_tag": 0
+            },
+            {
+              "position": 3,
+              "effect_code": 80,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7318,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "neu_473a",
+          "action_label": "DEMO-NEU-473A"
+        },
+        {
+          "frame": 7729,
+          "time_seconds": 15.40323,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7732,
+          "usb_status": 0
+        },
+        {
+          "frame": 7737,
+          "time_seconds": 15.414757,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 7740,
+          "usb_status": 0
+        }
+      ],
+      "availability_reply_frames": [
+        {
+          "frame": 1041,
+          "selector": 21
+        },
+        {
+          "frame": 1049,
+          "selector": 12
+        },
+        {
+          "frame": 3501,
+          "selector": 21
+        },
+        {
+          "frame": 3509,
+          "selector": 12
+        },
+        {
+          "frame": 5821,
+          "selector": 21
+        },
+        {
+          "frame": 5829,
+          "selector": 12
+        },
+        {
+          "frame": 7735,
+          "selector": 21
+        },
+        {
+          "frame": 7743,
+          "selector": 12
+        }
+      ]
+    },
+    {
+      "source_id": "capture_fx_list_6",
+      "capture_path": "Captures/fx_list_6.pcap",
+      "sha256": "0dd5dbcd5e0f5877688595d86a6b48ff0cc045d8694a685646c7decfc5af5445",
+      "action_notes": "fx_list_6.pcap: available vintage compressors from Diode 609 to DEMO-Brainiac (only 2! this time, seem demos do something)",
+      "rea_evidence_id": "ev_0e5cbccbc14069e7735904c83e06dbf848983ca8e1d13ee7bb3e3e3c4f974924",
+      "coverage": {
+        "total_frames": 12431,
+        "duration_seconds": 24.816373,
+        "truncated_records": 0,
+        "outgoing_reports": 8,
+        "chain_writes": 2,
+        "availability_queries": 6,
+        "availability_replies": 6,
+        "unmapped_configuration_writes": 0,
+        "max_active_chain_entries": 2,
+        "full_320_byte_report_reconstructions_verified": 8,
+        "rea_payload_matches_verified": 8,
+        "successful_out_completions": 8
+      },
+      "effect_mappings": [
+        {
+          "effect_catalog_id": "diode609",
+          "action_label": "Diode609",
+          "effect_code": 82,
+          "effect_code_hex": "0x52",
+          "instance_tag": 0,
+          "insert_position": 1,
+          "frame": 2931
+        },
+        {
+          "effect_catalog_id": "brainiac",
+          "action_label": "DEMO-Brainiac",
+          "effect_code": 85,
+          "effect_code_hex": "0x55",
+          "instance_tag": 0,
+          "insert_position": 2,
+          "frame": 5425
+        }
+      ],
+      "outgoing": [
+        {
+          "frame": 981,
+          "time_seconds": 1.944985,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 984,
+          "usb_status": 0
+        },
+        {
+          "frame": 989,
+          "time_seconds": 1.959034,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 992,
+          "usb_status": 0
+        },
+        {
+          "frame": 2931,
+          "time_seconds": 5.836971,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 52 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 82,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 2934,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "diode609",
+          "action_label": "Diode609"
+        },
+        {
+          "frame": 3423,
+          "time_seconds": 6.817417,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3426,
+          "usb_status": 0
+        },
+        {
+          "frame": 3431,
+          "time_seconds": 6.830879,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 3434,
+          "usb_status": 0
+        },
+        {
+          "frame": 5425,
+          "time_seconds": 10.812881,
+          "report_length": 320,
+          "kind": "chain_write",
+          "selector_observed": 0,
+          "body_16_34_hex": "d7 11 00 52 00 55 00 00 00 00 00 00 00 00 00 00 00 00 00",
+          "entries": [
+            {
+              "position": 1,
+              "effect_code": 82,
+              "instance_tag": 0
+            },
+            {
+              "position": 2,
+              "effect_code": 85,
+              "instance_tag": 0
+            }
+          ],
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 5428,
+          "usb_status": 0,
+          "action": "append_effect",
+          "added_effect_catalog_id": "brainiac",
+          "action_label": "DEMO-Brainiac"
+        },
+        {
+          "frame": 6335,
+          "time_seconds": 12.631886,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 21,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 6338,
+          "usb_status": 0
+        },
+        {
+          "frame": 6343,
+          "time_seconds": 12.643332,
+          "report_length": 320,
+          "kind": "availability_query",
+          "selector": 12,
+          "full_report_reconstruction_verified": true,
+          "rea_payload_match_verified": true,
+          "completion_frame": 6346,
+          "usb_status": 0
+        }
+      ],
+      "availability_reply_frames": [
+        {
+          "frame": 987,
+          "selector": 21
+        },
+        {
+          "frame": 995,
+          "selector": 12
+        },
+        {
+          "frame": 3429,
+          "selector": 21
+        },
+        {
+          "frame": 3437,
+          "selector": 12
+        },
+        {
+          "frame": 6341,
+          "selector": 21
+        },
+        {
+          "frame": 6349,
+          "selector": 12
+        }
+      ]
+    }
+  ]
+}

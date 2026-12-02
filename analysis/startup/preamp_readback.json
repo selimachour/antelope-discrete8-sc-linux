@@ -26,7 +26,7 @@
       "1": "line",
       "2": "instrument on channels 1/2"
     },
-    "unknown_values": "Preserve as unknown. Startup CH4 raw 0x10 is not decoded; do not silently mask bits or assign mic.",
+    "unknown_values": "Clear only the now-established 0x10 phantom-power flag; preserve other unknown bits/values such as 0x20. CH4 raw 0x10 in the original startup is interpreted as Mic/48V-on under the shared-layout inference.",
     "additional_labelled_channel": 4
   },
   "captures": [
@@ -523,5 +523,6 @@
     "150 ms settling windows intentionally exclude transitions; first-match timings are observations, not protocol timing guarantees.",
     "The supplied known startup fields now validate gain CH2/CH4 and input CH1..4; other unlabelled channels still rely on the contiguous layout."
   ],
-  "known_startup_validation_path": "analysis/startup/winapp_init_known.json"
+  "known_startup_validation_path": "analysis/startup/winapp_init_known.json",
+  "physical_validation_path": "analysis/physical/physical_preamp_gain.json"
 }

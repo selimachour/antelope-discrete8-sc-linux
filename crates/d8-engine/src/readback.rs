@@ -73,6 +73,14 @@ pub struct PreampState {
     pub raw_gain: i8,
     pub raw_input: u8,
 }
+impl PreampState {
+    /// Incoming state flag derived from the physical CH1 48V capture.
+    pub const PHANTOM_POWER_MASK: u8 = 0x10;
+    pub fn phantom_power(self) -> bool {
+        self.raw_input & Self::PHANTOM_POWER_MASK != 0
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DeviceSnapshot {
     pub preamps: [PreampState; 8],
@@ -108,7 +116,8 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
         return Ok(Incoming::Preamps(std::array::from_fn(|index| {
             let raw_gain = report[33 + index] as i8;
             let raw_input = report[41 + index];
-            let input = match raw_input {
+            // Clear only the established 48V flag. Preserve every other unknown bit.
+            let input = match raw_input & !PreampState::PHANTOM_POWER_MASK {
                 0 => Some(InputType::Mic),
                 1 => Some(InputType::Line),
                 2 if index < 2 => Some(InputType::Instrument),
@@ -219,7 +228,7 @@ mod tests {
     fn capture_free_vectors_decode_unknown_modes_and_complete_mixer_state() {
         let mut report = reply(0x73, 0, 0);
         report[33..41].copy_from_slice(&[10, 21, 0, 22, 16, 244, 250, 250]);
-        report[41..49].copy_from_slice(&[2, 0, 1, 16, 0, 0, 1, 1]);
+        report[41..49].copy_from_slice(&[2, 0, 1, 32, 0, 0, 1, 1]);
         let Incoming::Preamps(values) = decode_report(&report).unwrap() else {
             panic!("preamps")
         };
@@ -228,7 +237,7 @@ mod tests {
             [10, 21, 0, 22, 16, -12, -6, -6]
         );
         assert_eq!(values[0].input, Some(InputType::Instrument));
-        assert_eq!(values[3].raw_input, 16);
+        assert_eq!(values[3].raw_input, 32);
         assert_eq!(values[3].input, None);
         report[33] = 127;
         let Incoming::Preamps(values) = decode_report(&report).unwrap() else {
@@ -374,5 +383,36 @@ mod tests {
             .synchronize(Duration::from_secs(2), |_, _, _| {})
             .unwrap();
         assert_eq!(observed, snapshot);
+    }
+    #[test]
+    fn phantom_power_is_separate_from_mode_and_unknown_bits_stay_unknown() {
+        let mut report = reply(0x73, 0, 0);
+        for (raw, expected_mode, phantom) in [
+            (0x00, Some(InputType::Mic), false),
+            (0x01, Some(InputType::Line), false),
+            (0x02, Some(InputType::Instrument), false),
+            (0x10, Some(InputType::Mic), true),
+            (0x11, Some(InputType::Line), true),
+            (0x12, Some(InputType::Instrument), true),
+            (0x20, None, false),
+            (0x30, None, true),
+            (0x13, None, true),
+        ] {
+            report[41] = raw;
+            let Incoming::Preamps(states) = decode_report(&report).unwrap() else {
+                panic!("preamp status")
+            };
+            assert_eq!(states[0].raw_input, raw);
+            assert_eq!(states[0].input, expected_mode);
+            assert_eq!(states[0].phantom_power(), phantom);
+        }
+        report[43] = 0x12;
+        let Incoming::Preamps(states) = decode_report(&report).unwrap() else {
+            panic!("preamp status")
+        };
+        assert!(
+            states[2].input.is_none(),
+            "instrument on CH3 remains unverified"
+        );
     }
 }

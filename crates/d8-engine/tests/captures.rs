@@ -40,6 +40,49 @@ fn captured_reports(name: &str, selected_endpoint: u8) -> Vec<Vec<u8>> {
 }
 
 #[test]
+fn phantom_writes_and_status_transitions_match_the_original_capture() {
+    use d8_engine::{Incoming, decode_report};
+    let writes: Vec<_> = captured_commands("48v_on_off.pcap")
+        .into_iter()
+        .filter(|r| r[16] == 0x51)
+        .collect();
+    let expected: Vec<_> = [(1, true), (1, false), (8, true), (8, false)]
+        .into_iter()
+        .map(|(ch, on)| {
+            Command::phantom(Channel::new(ch).unwrap(), on)
+                .report()
+                .to_vec()
+        })
+        .collect();
+    assert_eq!(writes, expected);
+    let mut segments = Vec::new();
+    for report in captured_reports("48v_on_off.pcap", 0x82) {
+        let r: Report = report.try_into().unwrap();
+        if let Incoming::Preamps(states) = decode_report(&r).unwrap()
+            && segments.last() != Some(&states)
+        {
+            segments.push(states);
+        }
+    }
+    assert_eq!(segments.len(), 5);
+    for (segment, flags) in segments
+        .iter()
+        .zip([[0, 0], [0x10, 0], [0, 0], [0, 0x10], [0, 0]])
+    {
+        for (index, state) in segment.iter().enumerate() {
+            assert_eq!(state.gain, segments[0][index].gain);
+            assert_eq!(state.input, segments[0][index].input);
+            let expected_raw = match index {
+                0 => flags[0],
+                7 => flags[1],
+                _ => segments[0][index].raw_input,
+            };
+            assert_eq!(state.raw_input, expected_raw);
+        }
+    }
+}
+
+#[test]
 fn all_31_commands_match_original_capture_bytes() {
     let mut checked = 0;
     for channel in [1, 2, 8] {
@@ -410,4 +453,44 @@ fn startup_queries_and_readback_match_the_labelled_device_capture() {
         layout.get(MixerSlot::new(32).unwrap()).unwrap().to_string(),
         "preamp:2"
     );
+}
+
+#[test]
+fn physical_controls_are_observed_without_commands_and_48v_preserves_mic_mode() {
+    use d8_engine::{Incoming, decode_report};
+    assert!(captured_commands("physical_preamp_gain.pcap").is_empty());
+    let reports = captured_reports("physical_preamp_gain.pcap", 0x82);
+    assert_eq!(reports.len(), 12495);
+    let mut transitions = Vec::new();
+    let mut last = None;
+    let mut checked = 0;
+    for bytes in reports {
+        let report: Report = bytes.try_into().unwrap();
+        if let Incoming::Preamps(states) = decode_report(&report).unwrap() {
+            checked += 1;
+            let state = states[0];
+            let tuple = (
+                state.gain.unwrap().db(),
+                state.input.unwrap(),
+                state.phantom_power(),
+            );
+            if last != Some(tuple) {
+                transitions.push(tuple);
+                last = Some(tuple);
+            }
+            assert_eq!(states[1].gain.unwrap().db(), 21);
+            assert_eq!(states[3].gain.unwrap().db(), 22);
+        }
+    }
+    assert_eq!(checked, 6247);
+    let mut expected = vec![(-11, InputType::Mic, false)];
+    expected.extend((-12..=0).map(|gain| (gain, InputType::Mic, false)));
+    expected.extend([
+        (2, InputType::Line, false),
+        (0, InputType::Instrument, false),
+        (0, InputType::Mic, false),
+        (0, InputType::Mic, true),
+        (0, InputType::Mic, false),
+    ]);
+    assert_eq!(transitions, expected);
 }

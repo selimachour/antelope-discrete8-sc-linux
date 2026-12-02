@@ -46,5 +46,9 @@ fx_list_4.pcap: available vintage compressors from ALT-436C to Opto 2A
 fx_list_5.pcap: available vintage compressors from Comp-4K-Strip to DEMO-NEU-473A (only three in this list as all of them got grayed out, maybe not enough dsp)
 fx_list_6.pcap: available vintage compressors from Diode 609 to DEMO-Brainiac (only 2! this time, seem demos do something)
 
+// Changing on Interface itself
+physical_preamp_gain.pcap : Set PREAMP 1 at -12db then gradually change to 0db [pause] change to line , then instrument , then back to mic [pause] switch 48V on [pause] switch off 48V
 
-
+// from application
+48v_on_off.pcap: CH 1 Phantom ON [pause] CH 1 Phantom OFF [pause] CH 8 Phantom ON [pause] CH 8 Phantom OFF
+ 

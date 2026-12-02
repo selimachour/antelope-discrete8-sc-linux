@@ -49,6 +49,24 @@ mod tests {
     }
 
     #[test]
+    fn phantom_edits_coalesce_without_losing_gain_input_or_other_channels() {
+        let mut pending = PendingCommands::default();
+        let ch = Channel::new(1).unwrap();
+        let input = Command::input(ch, InputType::Mic).unwrap();
+        let other = Command::phantom(Channel::new(8).unwrap(), true);
+        pending.push(Command::phantom(ch, true));
+        pending.push(gain(1, 20));
+        pending.push(input);
+        pending.push(other);
+        pending.push(Command::phantom(ch, false));
+        assert_eq!(pending.pop(), Some(Command::phantom(ch, false)));
+        assert_eq!(pending.pop(), Some(gain(1, 20)));
+        assert_eq!(pending.pop(), Some(input));
+        assert_eq!(pending.pop(), Some(other));
+        assert!(pending.is_empty());
+    }
+
+    #[test]
     fn rapid_gain_changes_keep_final_value_without_losing_input_or_other_channels() {
         let mut pending = PendingCommands::default();
         let input = Command::input(Channel::new(1).unwrap(), InputType::Line).unwrap();

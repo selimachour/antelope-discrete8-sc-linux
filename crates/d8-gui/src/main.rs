@@ -40,10 +40,12 @@ struct Options {
 struct ChannelStrip {
     draft_gain: i16,
     draft_input: Option<InputType>,
+    draft_phantom: bool,
     gain_known: bool,
     observed: Option<PreampState>,
     gain_wait: Option<Instant>,
     input_wait: Option<Instant>,
+    phantom_wait: Option<Instant>,
 }
 
 impl ChannelStrip {
@@ -52,6 +54,7 @@ impl ChannelStrip {
         state: PreampState,
         protected_gain: bool,
         protected_input: bool,
+        protected_phantom: bool,
         now: Instant,
     ) {
         self.observed = Some(state);
@@ -74,11 +77,19 @@ impl ChannelStrip {
             self.draft_input = state.input;
             self.input_wait = None;
         }
+        if !protected_phantom
+            && (state.phantom_power() == self.draft_phantom
+                || self.phantom_wait.is_none_or(|deadline| now >= deadline))
+        {
+            self.draft_phantom = state.phantom_power();
+            self.phantom_wait = None;
+        }
     }
     fn synchronize(&mut self, state: PreampState) {
         self.gain_wait = None;
         self.input_wait = None;
-        self.observe(state, false, false, Instant::now());
+        self.phantom_wait = None;
+        self.observe(state, false, false, false, Instant::now());
     }
 }
 
@@ -230,10 +241,12 @@ impl ControlApp {
                             let channel = Channel::new(index as u8 + 1).expect("eight channels");
                             let gain = CommandKey::Gain(channel);
                             let input = CommandKey::Input(channel);
+                            let phantom = CommandKey::Phantom(channel);
                             strip.observe(
                                 state,
                                 self.pending.contains(gain) || self.in_flight == Some(gain),
                                 self.pending.contains(input) || self.in_flight == Some(input),
+                                self.pending.contains(phantom) || self.in_flight == Some(phantom),
                                 Instant::now(),
                             );
                         }
@@ -330,6 +343,17 @@ impl ControlApp {
                             .color(self.accent),
                     );
                     ui.label(RichText::new("PREAMP").small().strong());
+                    let response = ui
+                        .add_enabled(
+                            self.connected && !self.syncing && strip.observed.is_some(),
+                            egui::Button::new("48V").selected(strip.draft_phantom),
+                        )
+                        .on_hover_text("48V phantom power");
+                    if response.clicked() {
+                        strip.draft_phantom = !strip.draft_phantom;
+                        strip.phantom_wait = Some(Instant::now() + Duration::from_secs(1));
+                        commands.push(Command::phantom(channel, strip.draft_phantom));
+                    }
                 });
                 ui.add_space(12.0);
                 ui.label(RichText::new("GAIN · dB").small().color(Color32::GRAY));
@@ -555,6 +579,32 @@ mod tests {
         }
     }
     #[test]
+    fn phantom_draft_waits_for_readback_then_follows_physical_changes() {
+        let now = Instant::now();
+        let off = state(20, Some(InputType::Mic), 0);
+        let on = state(20, Some(InputType::Mic), 0x10);
+        let mut strip = ChannelStrip::default();
+        strip.synchronize(on);
+        assert!(strip.draft_phantom);
+        strip.draft_phantom = false;
+        strip.phantom_wait = Some(now + Duration::from_secs(1));
+        strip.observe(on, false, false, true, now + Duration::from_secs(2));
+        assert!(!strip.draft_phantom);
+        strip.observe(on, false, false, false, now);
+        assert!(!strip.draft_phantom);
+        strip.observe(off, false, false, false, now);
+        assert!(strip.phantom_wait.is_none());
+        strip.observe(on, false, false, false, now);
+        assert!(strip.draft_phantom);
+        strip.draft_phantom = false;
+        strip.phantom_wait = Some(now + Duration::from_secs(1));
+        strip.observe(on, false, false, false, now + Duration::from_secs(2));
+        assert!(strip.draft_phantom);
+        assert_eq!(strip.draft_gain, 20);
+        assert_eq!(strip.draft_input, Some(InputType::Mic));
+    }
+
+    #[test]
     fn older_preamp_reports_cannot_revert_queued_or_recent_user_edits() {
         let now = Instant::now();
         let mut strip = ChannelStrip::default();
@@ -565,20 +615,22 @@ mod tests {
             state(10, Some(InputType::Mic), 0),
             true,
             false,
+            false,
             now + Duration::from_secs(2),
         );
         assert_eq!(strip.draft_gain, 20);
-        strip.observe(state(10, Some(InputType::Mic), 0), false, false, now);
+        strip.observe(state(10, Some(InputType::Mic), 0), false, false, false, now);
         assert_eq!(strip.draft_gain, 20);
-        strip.observe(state(20, Some(InputType::Mic), 0), false, false, now);
+        strip.observe(state(20, Some(InputType::Mic), 0), false, false, false, now);
         assert_eq!(strip.draft_gain, 20);
         assert!(strip.gain_wait.is_none());
         strip.draft_input = Some(InputType::Line);
         strip.input_wait = Some(now + Duration::from_secs(1));
-        strip.observe(state(20, Some(InputType::Mic), 0), false, false, now);
+        strip.observe(state(20, Some(InputType::Mic), 0), false, false, false, now);
         assert_eq!(strip.draft_input, Some(InputType::Line));
         strip.observe(
             state(20, Some(InputType::Mic), 0),
+            false,
             false,
             false,
             now + Duration::from_secs(2),
@@ -589,9 +641,9 @@ mod tests {
     fn unknown_readback_stays_unknown_and_cannot_become_a_default_gain() {
         let mut strip = ChannelStrip::default();
         assert!(!strip.gain_known);
-        strip.synchronize(state(127, None, 0x10));
+        strip.synchronize(state(127, None, 0x20));
         assert!(!strip.gain_known);
         assert_eq!(strip.draft_input, None);
-        assert_eq!(strip.observed.unwrap().raw_input, 16);
+        assert_eq!(strip.observed.unwrap().raw_input, 32);
     }
 }
