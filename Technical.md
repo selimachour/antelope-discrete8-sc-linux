@@ -1,0 +1,766 @@
+# Discrete 8 Synergy Core — USB command reference
+
+Last updated: 2026-12-02. Scope: USB device `23e5:a2b4`, using the recorded Windows control-panel traffic and the existing Linux controller. Thunderbolt is outside this investigation.
+
+This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPMENT.md) describes the Rust application, and [README.md](README.md) contains the original capture and Linux-access notes.
+
+## How to use this document
+
+For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9 and 10 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
+
+## Evidence and confidence
+
+- **Observed:** bytes, packet lengths, endpoint addresses, frame numbers and successful USB transfer completions in saved captures.
+- **Derived:** control meanings established by matching those bytes to the actions in `Captures/files.txt`, plus the author's clarification that channel-1 pan used the same sequence as channel-32 pan.
+- **Inferred:** generalization to uncaptured channels or intermediate values, possible header-field meanings, and proposed application architecture.
+- **Unknown:** other mix identities/addresses, remaining report fields and hardware behavior not established by these recordings.
+
+No new commands were sent to hardware during this analysis or implementation. The original README records that preamp-1 gain control was previously tested successfully from Linux. Monitor 1 mixer commands and shared mixer input-source routing are implemented in the Rust engine, CLI and GUI. Source routing is verified against all 57 source messages in the six routing recordings; preamp/input and mixer messages add another 68 golden comparisons (including 12 mute/solo writes). Live mixer operation has not yet been tested against hardware during this development session.
+
+## 1. Transport and common framing
+
+The existing device notes identify USB interface 3 as the vendor HID control interface. Linux exposes it through `/dev/hidraw*`; audio is handled separately by `snd-usb-audio`.
+
+| Direction | Endpoint | Transfer | Observed payload size |
+| --- | --- | --- | --- |
+| Host → device | `0x01` | Interrupt OUT | 320 bytes per setting command |
+| Device → host | `0x82` | Interrupt IN | 320 bytes per report |
+
+These offsets refer to the HID payload, starting at zero. They exclude the pcap record and USBPcap headers. All supplied recordings use classic little-endian pcap with USBPcap link type 249, regardless of filename extension. Use the USBPcap header-length field to locate the HID payload; do not include its header in a device write.
+
+Each captured action has one nonempty OUT submission and a separate zero-payload successful completion. Those are two capture records for one command, not two messages to replay. A successful USB completion establishes transfer success, not an independently decoded setting acknowledgement.
+
+The existing working Python transport writes the captured 320-byte payload unchanged in a single `write`, without an extra leading report-ID byte. The Rust HID transport preserves that framing. A short write is an error; sending its remainder would create another HID report.
+
+### Common header
+
+| Offset | Preamp/input commands | Monitor 1 mixer commands |
+| --- | --- | --- |
+| 0 | `70` | `70` |
+| 1–3 | Zero | Zero |
+| 4–7 | `13 00 00 00` | `16 00 00 00` |
+| 8–15 | Zero | Zero |
+| 16 onward | Command-specific fields below | Command-specific fields below |
+
+**Header-length hypothesis:** bytes 4–7 plausibly contain a little-endian meaningful-message length. `0x13 = 19` ends immediately after the preamp value at offset 18; `0x16 = 22` ends after the mixer pan at offset 21. Incoming reports contain `40 01 00 00` here, which is 320 in little-endian. This fits all three cases, but is still an interpretation. The USB report itself is always 320 bytes in these recordings.
+
+## 2. Preamp gain
+
+| Offset | Meaning |
+| --- | --- |
+| 0 | `70` |
+| 4 | `13` |
+| 16 | `50` — gain control |
+| 17 | Preamp channel minus one: channel 1 → `00`, channel 8 → `07` |
+| 18 | Gain in dB, encoded as a signed 8-bit integer |
+| All other bytes | Zero |
+
+Encoding and decoding:
+
+```text
+wire_value = gain_db & 0xff
+gain_db = wire_value if wire_value < 128 else wire_value - 256
+```
+
+| Gain | Byte 18 |
+| --- | --- |
+| −12 dB | `f4` |
+| 0 dB | `00` |
+| +20 dB | `14` |
+| +40 dB | `28` |
+| +65 dB | `41` |
+
+All five values are captured on channels 1, 2 and 8, in `preamp1.pcapng`, `preamp2.pcapng` and `preamp8.pcapng`. Intermediate whole-dB values and other preamps use the inferred same encoding. The current controller enforces −12…+65 dB and channels 1…8. Fractional-dB behavior has not been investigated.
+
+Example: channel 2 at +20 dB. Start with 320 zero bytes, then set:
+
+```text
+[0]=70  [4]=13  [16]=50  [17]=01  [18]=14
+```
+
+## 3. Preamp input selection
+
+The framing and zero-based channel convention match preamp gain. Change byte 16 to `4f`, and use the input value at byte 18:
+
+| Input | Byte 18 | Captured channels |
+| --- | --- | --- |
+| Microphone | `00` | 1, 2, 3, 8 |
+| Line | `01` | 1, 2, 3, 8 |
+| Instrument / Hi-Z | `02` | 1, 2 |
+
+Example: channel 2, line input:
+
+```text
+[0]=70  [4]=13  [16]=4f  [17]=01  [18]=01
+```
+
+All remaining bytes are zero. Captures: `in1.cpapng`, `in2.cpapng`, `in3.cpapng`, `in8.cpapng`. The Rust engine currently restricts instrument mode to channels 1–2; the Python script permits other channels with a warning. Capture absence does not establish whether other hardware inputs support instrument mode.
+
+## 4. Internal mixer — Monitor 1 strip state
+
+The user identifies these captures as the internal mix named **Monitor 1**, with 32 fader slots. These are mixer slots, not necessarily physical analog input numbers. Their shared source routing is described in section 5. This command has not been identified as the master monitor-output volume command.
+
+### Wire layout
+
+All 37 captured Monitor 1 strip commands have this layout:
+
+| Offset | Value / meaning | Confidence |
+| --- | --- | --- |
+| 0 | `70` | Observed |
+| 4 | `16` | Observed; possible meaningful length 22 |
+| 16 | `d4` | Fixed in all Monitor 1 recordings |
+| 17 | `04` | Fixed in all Monitor 1 recordings |
+| 18 | `00` | Fixed; role unknown |
+| 19 | Mixer slot number directly: 1 → `01`, 2 → `02`, 32 → `20` | Derived for captured slots |
+| 20 | Attenuation in dB: negative of the displayed volume | Derived |
+| 21 | Bits 0–5: pan + 32; bit 6: mute; bit 7: solo | Derived |
+| All other bytes | Zero | Observed across all 37 commands |
+
+The exact fixed command prefix at offsets 16–18 is `d4 04 00`. Reading offsets 16–17 as a little-endian identifier gives `0x04d4`, but the recordings do not prove that these are an independent 16-bit command ID. Preserve the full observed prefix until more command families and mixes are captured.
+
+**Do not assign byte 18 as a mix number yet.** It could be part of an address, selector or reserved field. Other tabs might change it, the `d4 04` bytes, or another part of the message. Monitor 1 alone cannot determine the addressing rule for Monitor 2, headphones or other mixes.
+
+### Volume encoding
+
+Unlike preamp gain, mixer volume is **unsigned attenuation**, not a signed negative dB byte:
+
+```text
+volume_byte = -volume_db
+volume_db = -volume_byte
+```
+
+| Selected volume | Byte 20, hex | Decimal |
+| --- | --- | --- |
+| −90 dB | `5a` | 90 |
+| −70 dB | `46` | 70 |
+| −50 dB | `32` | 50 |
+| −20 dB | `14` | 20 |
+| 0 dB | `00` | 0 |
+
+The same sequence occurs on slots 1, 2 and 32. The requested application range is −90…0 dB. Intermediate whole-dB values follow the inferred direct encoding, but only the five listed values have been captured. Whether −90 is implemented internally as finite attenuation, silence, or a special mute threshold is unknown.
+
+### Pan encoding
+
+Pan is **offset binary**, not a signed byte:
+
+```text
+pan_bits = pan_position + 32
+pan_position = (packed_byte & 0x3f) - 32
+```
+
+| Selected pan | Byte 21, hex | Decimal |
+| --- | --- | --- |
+| −30 | `02` | 2 |
+| −15 | `11` | 17 |
+| 0, center | `20` | 32 |
+| +15 | `2f` | 47 |
+| +30 | `3e` | 62 |
+
+This sequence is identical on slots 1 and 32. The user specifies −30…+30 in steps of 1. Values between the captured points follow the inferred offset rule. The low-six-bit values `00`, `01` and `3f` are outside the requested pan range. The high bits are mute/solo flags, not additional pan positions. The audio pan law, center attenuation and any stereo-link behavior are unknown.
+
+### One message carries both values
+
+There is no changing volume-versus-pan selector in these recordings. Both kinds of action use the same prefix and slot field, and every report includes both volume and pan:
+
+- Slot-1 and slot-2 volume sweeps keep byte 21 at `20`, meaning centered pan.
+- Slot-32 volume sweep keeps byte 21 at `3e`, meaning pan +30.
+- Both pan sweeps keep byte 20 at `00`, meaning volume 0 dB.
+
+The derived command is a **complete strip-state write containing volume, pan, mute and solo**. Editing any one must preserve the other three. Byte 20 zero requests 0 dB; zeroing the packed byte does not center pan.
+
+### Mute and solo
+
+The saved `files.txt` describes `mon1_mutes_solos.pcap` as mute on, mute off, solo on, solo off, repeated on channels 1, 2 and 32. The report prefix and volume stay unchanged. Mute toggles `0x40`; solo toggles `0x80` in byte 21:
+
+```text
+report[21] = (pan + 32) | (0x40 if mute else 0) | (0x80 if solo else 0)
+mute = bool(report[21] & 0x40)
+solo = bool(report[21] & 0x80)
+pan = (report[21] & 0x3f) - 32
+```
+
+| Channel | Volume / pan preserved | Frames: mute, unmute, solo, unsolo | Byte 21 in that order |
+| --- | --- | --- | --- |
+| 1 | −90 dB / −1 | 1549, 3131, 4243, 5617 | `5f 1f 9f 1f` |
+| 2 | 0 dB / 0 | 7127, 8663, 10015, 11173 | `60 20 a0 20` |
+| 32 | 0 dB / +30 | 12905, 14293, 15735, 17049 | `7e 3e be 3e` |
+
+The entire 18,082-frame capture was scanned; all 12 nonempty OUT reports are 320 bytes, with matching successful completions and no truncated records. The engine reproduces all 320 bytes of all 12 reports. SHA-256: `ba9bd71f7da16b4c4f012962d39e131768ab990c12c38050632be1ad28a126a9`. REA/TShark cross-check: `ev_181fbd3a4bcf6a3700fdddb00def6edc816341d8840620e7f2347727c658faf5`, filter `usb.endpoint_address == 0x01 && usb.data_len > 0`, no match limit.
+
+Combining both flags by OR is inferred from their separate bits and covered by boundary tests; simultaneous mute+solo was not captured. Solo exclusivity across strips and the device's audible solo/mute interaction remain unverified. A per-mix strip mute is distinct from assigning the shared source MUTE.
+
+### Examples
+
+Monitor 1, slot 2, volume −20 dB, pan centered; matches `mon1ch02volume.cpap` frame 9117:
+
+```text
+[0]=70  [4]=16  [16]=d4  [17]=04  [18]=00
+[19]=02  [20]=14  [21]=20
+```
+
+Monitor 1, slot 32, volume −70 dB, pan +30; matches `mon1ch32volume.cpap` frame 5929:
+
+```text
+[0]=70  [4]=16  [16]=d4  [17]=04  [18]=00
+[19]=20  [20]=46  [21]=3e
+```
+
+Monitor 1, slot 1, volume 0 dB, pan −30; matches `mon1ch01pan.cpap` frame 2239:
+
+```text
+[0]=70  [4]=16  [16]=d4  [17]=04  [18]=00
+[19]=01  [20]=00  [21]=02
+```
+
+All bytes omitted above are zero; transmit exactly 320 bytes.
+
+### Offline encoder recipe
+
+This reconstructs the observed Monitor 1 message only. It builds bytes and performs no I/O:
+
+```python
+def monitor1_strip_message(slot, volume_db, pan, mute=False, solo=False):
+    if any(type(v) is not int for v in (slot, volume_db, pan)):
+        raise ValueError("whole-number slot, volume and pan required")
+    if not 1 <= slot <= 32:
+        raise ValueError("slot must be 1..32")
+    if not -90 <= volume_db <= 0:
+        raise ValueError("volume must be -90..0 dB")
+    if not -30 <= pan <= 30:
+        raise ValueError("pan must be -30..30")
+    if type(mute) is not bool or type(solo) is not bool:
+        raise ValueError("mute and solo must be booleans")
+    report = bytearray(320)
+    report[0] = 0x70
+    report[4] = 0x16
+    packed = (pan + 32) | (int(mute) << 6) | (int(solo) << 7)
+    report[16:22] = bytes((0xd4, 0x04, 0x00, slot, -volume_db, packed))
+    return bytes(report)
+```
+
+### Mixer evidence table
+
+`Payloads` below show offsets 16–21, including zeros. Each file contains exactly five nonempty OUT writes, and all 320 bytes of every write were reproduced by the recipe above. Every write also has a successful matching USB completion. All five files were scanned to EOF; no truncated pcap packets were found.
+
+| Capture | Frame numbers, in order | Volume values | Pan values | Payloads at offsets 16–21, in order |
+| --- | --- | --- | --- | --- |
+| `mon1ch01volume.cpap` | 2639, 5153, 7173, 9397, 11065 | −90, −70, −50, −20, 0 | 0 throughout | `d40400015a20`, `d40400014620`, `d40400013220`, `d40400011420`, `d40400010020` |
+| `mon1ch02volume.cpap` | 2221, 4541, 6915, 9117, 10923 | −90, −70, −50, −20, 0 | 0 throughout | `d40400025a20`, `d40400024620`, `d40400023220`, `d40400021420`, `d40400020020` |
+| `mon1ch32volume.cpap` | 2691, 5929, 8769, 11735, 14407 | −90, −70, −50, −20, 0 | +30 throughout | `d40400205a3e`, `d4040020463e`, `d4040020323e`, `d4040020143e`, `d4040020003e` |
+| `mon1ch01pan.cpap` | 2239, 4759, 6413, 8255, 9997 | 0 throughout | −30, −15, 0, +15, +30 | `d40400010002`, `d40400010011`, `d40400010020`, `d4040001002f`, `d4040001003e` |
+| `mon1ch32pan.cpap` | 2255, 4239, 5863, 7353, 10517 | 0 throughout | −30, −15, 0, +15, +30 | `d40400200002`, `d40400200011`, `d40400200020`, `d4040020002f`, `d4040020003e` |
+
+At analysis time, `files.txt` accidentally labelled `mon1ch01pan.cpap` with the volume sequence. The author confirmed in this chat that its actual actions were PAN −30, −15, 0, +15, +30. The source notes were not edited by this analysis.
+
+### Artifact identities and REA cross-check
+
+The raw pcap parser and REA/TShark independently located the same 25 writes. REA used the display filter `usb.endpoint_address == 0x01 && usb.data_len > 0`, without an input-packet limit, and returned every match. TShark fields included frame number, relative time, endpoint, data length and `usbhid.data`.
+
+| Capture | SHA-256 | REA evidence ID |
+| --- | --- | --- |
+| `mon1ch01volume.cpap` | `c767b3215e6aa2f0970fa388c7dadefb57bd87b4a18d7b3aa77b8aec44754e5d` | `ev_2d71af6a95e86f307390797de10aef3c7078c084ca6d25c4c847be3f2d815e04` |
+| `mon1ch02volume.cpap` | `2dae76980c8f6e4b9aebc72c151e6641fb70bf5d007244bb38c252a36eeb0965` | `ev_6a213f21f6ffed7f8a27b3cf1e316dcbc4b44e4e713ea612852be6931ba49844` |
+| `mon1ch32volume.cpap` | `c2409e2488ebefe04f1f5b9ad2e7e28a24192163e9414ce94b0ea00fa24823c9` | `ev_cee2fa0edb05b6f99c1e9cc911ff483576412785c91832ce9b5d49deeb85aeb9` |
+| `mon1ch01pan.cpap` | `52fa5df782a880f95cc67e5cd28f8918341ed95b13410ea3935bb427be5e645c` | `ev_e0d5049a6e75b240b037b7c735f7d0b1c41c4815bff2a9ffac69cd02c562cecb` |
+| `mon1ch32pan.cpap` | `f31764f019418a6722b5881fa343eb04b6d768a51a4b4d4f7ff1e93aeb94cd50` | `ev_e7fee4882981064309f57ea8318c125b7d6512b93e477afbd7041b588faf25cb` |
+
+REA evidence records are session references; filenames, hashes, frame numbers and payloads above make the findings reproducible from the original artifacts. Dissector output establishes packet fields, not vendor semantics; the control meanings come from the labelled actions and byte comparisons.
+
+## 5. Shared mixer input-source routing
+
+### Logical model
+
+The user confirms there is **one shared set of 32 source assignments**. Every mix uses these same logical input channels. Sources can be duplicated across slots; selecting a source is not a move and does not clear another slot. Volume and pan remain per mix.
+
+The screenshot is a UI reference for grouped source menus. Protocol identities below come from the recorded traffic and action notes, not from the screenshot.
+
+### Complete-table command
+
+| Offset | Meaning |
+| --- | --- |
+| 0 | `70` |
+| 4 | `53` (83 decimal; consistent with a meaningful-length field) |
+| 16–17 | `d3 41` |
+| 18 | Internal table ID: `08`, `09`, `0a`, `0b`, `0c` observed |
+| `19 + 2*(slot-1)` | Source group / internal-reference code |
+| `20 + 2*(slot-1)` | Source index, zero-based |
+| All other bytes | Zero |
+
+Each write carries 32 two-byte entries, ending at offset 82. The report is still 320 bytes. A source edit must preserve the other 31 entries of the affected internal table. Internal table IDs are not exposed as independent mix source choices.
+
+### Selectable sources
+
+| Menu group | Group byte | Visible channels | Index byte |
+| --- | --- | --- | --- |
+| PREAMP | `00` | 1–8 | channel minus one |
+| EMU MIC | `0b` | 1–8 | channel minus one |
+| COMPUTER PLAY | `01` | 1–24 | channel minus one |
+| ADAT IN | `02` | 1–16 | channel minus one |
+| SPDIF IN | `03` | 1–2 | channel minus one |
+| MUTE | `09` | No channel number | `00` |
+| OSCILLATOR | `0a` | 1–2 | channel minus one |
+
+These produce 61 selectable sources. The captures sample endpoints and selected intermediate channels: PREAMP 1/2/3/8, EMU MIC 1/2/8, COMPUTER PLAY 1/2/24, ADAT 1/2/16, SPDIF 1/2, MUTE and OSCILLATOR 1/2. Other indices within the stated groups use the inferred contiguous encoding.
+
+### Why CH1/CH2 and CH32 produce different writes
+
+The combined recording `ch_1_32_in_preamps.pcap` contains all four requested actions in one session:
+
+| Action | Frames | Table IDs | Changed entry |
+| --- | --- | --- | --- |
+| CH1 → PREAMP 1 | 2649 | `08` | table-08 entry 1 = `00 00` |
+| CH1 → PREAMP 2 | 4853 | `08` | table-08 entry 1 = `00 01` |
+| CH32 → PREAMP 1 | 7723, 7727, 7731, 7735 | `09`, `0a`, `0b`, `0c` | entry 32 = `00 00` in each |
+| CH32 → PREAMP 2 | 9683, 9687, 9691, 9695 | `09`, `0a`, `0b`, `0c` | entry 32 = `00 01` in each |
+
+Meanwhile, the downstream tables keep CH1/CH2 as `04 00` / `04 01`. Their first eight entries are `04 00` through `04 07`. This supports an **internal-reference interpretation**: group `04` points to an entry in table `08`; direct sources are represented in tables `09–0c` themselves. It explains the observed edits without assigning different logical input sources to different mixes.
+
+The reference interpretation is inferred from this relationship. The exact vendor name, DSP role and physical destination names of these tables are not independently established. It is not proven that every device/firmware layout follows this topology. The implementation therefore follows the loaded table entries, rather than hardcoding “channels 1–8 use one path, 9–32 another.” Only CH1, CH2 and CH32 have direct source-edit capture coverage.
+
+The engine resolves and updates a logical source as follows:
+
+1. Inspect the selected slot's entries in all four downstream tables.
+2. If all four are the same `04 N` reference, with N in 0…31, read/change entry N in table `08`, preserving the reference entries. This emits one complete table write.
+3. If no downstream entry uses group `04`, change that slot in all four downstream tables, preserving their other entries. This emits four writes in table order `09`…`0c`.
+4. Refuse inconsistent or out-of-range reference paths. If direct entries disagree, display an unknown source; an explicit source choice can unify them.
+
+Code `04` is not offered as a selectable source. Raw internal entries remain opaque and are retained byte for byte in saved layouts. The old CH32 recording and its duplicate both reproduce the same four-table pattern. The duplicate contains PREAMP 1 → 2 → 8, despite the shorter action description in chat.
+
+The combined capture's final notes say “CH31 PREAMP 2”; the actual last-entry offset 82 and the requested action sequence identify CH32. That note is treated as a label typo; the original notes are preserved.
+
+### GUI, persistence and CLI
+
+`SharedRouting` is owned by the application alongside the mix panels, not inside a Monitor 1 strip's volume/pan state. Each strip shows a grouped source menu. Changing one source updates the shared model, and duplicate selections are allowed.
+
+On connection the GUI reads all five routing banks from the device and replaces its local layout before enabling source edits. Preview uses a synthetic device, optionally seeded from the selected cache. There is no Routing Live checkbox. An explicit selection sends only the affected table(s): bank 08 for upstream-reference slots, or banks 09–0c for direct slots. Opening a tab sends nothing; connecting/Refresh sends read queries, never default settings. Unchanged entries in each full-table write come from the latest synchronized layout.
+
+Pending routing writes coalesce per internal table, preserving edits to multiple slots and separate banks. Disconnecting or failing cancels pending writes; an already-started write can complete.
+
+Live write receipts atomically save accepted table snapshots to `routing.d8routes`, or the GUI's `--routing PATH`, without reverting newer drafts. Preview mode does not save to the live profile. A save failure blocks further source choices and cancels remaining routing writes for that session; the error reports that the accepted USB write already happened.
+
+A layout file has exactly five `BANK: HEX` lines, one for each ID `08`…`0c`, with 64 bytes per table. Comments start with `#`. Full raw entries are retained, including internal references. `routing-captured.d8routes` is a reference snapshot from the last write of each table in the combined capture; the ordinary live cache is a separate, ignored file.
+
+CLI examples:
+
+```sh
+# Preview from the supplied historical layout; neither hardware nor file is changed.
+cargo run -p d8-cli -- --dry-run source 1 emu-mic:8 --routing routing-captured.d8routes
+cargo run -p d8-cli -- --dry-run --json source 32 computer-play:24 --routing routing-captured.d8routes
+
+# After the GUI has saved a reviewed live layout, update one shared source.
+cargo run -p d8-cli -- source 32 spdif:2 --routing routing.d8routes
+```
+
+There is no mix argument to `source`. A complete profile is required before hardware is opened. The CLI saves each successful table write back to that profile, including partial progress if a later table write fails. Runtime JSON includes shared scope, logical slot/source, internal bank, complete entries and the encoded report.
+
+Saved routing is a cache refreshed from the device on connection or Refresh. External source edits can invalidate it between reads; use one active writer until automatic routing-change detection is decoded. The periodic incoming report search did not locate a direct source-group/index trace or literal complete routing table.
+
+### Routing capture evidence
+
+All six captures were scanned to EOF, without truncated packets. The encoder reproduces all 57 source messages, including opaque entries and zero padding. Together with 31 preamp/input and 37 mixer messages (including mute/solo), 125 captured writes are covered.
+
+| Artifact | Writes | SHA-256 |
+| --- | --- | --- |
+| `ch1_in_preamps.cpap` | 4 | `d7db393c3a10357b073bec0e6be33ddeda4111881fc4ff095e064f574e5d2099` |
+| `ch2_in_preamps.pcap` | 4 | `da89c04821078de1cf5a12c8502b0c5fdbd740849a18c57e2ee1ea528e8d245f` |
+| `ch32_in_preamps.pcap` | 12 | `1b9486a5f930c0d06853c93907e2e034b454e85e576b3d2a2ff3e205046fd424` |
+| `ch1_in_all.pcap` | 15 | `0adf7dfcdc46d7537dcdc7119d104822e6ffa8f0b254131ec7820c69c3bb5161` |
+| `ch32_in_preamps-duplicate.pcap` | 12 | `fb5df5edff69ab202321906afc0ebc4d8e3fb17806b96e00f4ac062fa1fc0c52` |
+| `ch_1_32_in_preamps.pcap` | 10 | `e843ab76c65214a8d041ba62a2df1a334c9a20229dee70820b1be6d97d9f56b4` |
+
+REA/TShark independently confirmed the same matching writes, using the OUT/nonempty filter and full-file coverage. Evidence IDs, in table order: `ev_2f688efebd7a61fb720aa07def5939300390ca6af7a08263d7f198b4a11f0a43`, `ev_ae9fd8dade7666775110cab1f464937480f79a181605187f36465a5796222742`, `ev_042ac17de7863c0260fa70fbff78c2e34291561b6554dfea49b1608db38c6042`, `ev_dd5efefdbb4a9f9430eb09fc2a82b7a6331a13551ea4ea5be57180acc20d64ff`, `ev_9efb13aefb60503c116f806b75f7bb427e6a2f3c0c0b16707591e5e53b7bb9b3`, `ev_9966e6750c82f8a25ec27f04d2a35e93f4b62cb44e26336cb23fb4a7b5b136af`. These are session references; artifact hashes and golden tests provide portable reproduction.
+
+## 6. Incoming reports and readback
+
+The five mixer recordings contain 30,840 nonempty 320-byte IN reports, approximately 250 reports per second across their recorded durations. They fall into the two previously observed types, distinguished by byte 0: `73` and `83`. Bytes 4–7 are `40 01 00 00`.
+
+The report types are not yet decoded as mixer settings or acknowledgements. An offline search compared each byte's most common value in a 0.6-second settled window before the next action, or before the recording ended for the final action. Neither report type had a byte that directly followed the complete edited attenuation or pan sequence in any of the five files.
+
+This is a bounded negative result, not proof that mixer state is absent: another encoding, a fragmented structure, a different message family or an explicit state-query command could be involved. Do not invent a readback mapping from meter-like values. The original preamp-2 offset-34 lead is now derived from the earlier gain sweeps; section 10 documents this preamp readback and the startup query paths.
+
+## 7. Engine and mix tabs
+
+The UI has Preamps, Monitor 1 and Log tabs. Monitor 1 has 32 compact strips with source, M/S, volume and pan controls. Additional mixes can be added once their addresses are decoded; source routing remains shared.
+
+Implemented behavior, rather than additional protocol discoveries:
+
+1. Mixer commands use `16` at byte 4 and one-based slots 1…32. Preamp commands retain `13` and zero-based channel addressing.
+2. `MixerState` validates volume/pan and stores independent mute/solo flags. Every write includes all four values; pending coalescing retains the latest complete state per mix/slot.
+3. Live controls are populated from a validated startup snapshot before editing is enabled. Preview starts from synthetic −90 dB/center/unmuted/unsoloed values. Edits apply automatically and preserve the other three observed/drafted strip fields. Rendering and connecting never send default setting writes.
+4. Disconnect/failure cancels pending writes without replaying local state. Write receipts never overwrite newer edits.
+5. The CLI takes complete state: `d8ctl --dry-run mixer monitor1 32 -20 15 --mute --solo`. Omitting either flag writes that flag as false; it does not preserve an unknown hardware value.
+6. Successful OS writes are labelled written, not confirmed. Preview uses a transport without hardware access.
+
+### Outgoing report log
+
+The Log tab records every transport write attempt issued by this GUI: preamp gain/input, complete mixer state, and every routing table. The engine observer receives the exact report passed to the transport and its returned result. Each record retains the full 320 bytes including zero padding, command, wall-clock timestamp, elapsed time, target and outcome. Successful hardware writes, failed attempts and previews are distinct; previews are not USB transmissions. Queued edits replaced by coalescing never reach the transport and are not presented as sent.
+
+All entries remain for the lifetime of the GUI, including across disconnect/reconnect. Rows are virtualized for scrolling; selecting a row shows its complete hex dump, with Copy report and Copy all actions. This is a log of this process's outgoing traffic, not a system USB sniffer: external CLI/vendor writes and incoming device reports are outside its scope. A short/failed OS write remains a failed attempt, not a claim that no bytes reached the device.
+
+## 8. Remaining captures needed
+
+- **Other mix addresses:** repeat the same slot and exact volume/pan pair in each additional mix tab, with its display name in the notes. This isolates the mix selector instead of confounding it with different settings.
+- **More slots and unit steps:** capture an intermediate slot and adjacent volume/pan values to check the inferred 1…32 addressing and one-unit encodings.
+- **State acquisition:** the two startup recordings now establish initial preamp, Monitor 1 and shared routing read paths (section 10). Further captures should label the other mix query indexes and test mixer changes from another controller while the console is open.
+- **Pair preservation:** change pan while holding a nonzero attenuation, then change volume while holding a noncentered pan, on the same slot. The slot-32 volume capture already shows preserved noncenter pan; the complementary nonzero-volume pan capture is still missing.
+- **Additional controls:** capture master mix level and stereo link separately. Capture both strip mute and solo enabled together, plus solo interactions across channels. More source-edit captures on intermediate slots and changed internal processing paths would strengthen the current reference interpretation.
+
+Phantom power, pad, polarity, low cut, headphone/monitor output controls, FX parameter commands, clock controls and sample-rate commands remain outside the decoded command set. FX chain operations on AFX track 1 are analyzed separately in section 9.
+
+## 9. AFX insertion, removal and bypass — track 1
+
+This section analyzes `Captures/ch1_fx_add_remove.pcap` against its saved action sequence in `Captures/files.txt`. The supplied screenshot shows **AFX IN**, input label **PREAMP 1**, and the four inserted effects. This is an AFX chain, not Monitor 1 mixer-slot addressing. Only AFX track 1 was captured; its relationship to physical input routing and other AFX track addresses must not be assumed from the matching number 1.
+
+The app, engine and CLI were not changed for this investigation. No hardware was accessed. The updated [fx_catalog.json](fx_catalog.json) holds the three effect-code mappings and shared command descriptions. The machine-readable action ledger is [analysis/fx/ch1_fx_add_remove.json](analysis/fx/ch1_fx_add_remove.json); complete REA Evidence is retained in [analysis/fx/ch1_fx_add_remove.rea.json](analysis/fx/ch1_fx_add_remove.rea.json).
+
+### What the capture establishes
+
+- **Derived:** insertion and removal both write the complete ordered chain using prefix `d7 11 00`. Removing an entry compacts the remaining entries and clears the tail.
+- **Derived:** chain entries distinguish effect type from instance identity. Two Tremolos have different tags; the surviving tag is preserved when its position changes.
+- **Derived for the two Tremolos:** bypass is a separate `98` command with an enabled flag, rather than a change to the chain entries.
+- **Observed:** two queries precede each insertion and receive table-shaped replies. Their values resemble available-instance/resource counts, but that interpretation is still inferred.
+- **Unknown:** other AFX track addressing, allocator scope/reuse, maximum chain length, empty-chain handling, readback, aggregate bypass/delete and parameter encoding.
+
+### Complete-chain write
+
+All seven insertion/removal reports have these fields, with every omitted byte zero:
+
+| Offset | Observed value / interpretation | Confidence |
+| --- | --- | --- |
+| 0 | `70` | Observed |
+| 4–7 | `23 00 00 00` (35) | Observed; consistent with meaningful length through byte 34 |
+| 16–18 | `d7 11 00` | Fixed in this recording |
+| 18 | `00`, candidate AFX track selector | Zero-based track interpretation is inferred; no other track captured |
+| 19–34 | Ordered two-byte entries: `[effect_type_code, instance_tag]` | Derived for the four populated positions observed |
+| Unused entry region | `00 00` pairs | Observed zero tail |
+| Other bytes | Zero through byte 319 | Observed |
+
+The fixed 16-byte entry region accommodates **eight pairs**, but only **four populated entries** were observed. This does not establish that the hardware permits eight effects per chain: some bytes could be reserved. There is no changing entry-count field in these reports. Empty-tail encoding is observed; writing an entirely empty chain and the validity of effect code zero are not established.
+
+Effect codes mapped by the action notes:
+
+| Effect | Type code | Instance tags observed |
+| --- | --- | --- |
+| Vari-Speed Tremolo | `35` (53) | `00`, `01` |
+| Space Flanger | `36` (54) | `00` |
+| Marble White AutoWah | `43` (67) | `00` |
+
+These are capture-derived codes for the observed device/software version, not screenshot menu indexes. All parameter protocol fields remain unknown.
+
+The ordered entries below occupy bytes 19 onward. Remaining pairs through byte 34 are zero; bytes 35–319 are also zero.
+
+| Frame | Time, seconds | Action | Ordered entries after action |
+| --- | --- | --- | --- |
+| 2585 | 5.136109 | Add Tremolo to insert 1 | `35 00` |
+| 6239 | 12.432341 | Add another Tremolo to insert 2 | `35 00 / 35 01` |
+| 9283 | 18.506362 | Add Space Flanger to insert 3 | `35 00 / 35 01 / 36 00` |
+| 12525 | 24.979177 | Add AutoWah to insert 4 | `35 00 / 35 01 / 36 00 / 43 00` |
+| 24909 | 49.723350 | Remove current insert 1 | `35 01 / 36 00 / 43 00` |
+| 27643 | 55.187033 | Remove current insert 1 again | `36 00 / 43 00` |
+| 29975 | 59.849193 | Remove current insert 2 | `36 00` |
+
+For example, the four-effect report is:
+
+```text
+[0]=70  [4]=23
+[16..34]=d7 11 00 35 00 35 01 36 00 43 00 00 00 00 00 00 00 00 00
+```
+
+After the first removal it becomes:
+
+```text
+[0]=70  [4]=23
+[16..34]=d7 11 00 35 01 36 00 43 00 00 00 00 00 00 00 00 00 00 00
+```
+
+The second Tremolo moves from insert 2 to insert 1, but its pair remains `35 01`. Thus the tag is not simply the current chain position. Flanger and AutoWah both use tag zero despite occupying later positions. This supports an effect-type/instance handle interpretation. Whether tags are per effect type, globally unique with the effect code, local to a track, or shared across tracks is not established. No remove/re-add allocation sequence was recorded, so reuse and resource release are also unknown.
+
+No distinct remove opcode or effect-parameter initialization write appears among the nonempty OUT reports in this recording. That does not establish parameter defaults or whether a removed instance's previous parameter state is retained internally.
+
+### Per-instance bypass / enable
+
+The five bypass-related reports have this layout. Note that the instance tag and effect code occur in the **opposite order** from a chain entry.
+
+| Offset | Meaning |
+| --- | --- |
+| 0 | `70` |
+| 4–7 | `14 00 00 00` (20) |
+| 16 | `98` |
+| 17 | Instance tag: `00` or `01` |
+| 18 | Effect type: `35` in all five captured writes |
+| 19 | Enabled: `00` = bypassed; `01` = enabled |
+| Other bytes | Zero, total report length 320 |
+
+| Frame | Action | Bytes 16–19 |
+| --- | --- | --- |
+| 14859 | Bypass first Tremolo | `98 00 35 00` |
+| 16731 | Bypass second Tremolo | `98 01 35 00` |
+| 20109 | Enable first Tremolo | `98 00 35 01` |
+| 20391 | Bypass first Tremolo again | `98 00 35 00` |
+| 21159 | Enable first Tremolo again | `98 00 35 01` |
+
+This confirms the suspected triple-click: enabled → bypassed → enabled, ending enabled. No full-chain write accompanies these toggles. There is no separate track/insert-position field apparent in these short messages; the allocation/address scope needs another track and a bypass-after-compaction capture before generalizing. Bypass of Flanger/AutoWah, BYPASS ALL and DELETE ALL were not captured.
+
+### Queries before insertion
+
+Before each addition the application sends two 320-byte reports, with only these bytes nonzero:
+
+```text
+[0]=74  [4]=10  [8]=15
+[0]=74  [4]=10  [8]=0c
+```
+
+Each receives a 320-byte IN report on endpoint `82`, starting with `75`, length field `40 01 00 00`, and the same selector at byte 8. Pairs begin at byte 16. For selector `15`, the observed region lists codes `00` through `5a`; selector `0c` lists codes `01` through `5a`. Values for the three mapped effects are:
+
+| Before adding | Query/reply frames, selector `15` | Values for `35 / 36 / 43` | Query/reply frames, selector `0c` | Values for `35 / 36 / 43` |
+| --- | --- | --- | --- | --- |
+| First Tremolo | 1533 / 1539 | 16 / 16 / 16 | 1541 / 1547 | 16 / 10 / 8 |
+| Second Tremolo | 3741 / 3747 | 15 / 16 / 16 | 3749 / 3755 | 15 / 9 / 8 |
+| Flanger | 7877 / 7883 | 14 / 16 / 16 | 7885 / 7891 | 14 / 9 / 7 |
+| AutoWah | 10975 / 10981 | 14 / 15 / 16 | 10983 / 10991 | 12 / 8 / 6 |
+
+Selector `15` resembles remaining instance-pool counts: two Tremolos reduce its `35` value from 16 to 14, while one Flanger reduces `36` from 16 to 15. Selector `0c` also changes values for effects not just added, consistent with shared resource availability. These are **inferences**, not established FPGA/DSP limits, ownership flags, free-instance bitmaps or an allocator specification. In particular, a zero value must not be equated with an unpurchased effect. Captured query timing does not prove the queries are required for insertion; they may support the effect menu. No such queries occur before the three removals in this capture.
+
+### Coverage and verification
+
+The entire 6,403,533-byte classic USBPcap recording was scanned: **31,552 frames**, duration **62.998219 s**, no truncated records. It contains **20 nonempty interrupt OUT reports**, all 320 bytes: seven chain writes, five instance-enable writes and eight queries. Each has a matching successful zero-payload USB completion. IRP addresses are reused, so completions were matched to the next record with the same IRP/bus/device/endpoint identity, not all later occurrences of an address.
+
+Independent byte construction reproduced all 320 bytes of every outgoing report, using the action notes for names/order. All 20 original reports and all eight query replies also match REA/TShark output. This validates the observed messages offline, not live FX operation or device-state acknowledgement. The recording additionally contains routine IN families `73` and `83`; their contents are outside this FX-chain investigation.
+
+- Capture SHA-256: `ca8dfa7616222def64e1a0acb8de86dfbbc5f86fded90a376c92a2e9546e6e6e`.
+- OUT Evidence: `ev_3d8d32732d83681dcb11f1dabe23460630f656a80c40dd721c6b8f40995a34f5`; filter `usb.endpoint_address == 0x01 && usb.data_len > 0`.
+- Query-reply Evidence: `ev_c64beb91b0572d80b7466fa42738458f6a652ca0458f2898193467a17fb8a852`; filter `usb.endpoint_address == 0x82 && usbhid.data[0] == 0x75`.
+- Both REA calls scanned to EOF, returned all matches with `match_limit: null`, and reported no diagnostics. Full Evidence, coverage and tool limitations are retained in the linked JSON.
+
+### Most useful next captures before parameters
+
+1. Add the same FX to AFX track 2 while track 1 still has it; toggle bypass on each track. This separates track addressing from instance allocation and tests handle scope.
+2. Remove a middle effect, then bypass a surviving effect after it moves up. Add another copy of the removed effect. This checks stable bypass addressing and instance-tag reuse.
+3. Remove the final effect from a chain, then exercise DELETE ALL and BYPASS ALL separately. Include query/menu refreshes after removal to observe whether availability is restored.
+
+Once these are known, parameter captures can refer to an identified effect instance even when its chain position changes.
+
+## 10. Startup queries and settings readback
+
+### Capture scope and evidence
+
+`winapp_init.pcap` records plugging in the interface through the Windows console loading. `winapp_init_known.pcap` repeats that process with labelled starting values, then drags Monitor 1 CH1 volume and preamp 1 gain. The author confirmed in chat that **Solo was on CH3**, correcting the CH2 solo label in `files.txt`; the original notes are preserved.
+
+The investigation used historical captures only. Incoming reading is now implemented in the Rust engine, GUI startup/Refresh, and CLI `status`, following section 11. No device was opened or commanded during analysis or offline verification.
+
+| Capture | Bytes / frames / duration | Vendor OUT | Explicit IN replies | Periodic IN |
+| --- | --- | --- | --- | --- |
+| `winapp_init.pcap` | 2,266,691 / 11,201 / 25.652040 s | 77 queries, no settings writes | 77 | 2,710 × `73`, 2,710 × `83` |
+| `winapp_init_known.pcap` | 9,477,294 / 46,722 / 97.694724 s | 77 queries, then 62 mixer + 36 gain writes | 77 | 11,541 × `73`, 11,541 × `83` |
+
+Both classic USBPcap files were parsed to EOF with no truncated records. All 406 selected reports (154 from the first capture, 252 from the second) match independent REA/TShark bytes. Every query has a matching successful OUT transfer completion and one subsequent reply with matching selector/argument. All 154 query reports were reconstructed byte for byte. Transfer completion and state readback are distinct observations; neither establishes a generic write-acknowledgement protocol.
+
+| Capture | SHA-256 | Query/reply Evidence |
+| --- | --- | --- |
+| `winapp_init.pcap` | `d5b407478b398a2906ae12216d0cc73167042f7f4c4d9ac1277596d0d4ca8fa2` | `ev_a09c741610c5117dd3f18fbfc034d468f2a684f477e743e6b92f23a76a874be9` |
+| `winapp_init_known.pcap` | `8656fe3daf120fc1b33897fd68fcbb3e259da1fc96e69de2cc879e7c8cc764a2` | `ev_79b2fde56d67a42fe556700669377821d765b811c3fd6b3df446f586d97204a7` |
+
+Full packet ledgers and decoded snapshots are in [analysis/startup/winapp_init.json](analysis/startup/winapp_init.json) and [analysis/startup/winapp_init_known.json](analysis/startup/winapp_init_known.json). [comparison.json](analysis/startup/comparison.json) records the complete reply difference. Corresponding `.rea.json` files retain complete Evidence, source/tool identities, filters, coverage and limitations. Both query analyses used the OUT/nonempty-or-IN-`75` filter, no input-packet limit and `match_limit: null`.
+
+### Common request/reply envelope
+
+A normal query is a 320-byte padded report, not the earlier `70` setting message:
+
+| Offset | Request | Reply |
+| --- | --- | --- |
+| 0 | `74` | `75` |
+| 4–7 | `10 00 00 00` for the normal 16-byte request | `40 01 00 00` (320) |
+| 8–11 | Selector, little-endian u32 | Same selector |
+| 12–15 | Argument/index, little-endian u32 | Same argument/index |
+| 16 onward | Normally zero | Returned data, layout depends on selector |
+
+Two selector-`07` requests instead use length `11` (17), argument `80000007`, and an extra byte `01` or `02` at offset 16. Preserve those observed exceptions; the generic name “argument” does not imply every value is a simple channel index. Their semantics remain unresolved.
+
+All 77 query/reply exchanges are sequential in these traces. The same selector/argument can repeat, so a future reader should keep a pending-request queue and distinguish query replies (`75`) from interleaved periodic reports (`73`/`83`). There is no decoded transaction counter or status/error field here.
+
+Both startups send **byte-identical query sequences**, despite their different settings:
+
+| Selector | Requests per startup | Observed coverage / interpretation |
+| --- | --- | --- |
+| `03` | 13 | Arguments 0…12; routing banks |
+| `04` | 4 | Arguments 0…3; argument 0 confirmed as Monitor 1 |
+| `15` | 1 | FX availability-style table, as in section 9 |
+| `19` | 40 | Arguments 0…39; candidate AFX chain inventory, not fully labelled |
+| `07` | 2 | Flagged requests following nonempty `19` entries; candidate instance-data requests |
+| Others | 17 | `00`, `01`, `0a` twice, `0b` six times, `0e`, `11` twice, `12`, `16`, `17`, `18`; meanings largely opaque |
+
+Selector `01` includes the device's model string, serial-looking text and a version-like string; selector `00` also includes version-like data. Their exact firmware/software roles are not assigned. A complete startup query script need not be blindly replayed to retrieve the now-identified state families.
+
+### Monitor 1: query `04`, argument 0
+
+To request the observed Monitor 1 snapshot, construct exactly 320 bytes, all zero except:
+
+```text
+[0]=74  [4]=10  [8]=04
+```
+
+The reply has `[0]=75`, `[4..7]=40 01 00 00`, `[8..11]=04 00 00 00`, `[12..15]=00 00 00 00`.
+
+For one-based mixer slot `n` from 1 to 32:
+
+```text
+volume_db = -reply[16 + 2*n]
+packed    =  reply[17 + 2*n]
+pan       = (packed & 0x3f) - 32
+mute      = bool(packed & 0x40)
+solo      = bool(packed & 0x80)
+```
+
+The first strip therefore begins at byte **18**, not byte 16. Bytes 16–17 are `00 20` in all eight mixer replies; their purpose is not established. They may be a reserved/extra slot, rather than a count header. Do not assign a master-control meaning without a labelled capture.
+
+Bytes **82–319 remain opaque**. Bytes 83–148 repeat the 66-byte block returned by the earlier selector-`18` query in these recordings. This could be secondary/default data or retained buffer contents; it is not evidence for another set of 32 active channels. Decode only the verified strip region for now.
+
+The known startup confirms all labelled fields:
+
+| Control | Labelled initial value | Reply offset / value | Decoded result |
+| --- | --- | --- | --- |
+| CH1 volume | −20 dB | 18 = `14` | −20 dB |
+| CH1 pan | −12 | 19 = `14` | −12 |
+| CH2 mute | On | 21 = `60` | Mute on, centered pan |
+| CH3 solo | On, confirmed in chat | 23 = `a0` | Solo on, centered pan |
+| CH6 volume | −10 dB | 28 = `0a` | −10 dB |
+
+Across the two startups, **only these five bytes change in all 77 explicit query replies**. They occur in selector `04`, argument 0, at frames 2893 and 2803 respectively:
+
+```text
+offset     old     known
+18         5a      14       CH1 volume: -90 -> -20
+19         19      14       CH1 pan:      -7 -> -12
+21         20      60       CH2 mute:    off -> on
+23         20      a0       CH3 solo:    off -> on
+28         0b      0a       CH6 volume:  -11 -> -10
+```
+
+All other mixer mute/solo bits in the known Monitor 1 snapshot are clear, matching the notes. Arguments 1…3 return similarly structured blocks, but their display names are not yet established. Do not infer Monitor 2/Headphones ordering from enumeration alone. Initial mixer state is now readable by this explicit query; an unsolicited mixer-state update or write echo remains unidentified. The later 62 volume writes do not produce additional `75` replies in this capture.
+
+### Preamps: periodic `73` reports
+
+The preamp mapping was checked against all seven earlier gain/input recordings, not inferred merely from an unchanged startup snapshot:
+
+| Setting | Offset in a `73` report | Derived channels | Additional known-startup check |
+| --- | --- | --- | --- |
+| Gain, signed i8 dB | `32 + channel` | 1, 2, 8 | CH2 = +21 dB; CH4 = +22 dB |
+| Input-type raw byte | `40 + channel` | 1, 2, 3, 8 | CH1 instrument; CH2 mic; CH3 line; CH4 mic |
+
+Channel is one-based. Thus gains occupy the candidate contiguous range 33–40, and input bytes 41–48. Unlabelled channels follow the inferred contiguous layout; only the listed channels have independent action/initial-value labels.
+
+The existing captures contain **31 preamp gain/input actions**. For each action, analysis excluded the first 150 ms and the last 50 ms before the next action/end, then checked **every** `73` report in that settled window. All **22,113** reports match the corresponding selected byte exactly. REA/TShark independently cross-checked the command and first/last settled report for every action (93 sampled packets across seven captures). The gain byte uses the same signed i8 encoding as the write command; observed input codes are `00` mic, `01` line and `02` instrument on channels 1/2.
+
+The known startup then adds 36 later preamp-1 gain writes. Each new value appears at byte 33 in a following `73` report before the next gain command. These are state updates, not an echo of the original command or a decoded transaction acknowledgement.
+
+Known initial preamp values include CH2 mic/+21 dB and CH4 mic/+22 dB, matching the supplied notes. In the older startup, CH4's input byte is **`10`**, outside the captured input enum. Preserve that raw value as unknown; do not silently mask bits or claim it means mic. Whether extra flags share this field or it represents another mode needs a controlled capture.
+
+Full per-action counts, hashes, first-match timings and Evidence IDs are in [preamp_readback.json](analysis/startup/preamp_readback.json); complete sampled Evidence is in [preamp_readback.rea.json](analysis/startup/preamp_readback.rea.json). The former preamp-2 byte-34 lead is now derived across all five gain settings.
+
+### Shared routing: query `03`, bank argument
+
+To obtain one observed routing bank, send a zero-padded 320-byte query with:
+
+```text
+[0]=74  [4]=10  [8]=03  [12]=BANK
+```
+
+For the captured bank values 0…12, the reply echoes selector `03` at byte 8, the bank argument at byte 12, and repeats the bank at byte **16**. The 32 `[group, index]` pairs occupy bytes **17–80**. All bytes 81–319 are zero in these replies.
+
+The five banks used by the existing shared source resolver are **08, 09, 0a, 0b, 0c**. Reading all five supplies the complete raw layout, including the opaque internal `04` references. Both startups return the same routing tables. The existing engine accepts these device-derived historical profiles in offline dry-runs, producing the expected bank-08 upstream write for slot 1 and four downstream writes for slot 32:
+
+- [winapp_init.d8routes](analysis/startup/winapp_init.d8routes)
+- [winapp_init_known.d8routes](analysis/startup/winapp_init_known.d8routes)
+
+These files are research snapshots, not replacements for the application's live `routing.d8routes`. No live cache or routing state was changed. The GUI now uses this read path on connection/Refresh; the bundled historical-layout fallback is removed from runtime initialization.
+
+### Streaming versus subscription
+
+Periodic traffic begins before the first vendor query:
+
+| Capture | First `83` / first `73` | First vendor query | Last query | Last `73` |
+| --- | --- | --- | --- | --- |
+| Original | 3.668051 / 3.672050 s | 4.270963 s | 10.860692 s | 25.652040 s |
+| Known | 5.062683 / 5.066728 s | 5.551852 s | 12.095964 s | 97.694712 s |
+
+Each periodic family has a median interval of about 8 ms, or roughly 125 Hz per family. In the known capture, periodic reports continue for over 85 seconds after the final query, and over 62 seconds after the final setting write. No vendor subscription or renewal command is present in that interval.
+
+Enumeration includes ordinary USB/HID setup, including the request `21 0a 00 00 03 00 00 00` (HID SET_IDLE) before the first stream data. Its causal role was not isolated, and the host continuously submits interrupt-IN reads. The observation is therefore **no X32-like vendor subscription/30-second renewal found**, not proof that every host/driver starts streaming without setup. Setup/first-packet Evidence is `ev_5f9c740f69211660a6d37b06dbd011229d462ceb4a72334b9a66b7d0ddfc8365`, retained in [winapp_init_setup.rea.json](analysis/startup/winapp_init_setup.rea.json).
+
+### Implementation implications and remaining gaps
+
+A live connection reads incoming reports, obtains preamps from `73`, requests Monitor 1 with `04/0`, and requests routing banks with `03/08…0c` before enabling edits. A reader must validate family/length, keep unknown values explicit, and handle periodic packets while awaiting a query reply. It must not initialize controls from zeros or treat every successful write as device confirmation.
+
+Known protocol state is now sufficient to prototype initial preamp and Monitor 1 synchronization. Sustained/externally triggered mixer updates, other mix names, unknown input flags, device-specific query error responses and concurrent-writer reconciliation remain unresolved. The implementation applies explicit local deadlines and preserves unknown fields.
+
+## 11. Standalone implementation contract (no captures required)
+
+Sections 1–5, 9 and 10 are the wire specification for the **decoded subset**. The packet names/hashes are evidence, not runtime dependencies. A new implementation needs no capture files, recorded routing layout, original app, FX screenshots or this repository's source code. It must obtain current state from the device. Unknown families and fields remain unknown: this document does not imply that every hardware feature has been decoded.
+
+### Supported scope and invariants
+
+- USB Discrete 8 SC `23e5:a2b4`, vendor HID interface 3. Audio interfaces are independent. Discover Linux nodes through `/sys/class/hidraw/*/device/uevent`: `HID_ID` must identify USB bus `0003`, vendor `23e5`, product `a2b4`. Map the directory name to `/dev/hidrawN`. Validate an explicitly chosen node the same way; require selection if multiple matching devices exist.
+- Open the validated HID node for reading and writing, nonblocking. A session owns the node and closes it on disconnect, timeout or I/O failure. Do not detach the audio driver. Linux normally performs USB/HID enumeration; replaying the Windows enumeration or all 77 startup queries is not part of this implementation.
+- All application reports are **320 bytes**. Offsets are zero-based within that report. Keep unknown/reserved outgoing bytes zero, using the exact layouts below. The working controller writes one 320-byte report without prepending a report-ID byte. Never split a report into multiple writes or retry the remainder of a short write.
+- Perform one read per input report. Reject short/oversized reports instead of concatenating them into a fabricated frame. Treat nonblocking “would block” as no report available; distinguish it from EOF, disconnect and other I/O errors.
+- Unsigned scalar bytes and little-endian u32 fields are used unless specified. Preamp gain alone uses signed i8 two's complement; mixer level uses positive attenuation. Channel numbers for preamps are 1…8 in an API but zero-based on writes; mixer slots are 1…32 both in an API and on writes.
+- Stream families `73` and `83` interleave with query replies `75`. Read continuously; waiting for a reply must not discard preamp updates or mistake an unrelated reply for the expected one.
+- Successful `write()` means accepted by the OS, not setting acknowledgement. A later decoded state report is a separate observation. No echo, subscription lease or general transaction/error response has been decoded.
+
+### Minimum session algorithm
+
+1. Open the node and drain/read incoming reports, decoding `73` preamp fields as they arrive.
+2. Send `query(0x04, 0)` to obtain Monitor 1. Then send `query(0x03, bank)` for each bank `08`…`0c`, **one request at a time**, accepting only a `75` reply whose u32 selector and u32 argument exactly match the outstanding request. Process periodic reports between replies. Query order is an implementation choice; these six request shapes are all present in both startup captures.
+3. Validate all 32 mixer states and assemble all five raw routing tables before enabling mixer/source edits. Require a preamp report before presenting the session as synchronized. Preserve unknown input modes/gains as unknown; do not substitute a device value of zero. A malformed snapshot or missing response must not fall back to a captured profile or replay defaults.
+4. Populate controls from the completed snapshot. Rendering/populating controls generates **no setting writes**. User edits send only the affected setting, whole mixer strip state, or routing table(s).
+5. Continue decoding `73` reports for current preamp state. While a gain/input edit is queued or awaiting a matching state report, keep its requested draft separate from the last observed value; older incoming reports must not undo newer edits. Bound that wait, then reconcile to observed state if the device does not match.
+6. Mixer/routing changes from other writers are not yet decoded in periodic traffic. An explicit refresh repeats the six queries and replaces those snapshots while controls are temporarily disabled. Read snapshots atomically; do not combine routing banks from different refreshes. Do not claim continuous external mixer synchronization.
+7. Disconnect/failure clears queued writes and readiness. Reconnect starts from a fresh read; never replay previous drafts. Keep a log of every outgoing query/setting attempt and its exact 320 bytes. Simulated preview must never open/discover hardware and must label its synthetic values/reports.
+
+Timing policy is an application choice, not a device guarantee: the current implementation targets a 5-second overall synchronization deadline, 20 ms between outgoing reports, and short nonblocking read intervals. Queries may time out without any partial setting change; do not silently enable controls from an incomplete snapshot. Tests should use a fake transport/clock rather than a real interface.
+
+### Compact wire recipes
+
+Every recipe starts with 320 zero bytes; listed fields are the only assigned bytes. Validate API bounds **before** encoding or opening hardware.
+
+| Operation | Assigned bytes |
+| --- | --- |
+| Gain `ch, db` | `0=70, 4=13, 16=50, 17=ch-1, 18=db & ff` |
+| Input `ch, mode` | `0=70, 4=13, 16=4f, 17=ch-1, 18=mode` (`0` mic, `1` line, `2` instrument on CH1/2) |
+| Monitor 1 `slot, db, pan, mute, solo` | `0=70, 4=16, 16=d4, 17=04, 18=00, 19=slot, 20=-db, 21=(pan+32) OR (40 if mute) OR (80 if solo)` |
+| Routing `bank, entries[32]` | `0=70, 4=53, 16=d3, 17=41, 18=bank`, then 64 raw entry bytes at 19…82 |
+| Normal query `selector, argument` | `0=74`, u32le `16` at 4, selector at 8, argument at 12 |
+| Track-1 FX chain, known instances only | `0=70, 4=23, 16=d7, 17=11, 18=00`, up to four observed `[type, tag]` pairs starting at 19; remaining entry bytes through 34 zero |
+| Captured Tremolo bypass/enable | `0=70, 4=14, 16=98, 17=tag, 18=35, 19=enabled` |
+
+Hex constants above omit the `0x` prefix. Gain range is −12…65 dB; Monitor 1 volume −90…0 dB, pan −30…30. Never encode mixer flags by adding to an unvalidated pan byte. FX type codes `35`, `36`, `43`, identity preservation and query uncertainty are described in section 9; a general-purpose FX allocator is **not** established. A new controller can implement the captured FX-chain byte operations, but must not invent safe allocation rules or other track addresses.
+
+### Decoder rules
+
+Require report length 320, zero bytes 1…3 and the u32le value 320 at bytes 4…7 for decoded incoming families. Preserve or ignore opaque fields; do not use them as editable state. Unknown report families/selectors can be ignored without losing the session.
+
+- `73`: gain for channel `c` is signed byte `32+c`; input is raw byte `40+c`. Accept gain only within −12…65. Recognized input codes are 0/1, plus 2 on CH1/2. Preserve unknown raw bytes (including `10`) rather than masking flags, clamping or selecting a guessed icon.
+- `75`, selector 4/argument 0: for slot `n`, attenuation at `16+2*n`, packed pan/flags at `17+2*n`. Reject attenuation >90 or low-six-bit pan outside 2…62. Decode negative attenuation, pan offset −32, and flag bits `40`/`80`. Decode all 32 successfully before publishing the block; bytes 16–17 and 82 onward remain opaque.
+- `75`, selector 3/argument bank 8…12: byte 16 must equal the requested bank. Copy 64 bytes 17…80 into the raw table. Retain unknown group codes/internal references. Other returned routing banks are outside this source-control subset.
+- No `75` reply to a setting write is required by the observed protocol. Do not mark an arbitrary next incoming packet as that write's acknowledgement.
+
+### Shared routing from scratch
+
+Obtain banks 08…0c using the queries above. For a logical slot, inspect its entry in all four downstream banks 09…0c. If all are the same `[04,N]`, require N<32 and resolve the selectable source through entry N of bank 08. A source edit changes that upstream entry and sends **one** complete bank-08 write. If none uses `04`, require the four direct entries to agree to display a known source; an explicit edit updates the slot in all four downstream tables and sends **four** complete writes, ordered 09…0c. Reject mixed or conflicting reference paths before mutating any table. Preserve every unrelated raw entry, including unknown codes. Duplicate sources are permitted. “Source MUTE” and a mix's strip-mute flag are separate operations.
+
+Selectable source encodings are fully specified in section 5: group/index pairs for preamp, emulated mic, computer play, ADAT, SPDIF, mute and oscillator. An index is source number minus one; mute is `[09,00]`. A source layout is global across mixes. Never assign independent source tables to Monitor 1 and headphones merely because four downstream banks exist.
+
+A `.d8routes` file is optional local storage, not a protocol requirement: exactly five unique lines `08: HEX` through `0c: HEX`, each HEX containing 64 bytes in entry order. Comments begin `#`. Save atomically after a complete read or accepted table write; retain partial accepted progress if a later write fails. Device readback supersedes a cache on connection. GUI and CLI writers cannot assume their caches track external programs.
+
+### Capture-free test vectors
+
+These vectors need no original recording. All unlisted bytes are zero; total length is always 320.
+
+1. Preamp 2 gain −12: `0=70,4=13,16=50,17=01,18=f4`.
+2. Monitor 1 slot 32, −20 dB, pan +15, mute+solo: `0=70,4=16,16..21=d4 04 00 20 14 ef`.
+3. Monitor 1 query: `0=74,4=10,8=04`; bank-0a query additionally uses selector `03` at 8 and `0a` at 12.
+4. Synthetic `73` reply: `0=73,4..7=40 01 00 00`, bytes 33…40 = `0a 15 00 16 10 f4 fa fa`, bytes 41…48 = `02 00 01 10 00 00 01 01`. It decodes gains `[10,21,0,22,16,-12,-6,-6]`; CH1 instrument, CH2 mic, CH3 line, CH4 **unknown raw 10**, CH5/6 mic and CH7/8 line. This deliberately tests unknown-mode preservation, not a factory default.
+5. Synthetic `75` Monitor 1 reply: `0=75,4..7=40 01 00 00,8=04`. Fill each slot `n` with `reply[16+2*n]=90` and `reply[17+2*n]=32`; override byte 18 with `14`, byte 19 with `14`, byte 21 with `60`, byte 23 with `a0`, byte 28 with `0a`. Expect CH1 −20/pan−12, CH2 mute, CH3 solo, CH6 −10; all other generated strips −90/center. Setting byte 18 to `5b` or a pan byte to `01` must reject the complete block.
+6. Synthetic routing reply for bank 08: `0=75,4..7=40 01 00 00,8=03,12=08,16=08`; fill bytes 17…80 with `[00,00]` pairs. It is a raw bank with all entries preamp 1. To build a complete source fixture, pair it with banks 09…0c containing `[04,N]` at slot N for N=0…31. All 32 resolve to preamp 1; changing slot 32 to preamp 2 changes only bank-08 entry 31. A separate direct fixture uses `[09,00]` in every downstream slot; changing slot 32 then produces four writes.
+
+Also test interleaved `73`/`83` packets while waiting for `75`, a mismatched selector/index, unknown input modes, malformed/short reads, duplicate bank replies, missing replies/deadline, disconnect during initialization, and rendering/readback producing no setting writes. Preview must generate the same request shapes without any capture dependency or hardware access.

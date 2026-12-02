@@ -1,0 +1,50 @@
+pream1.cpapng : PREAMP 1 Gain -12 [pause] 0 [pause] 20 [pause] 40 [pause] 65
+pream2.cpapng : PREAMP 2 Gain -12 [pause] 0 [pause] 20 [pause] 40 [pause] 65
+pream8.cpapng : PREAMP 8 Gain -12 [pause] 0 [pause] 20 [pause] 40 [pause] 65
+
+in1.cpapng : MIC_INPUT [pause]  LINE_INPUT [pause]  INSTRUMENT_INPUT [pause] MIC_INPUT [pause] LINE_INPUT
+in2.cpapng : MIC_INPUT [pause]  LINE_INPUT [pause]  INSTRUMENT_INPUT [pause] MIC_INPUT [pause] LINE_INPUT
+in3.cpapng : MIC_INPUT [pause] LINE_INPUT [pause] MIC_INPUT 
+in8.cpapng : LINE_INPUT [pause] MIC_INPUT [pause] LINE_INPUT
+
+
+// mixer for monitor1
+mon1ch01volume.cpap : VOLUME -90 [pause] VOLUME -70 [pause] VOLUME -50 [pause] VOLUME -20 [pause] VOLUME 0 
+mon1ch02volume.cpap : VOLUME -90 [pause] VOLUME -70 [pause] VOLUME -50 [pause] VOLUME -20 [pause] VOLUME 0 
+mon1ch32volume.cpap : VOLUME -90 [pause] VOLUME -70 [pause] VOLUME -50 [pause] VOLUME -20 [pause] VOLUME 0 
+mon1ch01pan.cpap : PAN -30 [pause] PAN -15 [pause] PAN 0 [pause] PAN 15 [pause] PAN 30  
+mon1ch32pan.cpap : PAN -30 [pause] PAN -15 [pause] PAN 0 [pause] PAN 15 [pause] PAN 30 
+
+// mixer channels input
+ch1_in_preamps.cpap  : PREAMP 1 [pause] PREAMP 2 [pause] PREAMP 3 [pause] PREAMP 8
+ch2_in_preamps.cpap  : PREAMP 1 [pause] PREAMP 2 [pause] PREAMP 3 [pause] PREAMP 8
+ch32_in_preamps.cpap : PREAMP 1 [pause] PREAMP 2 [pause] PREAMP 8
+ch1_in_all.cpap      : EMU MIC 1 [pause] EMU MIC 2 [pause] EMU MIC 8 [pause] COMPUTER PLAY 1 [pause] COMPUTER PLAY 2 [pause] COMPUTER PLAY 24 [pause] ADAT IN 1 [pause] ADAT IN 2 [pause] ADAT IN 16 [pause] SP DIF 1 [pause] SP DIF 2 [pause] MUTE [pause] OSCILLATOR 1 [pause] OSCILLATOR 2 [pause] EMU MIC 1
+ch_1_32_in_preamps.pcap:  CH 1 PREAMP 1 [pause] CH 1 PREAMP 2 [pause] CH 32 PREAMP 1 [pause] CH 31 PREAMP 2
+
+// mute, solo for monitor 1
+mon1_mutes_solos.pcap: CH 1 mute [pause] CH 1 unmute [pause] CH 1 solo [pause] CH1 unsolo [pause]  CH 2 mute [pause] CH 2 unmute [pause] CH 2 solo [pause] CH2 unsolo [pause] CH 32 mute [pause] CH 32 unmute [pause] CH 32 solo [pause] CH32 unsolo
+
+// mixer for headphone1
+headphone_1_volumes.cpap : CH 1 VOLUME -90 [pause] CH 1 VOLUME 0 [pause] CH 32 VOLUME -90 [pause] CH 32 VOLUME 0 [pause] VOLUME 0 
+
+
+// FX Adding and removing
+ch1_fx_add_remove.pcap : ADD "VariSpeed Tremolo" (adds it to insert 1) [pause] ADD "VariSpeed Tremolo" again (adds it to insert 2) [pause] ADD "Space Flanger" (insert 3) [pause] ADD "Marble White AutoWAH" (insert 4) [pause] BYPASS INSERT 1 [pause] BYPASS INSERT 2 [pause] UNBYPASS INSERT 1 (maybe triple clicked by mistake) [ pause] REMOVE 1st Insert [pause] (all fx are moved up) [pause] REMOVE 1st INSERT (only 2 left) [pause] REMOVE 2nd INSERT (only Space Flanger left on insert 1)
+
+// windows app initialisation
+winapp_init.pcap : capture from when interface plugged in to when discrete console fully loaded
+
+// windows app initisaliation with known values (all mute and solos off unless stated otherwise)
+winapp_init_known.pcap : MON1_CH1_VOLUME=-20, MON1_CH1_PAN=-12, MON1_CH2_MUTE=ON, MON1_CH3_SOLO=ON, MON1_CH6_VOLUME=-10, PREAMP1=Instrument,PREAMP2=MIC@21db,PREAMP3=LINE,PREAMP4=Mic@22db  ... then changed volume1 pause preamp 1
+
+// OTHER FX in bunch of 8 (maximum inserts on a track)
+fx_list_1.pcap: available vintage eqs from VEQ-1A to NEU-W492
+fx_list_2.pcap: available vintage eqs from NEU-W495 to FILTER-MK3
+fx_list_3.pcap: last vintage eq Gyratec XIV Then available compressors from FET-A76 to Stay-levin
+fx_list_4.pcap: available vintage compressors from ALT-436C to Opto 2A
+fx_list_5.pcap: available vintage compressors from Comp-4K-Strip to DEMO-NEU-473A (only three in this list as all of them got grayed out, maybe not enough dsp)
+fx_list_6.pcap: available vintage compressors from Diode 609 to DEMO-Brainiac (only 2! this time, seem demos do something)
+
+
+

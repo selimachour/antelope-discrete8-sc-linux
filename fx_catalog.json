@@ -1,0 +1,6137 @@
+{
+  "schema_version": "1.1.0",
+  "catalog_id": "antelope_discrete8_synergy_core_fx",
+  "updated_on": "2026-12-02",
+  "device": {
+    "name": "Antelope Discrete 8 Synergy Core",
+    "processing_hardware_reported_by_user": [
+      "FPGA",
+      "DSP"
+    ],
+    "per_effect_processor_assignment": null,
+    "firmware_version": null,
+    "control_panel_version": null
+  },
+  "scope": {
+    "coverage": "All FX entries visible in the supplied menu screenshots, partial control inventories from six FX panels, and capture-derived chain insertion/removal mappings for three effects on AFX track 1 (plus Tremolo bypass). No parameter wire encodings are decoded.",
+    "is_complete_vendor_catalog": false,
+    "ownership_scope": "This user and these screenshots only.",
+    "fx_usb_capture_files_found": [
+      "Captures/ch1_fx_add_remove.pcap"
+    ],
+    "hardware_queried": false
+  },
+  "conventions": {
+    "ids": "Catalog ids and parameter ids are stable human-readable keys. Per-effect protocol.effect_id values, when non-null, are capture-derived device effect-type bytes, not menu indices. They are separate from runtime instance tags and chain positions.",
+    "null": "Not established from the supplied evidence. Null never means zero, disabled or unsupported.",
+    "ownership": "Per user instruction: grayed-out menu entries are not purchased; enabled text indicates owned. This is not an account/license-server check.",
+    "observations": "Displayed values and indicator states are screenshot snapshots, not live state and not factory defaults.",
+    "ranges": "Only clearly printed numeric endpoint scales are recorded. Readouts and tick spacing do not establish minimum, maximum or step.",
+    "parameters": "Parameters arrays are visual inventories and may contain provisional unlabelled controls. Add ranges, enum wire values, defaults, protocol mappings and captures as evidence becomes available.",
+    "execution": "The interface has FPGA/DSP processing according to the user; screenshots do not identify which processor runs an individual FX.",
+    "extensibility": "Append effects/parameters with stable ids; preserve source references. Extend protocol objects or add presets/constraints without treating missing data as a default.",
+    "protocol_status": "Partial protocol statuses distinguish chain operations, bypass and parameter addressing. A mapped effect_id does not mean its parameters, all channels, instance allocator or processor assignment are decoded."
+  },
+  "sources": [
+    {
+      "id": "panel_bdd_chorus",
+      "kind": "fx_panel",
+      "path": "Screenshots/FX/BDD Chorus.png",
+      "sha256": "17cf2127a1584a6c74a31fa79cbff043e57316ace3cb32498918217af856c803",
+      "image_size_px": {
+        "width": 908,
+        "height": 216
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/BDD Chorus.png",
+        "sha256": "467047533f77238dd3f8538c3f88bd9ed622dc5153f7ed5b00dc2cbb93d33311",
+        "image_size_px": {
+          "width": 944,
+          "height": 244
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          11,
+          13,
+          919,
+          229
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "panel_marble_white_autowah",
+      "kind": "fx_panel",
+      "path": "Screenshots/FX/Marble White AutoWah.png",
+      "sha256": "5dfb8e6de6ca36bb98fa04349961eef8100eb56db3f7a5e58322e4e703bd350e",
+      "image_size_px": {
+        "width": 908,
+        "height": 216
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/Marble White AutoWah.png",
+        "sha256": "ac2e669e553376d69e1c79bc82511d42ba94c377360ce560d350eb9d774f1083",
+        "image_size_px": {
+          "width": 930,
+          "height": 238
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          14,
+          13,
+          922,
+          229
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "panel_memory_cat_bridge",
+      "kind": "fx_panel",
+      "path": "Screenshots/FX/Memory Cat Bridge.png",
+      "sha256": "aa802b1d0e5bbf29cf1c4b5f772044d34749aa3903334f47384d8bbbe968758e",
+      "image_size_px": {
+        "width": 908,
+        "height": 216
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/Memory Cat Bridge.png",
+        "sha256": "0ae72854105b47a5ee2f39161bf60a6508fc0fffa095efaeaf3a6fedd434935d",
+        "image_size_px": {
+          "width": 943,
+          "height": 262
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          19,
+          30,
+          927,
+          246
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "panel_space_flanger",
+      "kind": "fx_panel",
+      "path": "Screenshots/FX/Space Flanger.png",
+      "sha256": "2b37c59c276f1bf9bc4ec5354107a582a37c43af0a4bc609ce989b683cd94269",
+      "image_size_px": {
+        "width": 908,
+        "height": 176
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/Space Flanger.png",
+        "sha256": "0d147bf50ff1b58a4628c41a2dea12c677e8620027a8b95cfa91fbdd7324bb08",
+        "image_size_px": {
+          "width": 924,
+          "height": 203
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          9,
+          12,
+          917,
+          188
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "panel_v12_chorus",
+      "kind": "fx_panel",
+      "path": "Screenshots/FX/V12 Chorus.png",
+      "sha256": "3ef0c9605ffffc22d6defc49d64fc84a469891391ca5484f8dd5827f53f2eed0",
+      "image_size_px": {
+        "width": 908,
+        "height": 216
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/V12 Chorus.png",
+        "sha256": "d950c1f422a262611db7dcc1534e410753e39ab2b8052e76e6c1eb9111ec0d89",
+        "image_size_px": {
+          "width": 933,
+          "height": 238
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          11,
+          12,
+          919,
+          228
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "panel_vari_speed_tremolo",
+      "kind": "fx_panel",
+      "path": "Screenshots/FX/Vari-Speed Tremolo.png",
+      "sha256": "d42794d2d40f797dac0d78d3fa0ea17e771efba69a0a477d3a42821f93250f59",
+      "image_size_px": {
+        "width": 908,
+        "height": 176
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/Vari-Speed Tremolo.png",
+        "sha256": "e5627cda2b096c2d942f7720b38460e4d6b3760a178f2a6524dfd0229c9cdee3",
+        "image_size_px": {
+          "width": 928,
+          "height": 204
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          12,
+          15,
+          920,
+          191
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "menu_atuner_no_list",
+      "kind": "fx_menu",
+      "path": "Screenshots/FX/list_Atuner_no_list.png",
+      "sha256": "c8df906d70a32ad7461847cf96c4a8b305fb49a1c460e63776002f1576fa3dc1",
+      "image_size_px": {
+        "width": 179,
+        "height": 178
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/list_Atuner_no_list.png",
+        "sha256": "b9990148721d4199cb1f115b0c16eb2096d60dc7e536a64a3935727f801bc88b",
+        "image_size_px": {
+          "width": 205,
+          "height": 204
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          12,
+          12,
+          191,
+          190
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "menu_guitar_cabinet",
+      "kind": "fx_menu",
+      "path": "Screenshots/FX/list_guitar_cabinet.png",
+      "sha256": "2eadf74f3f25db735f874ef89a8cd0fa01179c9c0e492f4fe985e5907bd30587",
+      "image_size_px": {
+        "width": 318,
+        "height": 376
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/list_guitar_cabinet.png",
+        "sha256": "3747f732c13566199583f51c012324483a70511f31646a9282b7d9debb1dbe4c",
+        "image_size_px": {
+          "width": 336,
+          "height": 394
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          8,
+          8,
+          326,
+          384
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "menu_guitare_amps",
+      "kind": "fx_menu",
+      "path": "Screenshots/FX/list_guitare_amps.png",
+      "sha256": "3d531a7855eb1ad6f2c0cd29ce145805e65328fc52ba1094645bb53319467ae4",
+      "image_size_px": {
+        "width": 344,
+        "height": 354
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/list_guitare_amps.png",
+        "sha256": "333c7f9e0fa8b0ad7b04e363fec977788218830687fd4801ebc7ab5e4e5b5a47",
+        "image_size_px": {
+          "width": 367,
+          "height": 382
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          10,
+          10,
+          354,
+          364
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "menu_modulation",
+      "kind": "fx_menu",
+      "path": "Screenshots/FX/list_modulation.png",
+      "sha256": "7675aa7a1d4bb64f84c6cb8d80e10dd4224c8e555600525e589e9ff1ec0f215c",
+      "image_size_px": {
+        "width": 354,
+        "height": 178
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/list_modulation.png",
+        "sha256": "25366ba8cab98eaaf08e243cae8f0fd9b72aa4b320afdbc5bd387aeca2c3ee04",
+        "image_size_px": {
+          "width": 369,
+          "height": 191
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          5,
+          2,
+          359,
+          180
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "menu_special_processing",
+      "kind": "fx_menu",
+      "path": "Screenshots/FX/list_special_processing.png",
+      "sha256": "5db895ee301d39dff1e83da0acd8bba77c84ba4afd2c3bcd5ccd2e16d2761835",
+      "image_size_px": {
+        "width": 332,
+        "height": 200
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/list_special_processing.png",
+        "sha256": "9d5868cd1330f092c3b61b577b115b2caff76b525fda8234d0ee6aaf4a1db45b",
+        "image_size_px": {
+          "width": 357,
+          "height": 217
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          8,
+          5,
+          340,
+          205
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "menu_vintage_compressors",
+      "kind": "fx_menu",
+      "path": "Screenshots/FX/list_vintage_compressors.png",
+      "sha256": "949596aba25c2b6d940dda9063da28ae811e38408ecca13238155610dc1922e0",
+      "image_size_px": {
+        "width": 310,
+        "height": 552
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/list_vintage_compressors.png",
+        "sha256": "be83f32781de049b92aa2e86346d16f7288ae7e164c1ede7b554fa33802f6425",
+        "image_size_px": {
+          "width": 335,
+          "height": 578
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          14,
+          10,
+          324,
+          562
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "menu_vintage_eqs",
+      "kind": "fx_menu",
+      "path": "Screenshots/FX/list_vintage_eqs.png",
+      "sha256": "cbd143456f70e736e410acb1c65ad754101c369236276bffc3f12eb4a12be150",
+      "image_size_px": {
+        "width": 320,
+        "height": 640
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/list_vintage_eqs.png",
+        "sha256": "2fca61923e89da09c167278ffd3b75eb00bbdea91eb690ff0515064bd159d80c",
+        "image_size_px": {
+          "width": 344,
+          "height": 661
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          8,
+          5,
+          328,
+          645
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "menu_vintage_preamps",
+      "kind": "fx_menu",
+      "path": "Screenshots/FX/list_vintage_preamps.png",
+      "sha256": "3609d291c16714083777b41c041cd56f47358698e499435b546d4a873241ea63",
+      "image_size_px": {
+        "width": 298,
+        "height": 200
+      },
+      "original": {
+        "path": "Screenshots/.originals/FX/list_vintage_preamps.png",
+        "sha256": "ffe1a8edaff3c6d4cf8285231e57164d0488810c8336921bd618ba40e9d4919f",
+        "image_size_px": {
+          "width": 318,
+          "height": 224
+        }
+      },
+      "crop": {
+        "method": "lossless ImageMagick crop",
+        "box_ltrb": [
+          7,
+          8,
+          305,
+          208
+        ],
+        "manifest_path": "Screenshots/crops.json",
+        "retained_pixels_identical": true
+      }
+    },
+    {
+      "id": "capture_ch1_fx_add_remove",
+      "kind": "usbpcap",
+      "path": "Captures/ch1_fx_add_remove.pcap",
+      "sha256": "ca8dfa7616222def64e1a0acb8de86dfbbc5f86fded90a376c92a2e9546e6e6e",
+      "notes_path": "Captures/files.txt",
+      "analysis_path": "analysis/fx/ch1_fx_add_remove.json",
+      "rea_evidence_path": "analysis/fx/ch1_fx_add_remove.rea.json",
+      "rea_evidence_ids": [
+        "ev_3d8d32732d83681dcb11f1dabe23460630f656a80c40dd721c6b8f40995a34f5",
+        "ev_c64beb91b0572d80b7466fa42738458f6a652ca0458f2898193467a17fb8a852"
+      ],
+      "coverage": {
+        "total_frames": 31552,
+        "duration_seconds": 62.998219,
+        "truncated_records": 0,
+        "outgoing_reports": 20,
+        "chain_writes": 7,
+        "instance_enable_writes": 5,
+        "availability_queries": 8,
+        "availability_replies": 8,
+        "full_320_byte_report_reconstructions_verified": 20,
+        "successful_out_completions": 20
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "modulation",
+      "menu_label": "Modulation",
+      "menu_order": 1,
+      "menu_kind": "submenu",
+      "source_id": "menu_modulation",
+      "effect_ids": [
+        "vari_speed_tremolo",
+        "space_flanger",
+        "marble_white_autowah",
+        "adaptive_vibrato",
+        "memory_cat_brigade",
+        "v12_chorus",
+        "bbd_chorus"
+      ]
+    },
+    {
+      "id": "special_processing",
+      "menu_label": "Special Processing",
+      "menu_order": 2,
+      "menu_kind": "submenu",
+      "source_id": "menu_special_processing",
+      "effect_ids": [
+        "instinct_synergy",
+        "master_de_esser",
+        "reel_to_reel",
+        "clearq",
+        "powerffc",
+        "powergate",
+        "powerex",
+        "auto_tune_synergy"
+      ]
+    },
+    {
+      "id": "vintage_eqs",
+      "menu_label": "Vintage EQs",
+      "menu_order": 3,
+      "menu_kind": "submenu",
+      "source_id": "menu_vintage_eqs",
+      "effect_ids": [
+        "veq_1a",
+        "vmeq_5",
+        "veq_hlf",
+        "bae_1073",
+        "bae_1023",
+        "bae_1084",
+        "veq_55a",
+        "veq_55b",
+        "uk_69",
+        "lang_peq2",
+        "neu_pev",
+        "neu_w492",
+        "neu_w495",
+        "veq_4k_pink",
+        "veq_4k_orange",
+        "veq_4k_black",
+        "veq_4k_brown",
+        "veq_stu_900",
+        "veq_stu_169",
+        "veq_stu_089",
+        "veq_ha32c",
+        "veq_432c",
+        "mg4_plus",
+        "audio_baton",
+        "filtek_mk3",
+        "veq56",
+        "gyratec_xiv"
+      ]
+    },
+    {
+      "id": "vintage_compressors",
+      "menu_label": "Vintage Compressors",
+      "menu_order": 4,
+      "menu_kind": "submenu",
+      "source_id": "menu_vintage_compressors",
+      "effect_ids": [
+        "fet_a76",
+        "x903",
+        "vca160",
+        "liverpool",
+        "gyratec_x",
+        "tube_176",
+        "stay_levin",
+        "alt_436c",
+        "smt_100a",
+        "fet_a78",
+        "ba_6a",
+        "tubechild670",
+        "impresser",
+        "bae10dcf",
+        "opto_2a",
+        "comp_4k_strip",
+        "comp_4k_bus",
+        "neu_473a",
+        "diode609",
+        "brainiac",
+        "drum_all_nite",
+        "gate_keeper"
+      ]
+    },
+    {
+      "id": "vintage_mic_preamps",
+      "menu_label": "Vintage MicPreamps",
+      "menu_order": 5,
+      "menu_kind": "submenu",
+      "source_id": "menu_vintage_preamps",
+      "effect_ids": [
+        "gyratec_ix",
+        "vpa_76",
+        "bae_1073mp",
+        "rd_47",
+        "ba_31"
+      ]
+    },
+    {
+      "id": "guitar_amps",
+      "menu_label": "Guitar Amp",
+      "menu_order": 6,
+      "menu_kind": "submenu",
+      "source_id": "menu_guitare_amps",
+      "effect_ids": [
+        "darkface_65_us",
+        "top30_uk_bright",
+        "modern_us_ch3",
+        "plexi_59_uk",
+        "rock_22_10_uk",
+        "rock_75_uk",
+        "marcus_ii_us_lead",
+        "tweed_deluxe_us",
+        "overange_120_uk",
+        "burnsphere_de_lead",
+        "bass_supertube_vr"
+      ]
+    },
+    {
+      "id": "guitar_cabinets",
+      "menu_label": "Guitar Cabinet",
+      "menu_order": 7,
+      "menu_kind": "submenu",
+      "source_id": "menu_guitar_cabinet",
+      "effect_ids": [
+        "darkface_65_2x12",
+        "top30_2x12",
+        "modern_4x12",
+        "green_2x12",
+        "vintage_4x12",
+        "green_4x12",
+        "caliper_50_1x10",
+        "bluelux_1x12",
+        "clst_1x12",
+        "england_4x12",
+        "bass_tube_1x15"
+      ]
+    },
+    {
+      "id": "tuner",
+      "menu_label": "ATuner",
+      "menu_order": 8,
+      "menu_kind": "direct_effect",
+      "source_id": "menu_atuner_no_list",
+      "effect_ids": [
+        "atuner"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "id": "vari_speed_tremolo",
+      "name": "Vari-Speed Tremolo",
+      "category_id": "modulation",
+      "menu_order": 1,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_modulation",
+          "menu_row": 1,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [
+        "panel_vari_speed_tremolo"
+      ],
+      "parameter_documentation_status": "partial_visual_inventory",
+      "parameters": [
+        {
+          "id": "wave",
+          "label": "WAVE",
+          "value_type": "enum",
+          "control": {
+            "kind": "rotary_selector",
+            "source_id": "panel_vari_speed_tremolo"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [
+            {
+              "id": "triangle",
+              "label": null,
+              "semantic_value": "triangle",
+              "wire_value": null,
+              "symbol_description": "upper-left triangle-like waveform",
+              "label_basis": "inferred_from_waveform_glyph"
+            },
+            {
+              "id": "square",
+              "label": null,
+              "semantic_value": "square",
+              "wire_value": null,
+              "symbol_description": "top square/pulse-like waveform",
+              "label_basis": "inferred_from_waveform_glyph"
+            },
+            {
+              "id": "rising_saw",
+              "label": null,
+              "semantic_value": "rising_saw",
+              "wire_value": null,
+              "symbol_description": "upper-right rising saw-like waveform",
+              "label_basis": "inferred_from_waveform_glyph"
+            },
+            {
+              "id": "falling_saw",
+              "label": null,
+              "semantic_value": "falling_saw",
+              "wire_value": null,
+              "symbol_description": "lower-right falling saw-like waveform",
+              "label_basis": "inferred_from_waveform_glyph"
+            },
+            {
+              "id": "sine",
+              "label": null,
+              "semantic_value": "sine",
+              "wire_value": null,
+              "symbol_description": "lower-left sine-like waveform",
+              "label_basis": "inferred_from_waveform_glyph"
+            }
+          ],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Five waveform glyphs are visible. Names are visual interpretations; option order is not a wire encoding. Pointer is near the lower-left glyph, but no current enum value is asserted."
+          ]
+        },
+        {
+          "id": "rate",
+          "label": "RATE",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_vari_speed_tremolo",
+            "scale_labels": [
+              "SLOW",
+              "FAST"
+            ]
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "vari_speed_rate",
+          "label": "VARI-SPEED RATE",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_vari_speed_tremolo",
+            "scale_labels": [
+              "SLOW",
+              "FAST"
+            ]
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "depth",
+          "label": "DEPTH",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_vari_speed_tremolo",
+            "scale_labels": [
+              "0",
+              "10",
+              "20",
+              "30",
+              "40",
+              "50",
+              "60",
+              "70",
+              "80",
+              "90",
+              "100"
+            ]
+          },
+          "unit": null,
+          "range": {
+            "minimum": 0,
+            "maximum": 100,
+            "step": null,
+            "scale": null,
+            "evidence": {
+              "source_id": "panel_vari_speed_tremolo",
+              "basis": "printed_panel_scale",
+              "confidence": "high"
+            }
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Scale is labelled 0–100. No percent symbol or actual adjustment step is shown. Ten-unit tick spacing is not recorded as a parameter step."
+          ]
+        },
+        {
+          "id": "mix",
+          "label": "MIX",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_vari_speed_tremolo",
+            "scale_labels": [
+              "DRY",
+              "WET"
+            ]
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "enabled",
+          "label": "ON",
+          "value_type": "boolean",
+          "control": {
+            "kind": "illuminated_button",
+            "source_id": "panel_vari_speed_tremolo"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_vari_speed_tremolo",
+              "kind": "indicator",
+              "displayed_text": "ON (illuminated)",
+              "parsed_value": true,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        }
+      ],
+      "indicators": [
+        {
+          "id": "level_meter",
+          "label": null,
+          "kind": "vertical_level_meter",
+          "read_only": true,
+          "signal_point": null,
+          "unit": null,
+          "minimum": null,
+          "maximum": null,
+          "source_id": "panel_vari_speed_tremolo",
+          "notes": [
+            "Vertical meter is visible; its signal point, calibration and protocol are unknown."
+          ]
+        }
+      ],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "chain_and_bypass_partially_decoded",
+        "effect_id": 53,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_ch1_fx_add_remove"
+          ]
+        },
+        "remove_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "remove_position_compact_and_write_complete_chain",
+          "preserve_surviving_instance_tags": true,
+          "source_ids": [
+            "capture_ch1_fx_add_remove"
+          ]
+        },
+        "parameter_addressing": null,
+        "capture_ids": [
+          "capture_ch1_fx_add_remove"
+        ],
+        "effect_id_hex": "0x35",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "instance_enable_write",
+          "source_ids": [
+            "capture_ch1_fx_add_remove"
+          ]
+        },
+        "instance_tags_observed": [
+          0,
+          1
+        ]
+      },
+      "notes": []
+    },
+    {
+      "id": "space_flanger",
+      "name": "Space Flanger",
+      "category_id": "modulation",
+      "menu_order": 2,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_modulation",
+          "menu_row": 2,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [
+        "panel_space_flanger"
+      ],
+      "parameter_documentation_status": "partial_visual_inventory",
+      "parameters": [
+        {
+          "id": "gain",
+          "label": "GAIN",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_space_flanger",
+            "scale_labels": [
+              "-12",
+              "+12"
+            ]
+          },
+          "unit": "dB",
+          "range": {
+            "minimum": -12,
+            "maximum": 12,
+            "step": null,
+            "scale": null,
+            "evidence": {
+              "source_id": "panel_space_flanger",
+              "basis": "printed_panel_scale",
+              "confidence": "high"
+            }
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_space_flanger",
+              "kind": "readout",
+              "displayed_text": "0dB",
+              "parsed_value": 0,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "wave",
+          "label": "WAVE",
+          "value_type": "enum",
+          "control": {
+            "kind": "slide_switch",
+            "source_id": "panel_space_flanger"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [
+            {
+              "id": "triangle",
+              "label": null,
+              "semantic_value": "triangle",
+              "wire_value": null,
+              "symbol_description": "triangle-like waveform glyph",
+              "label_basis": "inferred_from_waveform_glyph"
+            },
+            {
+              "id": "sine",
+              "label": null,
+              "semantic_value": "sine",
+              "wire_value": null,
+              "symbol_description": "sine-like waveform glyph",
+              "label_basis": "inferred_from_waveform_glyph"
+            }
+          ],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Option names are interpretations of the two glyphs, not vendor text or protocol enum values. Selection polarity is unconfirmed."
+          ]
+        },
+        {
+          "id": "feedback",
+          "label": "FEEDBACK",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_space_flanger"
+          },
+          "unit": "dB",
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_space_flanger",
+              "kind": "readout",
+              "displayed_text": "-96dB",
+              "parsed_value": -96,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "The displayed -96 dB is not assumed to be a lower bound. No numeric endpoint labels are visible."
+          ]
+        },
+        {
+          "id": "delay",
+          "label": "DELAY",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_space_flanger",
+            "scale_labels": [
+              "0.0",
+              "24"
+            ]
+          },
+          "unit": null,
+          "range": {
+            "minimum": 0.0,
+            "maximum": 24,
+            "step": null,
+            "scale": null,
+            "evidence": {
+              "source_id": "panel_space_flanger",
+              "basis": "printed_panel_scale",
+              "confidence": "high"
+            }
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_space_flanger",
+              "kind": "readout",
+              "displayed_text": "3.3",
+              "parsed_value": 3.3,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Delay unit is not printed in the screenshot; milliseconds are not assumed."
+          ]
+        },
+        {
+          "id": "rate",
+          "label": "RATE",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_space_flanger",
+            "scale_labels": [
+              "SLOW",
+              "FAST"
+            ]
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "depth",
+          "label": "DEPTH",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_space_flanger"
+          },
+          "unit": "%",
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_space_flanger",
+              "kind": "readout",
+              "displayed_text": "50%",
+              "parsed_value": 50,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "50% is an observed readout. A full 0–100% range is not established by the image."
+          ]
+        },
+        {
+          "id": "mix",
+          "label": "MIX",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_space_flanger",
+            "scale_labels": [
+              "DRY",
+              "WET"
+            ]
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "enabled",
+          "label": "ON",
+          "value_type": "boolean",
+          "control": {
+            "kind": "illuminated_button",
+            "source_id": "panel_space_flanger"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_space_flanger",
+              "kind": "indicator",
+              "displayed_text": "ON (blue indicator illuminated)",
+              "parsed_value": true,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        }
+      ],
+      "indicators": [
+        {
+          "id": "level_meter",
+          "label": null,
+          "kind": "vertical_level_meter",
+          "read_only": true,
+          "signal_point": null,
+          "unit": null,
+          "minimum": null,
+          "maximum": null,
+          "source_id": "panel_space_flanger",
+          "notes": [
+            "Vertical meter is visible; its signal point, calibration and protocol are unknown."
+          ]
+        }
+      ],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "chain_operations_partially_decoded",
+        "effect_id": 54,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_ch1_fx_add_remove"
+          ]
+        },
+        "remove_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "remove_position_compact_and_write_complete_chain",
+          "preserve_surviving_instance_tags": true,
+          "source_ids": [
+            "capture_ch1_fx_add_remove"
+          ]
+        },
+        "parameter_addressing": null,
+        "capture_ids": [
+          "capture_ch1_fx_add_remove"
+        ],
+        "effect_id_hex": "0x36",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ]
+      },
+      "notes": []
+    },
+    {
+      "id": "marble_white_autowah",
+      "name": "Marble White AutoWah",
+      "category_id": "modulation",
+      "menu_order": 3,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_modulation",
+          "menu_row": 3,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [
+        "panel_marble_white_autowah"
+      ],
+      "parameter_documentation_status": "partial_visual_inventory",
+      "parameters": [
+        {
+          "id": "sensitivity",
+          "label": "SENSITIVITY",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_marble_white_autowah"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "resonance",
+          "label": "RESONANCE",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_marble_white_autowah"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "bias",
+          "label": "BIAS",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_marble_white_autowah"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "decay",
+          "label": "DECAY",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_marble_white_autowah"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "footswitch",
+          "label": null,
+          "value_type": "unknown",
+          "control": {
+            "kind": "footswitch",
+            "source_id": "panel_marble_white_autowah"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Unlabelled footswitch is visible; enable/bypass function and polarity are not established."
+          ]
+        }
+      ],
+      "indicators": [
+        {
+          "id": "level_meter",
+          "label": null,
+          "kind": "vertical_level_meter",
+          "read_only": true,
+          "signal_point": null,
+          "unit": null,
+          "minimum": null,
+          "maximum": null,
+          "source_id": "panel_marble_white_autowah",
+          "notes": [
+            "Vertical meter is visible; its signal point, calibration and protocol are unknown."
+          ]
+        },
+        {
+          "id": "footswitch_indicator",
+          "label": null,
+          "kind": "led",
+          "read_only": true,
+          "source_id": "panel_marble_white_autowah",
+          "observed_state": "lit_red",
+          "notes": [
+            "Illumination does not establish enable/bypass polarity."
+          ]
+        }
+      ],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "chain_operations_partially_decoded",
+        "effect_id": 67,
+        "insert_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "append_instance_then_write_complete_chain",
+          "source_ids": [
+            "capture_ch1_fx_add_remove"
+          ]
+        },
+        "remove_command": {
+          "protocol_ref": "afx_chain_track1_v1",
+          "operation": "remove_position_compact_and_write_complete_chain",
+          "preserve_surviving_instance_tags": true,
+          "source_ids": [
+            "capture_ch1_fx_add_remove"
+          ]
+        },
+        "parameter_addressing": null,
+        "capture_ids": [
+          "capture_ch1_fx_add_remove"
+        ],
+        "effect_id_hex": "0x43",
+        "effect_id_confidence": "derived_from_action_notes_and_capture",
+        "bypass_command": null,
+        "instance_tags_observed": [
+          0
+        ]
+      },
+      "notes": []
+    },
+    {
+      "id": "adaptive_vibrato",
+      "name": "Adaptive Vibrato",
+      "category_id": "modulation",
+      "menu_order": 4,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_modulation",
+          "menu_row": 4,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "memory_cat_brigade",
+      "name": "Memory Cat Brigade",
+      "category_id": "modulation",
+      "menu_order": 5,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_modulation",
+          "menu_row": 5,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [
+        "panel_memory_cat_bridge"
+      ],
+      "parameter_documentation_status": "partial_visual_inventory",
+      "parameters": [
+        {
+          "id": "level",
+          "label": "Level",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_memory_cat_bridge"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "blend",
+          "label": "Blend",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_memory_cat_bridge"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "feedback",
+          "label": "Feedback",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_memory_cat_bridge"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "delay",
+          "label": "Delay",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_memory_cat_bridge"
+          },
+          "unit": "ms",
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_memory_cat_bridge",
+              "kind": "value_in_caption",
+              "displayed_text": "Delay / 36 ms",
+              "parsed_value": 36,
+              "confidence": "medium",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "36 ms is visible in the Delay caption. It is an observed caption value, not a confirmed default or maximum."
+          ]
+        },
+        {
+          "id": "depth",
+          "label": "Depth",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_memory_cat_bridge"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "filter",
+          "label": "Filter",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_memory_cat_bridge"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "mode",
+          "label": "Chorus / Vibrato",
+          "value_type": "enum",
+          "control": {
+            "kind": "slide_switch",
+            "source_id": "panel_memory_cat_bridge"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [
+            {
+              "id": "chorus",
+              "label": "Chorus",
+              "semantic_value": "chorus",
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            },
+            {
+              "id": "vibrato",
+              "label": "Vibrato",
+              "semantic_value": "vibrato",
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            }
+          ],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_memory_cat_bridge",
+              "kind": "label",
+              "displayed_text": "Chorus / Vibrato",
+              "parsed_value": null,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Vibrato text is red, but the color and slider position are not sufficient to establish selection polarity."
+          ]
+        },
+        {
+          "id": "delay_range",
+          "label": "550 ms / 1100 ms",
+          "value_type": "enum",
+          "control": {
+            "kind": "slide_switch",
+            "source_id": "panel_memory_cat_bridge"
+          },
+          "unit": "ms",
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [
+            {
+              "id": "550_ms",
+              "label": "550 ms",
+              "semantic_value": 550,
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            },
+            {
+              "id": "1100_ms",
+              "label": "1100 ms",
+              "semantic_value": 1100,
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            }
+          ],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_memory_cat_bridge",
+              "kind": "label",
+              "displayed_text": "550 ms / 1100 ms",
+              "parsed_value": null,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "1100 ms text is red. Selected range is unconfirmed; these two labels do not establish the Delay knob minimum, maximum or step."
+          ]
+        },
+        {
+          "id": "footswitch",
+          "label": null,
+          "value_type": "unknown",
+          "control": {
+            "kind": "footswitch",
+            "source_id": "panel_memory_cat_bridge"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Unlabelled footswitch is visible. Enable/bypass semantics and polarity require interaction or USB capture."
+          ]
+        }
+      ],
+      "indicators": [
+        {
+          "id": "level_meter",
+          "label": null,
+          "kind": "vertical_level_meter",
+          "read_only": true,
+          "signal_point": null,
+          "unit": null,
+          "minimum": null,
+          "maximum": null,
+          "source_id": "panel_memory_cat_bridge",
+          "notes": [
+            "Vertical meter is visible; its signal point, calibration and protocol are unknown."
+          ]
+        },
+        {
+          "id": "overload",
+          "label": "OverLoad",
+          "kind": "led",
+          "read_only": true,
+          "source_id": "panel_memory_cat_bridge",
+          "observed_state": null,
+          "notes": [
+            "Label is visible; state and threshold are not decoded."
+          ]
+        },
+        {
+          "id": "footswitch_indicator",
+          "label": null,
+          "kind": "led",
+          "read_only": true,
+          "source_id": "panel_memory_cat_bridge",
+          "observed_state": "lit_red",
+          "notes": [
+            "Red illumination is a visual observation, not proof of bypass polarity."
+          ]
+        }
+      ],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": [
+        "Original filename says Memory Cat Bridge; menu and panel both read Memory Cat Brigade. Original file is unchanged."
+      ]
+    },
+    {
+      "id": "v12_chorus",
+      "name": "V12 Chorus",
+      "category_id": "modulation",
+      "menu_order": 6,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_modulation",
+          "menu_row": 6,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [
+        "panel_v12_chorus"
+      ],
+      "parameter_documentation_status": "partial_visual_inventory",
+      "parameters": [
+        {
+          "id": "voices",
+          "label": "VOICES",
+          "value_type": "integer",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "1",
+              "parsed_value": 1,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "delay",
+          "label": "DELAY",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": "ms",
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "1.8 ms",
+              "parsed_value": 1.8,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "detune",
+          "label": "DETUNE",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": "Hz",
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "0.06 Hz",
+              "parsed_value": 0.06,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "feedback",
+          "label": "FEEDBACK",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "0",
+              "parsed_value": 0,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "gain",
+          "label": "GAIN",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "0",
+              "parsed_value": 0,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "colorize",
+          "label": "COLORIZE",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "0",
+              "parsed_value": 0,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "clr_shifter",
+          "label": "CLR SHIFTER",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "0",
+              "parsed_value": 0,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "space",
+          "label": "SPACE",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "0",
+              "parsed_value": 0,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "pan",
+          "label": "PAN",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "0",
+              "parsed_value": 0,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "dry_wet",
+          "label": "DRY/WET",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "0",
+              "parsed_value": 0,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "humanize",
+          "label": "HUMANIZE",
+          "value_type": "unknown",
+          "control": {
+            "kind": "vertical_control",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "readout",
+              "displayed_text": "0",
+              "parsed_value": 0,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Short vertical control is visible. Whether it is a switch or continuous slider, and its other values, remain unknown."
+          ]
+        },
+        {
+          "id": "enabled",
+          "label": "ON",
+          "value_type": "boolean",
+          "control": {
+            "kind": "illuminated_button",
+            "source_id": "panel_v12_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_v12_chorus",
+              "kind": "indicator",
+              "displayed_text": "ON (green indicator illuminated)",
+              "parsed_value": true,
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        }
+      ],
+      "indicators": [
+        {
+          "id": "level_meter",
+          "label": null,
+          "kind": "vertical_level_meter",
+          "read_only": true,
+          "signal_point": null,
+          "unit": null,
+          "minimum": null,
+          "maximum": null,
+          "source_id": "panel_v12_chorus",
+          "notes": [
+            "Vertical meter is visible; its signal point, calibration and protocol are unknown."
+          ]
+        }
+      ],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": [
+        "Numeric readouts are screenshot observations. Units absent from the image, including gain, pan and dry/wet, are not inferred from other FX or mixer controls."
+      ]
+    },
+    {
+      "id": "bbd_chorus",
+      "name": "BBD Chorus",
+      "category_id": "modulation",
+      "menu_order": 7,
+      "aliases": [
+        {
+          "name": "BBD-Chorus",
+          "basis": "panel_title",
+          "source_id": "panel_bdd_chorus"
+        }
+      ],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_modulation",
+          "menu_row": 7,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [
+        "panel_bdd_chorus"
+      ],
+      "parameter_documentation_status": "partial_visual_inventory",
+      "parameters": [
+        {
+          "id": "stereo_type",
+          "label": "stereo type",
+          "value_type": "enum",
+          "control": {
+            "kind": "four_position_selector",
+            "source_id": "panel_bdd_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [
+            {
+              "id": "basic",
+              "label": "basic",
+              "semantic_value": "basic",
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            },
+            {
+              "id": "wide",
+              "label": "wide",
+              "semantic_value": "wide",
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            },
+            {
+              "id": "split",
+              "label": "split",
+              "semantic_value": "split",
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            },
+            {
+              "id": "cross",
+              "label": "cross",
+              "semantic_value": "cross",
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            }
+          ],
+          "default_value": null,
+          "observations": [
+            {
+              "source_id": "panel_bdd_chorus",
+              "kind": "selector_indicator",
+              "displayed_text": "basic indicator illuminated",
+              "parsed_value": "basic",
+              "confidence": "high",
+              "is_factory_default": null
+            }
+          ],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "mode",
+          "label": "vibrato / chorus",
+          "value_type": "enum",
+          "control": {
+            "kind": "footswitch",
+            "source_id": "panel_bdd_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [
+            {
+              "id": "vibrato",
+              "label": "vibrato",
+              "semantic_value": "vibrato",
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            },
+            {
+              "id": "chorus",
+              "label": "chorus",
+              "semantic_value": "chorus",
+              "wire_value": null,
+              "symbol_description": null,
+              "label_basis": "visible_text"
+            }
+          ],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Mode labels are visible; selected mode is not established."
+          ]
+        },
+        {
+          "id": "level",
+          "label": "level control",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_bdd_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "chorus_intensity",
+          "label": "chorus intensity",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_bdd_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "vibrato_depth",
+          "label": "vibrato depth",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_bdd_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "vibrato_rate",
+          "label": "vibrato rate",
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_bdd_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": []
+        },
+        {
+          "id": "power",
+          "label": "pwr",
+          "value_type": "boolean",
+          "control": {
+            "kind": "rocker_switch",
+            "source_id": "panel_bdd_chorus"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": null,
+            "evidence": null
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "not_decoded",
+            "parameter_id": null,
+            "byte_offsets": null,
+            "encoding": null,
+            "command_template": null,
+            "capture_ids": []
+          },
+          "notes": [
+            "Two-position power control is visible. Polarity and current on/off state are not established."
+          ]
+        }
+      ],
+      "indicators": [
+        {
+          "id": "level_meter",
+          "label": null,
+          "kind": "vertical_level_meter",
+          "read_only": true,
+          "signal_point": null,
+          "unit": null,
+          "minimum": null,
+          "maximum": null,
+          "source_id": "panel_bdd_chorus",
+          "notes": [
+            "Vertical meter is visible; its signal point, calibration and protocol are unknown."
+          ]
+        }
+      ],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": [
+        "Original filename says BDD Chorus; menu reads BBD Chorus and panel reads BBD-Chorus. Original file is unchanged."
+      ]
+    },
+    {
+      "id": "instinct_synergy",
+      "name": "Instinct Synergy",
+      "category_id": "special_processing",
+      "menu_order": 1,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_special_processing",
+          "menu_row": 1,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "master_de_esser",
+      "name": "Master De-esser",
+      "category_id": "special_processing",
+      "menu_order": 2,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_special_processing",
+          "menu_row": 2,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "reel_to_reel",
+      "name": "Reel To Reel",
+      "category_id": "special_processing",
+      "menu_order": 3,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_special_processing",
+          "menu_row": 3,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "clearq",
+      "name": "ClearQ",
+      "category_id": "special_processing",
+      "menu_order": 4,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_special_processing",
+          "menu_row": 4,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "powerffc",
+      "name": "PowerFFC",
+      "category_id": "special_processing",
+      "menu_order": 5,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_special_processing",
+          "menu_row": 5,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "powergate",
+      "name": "PowerGate",
+      "category_id": "special_processing",
+      "menu_order": 6,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_special_processing",
+          "menu_row": 6,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "powerex",
+      "name": "PowerEx",
+      "category_id": "special_processing",
+      "menu_order": 7,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_special_processing",
+          "menu_row": 7,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "auto_tune_synergy",
+      "name": "Auto-Tune Synergy",
+      "category_id": "special_processing",
+      "menu_order": 8,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_special_processing",
+          "menu_row": 8,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_1a",
+      "name": "VEQ-1A",
+      "category_id": "vintage_eqs",
+      "menu_order": 1,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 1,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "vmeq_5",
+      "name": "VMEQ-5",
+      "category_id": "vintage_eqs",
+      "menu_order": 2,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 2,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_hlf",
+      "name": "VEQ-HLF",
+      "category_id": "vintage_eqs",
+      "menu_order": 3,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 3,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "bae_1073",
+      "name": "BAE-1073",
+      "category_id": "vintage_eqs",
+      "menu_order": 4,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 4,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "bae_1023",
+      "name": "BAE-1023",
+      "category_id": "vintage_eqs",
+      "menu_order": 5,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 5,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "bae_1084",
+      "name": "BAE-1084",
+      "category_id": "vintage_eqs",
+      "menu_order": 6,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 6,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_55a",
+      "name": "VEQ-55A",
+      "category_id": "vintage_eqs",
+      "menu_order": 7,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 7,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_55b",
+      "name": "VEQ-55B",
+      "category_id": "vintage_eqs",
+      "menu_order": 8,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 8,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "uk_69",
+      "name": "UK-69",
+      "category_id": "vintage_eqs",
+      "menu_order": 9,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 9,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "lang_peq2",
+      "name": "Lang-PEQ2",
+      "category_id": "vintage_eqs",
+      "menu_order": 10,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 10,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "neu_pev",
+      "name": "NEU-PEV",
+      "category_id": "vintage_eqs",
+      "menu_order": 11,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 11,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "neu_w492",
+      "name": "NEU-W492",
+      "category_id": "vintage_eqs",
+      "menu_order": 12,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 12,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "neu_w495",
+      "name": "NEU-W495",
+      "category_id": "vintage_eqs",
+      "menu_order": 13,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 13,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_4k_pink",
+      "name": "VEQ-4K PINK",
+      "category_id": "vintage_eqs",
+      "menu_order": 14,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 14,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_4k_orange",
+      "name": "VEQ-4K ORANGE",
+      "category_id": "vintage_eqs",
+      "menu_order": 15,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 15,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_4k_black",
+      "name": "VEQ-4K BLACK",
+      "category_id": "vintage_eqs",
+      "menu_order": 16,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 16,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_4k_brown",
+      "name": "VEQ-4K BROWN",
+      "category_id": "vintage_eqs",
+      "menu_order": 17,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 17,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_stu_900",
+      "name": "VEQ-STU 900",
+      "category_id": "vintage_eqs",
+      "menu_order": 18,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 18,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_stu_169",
+      "name": "VEQ-STU 169",
+      "category_id": "vintage_eqs",
+      "menu_order": 19,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 19,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_stu_089",
+      "name": "VEQ-STU 089",
+      "category_id": "vintage_eqs",
+      "menu_order": 20,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 20,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_ha32c",
+      "name": "VEQ-HA32C",
+      "category_id": "vintage_eqs",
+      "menu_order": 21,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 21,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq_432c",
+      "name": "VEQ-432C",
+      "category_id": "vintage_eqs",
+      "menu_order": 22,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 22,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "mg4_plus",
+      "name": "MG4+",
+      "category_id": "vintage_eqs",
+      "menu_order": 23,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 23,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "audio_baton",
+      "name": "Audio / Baton",
+      "category_id": "vintage_eqs",
+      "menu_order": 24,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 24,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "filtek_mk3",
+      "name": "Filtek MK3",
+      "category_id": "vintage_eqs",
+      "menu_order": 25,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 25,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "veq56",
+      "name": "VEQ56",
+      "category_id": "vintage_eqs",
+      "menu_order": 26,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 26,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "gyratec_xiv",
+      "name": "Gyratec XIV",
+      "category_id": "vintage_eqs",
+      "menu_order": 27,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_eqs",
+          "menu_row": 27,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "fet_a76",
+      "name": "FET-A76",
+      "category_id": "vintage_compressors",
+      "menu_order": 1,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 1,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "x903",
+      "name": "X903",
+      "category_id": "vintage_compressors",
+      "menu_order": 2,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 2,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "vca160",
+      "name": "VCA160",
+      "category_id": "vintage_compressors",
+      "menu_order": 3,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 3,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "liverpool",
+      "name": "Liverpool",
+      "category_id": "vintage_compressors",
+      "menu_order": 4,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 4,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "gyratec_x",
+      "name": "Gyratec X",
+      "category_id": "vintage_compressors",
+      "menu_order": 5,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 5,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "tube_176",
+      "name": "Tube 176",
+      "category_id": "vintage_compressors",
+      "menu_order": 6,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 6,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "stay_levin",
+      "name": "Stay-Levin",
+      "category_id": "vintage_compressors",
+      "menu_order": 7,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 7,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "alt_436c",
+      "name": "ALT-436C",
+      "category_id": "vintage_compressors",
+      "menu_order": 8,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 8,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "smt_100a",
+      "name": "SMT-100A",
+      "category_id": "vintage_compressors",
+      "menu_order": 9,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 9,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "fet_a78",
+      "name": "FET-A78",
+      "category_id": "vintage_compressors",
+      "menu_order": 10,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 10,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "ba_6a",
+      "name": "BA-6A",
+      "category_id": "vintage_compressors",
+      "menu_order": 11,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 11,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "tubechild670",
+      "name": "Tubechild670",
+      "category_id": "vintage_compressors",
+      "menu_order": 12,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 12,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "impresser",
+      "name": "Impresser",
+      "category_id": "vintage_compressors",
+      "menu_order": 13,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 13,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "bae10dcf",
+      "name": "BAE10DCF",
+      "category_id": "vintage_compressors",
+      "menu_order": 14,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 14,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "opto_2a",
+      "name": "Opto 2A",
+      "category_id": "vintage_compressors",
+      "menu_order": 15,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 15,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "comp_4k_strip",
+      "name": "Comp-4K-Strip",
+      "category_id": "vintage_compressors",
+      "menu_order": 16,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 16,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "comp_4k_bus",
+      "name": "Comp-4K-Bus",
+      "category_id": "vintage_compressors",
+      "menu_order": 17,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 17,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "neu_473a",
+      "name": "NEU-473A",
+      "category_id": "vintage_compressors",
+      "menu_order": 18,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 18,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "diode609",
+      "name": "Diode609",
+      "category_id": "vintage_compressors",
+      "menu_order": 19,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 19,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "brainiac",
+      "name": "Brainiac",
+      "category_id": "vintage_compressors",
+      "menu_order": 20,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 20,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "drum_all_nite",
+      "name": "Drum-All-Nite",
+      "category_id": "vintage_compressors",
+      "menu_order": 21,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 21,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "gate_keeper",
+      "name": "Gate Keeper",
+      "category_id": "vintage_compressors",
+      "menu_order": 22,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_compressors",
+          "menu_row": 22,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "gyratec_ix",
+      "name": "Gyratec IX",
+      "category_id": "vintage_mic_preamps",
+      "menu_order": 1,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_preamps",
+          "menu_row": 1,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "vpa_76",
+      "name": "VPA 76",
+      "category_id": "vintage_mic_preamps",
+      "menu_order": 2,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_preamps",
+          "menu_row": 2,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "bae_1073mp",
+      "name": "BAE-1073MP",
+      "category_id": "vintage_mic_preamps",
+      "menu_order": 3,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_preamps",
+          "menu_row": 3,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "rd_47",
+      "name": "RD-47",
+      "category_id": "vintage_mic_preamps",
+      "menu_order": 4,
+      "aliases": [],
+      "ownership": {
+        "status": "not_owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_preamps",
+          "menu_row": 4,
+          "appearance": "grayed_out"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "ba_31",
+      "name": "BA-31",
+      "category_id": "vintage_mic_preamps",
+      "menu_order": 5,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_vintage_preamps",
+          "menu_row": 5,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "darkface_65_us",
+      "name": "Darkface 65 (US)",
+      "category_id": "guitar_amps",
+      "menu_order": 1,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 1,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "top30_uk_bright",
+      "name": "Top30 (UK) Bright",
+      "category_id": "guitar_amps",
+      "menu_order": 2,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 2,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "modern_us_ch3",
+      "name": "Modern (US) CH3",
+      "category_id": "guitar_amps",
+      "menu_order": 3,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 3,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "plexi_59_uk",
+      "name": "Plexi 59 (UK)",
+      "category_id": "guitar_amps",
+      "menu_order": 4,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 4,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "rock_22_10_uk",
+      "name": "Rock 22.10 (UK)",
+      "category_id": "guitar_amps",
+      "menu_order": 5,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 5,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "rock_75_uk",
+      "name": "Rock 75 (UK)",
+      "category_id": "guitar_amps",
+      "menu_order": 6,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 6,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "marcus_ii_us_lead",
+      "name": "Marcus II (US) Lead",
+      "category_id": "guitar_amps",
+      "menu_order": 7,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 7,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "tweed_deluxe_us",
+      "name": "Tweed Deluxe (US)",
+      "category_id": "guitar_amps",
+      "menu_order": 8,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 8,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "overange_120_uk",
+      "name": "Overange 120 (UK)",
+      "category_id": "guitar_amps",
+      "menu_order": 9,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 9,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "burnsphere_de_lead",
+      "name": "BurnSphere (DE) Lead",
+      "category_id": "guitar_amps",
+      "menu_order": 10,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 10,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "bass_supertube_vr",
+      "name": "Bass SuperTube VR",
+      "category_id": "guitar_amps",
+      "menu_order": 11,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitare_amps",
+          "menu_row": 11,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "darkface_65_2x12",
+      "name": "Darkface 65 2x12",
+      "category_id": "guitar_cabinets",
+      "menu_order": 1,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 1,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "top30_2x12",
+      "name": "Top30 2x12",
+      "category_id": "guitar_cabinets",
+      "menu_order": 2,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 2,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "modern_4x12",
+      "name": "Modern 4x12",
+      "category_id": "guitar_cabinets",
+      "menu_order": 3,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 3,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "green_2x12",
+      "name": "Green 2x12",
+      "category_id": "guitar_cabinets",
+      "menu_order": 4,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 4,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "vintage_4x12",
+      "name": "Vintage 4x12",
+      "category_id": "guitar_cabinets",
+      "menu_order": 5,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 5,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "green_4x12",
+      "name": "Green 4x12",
+      "category_id": "guitar_cabinets",
+      "menu_order": 6,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 6,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "caliper_50_1x10",
+      "name": "Caliper 50 1x10",
+      "category_id": "guitar_cabinets",
+      "menu_order": 7,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 7,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "bluelux_1x12",
+      "name": "Bluelux 1x12",
+      "category_id": "guitar_cabinets",
+      "menu_order": 8,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 8,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "clst_1x12",
+      "name": "Clst 1x12",
+      "category_id": "guitar_cabinets",
+      "menu_order": 9,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 9,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "england_4x12",
+      "name": "England 4x12",
+      "category_id": "guitar_cabinets",
+      "menu_order": 10,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 10,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "bass_tube_1x15",
+      "name": "Bass Tube 1x15",
+      "category_id": "guitar_cabinets",
+      "menu_order": 11,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_guitar_cabinet",
+          "menu_row": 11,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": []
+    },
+    {
+      "id": "atuner",
+      "name": "ATuner",
+      "category_id": "tuner",
+      "menu_order": 1,
+      "aliases": [],
+      "ownership": {
+        "status": "owned",
+        "basis": "user_interpretation_of_menu_appearance",
+        "confidence": "high",
+        "evidence": {
+          "source_id": "menu_atuner_no_list",
+          "menu_row": null,
+          "appearance": "enabled"
+        }
+      },
+      "panel_source_ids": [],
+      "parameter_documentation_status": "not_yet_observed",
+      "parameters": [],
+      "indicators": [],
+      "execution": {
+        "processor": null,
+        "fpga_resource_cost": null,
+        "dsp_resource_cost": null
+      },
+      "protocol": {
+        "status": "not_captured",
+        "effect_id": null,
+        "insert_command": null,
+        "remove_command": null,
+        "parameter_addressing": null,
+        "capture_ids": []
+      },
+      "notes": [
+        "ATuner is a direct top-level menu entry, not a submenu. No tuner parameter panel is supplied."
+      ]
+    }
+  ],
+  "summary": {
+    "effect_count": 92,
+    "owned_count": 78,
+    "not_owned_count": 14,
+    "ownership_unknown_count": 0,
+    "effects_with_panel_screenshots": 6,
+    "visually_documented_control_count": 47,
+    "protocol_decoded_effect_count": 3,
+    "by_category": [
+      {
+        "category_id": "modulation",
+        "effect_count": 7,
+        "owned_count": 6,
+        "not_owned_count": 1
+      },
+      {
+        "category_id": "special_processing",
+        "effect_count": 8,
+        "owned_count": 6,
+        "not_owned_count": 2
+      },
+      {
+        "category_id": "vintage_eqs",
+        "effect_count": 27,
+        "owned_count": 17,
+        "not_owned_count": 10
+      },
+      {
+        "category_id": "vintage_compressors",
+        "effect_count": 22,
+        "owned_count": 22,
+        "not_owned_count": 0
+      },
+      {
+        "category_id": "vintage_mic_preamps",
+        "effect_count": 5,
+        "owned_count": 4,
+        "not_owned_count": 1
+      },
+      {
+        "category_id": "guitar_amps",
+        "effect_count": 11,
+        "owned_count": 11,
+        "not_owned_count": 0
+      },
+      {
+        "category_id": "guitar_cabinets",
+        "effect_count": 11,
+        "owned_count": 11,
+        "not_owned_count": 0
+      },
+      {
+        "category_id": "tuner",
+        "effect_count": 1,
+        "owned_count": 1,
+        "not_owned_count": 0
+      }
+    ],
+    "effects_with_chain_protocol_mapping": 3,
+    "effects_with_bypass_capture": 1,
+    "effects_with_parameter_protocol_mapping": 0
+  },
+  "open_questions": [
+    "Chain insertion/removal is partially decoded for AFX track 1 and three effect types; Tremolo bypass is mapped. Other track addressing, instance allocation/reuse, remaining effect IDs, chain readback and all parameter IDs/encodings need captures.",
+    "Most parameter ranges, units, increments and factory defaults are not visible.",
+    "Unlabelled footswitch behavior and some switch polarities or mode selections require interaction or capture.",
+    "Per-effect FPGA/DSP assignment, resource costs, latency, instance limits and chain constraints are unknown.",
+    "The other 86 FX do not yet have control-panel screenshots in this folder.",
+    "The fixed chain region has room for eight pairs; only four populated entries were observed. Hardware maximum chain length, empty-chain removal and DELETE ALL are unverified.",
+    "The 0x15 and 0x0c query replies resemble availability counts. Their resource equations and whether a query is necessary before insertion are unverified.",
+    "Instance tags survive compaction, but their scope across tracks and the correct allocator need multi-track and remove/re-add recordings."
+  ],
+  "fx_chain_protocol": {
+    "id": "afx_chain_track1_v1",
+    "status": "partially_decoded",
+    "source_ids": [
+      "capture_ch1_fx_add_remove"
+    ],
+    "context": {
+      "observed_afx_track": 1,
+      "displayed_input": "PREAMP 1",
+      "is_monitor_mix_slot": false,
+      "other_track_addressing": null
+    },
+    "report_length": 320,
+    "out_endpoint": 1,
+    "in_endpoint": 130,
+    "chain_write": {
+      "confidence": "derived_for_this_capture",
+      "report_byte_0": 112,
+      "meaningful_length_field_le_u32_at_4": 35,
+      "fixed_bytes_16_18": [
+        215,
+        17,
+        0
+      ],
+      "observed_track_selector": {
+        "offset": 18,
+        "value": 0,
+        "interpretation": "candidate zero-based AFX track selector; only track 1 captured",
+        "confidence": "inferred"
+      },
+      "entries_offset": 19,
+      "entry_stride": 2,
+      "entry_fields": [
+        "effect_code",
+        "instance_tag"
+      ],
+      "fixed_entry_region_length_bytes": 16,
+      "candidate_entry_positions": 8,
+      "candidate_entry_positions_confidence": "inferred from fixed length, not proof of hardware capacity",
+      "max_active_entries_captured": 4,
+      "hardware_max_chain_length": null,
+      "empty_pair_observed": [
+        0,
+        0
+      ],
+      "insert_behavior": "Append an allocated effect-code/instance-tag pair, then write the complete ordered chain.",
+      "remove_behavior": "Remove the selected position, compact remaining pairs toward the start, clear the tail and rewrite the complete ordered chain.",
+      "instance_tags_renumbered_on_compaction": false,
+      "instance_allocation_scope": null,
+      "instance_reuse_policy": null,
+      "padding": "All bytes outside the listed header, prefix and entry region were zero in every observed chain write.",
+      "frame_numbers": [
+        2585,
+        6239,
+        9283,
+        12525,
+        24909,
+        27643,
+        29975
+      ]
+    },
+    "instance_enable_write": {
+      "confidence": "derived_for_tremolo_instances_0_and_1",
+      "report_byte_0": 112,
+      "meaningful_length_field_le_u32_at_4": 20,
+      "offsets": {
+        "16": "opcode 0x98",
+        "17": "instance tag",
+        "18": "effect-type code",
+        "19": "enabled flag: 0=bypassed, 1=enabled"
+      },
+      "explicit_track_or_insert_position_field_observed": false,
+      "address_scope": null,
+      "captured_effect_ids": [
+        53
+      ],
+      "frame_numbers": [
+        14859,
+        16731,
+        20109,
+        20391,
+        21159
+      ]
+    },
+    "availability_queries": {
+      "confidence": "queries/replies observed; availability/resource meanings inferred",
+      "request_byte_0": 116,
+      "request_length_field_le_u32_at_4": 16,
+      "request_selector_offset": 8,
+      "selectors": [
+        21,
+        12
+      ],
+      "reply_byte_0": 117,
+      "reply_length_field_le_u32_at_4": 320,
+      "reply_selector_offset": 8,
+      "reply_entry_offset": 16,
+      "reply_entry_stride": 2,
+      "reply_entry_fields": [
+        "effect_code",
+        "value_meaning_inferred_count"
+      ],
+      "query_pair_before_each_add": [
+        21,
+        12
+      ],
+      "required_for_insertion": null,
+      "interpretation": "0x15 resembles a remaining instance-pool count per effect type. 0x0c resembles resource-constrained availability because other effect types also change. Resource equations and FPGA/DSP assignments are unknown.",
+      "capture_values": [
+        {
+          "before_add": 1,
+          "selector": 21,
+          "frame": 1539,
+          "values_by_effect_code": {
+            "53": 16,
+            "54": 16,
+            "67": 16
+          }
+        },
+        {
+          "before_add": 1,
+          "selector": 12,
+          "frame": 1547,
+          "values_by_effect_code": {
+            "53": 16,
+            "54": 10,
+            "67": 8
+          }
+        },
+        {
+          "before_add": 2,
+          "selector": 21,
+          "frame": 3747,
+          "values_by_effect_code": {
+            "53": 15,
+            "54": 16,
+            "67": 16
+          }
+        },
+        {
+          "before_add": 2,
+          "selector": 12,
+          "frame": 3755,
+          "values_by_effect_code": {
+            "53": 15,
+            "54": 9,
+            "67": 8
+          }
+        },
+        {
+          "before_add": 3,
+          "selector": 21,
+          "frame": 7883,
+          "values_by_effect_code": {
+            "53": 14,
+            "54": 16,
+            "67": 16
+          }
+        },
+        {
+          "before_add": 3,
+          "selector": 12,
+          "frame": 7891,
+          "values_by_effect_code": {
+            "53": 14,
+            "54": 9,
+            "67": 7
+          }
+        },
+        {
+          "before_add": 4,
+          "selector": 21,
+          "frame": 10981,
+          "values_by_effect_code": {
+            "53": 14,
+            "54": 15,
+            "67": 16
+          }
+        },
+        {
+          "before_add": 4,
+          "selector": 12,
+          "frame": 10991,
+          "values_by_effect_code": {
+            "53": 12,
+            "54": 8,
+            "67": 6
+          }
+        }
+      ]
+    },
+    "limitations": [
+      "Historical capture analysis only; no FX commands have been added to the engine/CLI/GUI or sent to hardware.",
+      "Only AFX track 1 and three effect types are named by the action notes. Other track addressing is unverified.",
+      "Instance tags remain stable when entries move up; allocation scope, reuse and global uniqueness remain unknown.",
+      "A fixed region accommodates eight byte pairs, but only up to four active entries were captured. Maximum supported chain length is unknown.",
+      "Availability counts and resource interpretations are inferred, not decoded limits or FPGA/DSP assignment.",
+      "FX parameter addressing/initialization, chain readback, acknowledgements and BYPASS ALL/DELETE ALL remain unknown."
+    ]
+  }
+}

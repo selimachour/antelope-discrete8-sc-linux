@@ -1,0 +1,527 @@
+{
+  "schema_version": "1.0.0",
+  "hardware_accessed": false,
+  "settled_report_total": 22113,
+  "command_total": 31,
+  "gain_mapping": {
+    "formula": "offset = 32 + one_based_channel; signed i8",
+    "validated_channels": [
+      1,
+      2,
+      8
+    ],
+    "other_channels": "contiguous layout inferred, not yet independently labelled",
+    "additional_labelled_channel": 4
+  },
+  "input_mapping": {
+    "formula_candidate": "offset = 40 + one_based_channel",
+    "validated_channels": [
+      1,
+      2,
+      3,
+      8
+    ],
+    "observed_enum_codes": {
+      "0": "mic",
+      "1": "line",
+      "2": "instrument on channels 1/2"
+    },
+    "unknown_values": "Preserve as unknown. Startup CH4 raw 0x10 is not decoded; do not silently mask bits or assign mic.",
+    "additional_labelled_channel": 4
+  },
+  "captures": [
+    {
+      "capture_path": "Captures/preamp1.pcapng",
+      "sha256": "0f01918d6c75f07b9a7e29767a44a30ec013b1ed9447e1128db079c78289b2e7",
+      "parameter": "gain",
+      "channel": 1,
+      "status_family_hex": "73",
+      "report_offset": 33,
+      "windows": [
+        {
+          "command_frame": 7027,
+          "selected_value": -12,
+          "expected_raw_byte": 244,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 7035,
+          "first_matching_delay_ms": 18.092,
+          "settled_first_frame": 7095,
+          "settled_last_frame": 9767,
+          "settled_reports": 669,
+          "matching_reports": 669
+        },
+        {
+          "command_frame": 9791,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 9797,
+          "first_matching_delay_ms": 12.635,
+          "settled_first_frame": 9857,
+          "settled_last_frame": 12125,
+          "settled_reports": 568,
+          "matching_reports": 568
+        },
+        {
+          "command_frame": 12151,
+          "selected_value": 20,
+          "expected_raw_byte": 20,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 12159,
+          "first_matching_delay_ms": 12.657,
+          "settled_first_frame": 12227,
+          "settled_last_frame": 15423,
+          "settled_reports": 800,
+          "matching_reports": 800
+        },
+        {
+          "command_frame": 15451,
+          "selected_value": 40,
+          "expected_raw_byte": 40,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 15457,
+          "first_matching_delay_ms": 11.888,
+          "settled_first_frame": 15525,
+          "settled_last_frame": 17817,
+          "settled_reports": 574,
+          "matching_reports": 574
+        },
+        {
+          "command_frame": 17847,
+          "selected_value": 65,
+          "expected_raw_byte": 65,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 17855,
+          "first_matching_delay_ms": 14.981,
+          "settled_first_frame": 17931,
+          "settled_last_frame": 38827,
+          "settled_reports": 5225,
+          "matching_reports": 5225
+        }
+      ],
+      "confidence": "derived_from_all_selected_values_and_every_settled_report",
+      "rea_evidence_id": "ev_2c83f3f0a64f4aa18a856be12d5a025d0e1ac2af3c5931409722bafbfb2ce033"
+    },
+    {
+      "capture_path": "Captures/preamp2.pcapng",
+      "sha256": "a4974df910ee40a3c002a0ab006362e7194e519e50a375a9ea15bfc7b47bddfe",
+      "parameter": "gain",
+      "channel": 2,
+      "status_family_hex": "73",
+      "report_offset": 34,
+      "windows": [
+        {
+          "command_frame": 2653,
+          "selected_value": -12,
+          "expected_raw_byte": 244,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 2659,
+          "first_matching_delay_ms": 10.751,
+          "settled_first_frame": 2727,
+          "settled_last_frame": 4603,
+          "settled_reports": 470,
+          "matching_reports": 470
+        },
+        {
+          "command_frame": 4629,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 4637,
+          "first_matching_delay_ms": 15.14,
+          "settled_first_frame": 4701,
+          "settled_last_frame": 6693,
+          "settled_reports": 499,
+          "matching_reports": 499
+        },
+        {
+          "command_frame": 6721,
+          "selected_value": 20,
+          "expected_raw_byte": 20,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 6727,
+          "first_matching_delay_ms": 11.362,
+          "settled_first_frame": 6795,
+          "settled_last_frame": 8883,
+          "settled_reports": 523,
+          "matching_reports": 523
+        },
+        {
+          "command_frame": 8909,
+          "selected_value": 40,
+          "expected_raw_byte": 40,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 8917,
+          "first_matching_delay_ms": 15.446,
+          "settled_first_frame": 8977,
+          "settled_last_frame": 12477,
+          "settled_reports": 876,
+          "matching_reports": 876
+        },
+        {
+          "command_frame": 12497,
+          "selected_value": 65,
+          "expected_raw_byte": 65,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 12503,
+          "first_matching_delay_ms": 10.476,
+          "settled_first_frame": 12559,
+          "settled_last_frame": 14043,
+          "settled_reports": 372,
+          "matching_reports": 372
+        }
+      ],
+      "confidence": "derived_from_all_selected_values_and_every_settled_report",
+      "rea_evidence_id": "ev_62dcda95068bac7b9b2b74b0bc5537bc6af5c30c50760ebf6048d68a0105c7f6"
+    },
+    {
+      "capture_path": "Captures/preamp8.pcapng",
+      "sha256": "4ef66d2ba35c7f263a1badec6c1d61b7043831c31d52c382265716dac2c4dabb",
+      "parameter": "gain",
+      "channel": 8,
+      "status_family_hex": "73",
+      "report_offset": 40,
+      "windows": [
+        {
+          "command_frame": 2557,
+          "selected_value": -12,
+          "expected_raw_byte": 244,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 2565,
+          "first_matching_delay_ms": 10.534,
+          "settled_first_frame": 2661,
+          "settled_last_frame": 5457,
+          "settled_reports": 700,
+          "matching_reports": 700
+        },
+        {
+          "command_frame": 5493,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 5499,
+          "first_matching_delay_ms": 7.336,
+          "settled_first_frame": 5595,
+          "settled_last_frame": 8219,
+          "settled_reports": 657,
+          "matching_reports": 657
+        },
+        {
+          "command_frame": 8253,
+          "selected_value": 20,
+          "expected_raw_byte": 20,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 8261,
+          "first_matching_delay_ms": 12.959,
+          "settled_first_frame": 8345,
+          "settled_last_frame": 10505,
+          "settled_reports": 541,
+          "matching_reports": 541
+        },
+        {
+          "command_frame": 10539,
+          "selected_value": 40,
+          "expected_raw_byte": 40,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 10547,
+          "first_matching_delay_ms": 12.551,
+          "settled_first_frame": 10631,
+          "settled_last_frame": 12639,
+          "settled_reports": 503,
+          "matching_reports": 503
+        },
+        {
+          "command_frame": 12667,
+          "selected_value": 65,
+          "expected_raw_byte": 65,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 12673,
+          "first_matching_delay_ms": 7.929,
+          "settled_first_frame": 12753,
+          "settled_last_frame": 13521,
+          "settled_reports": 193,
+          "matching_reports": 193
+        }
+      ],
+      "confidence": "derived_from_all_selected_values_and_every_settled_report",
+      "rea_evidence_id": "ev_6e3445c095e336ba2cf398075b21e9021e53bff570408bdc9b0d5ec489f8eecb"
+    },
+    {
+      "capture_path": "Captures/in1.cpapng",
+      "sha256": "aa331801b0cbd43559fe6861c66a288a86403fad0afed49acb95cdc429072b7c",
+      "parameter": "input",
+      "channel": 1,
+      "status_family_hex": "73",
+      "report_offset": 41,
+      "windows": [
+        {
+          "command_frame": 2923,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 2933,
+          "first_matching_delay_ms": 19.169,
+          "settled_first_frame": 3001,
+          "settled_last_frame": 4721,
+          "settled_reports": 431,
+          "matching_reports": 431
+        },
+        {
+          "command_frame": 4747,
+          "selected_value": 1,
+          "expected_raw_byte": 1,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 4755,
+          "first_matching_delay_ms": 13.831,
+          "settled_first_frame": 4827,
+          "settled_last_frame": 7175,
+          "settled_reports": 588,
+          "matching_reports": 588
+        },
+        {
+          "command_frame": 7201,
+          "selected_value": 2,
+          "expected_raw_byte": 2,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 7209,
+          "first_matching_delay_ms": 13.709,
+          "settled_first_frame": 7281,
+          "settled_last_frame": 9605,
+          "settled_reports": 582,
+          "matching_reports": 582
+        },
+        {
+          "command_frame": 9631,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 9639,
+          "first_matching_delay_ms": 13.399,
+          "settled_first_frame": 9711,
+          "settled_last_frame": 11731,
+          "settled_reports": 506,
+          "matching_reports": 506
+        },
+        {
+          "command_frame": 11757,
+          "selected_value": 1,
+          "expected_raw_byte": 1,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 11765,
+          "first_matching_delay_ms": 13.442,
+          "settled_first_frame": 11837,
+          "settled_last_frame": 13381,
+          "settled_reports": 387,
+          "matching_reports": 387
+        }
+      ],
+      "confidence": "derived_from_all_selected_values_and_every_settled_report",
+      "rea_evidence_id": "ev_262f3076e6061d8e9a978ae39eeba62acfada8c37a9d38bcdc61ae9d2a1aae32"
+    },
+    {
+      "capture_path": "Captures/in2.cpapng",
+      "sha256": "804100cd6adb29db059a9a1bec36039531a0166b05b1d0cd20b9a2e1b0f683ba",
+      "parameter": "input",
+      "channel": 2,
+      "status_family_hex": "73",
+      "report_offset": 42,
+      "windows": [
+        {
+          "command_frame": 1787,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 1795,
+          "first_matching_delay_ms": 15.99,
+          "settled_first_frame": 1863,
+          "settled_last_frame": 4239,
+          "settled_reports": 595,
+          "matching_reports": 595
+        },
+        {
+          "command_frame": 4269,
+          "selected_value": 1,
+          "expected_raw_byte": 1,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 4277,
+          "first_matching_delay_ms": 14.387,
+          "settled_first_frame": 4345,
+          "settled_last_frame": 6661,
+          "settled_reports": 580,
+          "matching_reports": 580
+        },
+        {
+          "command_frame": 6689,
+          "selected_value": 2,
+          "expected_raw_byte": 2,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 6695,
+          "first_matching_delay_ms": 10.516,
+          "settled_first_frame": 6767,
+          "settled_last_frame": 8955,
+          "settled_reports": 548,
+          "matching_reports": 548
+        },
+        {
+          "command_frame": 8983,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 8989,
+          "first_matching_delay_ms": 11.494,
+          "settled_first_frame": 9061,
+          "settled_last_frame": 11037,
+          "settled_reports": 495,
+          "matching_reports": 495
+        },
+        {
+          "command_frame": 11067,
+          "selected_value": 1,
+          "expected_raw_byte": 1,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 11075,
+          "first_matching_delay_ms": 14.474,
+          "settled_first_frame": 11143,
+          "settled_last_frame": 13303,
+          "settled_reports": 541,
+          "matching_reports": 541
+        }
+      ],
+      "confidence": "derived_from_all_selected_values_and_every_settled_report",
+      "rea_evidence_id": "ev_72113475819707a1c46b5f70d57cb0e7e2a0351a714b0b5b89087c61e7b94720"
+    },
+    {
+      "capture_path": "Captures/in3.cpapng",
+      "sha256": "312141e08dc4064da2338357221bf6a47f3441920cefff7fad15e41fac3c3cb3",
+      "parameter": "input",
+      "channel": 3,
+      "status_family_hex": "73",
+      "report_offset": 43,
+      "windows": [
+        {
+          "command_frame": 1625,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 1631,
+          "first_matching_delay_ms": 10.467,
+          "settled_first_frame": 1703,
+          "settled_last_frame": 4279,
+          "settled_reports": 645,
+          "matching_reports": 645
+        },
+        {
+          "command_frame": 4309,
+          "selected_value": 1,
+          "expected_raw_byte": 1,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 4317,
+          "first_matching_delay_ms": 15.101,
+          "settled_first_frame": 4385,
+          "settled_last_frame": 7273,
+          "settled_reports": 723,
+          "matching_reports": 723
+        },
+        {
+          "command_frame": 7301,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 7307,
+          "first_matching_delay_ms": 11.704,
+          "settled_first_frame": 7379,
+          "settled_last_frame": 9327,
+          "settled_reports": 488,
+          "matching_reports": 488
+        }
+      ],
+      "confidence": "derived_from_all_selected_values_and_every_settled_report",
+      "rea_evidence_id": "ev_b654754fb49b18764d79fddce0734b33e58256fd2438467a7fb1183607adee0b"
+    },
+    {
+      "capture_path": "Captures/in8.cpapng",
+      "sha256": "79971e0fb33c7ad6c62210fb0b49b36e32783599c3e6e2251139a9c8bedd78d1",
+      "parameter": "input",
+      "channel": 8,
+      "status_family_hex": "73",
+      "report_offset": 48,
+      "windows": [
+        {
+          "command_frame": 1595,
+          "selected_value": 1,
+          "expected_raw_byte": 1,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 1601,
+          "first_matching_delay_ms": 8.322,
+          "settled_first_frame": 1673,
+          "settled_last_frame": 4097,
+          "settled_reports": 607,
+          "matching_reports": 607
+        },
+        {
+          "command_frame": 4127,
+          "selected_value": 0,
+          "expected_raw_byte": 0,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 4135,
+          "first_matching_delay_ms": 15.004,
+          "settled_first_frame": 4203,
+          "settled_last_frame": 6471,
+          "settled_reports": 568,
+          "matching_reports": 568
+        },
+        {
+          "command_frame": 6501,
+          "selected_value": 1,
+          "expected_raw_byte": 1,
+          "settling_excluded_seconds": 0.15,
+          "before_next_command_excluded_seconds": 0.05,
+          "first_matching_report_frame": 6509,
+          "first_matching_delay_ms": 15.857,
+          "settled_first_frame": 6577,
+          "settled_last_frame": 9209,
+          "settled_reports": 659,
+          "matching_reports": 659
+        }
+      ],
+      "confidence": "derived_from_all_selected_values_and_every_settled_report",
+      "rea_evidence_id": "ev_1d37af9685399455621e87f4421a2bb36335ea955a3116019be768dc3fd9c74b"
+    }
+  ],
+  "limitations": [
+    "Derived settings readback, not a per-command acknowledgement or transaction identifier.",
+    "150 ms settling windows intentionally exclude transitions; first-match timings are observations, not protocol timing guarantees.",
+    "The supplied known startup fields now validate gain CH2/CH4 and input CH1..4; other unlabelled channels still rely on the contiguous layout."
+  ],
+  "known_startup_validation_path": "analysis/startup/winapp_init_known.json"
+}

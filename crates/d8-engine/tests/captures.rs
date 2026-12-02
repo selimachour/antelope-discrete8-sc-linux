@@ -1,0 +1,413 @@
+//! Compare the Rust encoder against original USBPcap payloads, not another encoder.
+use d8_engine::{
+    Channel, Command, Engine, Gain, InputType, Mix, MixerSlot, MixerState, REPORT_LEN, Report,
+    Transport,
+};
+use d8_engine::{MixerSource, RoutingLayout, RoutingTable};
+use std::{fs, path::Path};
+
+fn captured_commands(name: &str) -> Vec<Vec<u8>> {
+    captured_reports(name, 0x01)
+}
+
+fn captured_reports(name: &str, selected_endpoint: u8) -> Vec<Vec<u8>> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../Captures")
+        .join(name);
+    let bytes = fs::read(path).expect("original capture fixture");
+    assert_eq!(&bytes[..4], &[0xd4, 0xc3, 0xb2, 0xa1]);
+    assert_eq!(u32::from_le_bytes(bytes[20..24].try_into().unwrap()), 249);
+    let mut position = 24;
+    let mut commands = Vec::new();
+    while position < bytes.len() {
+        let record = &bytes[position..position + 16];
+        let length = u32::from_le_bytes(record[8..12].try_into().unwrap()) as usize;
+        let original = u32::from_le_bytes(record[12..16].try_into().unwrap()) as usize;
+        assert_eq!(length, original, "capture must not be truncated");
+        position += 16;
+        let packet = &bytes[position..position + length];
+        position += length;
+        let header_length = u16::from_le_bytes(packet[..2].try_into().unwrap()) as usize;
+        let endpoint = packet[21];
+        let payload = &packet[header_length..];
+        if endpoint == selected_endpoint && !payload.is_empty() {
+            assert_eq!(packet[22], 1, "interrupt transfer");
+            assert_eq!(payload.len(), REPORT_LEN);
+            commands.push(payload.to_vec());
+        }
+    }
+    commands
+}
+
+#[test]
+fn all_31_commands_match_original_capture_bytes() {
+    let mut checked = 0;
+    for channel in [1, 2, 8] {
+        let captured = captured_commands(&format!("preamp{channel}.pcapng"));
+        let expected: Vec<_> = [-12, 0, 20, 40, 65]
+            .into_iter()
+            .map(|db| {
+                Command::gain(Channel::new(channel).unwrap(), Gain::new(db).unwrap())
+                    .report()
+                    .to_vec()
+            })
+            .collect();
+        assert_eq!(captured, expected, "preamp {channel}");
+        checked += captured.len();
+    }
+    use InputType::{Instrument, Line, Mic};
+    for (channel, sequence) in [
+        (1, vec![Mic, Line, Instrument, Mic, Line]),
+        (2, vec![Mic, Line, Instrument, Mic, Line]),
+        (3, vec![Mic, Line, Mic]),
+        (8, vec![Line, Mic, Line]),
+    ] {
+        let captured = captured_commands(&format!("in{channel}.cpapng"));
+        let expected: Vec<_> = sequence
+            .into_iter()
+            .map(|kind| {
+                Command::input(Channel::new(channel).unwrap(), kind)
+                    .unwrap()
+                    .report()
+                    .to_vec()
+            })
+            .collect();
+        assert_eq!(captured, expected, "input {channel}");
+        checked += captured.len();
+    }
+    assert_eq!(checked, 31);
+}
+
+#[test]
+fn all_25_mixer_commands_match_original_capture_bytes() {
+    let mut checked = 0;
+    for slot in [1, 2, 32] {
+        let captured = captured_commands(&format!("mon1ch{slot:02}volume.cpap"));
+        let pan = if slot == 32 { 30 } else { 0 };
+        let expected: Vec<_> = [-90, -70, -50, -20, 0]
+            .into_iter()
+            .map(|volume| {
+                Command::mixer(
+                    Mix::Monitor1,
+                    MixerSlot::new(slot).unwrap(),
+                    MixerState::new(volume, pan).unwrap(),
+                )
+                .report()
+                .to_vec()
+            })
+            .collect();
+        assert_eq!(captured, expected, "Monitor 1 slot {slot} volume");
+        checked += captured.len();
+    }
+    for slot in [1, 32] {
+        let captured = captured_commands(&format!("mon1ch{slot:02}pan.cpap"));
+        let expected: Vec<_> = [-30, -15, 0, 15, 30]
+            .into_iter()
+            .map(|pan| {
+                Command::mixer(
+                    Mix::Monitor1,
+                    MixerSlot::new(slot).unwrap(),
+                    MixerState::new(0, pan).unwrap(),
+                )
+                .report()
+                .to_vec()
+            })
+            .collect();
+        assert_eq!(captured, expected, "Monitor 1 slot {slot} pan");
+        checked += captured.len();
+    }
+    assert_eq!(checked, 25);
+}
+
+#[test]
+fn all_57_source_routing_commands_match_original_captures() {
+    let all_sources = [
+        "emu-mic:1",
+        "emu-mic:2",
+        "emu-mic:8",
+        "computer-play:1",
+        "computer-play:2",
+        "computer-play:24",
+        "adat:1",
+        "adat:2",
+        "adat:16",
+        "spdif:1",
+        "spdif:2",
+        "mute",
+        "oscillator:1",
+        "oscillator:2",
+        "emu-mic:1",
+    ];
+    let cases: Vec<(&str, Vec<(u8, &str)>)> = vec![
+        (
+            "ch1_in_preamps.cpap",
+            vec![
+                (1, "preamp:1"),
+                (1, "preamp:2"),
+                (1, "preamp:3"),
+                (1, "preamp:8"),
+            ],
+        ),
+        (
+            "ch2_in_preamps.pcap",
+            vec![
+                (2, "preamp:1"),
+                (2, "preamp:2"),
+                (2, "preamp:3"),
+                (2, "preamp:8"),
+            ],
+        ),
+        (
+            "ch32_in_preamps.pcap",
+            vec![(32, "preamp:1"), (32, "preamp:2"), (32, "preamp:8")],
+        ),
+        (
+            "ch32_in_preamps-duplicate.pcap",
+            vec![(32, "preamp:1"), (32, "preamp:2"), (32, "preamp:8")],
+        ),
+        (
+            "ch_1_32_in_preamps.pcap",
+            vec![
+                (1, "preamp:1"),
+                (1, "preamp:2"),
+                (32, "preamp:1"),
+                (32, "preamp:2"),
+            ],
+        ),
+        (
+            "ch1_in_all.pcap",
+            all_sources.into_iter().map(|source| (1, source)).collect(),
+        ),
+    ];
+    let mut checked = 0;
+    for (file, actions) in cases {
+        let captured = captured_commands(file);
+        let mut layout: RoutingLayout = include_str!("../../../routing-captured.d8routes")
+            .parse()
+            .unwrap();
+        let mut seen = Vec::new();
+        // Seed every table from that recording's actual first snapshot, keeping
+        // unrelated/opaque entries independent of the command encoder.
+        for report in &captured {
+            let report: Report = report.clone().try_into().unwrap();
+            let table = RoutingTable::from_report(&report).unwrap();
+            if !seen.contains(&table.bank()) {
+                seen.push(table.bank());
+                layout.replace(table);
+            }
+        }
+        let mut encoded = Vec::new();
+        for (slot, source) in actions {
+            let source: MixerSource = source.parse().unwrap();
+            for table in layout.set(MixerSlot::new(slot).unwrap(), source).unwrap() {
+                encoded.push(Command::routing(table).report().to_vec());
+            }
+        }
+        assert_eq!(encoded, captured, "source routing in {file}");
+        checked += captured.len();
+    }
+    assert_eq!(checked, 57);
+}
+
+#[test]
+fn mixer_validation_covers_boundaries_and_rejects_unknown_mixes() {
+    for slot in [0, 33, 255] {
+        assert!(MixerSlot::new(slot).is_err());
+    }
+    for volume in [-91, 1, i16::MIN, i16::MAX] {
+        assert!(MixerState::new(volume, 0).is_err());
+    }
+    for pan in [-31, 31, i16::MIN, i16::MAX] {
+        assert!(MixerState::new(-20, pan).is_err());
+    }
+    assert!("monitor2".parse::<Mix>().is_err());
+    for (volume, pan, expected) in [(-90, -30, [90, 2]), (0, 30, [0, 62])] {
+        let report = Command::mixer(
+            Mix::Monitor1,
+            MixerSlot::new(32).unwrap(),
+            MixerState::new(volume, pan).unwrap(),
+        )
+        .report();
+        assert_eq!(report[19], 32);
+        assert_eq!(report[20..22], expected);
+    }
+}
+
+#[test]
+fn rejects_out_of_range_values_and_unverified_instrument_channels() {
+    for channel in [0, 9, 255] {
+        assert!(Channel::new(channel).is_err());
+    }
+    for gain in [i16::MIN, -13, 66, i16::MAX] {
+        assert!(Gain::new(gain).is_err());
+    }
+    for channel in 3..=8 {
+        assert!(Command::input(Channel::new(channel).unwrap(), InputType::Instrument).is_err());
+    }
+}
+
+#[derive(Default)]
+struct Recorder(Vec<Report>);
+
+impl Transport for Recorder {
+    fn write_report(&mut self, report: &Report) -> d8_engine::Result<()> {
+        self.0.push(*report);
+        Ok(())
+    }
+}
+
+#[test]
+fn engine_sends_one_report_per_command() {
+    let mut engine = Engine::new(Recorder::default());
+    let command = Command::gain(Channel::new(2).unwrap(), Gain::new(-12).unwrap());
+    engine.send(command).unwrap();
+    assert_eq!(engine.into_transport().0, vec![command.report()]);
+}
+
+#[test]
+fn transport_failure_reaches_caller_without_retry() {
+    struct FailingTransport(usize);
+    impl Transport for FailingTransport {
+        fn write_report(&mut self, _: &Report) -> d8_engine::Result<()> {
+            self.0 += 1;
+            Err(std::io::Error::from(std::io::ErrorKind::BrokenPipe).into())
+        }
+    }
+    let mut engine = Engine::new(FailingTransport(0));
+    assert!(
+        engine
+            .send(Command::gain(
+                Channel::new(1).unwrap(),
+                Gain::new(0).unwrap()
+            ))
+            .is_err()
+    );
+    assert_eq!(engine.into_transport().0, 1);
+}
+
+#[test]
+fn all_12_mute_solo_commands_match_original_capture_bytes() {
+    // Action order from the saved files.txt. The other values are independently
+    // read from this capture, including noncentered pan on CH1 and CH32.
+    let mut expected = Vec::new();
+    for (slot, volume, pan) in [(1, -90, -1), (2, 0, 0), (32, 0, 30)] {
+        for (mute, solo) in [(true, false), (false, false), (false, true), (false, false)] {
+            expected.push(
+                Command::mixer(
+                    Mix::Monitor1,
+                    MixerSlot::new(slot).unwrap(),
+                    MixerState::new(volume, pan)
+                        .unwrap()
+                        .with_mute(mute)
+                        .with_solo(solo),
+                )
+                .report()
+                .to_vec(),
+            );
+        }
+    }
+    assert_eq!(captured_commands("mon1_mutes_solos.pcap"), expected);
+}
+
+#[test]
+fn packed_flags_preserve_pan_and_attenuation_at_both_boundaries() {
+    for (pan, low_bits) in [(-30, 2), (30, 62)] {
+        for (mute, solo, flags) in [
+            (false, false, 0),
+            (true, false, 0x40),
+            (false, true, 0x80),
+            (true, true, 0xc0),
+        ] {
+            let state = MixerState::new(-20, pan)
+                .unwrap()
+                .with_mute(mute)
+                .with_solo(solo);
+            let report = Command::mixer(Mix::Monitor1, MixerSlot::new(32).unwrap(), state).report();
+            assert_eq!(report[20..22], [20, low_bits | flags]);
+        }
+    }
+}
+
+#[test]
+fn observers_receive_the_actual_transport_report_and_result_once_per_attempt() {
+    struct RecordingTransport {
+        reports: Vec<Report>,
+        fail: bool,
+    }
+    impl Transport for RecordingTransport {
+        fn write_report(&mut self, report: &Report) -> d8_engine::Result<()> {
+            self.reports.push(*report);
+            if self.fail {
+                Err(std::io::Error::from(std::io::ErrorKind::BrokenPipe).into())
+            } else {
+                Ok(())
+            }
+        }
+    }
+    let command = Command::gain(Channel::new(1).unwrap(), Gain::new(20).unwrap());
+    for fail in [false, true] {
+        let mut engine = Engine::new(RecordingTransport {
+            reports: Vec::new(),
+            fail,
+        });
+        let mut observed = Vec::new();
+        let result = engine.send_observed(command, |report, result| {
+            observed.push((*report, result.is_err()))
+        });
+        assert_eq!(result.is_err(), fail);
+        let transport = engine.into_transport();
+        assert_eq!(transport.reports.len(), 1);
+        assert_eq!(observed, vec![(transport.reports[0], fail)]);
+        assert_eq!(observed[0].0, command.report());
+    }
+}
+
+#[test]
+fn startup_queries_and_readback_match_the_labelled_device_capture() {
+    use d8_engine::{Incoming, decode_report, startup_commands};
+    let outgoing = captured_commands("winapp_init_known.pcap");
+    for query in startup_commands() {
+        assert!(outgoing.contains(&query.report().to_vec()));
+    }
+    let incoming = captured_reports("winapp_init_known.pcap", 0x82);
+    let reports: Vec<Report> = incoming
+        .into_iter()
+        .map(|bytes| bytes.try_into().unwrap())
+        .collect();
+    let first = reports.iter().find(|report| report[0] == 0x73).unwrap();
+    let Incoming::Preamps(preamps) = decode_report(first).unwrap() else {
+        panic!("preamps")
+    };
+    assert_eq!(preamps[0].input, Some(InputType::Instrument));
+    assert_eq!(preamps[1].gain.unwrap().db(), 21);
+    assert_eq!(preamps[1].input, Some(InputType::Mic));
+    assert_eq!(preamps[2].input, Some(InputType::Line));
+    assert_eq!(preamps[3].gain.unwrap().db(), 22);
+    let report = reports
+        .iter()
+        .find(|report| report[0] == 0x75 && report[8..16] == [4, 0, 0, 0, 0, 0, 0, 0])
+        .unwrap();
+    let Incoming::Monitor1(states) = decode_report(report).unwrap() else {
+        panic!("mixer")
+    };
+    assert_eq!(states[0], MixerState::new(-20, -12).unwrap());
+    assert!(states[1].mute());
+    assert!(!states[1].solo());
+    assert!(states[2].solo());
+    assert_eq!(states[5].volume_db(), -10);
+    let mut banks = Vec::new();
+    for report in &reports {
+        if let Incoming::Routing(table) = decode_report(report).unwrap() {
+            banks.push(table);
+        }
+    }
+    let layout = RoutingLayout::new(banks.try_into().unwrap()).unwrap();
+    assert_eq!(
+        layout.get(MixerSlot::new(1).unwrap()).unwrap().to_string(),
+        "preamp:1"
+    );
+    assert_eq!(
+        layout.get(MixerSlot::new(32).unwrap()).unwrap().to_string(),
+        "preamp:2"
+    );
+}

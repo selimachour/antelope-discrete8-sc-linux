@@ -1,0 +1,264 @@
+use crate::Query;
+use crate::{Error, Mix, MixerSlot, MixerState, Result, RoutingTable};
+use std::{fmt, str::FromStr};
+
+pub const REPORT_LEN: usize = 320;
+pub type Report = [u8; REPORT_LEN];
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Channel(u8);
+
+impl Channel {
+    pub fn new(number: u8) -> Result<Self> {
+        if (1..=8).contains(&number) {
+            Ok(Self(number))
+        } else {
+            Err(Error::InvalidValue(
+                "channel must be between 1 and 8".into(),
+            ))
+        }
+    }
+
+    pub fn number(self) -> u8 {
+        self.0
+    }
+
+    pub fn all() -> impl Iterator<Item = Self> {
+        (1..=8).map(Self)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Gain(i8);
+
+impl Gain {
+    pub const MIN: i16 = -12;
+    pub const MAX: i16 = 65;
+
+    pub fn new(db: i16) -> Result<Self> {
+        if (Self::MIN..=Self::MAX).contains(&db) {
+            Ok(Self(db as i8))
+        } else {
+            Err(Error::InvalidValue(
+                "gain must be a whole number from -12 to +65 dB".into(),
+            ))
+        }
+    }
+
+    pub fn db(self) -> i8 {
+        self.0
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum InputType {
+    Mic,
+    Line,
+    Instrument,
+}
+
+impl InputType {
+    fn byte(self) -> u8 {
+        match self {
+            Self::Mic => 0,
+            Self::Line => 1,
+            Self::Instrument => 2,
+        }
+    }
+}
+
+impl fmt::Display for InputType {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Mic => "mic",
+            Self::Line => "line",
+            Self::Instrument => "inst",
+        })
+    }
+}
+
+impl FromStr for InputType {
+    type Err = Error;
+
+    fn from_str(value: &str) -> Result<Self> {
+        match value.to_ascii_lowercase().as_str() {
+            "mic" => Ok(Self::Mic),
+            "line" => Ok(Self::Line),
+            "inst" | "instrument" | "hi-z" | "hiz" | "di" => Ok(Self::Instrument),
+            _ => Err(Error::InvalidValue(
+                "input must be mic, line or inst".into(),
+            )),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Setting {
+    Gain(Gain),
+    Input(InputType),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Command {
+    kind: CommandKind,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CommandKind {
+    Query(Query),
+    Preamp {
+        channel: Channel,
+        setting: Setting,
+    },
+    Mixer {
+        mix: Mix,
+        slot: MixerSlot,
+        state: MixerState,
+    },
+    Routing {
+        table: RoutingTable,
+    },
+}
+
+/// Commands sharing a key replace one another in a pending-write queue.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CommandKey {
+    Query(Query),
+    Gain(Channel),
+    Input(Channel),
+    Mixer { mix: Mix, slot: MixerSlot },
+    Routing { bank: u8 },
+}
+
+impl Command {
+    pub fn query(query: Query) -> Self {
+        Self {
+            kind: CommandKind::Query(query),
+        }
+    }
+    pub fn gain(channel: Channel, gain: Gain) -> Self {
+        Self {
+            kind: CommandKind::Preamp {
+                channel,
+                setting: Setting::Gain(gain),
+            },
+        }
+    }
+
+    pub fn input(channel: Channel, input: InputType) -> Result<Self> {
+        // Instrument mode has only been captured on inputs 1 and 2.
+        if input == InputType::Instrument && channel.number() > 2 {
+            return Err(Error::InvalidValue(
+                "instrument mode is only supported on channels 1 and 2 in this version".into(),
+            ));
+        }
+        Ok(Self {
+            kind: CommandKind::Preamp {
+                channel,
+                setting: Setting::Input(input),
+            },
+        })
+    }
+
+    pub fn mixer(mix: Mix, slot: MixerSlot, state: MixerState) -> Self {
+        Self {
+            kind: CommandKind::Mixer { mix, slot, state },
+        }
+    }
+
+    pub fn kind(self) -> CommandKind {
+        self.kind
+    }
+
+    pub fn routing(table: RoutingTable) -> Self {
+        Self {
+            kind: CommandKind::Routing { table },
+        }
+    }
+
+    pub fn key(self) -> CommandKey {
+        match self.kind {
+            CommandKind::Query(query) => CommandKey::Query(query),
+            CommandKind::Preamp {
+                channel,
+                setting: Setting::Gain(_),
+            } => CommandKey::Gain(channel),
+            CommandKind::Preamp {
+                channel,
+                setting: Setting::Input(_),
+            } => CommandKey::Input(channel),
+            CommandKind::Mixer { mix, slot, .. } => CommandKey::Mixer { mix, slot },
+            CommandKind::Routing { table } => CommandKey::Routing { bank: table.bank() },
+        }
+    }
+
+    pub fn report(self) -> Report {
+        let mut report = [0; REPORT_LEN];
+        report[0] = 0x70;
+        match self.kind {
+            CommandKind::Query(query) => {
+                report[0] = 0x74;
+                report[4] = 0x10;
+                report[8] = query.selector();
+                report[12] = query.argument();
+            }
+            CommandKind::Preamp { channel, setting } => {
+                report[4] = 0x13;
+                report[17] = channel.number() - 1;
+                (report[16], report[18]) = match setting {
+                    Setting::Gain(gain) => (0x50, gain.db() as u8),
+                    Setting::Input(input) => (0x4f, input.byte()),
+                };
+            }
+            CommandKind::Mixer { mix, slot, state } => {
+                report[4] = 0x16;
+                let prefix = match mix {
+                    Mix::Monitor1 => [0xd4, 0x04, 0x00],
+                };
+                report[16..19].copy_from_slice(&prefix);
+                report[19] = slot.number();
+                report[20] = (-state.volume_db()) as u8;
+                report[21] = (state.pan() + 32) as u8
+                    | (u8::from(state.mute()) << 6)
+                    | (u8::from(state.solo()) << 7);
+            }
+            CommandKind::Routing { table } => {
+                report[4] = 0x53;
+                report[16..19].copy_from_slice(&[0xd3, 0x41, table.bank()]);
+                for (index, pair) in table.entries().iter().enumerate() {
+                    report[19 + index * 2..21 + index * 2].copy_from_slice(pair);
+                }
+            }
+        }
+        report
+    }
+}
+
+impl fmt::Display for Command {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.kind {
+            CommandKind::Query(query) => write!(f, "{query}"),
+            CommandKind::Preamp { channel, setting } => {
+                write!(f, "channel {}: ", channel.number())?;
+                match setting {
+                    Setting::Gain(gain) => write!(f, "gain {:+} dB", gain.db()),
+                    Setting::Input(input) => write!(f, "input {input}"),
+                }
+            }
+            CommandKind::Mixer { mix, slot, state } => write!(
+                f,
+                "{mix}, slot {}: volume {} dB, pan {:+}, mute {}, solo {}",
+                slot.number(),
+                state.volume_db(),
+                state.pan(),
+                state.mute(),
+                state.solo()
+            ),
+            CommandKind::Routing { table } => write!(
+                f,
+                "shared mixer source routing (table {:02x})",
+                table.bank()
+            ),
+        }
+    }
+}

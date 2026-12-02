@@ -1,0 +1,378 @@
+use crate::{
+    Command, Error, Gain, InputType, MixerState, Report, Result, RoutingLayout, RoutingTable,
+};
+use std::fmt;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Query {
+    selector: u8,
+    argument: u8,
+}
+impl Query {
+    pub const MONITOR1: Self = Self {
+        selector: 4,
+        argument: 0,
+    };
+    pub fn routing(bank: u8) -> Result<Self> {
+        if !(8..=12).contains(&bank) {
+            return Err(Error::InvalidValue(
+                "readback routing bank must be 08..0c".into(),
+            ));
+        }
+        Ok(Self {
+            selector: 3,
+            argument: bank,
+        })
+    }
+    pub fn selector(self) -> u8 {
+        self.selector
+    }
+    pub fn argument(self) -> u8 {
+        self.argument
+    }
+    pub fn startup() -> [Self; 6] {
+        [
+            Self::MONITOR1,
+            Self {
+                selector: 3,
+                argument: 8,
+            },
+            Self {
+                selector: 3,
+                argument: 9,
+            },
+            Self {
+                selector: 3,
+                argument: 10,
+            },
+            Self {
+                selector: 3,
+                argument: 11,
+            },
+            Self {
+                selector: 3,
+                argument: 12,
+            },
+        ]
+    }
+}
+impl fmt::Display for Query {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if *self == Self::MONITOR1 {
+            f.write_str("read Monitor 1")
+        } else {
+            write!(f, "read shared routing bank {:02x}", self.argument)
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PreampState {
+    pub gain: Option<Gain>,
+    pub input: Option<InputType>,
+    pub raw_gain: i8,
+    pub raw_input: u8,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DeviceSnapshot {
+    pub preamps: [PreampState; 8],
+    pub monitor1: [MixerState; 32],
+    pub routing: RoutingLayout,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Incoming {
+    Preamps([PreampState; 8]),
+    Monitor1([MixerState; 32]),
+    Routing(RoutingTable),
+    Other,
+}
+impl Incoming {
+    pub fn answers(&self, query: Query) -> bool {
+        match self {
+            Self::Monitor1(_) => query == Query::MONITOR1,
+            Self::Routing(table) => query.selector == 3 && query.argument == table.bank(),
+            _ => false,
+        }
+    }
+}
+
+pub fn decode_report(report: &Report) -> Result<Incoming> {
+    if !matches!(report[0], 0x73 | 0x75) {
+        return Ok(Incoming::Other);
+    }
+    if report[1..4] != [0; 3] || report[4..8] != [0x40, 1, 0, 0] {
+        return Err(Error::Device("malformed incoming HID report header".into()));
+    }
+    if report[0] == 0x73 {
+        return Ok(Incoming::Preamps(std::array::from_fn(|index| {
+            let raw_gain = report[33 + index] as i8;
+            let raw_input = report[41 + index];
+            let input = match raw_input {
+                0 => Some(InputType::Mic),
+                1 => Some(InputType::Line),
+                2 if index < 2 => Some(InputType::Instrument),
+                _ => None,
+            };
+            PreampState {
+                gain: Gain::new(i16::from(raw_gain)).ok(),
+                input,
+                raw_gain,
+                raw_input,
+            }
+        })));
+    }
+    let selector = u32::from_le_bytes(report[8..12].try_into().expect("four bytes"));
+    let argument = u32::from_le_bytes(report[12..16].try_into().expect("four bytes"));
+    match (selector, argument) {
+        (4, 0) => {
+            let mut states = [MixerState::new(-90, 0)?; 32];
+            for (index, state) in states.iter_mut().enumerate() {
+                let offset = 18 + 2 * index;
+                let packed = report[offset + 1];
+                *state = MixerState::new(-i16::from(report[offset]), i16::from(packed & 63) - 32)?
+                    .with_mute(packed & 64 != 0)
+                    .with_solo(packed & 128 != 0);
+            }
+            Ok(Incoming::Monitor1(states))
+        }
+        (3, 8..=12) => {
+            if report[16] != argument as u8 {
+                return Err(Error::Device(
+                    "routing reply bank does not match its argument".into(),
+                ));
+            }
+            let entries =
+                std::array::from_fn(|index| [report[17 + 2 * index], report[18 + 2 * index]]);
+            Ok(Incoming::Routing(RoutingTable::new(
+                argument as u8,
+                entries,
+            )?))
+        }
+        _ => Ok(Incoming::Other),
+    }
+}
+
+/// No partial snapshot can be converted into ready device state.
+#[derive(Default)]
+pub(crate) struct Collector {
+    preamps: Option<[PreampState; 8]>,
+    monitor1: Option<[MixerState; 32]>,
+    routing: [Option<RoutingTable>; 5],
+}
+impl Collector {
+    pub fn accept(&mut self, incoming: Incoming) {
+        match incoming {
+            Incoming::Preamps(values) => self.preamps = Some(values),
+            Incoming::Monitor1(values) => self.monitor1 = Some(values),
+            Incoming::Routing(table) => self.routing[usize::from(table.bank() - 8)] = Some(table),
+            Incoming::Other => {}
+        }
+    }
+    pub fn complete(&self) -> Option<DeviceSnapshot> {
+        Some(DeviceSnapshot {
+            preamps: self.preamps?,
+            monitor1: self.monitor1?,
+            routing: RoutingLayout::new([
+                self.routing[0]?,
+                self.routing[1]?,
+                self.routing[2]?,
+                self.routing[3]?,
+                self.routing[4]?,
+            ])
+            .ok()?,
+        })
+    }
+}
+
+pub fn startup_commands() -> [Command; 6] {
+    Query::startup().map(Command::query)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Engine, SimulatedTransport, Transport};
+    use std::{collections::VecDeque, time::Duration};
+    fn reply(family: u8, selector: u8, argument: u8) -> Report {
+        let mut report = [0; 320];
+        report[0] = family;
+        report[4..8].copy_from_slice(&320u32.to_le_bytes());
+        report[8] = selector;
+        report[12] = argument;
+        report
+    }
+    fn mixer_reply() -> Report {
+        let mut report = reply(0x75, 4, 0);
+        for slot in 1..=32 {
+            report[16 + 2 * slot] = 90;
+            report[17 + 2 * slot] = 32;
+        }
+        report[18] = 20;
+        report[19] = 20;
+        report[21] = 0x60;
+        report[23] = 0xa0;
+        report[28] = 10;
+        report
+    }
+    #[test]
+    fn capture_free_vectors_decode_unknown_modes_and_complete_mixer_state() {
+        let mut report = reply(0x73, 0, 0);
+        report[33..41].copy_from_slice(&[10, 21, 0, 22, 16, 244, 250, 250]);
+        report[41..49].copy_from_slice(&[2, 0, 1, 16, 0, 0, 1, 1]);
+        let Incoming::Preamps(values) = decode_report(&report).unwrap() else {
+            panic!("preamps")
+        };
+        assert_eq!(
+            values.map(|state| state.gain.unwrap().db()),
+            [10, 21, 0, 22, 16, -12, -6, -6]
+        );
+        assert_eq!(values[0].input, Some(InputType::Instrument));
+        assert_eq!(values[3].raw_input, 16);
+        assert_eq!(values[3].input, None);
+        report[33] = 127;
+        let Incoming::Preamps(values) = decode_report(&report).unwrap() else {
+            panic!("preamps")
+        };
+        assert_eq!(values[0].raw_gain, 127);
+        assert!(values[0].gain.is_none());
+        let mut report = mixer_reply();
+        report[82..].fill(255); // Opaque bytes must not create controls or failures.
+        let Incoming::Monitor1(states) = decode_report(&report).unwrap() else {
+            panic!("mixer")
+        };
+        assert_eq!(states[0], MixerState::new(-20, -12).unwrap());
+        assert!(states[1].mute());
+        assert!(states[2].solo());
+        assert_eq!(states[5].volume_db(), -10);
+        assert!(!states[1].solo());
+        assert_eq!(states[31], MixerState::new(-90, 0).unwrap());
+        report[80] = 91;
+        assert!(decode_report(&report).is_err());
+        report[80] = 90;
+        report[81] = 1;
+        assert!(decode_report(&report).is_err());
+    }
+    #[test]
+    fn query_vectors_have_no_setting_opcode_and_match_both_response_fields() {
+        let queries = startup_commands();
+        assert_eq!(queries.len(), 6);
+        for command in queries {
+            let wire = command.report();
+            assert_eq!(wire[0], 0x74);
+            assert_eq!(wire[4], 16);
+            assert!(!wire[16..].iter().any(|b| *b != 0));
+        }
+        assert_eq!(queries[0].report()[8..16], [4, 0, 0, 0, 0, 0, 0, 0]);
+        assert_eq!(queries[3].report()[8..16], [3, 0, 0, 0, 10, 0, 0, 0]);
+        assert!(Query::routing(7).is_err());
+        assert!(Query::routing(13).is_err());
+        let mut report = reply(0x75, 3, 9);
+        report[16] = 9;
+        report[17..81].fill(0xee);
+        let incoming = decode_report(&report).unwrap();
+        assert!(!incoming.answers(Query::routing(8).unwrap()));
+        assert!(incoming.answers(Query::routing(9).unwrap()));
+        let Incoming::Routing(table) = incoming else {
+            panic!("routing")
+        };
+        assert_eq!(table.entries()[31], [0xee, 0xee]);
+        report[16] = 8;
+        assert!(decode_report(&report).is_err());
+        let unknown = reply(0x75, 4, 1);
+        assert_eq!(decode_report(&unknown).unwrap(), Incoming::Other);
+        let mut malformed = mixer_reply();
+        malformed[4] = 22;
+        assert!(decode_report(&malformed).is_err());
+    }
+    struct Interleaved {
+        writes: Vec<Report>,
+        input: VecDeque<Report>,
+    }
+    impl Transport for Interleaved {
+        fn read_report(&mut self) -> Result<Option<Report>> {
+            Ok(self.input.pop_front())
+        }
+        fn write_report(&mut self, report: &Report) -> Result<()> {
+            self.writes.push(*report);
+            self.input.push_back(reply(0x83, 0, 0));
+            let mut preamps = reply(0x73, 0, 0);
+            preamps[34] = 21;
+            self.input.push_back(preamps);
+            self.input.push_back(reply(0x75, 0xff, 0));
+            if report[8] == 4 {
+                self.input.push_back(mixer_reply());
+            } else {
+                let mut route = reply(0x75, 3, report[12]);
+                route[16] = report[12];
+                self.input.push_back(route);
+            }
+            Ok(())
+        }
+    }
+    #[test]
+    fn startup_handles_interleaved_periodic_reports_and_sends_only_six_queries() {
+        let mut engine = Engine::new(Interleaved {
+            writes: Vec::new(),
+            input: VecDeque::new(),
+        });
+        let mut attempts = Vec::new();
+        let state = engine
+            .synchronize(Duration::from_secs(2), |command, report, result| {
+                assert!(result.is_ok());
+                assert_eq!(command.report(), *report);
+                attempts.push(*report);
+            })
+            .unwrap();
+        assert_eq!(state.preamps[1].gain.unwrap().db(), 21);
+        assert_eq!(state.monitor1[0].pan(), -12);
+        assert_eq!(
+            (*state.routing.tables()).map(|table| table.bank()),
+            [8, 9, 10, 11, 12]
+        );
+        let transport = engine.into_transport();
+        assert_eq!(attempts, transport.writes);
+        assert_eq!(attempts.len(), 6);
+        assert!(attempts.iter().all(|r| r[0] == 0x74));
+    }
+    #[test]
+    fn timeout_and_partial_banks_never_return_a_ready_snapshot_or_retry_settings() {
+        let mut collector = Collector::default();
+        collector.accept(Incoming::Routing(
+            RoutingTable::new(8, [[0, 0]; 32]).unwrap(),
+        ));
+        assert!(collector.complete().is_none());
+        let mut engine = Engine::new(crate::PreviewTransport);
+        let mut attempted = Vec::new();
+        assert!(
+            engine
+                .synchronize(Duration::from_millis(3), |command, _, _| attempted
+                    .push(command))
+                .is_err()
+        );
+        assert!(
+            attempted
+                .iter()
+                .all(|c| matches!(c.kind(), crate::CommandKind::Query(_)))
+        );
+    }
+    #[test]
+    fn preview_refresh_observes_edits_without_capture_or_hardware_access() {
+        let mut engine = Engine::new(SimulatedTransport::default());
+        let mut snapshot = engine
+            .synchronize(Duration::from_secs(2), |_, _, _| {})
+            .unwrap();
+        snapshot.monitor1[0] = MixerState::new(-20, -12).unwrap().with_solo(true);
+        engine
+            .send(Command::mixer(
+                crate::Mix::Monitor1,
+                crate::MixerSlot::new(1).unwrap(),
+                snapshot.monitor1[0],
+            ))
+            .unwrap();
+        let observed = engine
+            .synchronize(Duration::from_secs(2), |_, _, _| {})
+            .unwrap();
+        assert_eq!(observed, snapshot);
+    }
+}

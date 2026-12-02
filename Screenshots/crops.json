@@ -1,0 +1,303 @@
+{
+  "schema_version": "1.0.0",
+  "updated_on": "2026-12-02",
+  "method": "ImageMagick integer crop; no scaling, generation or recoloring",
+  "box_convention": "left, top, right-exclusive, bottom-exclusive in original pixels",
+  "originals_folder": "Screenshots/.originals",
+  "images": [
+    {
+      "path": "Screenshots/FX/BDD Chorus.png",
+      "original_size": [
+        944,
+        244
+      ],
+      "crop_box_ltrb": [
+        11,
+        13,
+        919,
+        229
+      ],
+      "cropped_size": [
+        908,
+        216
+      ],
+      "original_sha256": "467047533f77238dd3f8538c3f88bd9ed622dc5153f7ed5b00dc2cbb93d33311",
+      "cropped_sha256": "17cf2127a1584a6c74a31fa79cbff043e57316ace3cb32498918217af856c803",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/BDD Chorus.png"
+    },
+    {
+      "path": "Screenshots/FX/Marble White AutoWah.png",
+      "original_size": [
+        930,
+        238
+      ],
+      "crop_box_ltrb": [
+        14,
+        13,
+        922,
+        229
+      ],
+      "cropped_size": [
+        908,
+        216
+      ],
+      "original_sha256": "ac2e669e553376d69e1c79bc82511d42ba94c377360ce560d350eb9d774f1083",
+      "cropped_sha256": "5dfb8e6de6ca36bb98fa04349961eef8100eb56db3f7a5e58322e4e703bd350e",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/Marble White AutoWah.png"
+    },
+    {
+      "path": "Screenshots/FX/Memory Cat Bridge.png",
+      "original_size": [
+        943,
+        262
+      ],
+      "crop_box_ltrb": [
+        19,
+        30,
+        927,
+        246
+      ],
+      "cropped_size": [
+        908,
+        216
+      ],
+      "original_sha256": "0ae72854105b47a5ee2f39161bf60a6508fc0fffa095efaeaf3a6fedd434935d",
+      "cropped_sha256": "aa802b1d0e5bbf29cf1c4b5f772044d34749aa3903334f47384d8bbbe968758e",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/Memory Cat Bridge.png"
+    },
+    {
+      "path": "Screenshots/FX/Space Flanger.png",
+      "original_size": [
+        924,
+        203
+      ],
+      "crop_box_ltrb": [
+        9,
+        12,
+        917,
+        188
+      ],
+      "cropped_size": [
+        908,
+        176
+      ],
+      "original_sha256": "0d147bf50ff1b58a4628c41a2dea12c677e8620027a8b95cfa91fbdd7324bb08",
+      "cropped_sha256": "2b37c59c276f1bf9bc4ec5354107a582a37c43af0a4bc609ce989b683cd94269",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/Space Flanger.png"
+    },
+    {
+      "path": "Screenshots/FX/V12 Chorus.png",
+      "original_size": [
+        933,
+        238
+      ],
+      "crop_box_ltrb": [
+        11,
+        12,
+        919,
+        228
+      ],
+      "cropped_size": [
+        908,
+        216
+      ],
+      "original_sha256": "d950c1f422a262611db7dcc1534e410753e39ab2b8052e76e6c1eb9111ec0d89",
+      "cropped_sha256": "3ef0c9605ffffc22d6defc49d64fc84a469891391ca5484f8dd5827f53f2eed0",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/V12 Chorus.png"
+    },
+    {
+      "path": "Screenshots/FX/Vari-Speed Tremolo.png",
+      "original_size": [
+        928,
+        204
+      ],
+      "crop_box_ltrb": [
+        12,
+        15,
+        920,
+        191
+      ],
+      "cropped_size": [
+        908,
+        176
+      ],
+      "original_sha256": "e5627cda2b096c2d942f7720b38460e4d6b3760a178f2a6524dfd0229c9cdee3",
+      "cropped_sha256": "d42794d2d40f797dac0d78d3fa0ea17e771efba69a0a477d3a42821f93250f59",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/Vari-Speed Tremolo.png"
+    },
+    {
+      "path": "Screenshots/FX/list_Atuner_no_list.png",
+      "original_size": [
+        205,
+        204
+      ],
+      "crop_box_ltrb": [
+        12,
+        12,
+        191,
+        190
+      ],
+      "cropped_size": [
+        179,
+        178
+      ],
+      "original_sha256": "b9990148721d4199cb1f115b0c16eb2096d60dc7e536a64a3935727f801bc88b",
+      "cropped_sha256": "c8df906d70a32ad7461847cf96c4a8b305fb49a1c460e63776002f1576fa3dc1",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/list_Atuner_no_list.png"
+    },
+    {
+      "path": "Screenshots/FX/list_guitar_cabinet.png",
+      "original_size": [
+        336,
+        394
+      ],
+      "crop_box_ltrb": [
+        8,
+        8,
+        326,
+        384
+      ],
+      "cropped_size": [
+        318,
+        376
+      ],
+      "original_sha256": "3747f732c13566199583f51c012324483a70511f31646a9282b7d9debb1dbe4c",
+      "cropped_sha256": "2eadf74f3f25db735f874ef89a8cd0fa01179c9c0e492f4fe985e5907bd30587",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/list_guitar_cabinet.png"
+    },
+    {
+      "path": "Screenshots/FX/list_guitare_amps.png",
+      "original_size": [
+        367,
+        382
+      ],
+      "crop_box_ltrb": [
+        10,
+        10,
+        354,
+        364
+      ],
+      "cropped_size": [
+        344,
+        354
+      ],
+      "original_sha256": "333c7f9e0fa8b0ad7b04e363fec977788218830687fd4801ebc7ab5e4e5b5a47",
+      "cropped_sha256": "3d531a7855eb1ad6f2c0cd29ce145805e65328fc52ba1094645bb53319467ae4",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/list_guitare_amps.png"
+    },
+    {
+      "path": "Screenshots/FX/list_modulation.png",
+      "original_size": [
+        369,
+        191
+      ],
+      "crop_box_ltrb": [
+        5,
+        2,
+        359,
+        180
+      ],
+      "cropped_size": [
+        354,
+        178
+      ],
+      "original_sha256": "25366ba8cab98eaaf08e243cae8f0fd9b72aa4b320afdbc5bd387aeca2c3ee04",
+      "cropped_sha256": "7675aa7a1d4bb64f84c6cb8d80e10dd4224c8e555600525e589e9ff1ec0f215c",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/list_modulation.png"
+    },
+    {
+      "path": "Screenshots/FX/list_special_processing.png",
+      "original_size": [
+        357,
+        217
+      ],
+      "crop_box_ltrb": [
+        8,
+        5,
+        340,
+        205
+      ],
+      "cropped_size": [
+        332,
+        200
+      ],
+      "original_sha256": "9d5868cd1330f092c3b61b577b115b2caff76b525fda8234d0ee6aaf4a1db45b",
+      "cropped_sha256": "5db895ee301d39dff1e83da0acd8bba77c84ba4afd2c3bcd5ccd2e16d2761835",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/list_special_processing.png"
+    },
+    {
+      "path": "Screenshots/FX/list_vintage_compressors.png",
+      "original_size": [
+        335,
+        578
+      ],
+      "crop_box_ltrb": [
+        14,
+        10,
+        324,
+        562
+      ],
+      "cropped_size": [
+        310,
+        552
+      ],
+      "original_sha256": "be83f32781de049b92aa2e86346d16f7288ae7e164c1ede7b554fa33802f6425",
+      "cropped_sha256": "949596aba25c2b6d940dda9063da28ae811e38408ecca13238155610dc1922e0",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/list_vintage_compressors.png"
+    },
+    {
+      "path": "Screenshots/FX/list_vintage_eqs.png",
+      "original_size": [
+        344,
+        661
+      ],
+      "crop_box_ltrb": [
+        8,
+        5,
+        328,
+        645
+      ],
+      "cropped_size": [
+        320,
+        640
+      ],
+      "original_sha256": "2fca61923e89da09c167278ffd3b75eb00bbdea91eb690ff0515064bd159d80c",
+      "cropped_sha256": "cbd143456f70e736e410acb1c65ad754101c369236276bffc3f12eb4a12be150",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/list_vintage_eqs.png"
+    },
+    {
+      "path": "Screenshots/FX/list_vintage_preamps.png",
+      "original_size": [
+        318,
+        224
+      ],
+      "crop_box_ltrb": [
+        7,
+        8,
+        305,
+        208
+      ],
+      "cropped_size": [
+        298,
+        200
+      ],
+      "original_sha256": "ffe1a8edaff3c6d4cf8285231e57164d0488810c8336921bd618ba40e9d4919f",
+      "cropped_sha256": "3609d291c16714083777b41c041cd56f47358698e499435b546d4a873241ea63",
+      "verified_retained_pixels_identical": true,
+      "original_path": "Screenshots/.originals/FX/list_vintage_preamps.png"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+//! Synthetic preview device. No capture files, USB discovery or filesystem access.
+use crate::{
+    Command, DeviceSnapshot, Gain, InputType, MixerState, PreampState, Report, Result,
+    RoutingLayout, RoutingTable, Transport,
+};
+use std::collections::VecDeque;
+
+pub struct SimulatedTransport {
+    state: DeviceSnapshot,
+    incoming: VecDeque<Report>,
+}
+impl Default for SimulatedTransport {
+    fn default() -> Self {
+        let upstream = std::array::from_fn(|i| if i < 8 { [0, i as u8] } else { [9, 0] });
+        let downstream = std::array::from_fn(|i| if i < 8 { [4, i as u8] } else { [9, 0] });
+        let tables = std::array::from_fn(|i| {
+            RoutingTable::new(8 + i as u8, if i == 0 { upstream } else { downstream })
+                .expect("synthetic banks")
+        });
+        Self::new(RoutingLayout::new(tables).expect("five synthetic banks"))
+    }
+}
+impl SimulatedTransport {
+    pub fn new(routing: RoutingLayout) -> Self {
+        let state = DeviceSnapshot {
+            preamps: [PreampState {
+                gain: Some(Gain::new(0).expect("zero gain")),
+                input: Some(InputType::Mic),
+                raw_gain: 0,
+                raw_input: 0,
+            }; 8],
+            monitor1: [MixerState::new(-90, 0).expect("initial preview level"); 32],
+            routing,
+        };
+        Self::from_snapshot(state)
+    }
+    pub fn snapshot(&self) -> DeviceSnapshot {
+        self.state
+    }
+    pub fn from_snapshot(state: DeviceSnapshot) -> Self {
+        Self {
+            state,
+            incoming: VecDeque::new(),
+        }
+    }
+    fn preamps(&self) -> Report {
+        let mut r = header(0x73);
+        for (i, p) in self.state.preamps.iter().enumerate() {
+            r[33 + i] = p.raw_gain as u8;
+            r[41 + i] = p.raw_input;
+        }
+        r
+    }
+}
+fn header(family: u8) -> Report {
+    let mut r = [0; 320];
+    r[0] = family;
+    r[4..8].copy_from_slice(&320u32.to_le_bytes());
+    r
+}
+impl Transport for SimulatedTransport {
+    fn read_report(&mut self) -> Result<Option<Report>> {
+        Ok(self.incoming.pop_front())
+    }
+    fn write_report(&mut self, report: &Report) -> Result<()> {
+        if report[0] == 0x74 {
+            let mut reply = header(0x75);
+            reply[8..16].copy_from_slice(&report[8..16]);
+            match (report[8], report[12]) {
+                (4, 0) => {
+                    reply[17] = 32;
+                    for (i, state) in self.state.monitor1.iter().enumerate() {
+                        let wire = Command::mixer(
+                            crate::Mix::Monitor1,
+                            crate::MixerSlot::new(i as u8 + 1)?,
+                            *state,
+                        )
+                        .report();
+                        reply[18 + 2 * i..20 + 2 * i].copy_from_slice(&wire[20..22]);
+                    }
+                }
+                (3, 8..=12) => {
+                    reply[16] = report[12];
+                    let table = &self.state.routing.tables()[usize::from(report[12] - 8)];
+                    for (i, pair) in table.entries().iter().enumerate() {
+                        reply[17 + 2 * i..19 + 2 * i].copy_from_slice(pair);
+                    }
+                }
+                _ => {
+                    return Err(crate::Error::InvalidValue(
+                        "unsupported synthetic query".into(),
+                    ));
+                }
+            }
+            self.incoming.push_back(self.preamps());
+            self.incoming.push_back(reply);
+        } else if report[0] == 0x70 {
+            match report[16] {
+                0x50 | 0x4f if report[17] < 8 => {
+                    let p = &mut self.state.preamps[usize::from(report[17])];
+                    if report[16] == 0x50 {
+                        p.raw_gain = report[18] as i8;
+                        p.gain = Gain::new(i16::from(p.raw_gain)).ok();
+                    } else {
+                        p.raw_input = report[18];
+                        p.input = match report[18] {
+                            0 => Some(InputType::Mic),
+                            1 => Some(InputType::Line),
+                            2 => Some(InputType::Instrument),
+                            _ => None,
+                        };
+                    }
+                    self.incoming.push_back(self.preamps());
+                }
+                0xd4 if (1..=32).contains(&report[19]) => {
+                    self.state.monitor1[usize::from(report[19] - 1)] =
+                        MixerState::new(-i16::from(report[20]), i16::from(report[21] & 63) - 32)?
+                            .with_mute(report[21] & 64 != 0)
+                            .with_solo(report[21] & 128 != 0);
+                }
+                0xd3 => self
+                    .state
+                    .routing
+                    .replace(RoutingTable::from_report(report)?),
+                _ => {
+                    return Err(crate::Error::InvalidValue(
+                        "unsupported synthetic write".into(),
+                    ));
+                }
+            }
+        } else {
+            return Err(crate::Error::InvalidValue(
+                "unsupported synthetic report".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Incoming, decode_report};
+    #[test]
+    fn synthetic_status_roundtrips_unknown_bytes_without_guessing_modes() {
+        let mut transport = SimulatedTransport::default();
+        transport.state.preamps[3].raw_input = 0x10;
+        let Incoming::Preamps(values) = decode_report(&transport.preamps()).unwrap() else {
+            panic!("preamps")
+        };
+        assert_eq!(values[3].raw_input, 0x10);
+        assert!(values[3].input.is_none());
+    }
+}

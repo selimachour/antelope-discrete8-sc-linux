@@ -1,0 +1,23 @@
+[workspace]
+members = ["crates/d8-engine", "crates/d8-cli", "crates/d8-gui"]
+default-members = ["crates/d8-cli"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[workspace.dependencies]
+d8-engine = { path = "crates/d8-engine" }
+clap = { version = "4.5", features = ["derive"] }
+serde_json = "1.0"
+eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "wgpu", "wayland", "x11"] }
+wgpu = { version = "=27.0.1", default-features = false, features = ["std", "wgsl", "vulkan", "gles"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"

@@ -1,0 +1,20 @@
+[package]
+name = "d8-gui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "d8control"
+path = "src/main.rs"
+
+[dependencies]
+d8-engine.workspace = true
+clap.workspace = true
+eframe.workspace = true
+# eframe's wgpu integration leaves native graphics backend selection to the app.
+wgpu.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,735 @@
+{
+  "description": "REA/TShark cross-check of Antelope enumeration/setup and the first periodic/vendor requests.",
+  "evidence": [
+    {
+      "evidence_id": "ev_5f9c740f69211660a6d37b06dbd011229d462ceb4a72334b9a66b7d0ddfc8365",
+      "subject": {
+        "name": "winapp_init.pcap",
+        "digest": {
+          "sha256": "d5b407478b398a2906ae12216d0cc73167042f7f4c4d9ac1277596d0d4ca8fa2"
+        },
+        "local_path": "/home/selim/Projects/Antelope for Linux/Captures/winapp_init.pcap",
+        "format": "file",
+        "architecture": null
+      },
+      "provider": {
+        "id": "tshark-capture",
+        "name": "REA TShark capture adapter",
+        "version": "tshark@4"
+      },
+      "analysis_profile": null,
+      "predicate_type": "rea.analysis",
+      "operation": "inspect_packet_capture",
+      "parameters": {
+        "path": "/home/selim/Projects/Antelope for Linux/Captures/winapp_init.pcap",
+        "fields": [
+          "frame.time_relative",
+          "_ws.col.Info",
+          "usb.endpoint_address",
+          "usb.setup.bRequest",
+          "usb.setup.wValue",
+          "usb.setup.wIndex",
+          "usb.setup.wLength",
+          "usb.data_len",
+          "usbhid.data",
+          "usb.capdata"
+        ],
+        "display_filter": "frame.number in {7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,55,57,357}",
+        "decode_as": [],
+        "packet_limit": null,
+        "two_pass": true,
+        "match_offset": 0,
+        "match_limit": null
+      },
+      "raw_result": null,
+      "normalized_result": {
+        "artifact": {
+          "path": "/home/selim/Projects/Antelope for Linux/Captures/winapp_init.pcap",
+          "sha256": "d5b407478b398a2906ae12216d0cc73167042f7f4c4d9ac1277596d0d4ca8fa2",
+          "bytes": 2266691
+        },
+        "selection": {
+          "path": "/home/selim/Projects/Antelope for Linux/Captures/winapp_init.pcap",
+          "fields": [
+            "frame.time_relative",
+            "_ws.col.Info",
+            "usb.endpoint_address",
+            "usb.setup.bRequest",
+            "usb.setup.wValue",
+            "usb.setup.wIndex",
+            "usb.setup.wLength",
+            "usb.data_len",
+            "usbhid.data",
+            "usb.capdata"
+          ],
+          "display_filter": "frame.number in {7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,55,57,357}",
+          "decode_as": [],
+          "packet_limit": null,
+          "two_pass": true,
+          "match_offset": 0,
+          "match_limit": null
+        },
+        "packets": [
+          {
+            "frame.number": [
+              "7"
+            ],
+            "frame.time_relative": [
+              "3.642745000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request DEVICE"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "18"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "9"
+            ],
+            "frame.time_relative": [
+              "3.643075000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "11"
+            ],
+            "frame.time_relative": [
+              "3.643448000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "13"
+            ],
+            "frame.time_relative": [
+              "3.643798000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "15"
+            ],
+            "frame.time_relative": [
+              "3.644183000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "17"
+            ],
+            "frame.time_relative": [
+              "3.644610000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request CONFIGURATION"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "9"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "19"
+            ],
+            "frame.time_relative": [
+              "3.644953000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request CONFIGURATION"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "243"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "21"
+            ],
+            "frame.time_relative": [
+              "3.645306000"
+            ],
+            "_ws.col.info": [
+              "SET CONFIGURATION Request"
+            ],
+            "usb.endpoint_address": [
+              "0x00"
+            ],
+            "usb.setup.bRequest": [
+              "9"
+            ],
+            "usb.setup.wIndex": [
+              "0"
+            ],
+            "usb.setup.wLength": [
+              "0"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "23"
+            ],
+            "frame.time_relative": [
+              "3.645970000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request CONFIGURATION"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "9"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "25"
+            ],
+            "frame.time_relative": [
+              "3.646295000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request CONFIGURATION"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "243"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "27"
+            ],
+            "frame.time_relative": [
+              "3.646668000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "29"
+            ],
+            "frame.time_relative": [
+              "3.647037000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "31"
+            ],
+            "frame.time_relative": [
+              "3.647451000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "33"
+            ],
+            "frame.time_relative": [
+              "3.647830000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "35"
+            ],
+            "frame.time_relative": [
+              "3.648267000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "37"
+            ],
+            "frame.time_relative": [
+              "3.648555000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "39"
+            ],
+            "frame.time_relative": [
+              "3.648978000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "41"
+            ],
+            "frame.time_relative": [
+              "3.649306000"
+            ],
+            "_ws.col.info": [
+              "GET RANGE CS_SAM_FREQ_CONTROL request"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "43"
+            ],
+            "frame.time_relative": [
+              "3.649674000"
+            ],
+            "_ws.col.info": [
+              "GET CUR CS_SAM_FREQ_CONTROL request"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "45"
+            ],
+            "frame.time_relative": [
+              "3.657567000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request STRING"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.setup.bRequest": [
+              "6"
+            ],
+            "usb.setup.wLength": [
+              "256"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "47"
+            ],
+            "frame.time_relative": [
+              "3.663537000"
+            ],
+            "_ws.col.info": [
+              "SET INTERFACE Request"
+            ],
+            "usb.endpoint_address": [
+              "0x00"
+            ],
+            "usb.setup.bRequest": [
+              "11"
+            ],
+            "usb.setup.wLength": [
+              "0"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "49"
+            ],
+            "frame.time_relative": [
+              "3.663762000"
+            ],
+            "_ws.col.info": [
+              "SET_IDLE Request"
+            ],
+            "usb.endpoint_address": [
+              "0x00"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "51"
+            ],
+            "frame.time_relative": [
+              "3.664015000"
+            ],
+            "_ws.col.info": [
+              "GET DESCRIPTOR Request HID Report"
+            ],
+            "usb.endpoint_address": [
+              "0x80"
+            ],
+            "usb.data_len": [
+              "8"
+            ]
+          },
+          {
+            "frame.number": [
+              "55"
+            ],
+            "frame.time_relative": [
+              "3.668051000"
+            ],
+            "_ws.col.info": [
+              "URB_INTERRUPT in"
+            ],
+            "usb.endpoint_address": [
+              "0x82"
+            ],
+            "usb.data_len": [
+              "320"
+            ],
+            "usbhid.data": [
+              "830000004001000000000000000000005a005a005a005a005a005a005a005a0060606060606060605a606060606060605a6060606060606060606060606060606060606060606060606060606060606032323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232003f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000032323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232"
+            ]
+          },
+          {
+            "frame.number": [
+              "57"
+            ],
+            "frame.time_relative": [
+              "3.672050000"
+            ],
+            "_ws.col.info": [
+              "URB_INTERRUPT in"
+            ],
+            "usb.endpoint_address": [
+              "0x82"
+            ],
+            "usb.data_len": [
+              "320"
+            ],
+            "usbhid.data": [
+              "73000000400100000000000000000000080002003000bb8000006410298fb41b1e1e0d001410f4fafa00020110000001010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044273932343e3724606044276060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606044273932343e372460446060292944274427395a5a3e37246060606060606060606060606060606060606060606060276060606032323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232"
+            ]
+          },
+          {
+            "frame.number": [
+              "357"
+            ],
+            "frame.time_relative": [
+              "4.270963000"
+            ],
+            "_ws.col.info": [
+              "URB_INTERRUPT out"
+            ],
+            "usb.endpoint_address": [
+              "0x01"
+            ],
+            "usb.data_len": [
+              "320"
+            ],
+            "usbhid.data": [
+              "7400000010000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          }
+        ],
+        "output_window": {
+          "matching_packets": 26,
+          "returned_packets": 26,
+          "has_more": false
+        },
+        "read_scope": "to-eof",
+        "diagnostics": "",
+        "tool": {
+          "configured_path": "/usr/bin/tshark",
+          "selection_source": "path",
+          "path": "/usr/bin/tshark",
+          "sha256": "f800e57b8a184a2ec3f014d68dab9571d363b48f7d4e6b5ebf168676e8c50a7e",
+          "version_banner": "TShark (Wireshark) 4.7.4.\n\nCopyright 1998-2026 Gerald Combs <gerald@wireshark.org> and contributors.\nLicensed under the terms of the GNU General Public License (version 2 or later).\nThis is free software; see the file named COPYING in the distribution. There is\nNO WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\nCompile-time info:\n Bit width: 64-bit\n  Compiler: GCC 16.2.1 20260810\n      GLib: 2.90.1\n With:\n  +brotli\n  +Gcrypt 1.12.4\n  +GnuTLS 3.8.13 and PKCS#11\n  +Kerberos (MIT)\n  +libnl 3\n  +libpcap (including remote capture support)\n  +libxml2 2.15.4\n  +Lua 5.4.9\n  +LZ4 1.10.0\n  +MaxMind \n  +nghttp2 1.70.0\n  +nghttp3 1.18.0\n  +PCRE2 10.49 2026-09-28\n  +POSIX capabilities (Linux)\n  +Snappy 1.2.2\n  +xxhash 0.8.4\n  +zlib-ng 2.3.3\n  +Zstandard 1.5.7\n Without:\n  -libsmi  -zlib\n\nRuntime info:\n      OS: Linux 7.2.15-4-omarchy\n     CPU: AMD Ryzen 7 3700X 8-Core Processor (with SSE4.2)\n  Memory: 15898 MB of physical memory\n    GLib: 2.90.1\n  Locale: LC_TYPE=en_US.UTF-8\n Plugins: supported, 0 loaded\n With:\n  +brotli 1.2.0\n  +c-ares 1.34.9\n  +Gcrypt 1.12.4\n  +GnuTLS 3.8.13\n  +libpcap 1.11.0 (64-bit time_t, with TPACKET_V3)\n  +LZ4 1.10.0\n  +nghttp2 1.70.0\n  +nghttp3 1.18.0\n  +PCRE2 10.49 2026-09-28\n  +xxhash 804\n  +Zstandard 1.5.7\n",
+          "version_diagnostics": "",
+          "arguments": [
+            "-n",
+            "-r",
+            "capture",
+            "-T",
+            "json",
+            "--no-duplicate-keys",
+            "--temp-dir=.",
+            "-2",
+            "-Y",
+            "frame.number in {7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,55,57,357}",
+            "-e",
+            "frame.number",
+            "-e",
+            "frame.time_relative",
+            "-e",
+            "_ws.col.Info",
+            "-e",
+            "usb.endpoint_address",
+            "-e",
+            "usb.setup.bRequest",
+            "-e",
+            "usb.setup.wValue",
+            "-e",
+            "usb.setup.wIndex",
+            "-e",
+            "usb.setup.wLength",
+            "-e",
+            "usb.data_len",
+            "-e",
+            "usbhid.data",
+            "-e",
+            "usb.capdata"
+          ]
+        },
+        "configuration": "private-empty-personal-profile",
+        "resource_limiter": {
+          "configured_path": "/usr/bin/prlimit",
+          "path": "/usr/bin/prlimit",
+          "sha256": "092bb6db10a743ecccfc7d6e72055007064abf8910c85d736832fb53697fff96",
+          "arguments": [
+            "--as=1073741824:1073741824",
+            "--fsize=67108864:67108864",
+            "--cpu=30:30",
+            "--core=0:0",
+            "--",
+            "/usr/bin/tshark"
+          ]
+        },
+        "limits": {
+          "input_bytes": 33554432,
+          "output_bytes": 4194304,
+          "command_timeout_ms": 30000,
+          "address_space_bytes": 1073741824,
+          "file_bytes": 67108864,
+          "cpu_seconds": 30
+        },
+        "hardware_acquisition": "not-performed"
+      },
+      "confidence": "observed",
+      "authority": "shipped-artifact",
+      "environment": null,
+      "limitations": [
+        "Fields are TShark dissector observations under the selected filter/decode-as/pass settings, not independently verified protocol semantics. Missing fields are absent from the producer output, not known zero or empty values.",
+        "Packet limits count input packets before display filtering. Filtered results do not establish whole-capture or device traffic absence. Two-pass reassembly cannot recover bytes missing from the recording or beyond the read limit.",
+        "Repeated field values remain ordered string arrays; raw packet bytes are included only when explicitly selected as a supported field. Export index/score metadata are omitted. All stderr, including warnings on exit zero, is retained.",
+        "A private empty personal configuration is used. Installed libraries, global configuration and dissector plugins are trusted and not fully fingerprinted. File-only analysis and disabled name resolution do not constitute an OS sandbox.",
+        "Linux prlimit enforces soft and hard ceilings before execution, preserving stricter inherited limits: at most 1 GiB address space per process, 64 MiB per file, 30 CPU seconds and no core dumps. Effective limits are reported. Resident input is capped at 32 MiB, each command at 30 wall-clock seconds and combined output at 4 MiB. Output overflow fails. These are per-process/per-file limits, not aggregate memory or filesystem quotas; caller-supplied tools and the limiter are trusted. REA retains the tighter inherited limit. This release has no runtime override."
+      ],
+      "relationship_coverage": null,
+      "locations": [
+        {
+          "kind": "artifact-path",
+          "path": "/home/selim/Projects/Antelope for Linux/Captures/winapp_init.pcap"
+        }
+      ],
+      "evidence_links": []
+    }
+  ]
+}

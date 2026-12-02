@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "captures": [
+    "Captures/winapp_init.pcap",
+    "Captures/winapp_init_known.pcap"
+  ],
+  "startup_query_sequences_identical": true,
+  "query_count_each": 77,
+  "query_response_differences": [
+    {
+      "selector": 4,
+      "argument": 0,
+      "old_reply_frame": 2893,
+      "new_reply_frame": 2803,
+      "changed_bytes": [
+        {
+          "offset": 18,
+          "old": 90,
+          "new": 20
+        },
+        {
+          "offset": 19,
+          "old": 25,
+          "new": 20
+        },
+        {
+          "offset": 21,
+          "old": 32,
+          "new": 96
+        },
+        {
+          "offset": 23,
+          "old": 32,
+          "new": 160
+        },
+        {
+          "offset": 28,
+          "old": 11,
+          "new": 10
+        }
+      ]
+    }
+  ],
+  "interpretation": "Exactly five changed bytes in the Monitor 1 reply account for the five labelled mixer differences. Preamps are read in the periodic stream, not these changed query replies.",
+  "solo_note_correction": "CH3, explicitly confirmed by user in conversation."
+}
