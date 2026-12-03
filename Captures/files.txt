@@ -72,3 +72,9 @@ preamp_link.pcap (preamps are linkable by odd-even pairs, click on pre3link link
 // PREAMP METERS
 preamp_meters.pcap : plug mic in 1 [pause] scream louder and louder until clipping [pause] unplug mic and plug into 2 and make some sound [pause] unplug mic and plug into 8 and make some sound
 preamp_phase_flip_48.cpap : pre1 phase 180 [pause] pre1 phase 0 [pause] pre1 phase 180 [pause] pre1 phase 0 [pause] pre8 phase 180 [pause] pre8 phase 0 [pause] pre8 phase 180 [pause] pre8 phase 0 [pause] pre8 48V ON [pause] pre8 phase 180 [pause] pre8 48V OFF [pause] pre8 phase 0
+
+
+
+// FX: Clear Q (5 band EQ, q from 0.5 to 18, lowcut/low shelf + 3 bells + highcut/highshelf)
+clearQ_1.cpap : (on preamp 1) : insert instance [pause] insert another instance [pause] FX1 band 1 low cut [pause] FX1 band 1 low shelf [pause] FX1 band 1 low cut [pause] FX1 band 1 Freq Sweep 20->800 [pause] FX1 band 1 shelf (otherwise gain grayed out) [pause] gain sweep from -24 to +12
+[pause] FX1 band 2 FREQ SWEEP 20->800 [pause] FX1 band 3 FREQ SWEEP 125->8k [pause] FX1 band 4 FREQ SWEEP 400->2000 [pause] FX1 band 5 FREQ SWEEP 400->2000 [pause] FX2 BAND 1 FREQ sweepS [pause] FX2 BAND 2 FREQ sweepS [pause] FX2 BAND 3 FREQ sweepS [pause] FX2 BAND 4 FREQ sweepS [pause] FX2 BAND 5 FREQ sweepS [pause] FX2 BAND 1 Gain sweeps [pause] FX2 BAND 2 Gain sweeps [pause] FX2 BAND 3 Gain sweeps [pause] FX2 BAND 4 Gain sweeps [pause] FX2 BAND 5 Gain sweeps [pause] FX2 BAND 2 Q sweeps [pause] FX2 BAND 3 Q sweeps [pause] FX2 BAND 3 Q sweeps [pause] 
