@@ -3,13 +3,6 @@
 ## Doc
  * the app is on github so README.md should change to match what people except to see on the project page. don't loose any info from README. move to DEVELOPMENT ot Technical. Make it attractive, explain it's still at very early stage and only tested on latest Omarchy
  * create a TLDR.md that explains in simple terms (still for a programmer) how usb messages are sent and how different parameters are sent/read, which byte and value for what. all around explenation without complicated terms
- * generate a skill in this project that reminds yoy :
-   * keep a changelog.md updated after every thing we accomplish (timestamped in reverse, neweer at top) not too extensive, just as a reminder of what we accomplished
-   * if something from the Todo.md was done and working and to be commited, remove it from todo first
-   * reminds you that everything new you learn about the usb excange procol should be updated in Technical.md and Development.md which should always be up to date
-   * reminds you to check how much cpu/ram does the app consume after every change and run and report it at the end and compare it with previous numbers and see if it makes sense
-   * reminds you that the gui is a tool that should only take as much space as it requires. it should be compact but still easily readable. 
-
 
 ## UX
  * what is the preview checkbox for ?

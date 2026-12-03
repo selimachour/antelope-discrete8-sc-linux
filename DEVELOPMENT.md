@@ -76,6 +76,16 @@ This version controls preamp gain/input type/48V, the Monitor 1 internal mixer, 
 
 The GUI follows the Omarchy accent color by re-reading the current theme every two seconds, with yellow as a fallback. It does not write desktop settings. Translation and app-launcher packaging can be added when the initial controls are settled.
 
+## GUI resource measurements
+
+Measure a comparable idle preview after changes and record the result here. CPU is process CPU time divided by elapsed wall time (100% is one fully used logical core); RSS is resident memory. Compare the same build type, mode, workload and sampling interval before drawing conclusions.
+
+| Local time | Build and workload | Idle window | CPU | RSS | Comparison |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-03 07:56 Africa/Tunis | Existing debug binary, GUI `--dry-run` preview; sampled after 3 seconds | 5 seconds | 0.60% of one core | 256.22 MiB | Initial baseline; no previous comparable measurement recorded. |
+| 2026-12-03 07:57 Africa/Tunis | Same debug binary and idle preview | 5 seconds | 0.20% of one core | 256.62 MiB | CPU −0.40 percentage points; RSS +0.40 MiB. Small short-sample variation, with no app code change. |
+| 2026-12-03 07:59 Africa/Tunis | Same debug binary and idle preview | 5 seconds | 0.40% of one core | 257.02 MiB | CPU +0.20 percentage points; RSS +0.40 MiB compared with the previous sample. Small short-sample variation. |
+
 ## Verification
 
 ```sh
