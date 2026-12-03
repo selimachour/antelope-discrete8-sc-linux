@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 11:29 Africa/Tunis · Global settings protocol
+
+- Decode Monitor Out Trim, physical brightness and Line Out level/mute, including periodic state fields.
+- Verify all 18 captured writes and 10,678 status reports; save the screenshot interpretation, packet evidence and offline validator.
+- Keep talkback/latency/animation commands and unmeasured trim semantics open; app source remains unchanged.
+
 ## 2026-12-03 11:26 Africa/Tunis · Live input and Monitor 1 meters
 
 - Display all 32 measured input levels across the four mix tabs and separate Monitor 1 bus L/R beside its master knob.

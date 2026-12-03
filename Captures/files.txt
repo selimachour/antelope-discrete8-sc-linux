@@ -62,3 +62,13 @@ ch2_ch32_meters.pcap (all preamps unassigned to remove noise. osc1 at -6db) : CH
 // oscillators (they same the same level drop down but have each a mute and a 440Hz/1KHz selector, only sine wave)
 osc1.pcap (oscillator 1): mute [pause] unmute [pause] mute [pause] set 440Hz [pause] set 1K [pause]  set 440Hz [pause] set 1K [pause]  set Level -18dBfs [pause] set Level -12dBfs [pause] set Level -6dBfs [pause] set Level 0dBfs [pause] set Level -6dBfs
 osc2.pcap (oscillator 2): mute [pause] unmute [pause] mute [pause] set 440Hz [pause] set 1K [pause]  set 440Hz [pause] set 1K [pause]  set Level -18dBfs [pause] set Level -12dBfs [pause] set Level -6dBfs [pause] set Level 0dBfs [pause] set Level -6dBfs
+
+
+// GLOBAL SETTINGS (brightness increments by 1, trim is 7 choices)
+settings.pcap: (see also settings. SET Monitor Out Trim to 14dBu [pause] 15dBu [pause] 16dBu [pause] 17dBu [pause] 18dBu [pause] 19dBu [pause] 20dBu [pause] Set interface brightness to 0 [pause] 20 [pause] 40 [pause] 70 [pause] 100 [pause] Line Out Volume -96 dB [pause] -50 dB [pause] -20dB [pause] 0dB [pause] mute Line Out [pause] unmute line out
+sample_rate.pcap: set to 32 [pause] 44.1 [pause] 48 [pause] 88.2 [pause] 96 [pause] 176.4 [pause] 192 [pause] 48
+preamp_link.pcap (preamps are linkable by odd-even pairs, click on pre3link links it with 4 and assign same input and same gain) : link 1-2 [pause] unlink 1-2 [pause] link 3-4 [pause] link 5-6 [pause] link 7-8 [pause] unlink 3-4 [pause] unlink 5-6 [pause] unlink 7-8
+
+// PREAMP METERS
+preamp_meters.pcap : plug mic in 1 [pause] scream louder and louder until clipping [pause] unplug mic and plug into 2 and make some sound [pause] unplug mic and plug into 8 and make some sound
+preamp_phase_flip_48.cpap : pre1 phase 180 [pause] pre1 phase 0 [pause] pre1 phase 180 [pause] pre1 phase 0 [pause] pre8 phase 180 [pause] pre8 phase 0 [pause] pre8 phase 180 [pause] pre8 phase 0 [pause] pre8 48V ON [pause] pre8 phase 180 [pause] pre8 48V OFF [pause] pre8 phase 0

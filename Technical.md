@@ -6,7 +6,7 @@ This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPME
 
 ## How to use this document
 
-For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–19 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
+For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–20 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
 
 ## Evidence and confidence
 
@@ -889,7 +889,7 @@ Every command starts with **320 zero bytes**. Assign byte 0=`70`, byte 4=`13`, b
 | Headphones 1 | `01` | `00` | 29 | `01` |
 | Headphones 2 | `02` | `01` | 30 | `02` |
 
-Use an explicit mapping table, not the order of GUI knobs. In particular, Monitor 2 is volume/mute ID **04**, and Monitor 1 is Dim ID **02**. Other IDs, including volume/mute 03 and Dim 03, have no established meaning in this recording. Preserve unrelated fields; do not write them.
+Use an explicit mapping table, not the order of GUI knobs. In particular, Monitor 2 is volume/mute ID **04**, and Monitor 1 is Dim ID **02**. Volume/mute ID03 is subsequently identified as Line Out in section 20. Dim ID03 remains unidentified. Preserve unrelated fields; do not write them.
 
 Each setting is its own scalar write, with no companion state to include. Volume does not require a mute/Dim write and vice versa. These Boolean commands set explicit state; the captured on/off values are not a single toggle opcode. The engine now exposes `Command::output_level(output, OutputLevel)`, `Command::output_mute(output, bool)` and `Command::output_dim(output, bool)` with separate per-output keys. The GUI uses these scalar writes for its four main-output controls. `Output` is independent of the internal `Mix` enumeration, and `OutputLevel` validates the adopted −96…0 dB range before encoding.
 
@@ -1253,3 +1253,55 @@ All four mix tabs reuse the same measured input array. Per-mix fader/pan/mute/so
 Bars use display thresholds from−72 to0 dBFS with green/yellow/red segments, raw-level/floor/unknown tooltips and an always-dark clip segment. Exact device ballistics, peak/RMS, overrange and clipping are still unknown; no smoothing or peak-hold behavior is fabricated. Synthetic preview initializes meter bytes to96, avoiding false full-scale meters from zero-filled reports; it does not generate an audio signal or access hardware.
 
 Rust capture tests check all7,466 CH1 reports against the14 calibrated input/Monitor1 plateaus (including mixed-side pan transitions), and all3,943 routing-study reports against all32 inputs and six exact plateaus, including the retained CH4 transient. Worker tests inject a read-only stream, check latest-reading delivery and bounded repainting, and confirm only the nine startup queries were written. GUI checks cover all mix tabs, no setting writes from rendering, expiry and dark unknown/floor values. Live hardware verification remains outstanding because this host has no matching Discrete8 HID device connected.
+
+
+## 20. Monitor trim, display brightness and Line Out settings
+
+`settings.pcap` is labelled with seven Monitor Out Trim choices (14…20 dBu), brightness 0/20/40/70/100, Line Out volume −96/−50/−20/0 dB and mute/unmute. `Captures/settings.png` identifies the controls and menu layout. It is not a timestamped state reference: its Line Out readout is −29 dB, whereas the capture's labelled final level is 0 dB. Talkback input/destinations, TB latency, ASIO settings and transition animations are visible but were not exercised; their USB commands remain unknown.
+
+All following reports are exactly 320 bytes, initially zero-filled. Listed offsets are zero-based; unlisted bytes remain zero in every captured report.
+
+### Monitor Out Trim
+
+Assign `0=70,4=54,16=cb,17=42,18=00,19=01,20=20-trim_dbu`.
+
+| Trim | Byte20 | `73` status byte 25 |
+| --- | --- | --- |
+| 14 dBu | `06` | `19` |
+| 15 dBu | `05` | `15` |
+| 16 dBu | `04` | `11` |
+| 17 dBu | `03` | `0d` |
+| 18 dBu | `02` | `09` |
+| 19 dBu | `01` | `05` |
+| 20 dBu | `00` | `01` |
+
+All seven choices are directly captured. The `54` field denotes 84 decimal, matching the observed long report shape; bytes 21…83 are zero throughout. The roles of the fixed bytes 18/19 and trailing block fields remain unestablished. Preserve this exact observed shape; do not assume other outputs or trim-table entries are addressed the same way.
+
+Incoming byte 25 follows `4*code+1`. Interpreting bits 2…4 as the trim code gives `trim_dbu=20-((raw25>>2)&7)` for codes 0…6. The constant low bits01 and any other bits are not assigned meanings; preserve raw25, and leave code 7 unknown. The packed-field interpretation outside the observed values is inferred. The screenshot's dBu setting is not the digital mixer fader or an independently measured analog calibration; exact affected physical outputs remain unspecified by this capture.
+
+### Display brightness
+
+Assign `0=70,4=12,16=0e,17=brightness`. Captured values are 0,20,40,70,100. The notes specify integer steps of 1; encoding intermediate integers 0…100 is the supported interpolation, not separately swept evidence. Incoming `73[26]` directly reflects the selected value. Values outside 0…100 remain unknown. The control is the physical interface brightness; transition animations are a separate unexercised switch.
+
+### Line Out volume and mute
+
+This identifies the previously unnamed output ID **03**:
+
+- Volume: `0=70,4=13,16=47,17=03,18=-volume_db`.
+- Mute: `0=70,4=13,16=48,17=03,18=01` on / `00` off.
+
+The four level values are attenuation 96/50/20/0; the inferred integer software range is −96…0 dB. Incoming `73[31]` gives 96/50/20/0, then 128 on mute and 0 on unmute. Thus it follows the existing main-output packed attenuation/mute pattern, filling byte 31 between Headphones2 and Monitor2. Mute is only captured at 0 dB: retaining a nonzero level in the low seven bits remains inferred, as for the other outputs. No Line Out Dim operation is established. Do not infer which individual physical line outputs are affected from the group label alone.
+
+The revised main-output ID set is Monitor1=00, Headphones1=01, Headphones2=02, **LineOut=03**, Monitor2=04 for level/mute. This does not change internal mix IDs (Monitor2 mix=03), nor establish a corresponding internal Line Out mix or Dim selector.
+
+### Validation and scope
+
+The capture is 8,678,351 bytes, 42,758 complete frames and 85.456055 seconds. There are 18 nonempty outgoing reports, 10,678 `73` reports and 10,677 `83` reports; no `74` query or `75` reply appears. The only changing settings-region bytes 16…115 are 25,26,31. Each labelled action produces exactly the expected next state; all other settings bytes in that region remain unchanged.
+
+- SHA-256: `1e11ed1ecedf77bdffb9d08768e8c8f42d6ceda3146013e1fc2bca8effe26dd1`.
+- Ledger: [analysis/settings/settings.json](analysis/settings/settings.json), all 18 complete write payloads and 19 state segments.
+- OUT Evidence: [analysis/settings/settings.out.rea.json](analysis/settings/settings.out.rea.json), `ev_75b380818fdca43284e235e5476165a19a3a23fea6787c878fe3ceb93caba3f5`, all 18 EOF-filter matches.
+- Status Evidence: [analysis/settings/settings.status.rea.json](analysis/settings/settings.status.rea.json), `ev_5a9bb6ef5843d7361e0def4471f8b6173924f776bc3d4103e345ea4614ec136a`, all 38 first/last state samples. Both Evidence records match the capture digest with no diagnostics.
+- Reproduce all 18 full-report comparisons, 10,678 status checks and 56 independent packet comparisons: `python3 -B analysis/settings/analyze_settings.py --output /tmp/settings-check.json`.
+
+This investigation adds analysis/documentation only. App source and hardware settings are unchanged. Talkback, latency/animations, exact analog trim scope and unmeasured flag combinations remain follow-ups.

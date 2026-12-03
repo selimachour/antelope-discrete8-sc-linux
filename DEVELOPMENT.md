@@ -441,3 +441,18 @@ Verification checks all11,409 new captured `73` reports against independent plat
 Final debug `d8control --dry-run`, idle Monitor 1 with persistent preamps and four output controls, private 1000×760 Xvfb/Mesa display through egui/wgpu; 3-second warmup followed by a 5.000-second `/proc` sample: **1.60% of one CPU core, 293.80 MiB RSS**. The interface is disconnected; this measures idle preview with dark meters, not an active hardware meter stream.
 
 A fresh pre-change baseline using the same binary workload/display/harness measured **1.80%, 293.39 MiB**. The final change is−0.20 percentage points CPU and+0.41 MiB RSS, consistent with short-sample variation; no material idle regression was observed. This also remains close to the earlier09:39 GUI sample (1.80%,293.47MiB). The analysis chat's later3.60%/168.33MiB sample used a different renderer/run setup and is not a direct comparison. Raw measurements are retained in [analysis/meters/live_gui_resources.json](analysis/meters/live_gui_resources.json).
+
+
+## Settings capture analysis (2026-12-03)
+
+`settings.pcap` and its screenshot identify Monitor Out Trim, physical display brightness and Line Out volume/mute. This is analysis-only work; no app source or hardware setting was changed. Full standalone recipes and confidence limits are in [Technical.md, section 20](Technical.md#20-monitor-trim-display-brightness-and-line-out-settings).
+
+Monitor trim 14…20 dBu uses a 320-byte report with `0=70,4=54,16..20=cb 42 00 01 code`, where `code=20-trim`. All remaining bytes are zero in these captures; the larger block's other fields remain unknown. Incoming `73[25]` follows `4*code+1`; reading bits 2…4 as the enum is inferred beyond the seven captured values, with other raw bits preserved.
+
+Brightness uses `0=70,4=12,16=0e,17=value`, with direct readback at `73[26]`. The notes specify integer 0…100 steps; captured points are 0/20/40/70/100.
+
+Line Out fills output ID 03: level opcode 47, mute opcode 48, target 03, scalar at 18, common70/13 framing. Attenuation96/50/20/0 maps to−96/−50/−20/0 dB. Readback is `73[31]`, with mute bit 80 observed at 0 dB. Nonzero-level mute retention, its physical output scope and a Dim command remain unverified. This is distinct from Monitor2 internal mix ID 03.
+
+Talkback, latency, ASIO and animation controls visible in the screenshot were not exercised. The image's−29 dB Line Out readout is a layout reference, not the labelled final capture state. The offline validator in `analysis/settings/` checks all 18 reports,10,678 statuses and 56 independent Evidence samples without USB access. Remaining TODOs stay open.
+
+Settings-analysis resource measurements: [analysis/settings/gui_resources.json](analysis/settings/gui_resources.json).
