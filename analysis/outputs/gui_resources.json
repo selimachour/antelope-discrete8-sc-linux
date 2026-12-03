@@ -1,0 +1,34 @@
+{
+  "binary_sha256": "59294d56c54e337030e8a7a23760a610162e6b808a2792ffd91430aeca16db1a",
+  "runs": [
+    {
+      "local_time": "2026-12-03 08:33 Africa/Tunis",
+      "binary": "unchanged 08:26 debug binary",
+      "mode": "synthetic --dry-run",
+      "workload": "idle default Monitor 1 with persistent preamps; private 1000x760 Xvfb, Mesa software OpenGL",
+      "warmup_seconds": 3,
+      "observation_seconds": 5.00047543200003,
+      "cpu_percent_one_core": 2.999714767921676,
+      "rss_initial_mib": 165.1875,
+      "rss_final_mib": 165.2421875
+    },
+    {
+      "local_time": "2026-12-03 08:33 Africa/Tunis",
+      "binary": "unchanged 08:26 debug binary",
+      "mode": "synthetic --dry-run",
+      "workload": "idle default Monitor 1 with persistent preamps; private 1000x760 Xvfb, Mesa software OpenGL",
+      "warmup_seconds": 3,
+      "observation_seconds": 5.000352715999952,
+      "cpu_percent_one_core": 2.7998024929728067,
+      "rss_initial_mib": 165.79296875,
+      "rss_final_mib": 165.85546875
+    }
+  ],
+  "comparison_reference": {
+    "local_time": "2026-12-03 08:26 Africa/Tunis",
+    "cpu_percent_one_core": 1.6,
+    "rss_mib": 291.84,
+    "source": "DEVELOPMENT.md virtual-display preview after source/mute interactions"
+  },
+  "interpretation": "The two fresh idle preview runs are comparable: CPU 3.00 to 2.80 percent, RSS 165.24 to 165.86 MiB. The earlier interaction-warmed run differs substantially in RSS; this documentation-only investigation did not change GUI code, and the cause of the cross-run difference is unestablished."
+}

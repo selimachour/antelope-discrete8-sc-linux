@@ -5,6 +5,8 @@
 
 mod device;
 mod mixer;
+mod output;
+pub use output::{Output, OutputLevel, OutputSetting, OutputState};
 mod protocol;
 mod readback;
 mod routing;
@@ -106,7 +108,7 @@ impl<T: Transport> Engine<T> {
             .transpose()
     }
 
-    /// Read a fresh complete snapshot, emitting only six read-only queries.
+    /// Read a fresh complete snapshot, emitting only nine read-only queries.
     pub fn synchronize(
         &mut self,
         timeout: std::time::Duration,

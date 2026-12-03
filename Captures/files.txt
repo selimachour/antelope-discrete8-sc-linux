@@ -25,10 +25,6 @@ ch_1_32_in_preamps.pcap:  CH 1 PREAMP 1 [pause] CH 1 PREAMP 2 [pause] CH 32 PREA
 // mute, solo for monitor 1
 mon1_mutes_solos.pcap: CH 1 mute [pause] CH 1 unmute [pause] CH 1 solo [pause] CH1 unsolo [pause]  CH 2 mute [pause] CH 2 unmute [pause] CH 2 solo [pause] CH2 unsolo [pause] CH 32 mute [pause] CH 32 unmute [pause] CH 32 solo [pause] CH32 unsolo
 
-// mixer for headphone1
-headphone_1_volumes.cpap : CH 1 VOLUME -90 [pause] CH 1 VOLUME 0 [pause] CH 32 VOLUME -90 [pause] CH 32 VOLUME 0 [pause] VOLUME 0 
-
-
 // FX Adding and removing
 ch1_fx_add_remove.pcap : ADD "VariSpeed Tremolo" (adds it to insert 1) [pause] ADD "VariSpeed Tremolo" again (adds it to insert 2) [pause] ADD "Space Flanger" (insert 3) [pause] ADD "Marble White AutoWAH" (insert 4) [pause] BYPASS INSERT 1 [pause] BYPASS INSERT 2 [pause] UNBYPASS INSERT 1 (maybe triple clicked by mistake) [ pause] REMOVE 1st Insert [pause] (all fx are moved up) [pause] REMOVE 1st INSERT (only 2 left) [pause] REMOVE 2nd INSERT (only Space Flanger left on insert 1)
 
@@ -52,3 +48,7 @@ physical_preamp_gain.pcap : Set PREAMP 1 at -12db then gradually change to 0db [
 // from application
 48v_on_off.pcap: CH 1 Phantom ON [pause] CH 1 Phantom OFF [pause] CH 8 Phantom ON [pause] CH 8 Phantom OFF
  
+// main mix volumes
+main_volumes.pcap : Mon1: volume -96 [pause] volume -60 [pause] volume -30 [pause] volume 0 [pause] mute on [pause] mute off [pause] dim on [pause] dim off [pause] .... same with monitor 2 then headphone 1 then headphone 2
+
+ch1vol_different_mixes.pcap: Monitor 2: CH1 fader → −20 dB. [pause] Headphones 1: CH1 fader → −30 dB [pause] Headphones 2: CH1 fader → −40 dB.

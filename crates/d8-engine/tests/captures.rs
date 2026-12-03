@@ -6,6 +6,85 @@ use d8_engine::{
 use d8_engine::{MixerSource, RoutingLayout, RoutingTable};
 use std::{fs, path::Path};
 
+#[test]
+fn all_output_scalar_writes_and_status_segments_match_the_labelled_capture() {
+    use d8_engine::{Incoming, Output, OutputLevel, decode_report};
+    let mut expected = Vec::new();
+    for output in Output::ALL {
+        for level in [-96, -60, -30, 0] {
+            expected.push(
+                Command::output_level(output, OutputLevel::new(level).unwrap())
+                    .report()
+                    .to_vec(),
+            );
+        }
+        expected.extend(
+            [
+                Command::output_mute(output, true),
+                Command::output_mute(output, false),
+                Command::output_dim(output, true),
+                Command::output_dim(output, false),
+            ]
+            .map(|command| command.report().to_vec()),
+        );
+    }
+    assert_eq!(captured_commands("main_volumes.pcap"), expected);
+    let mut levels = [-37_i8, -50, -15, -45];
+    let mut mutes = [false; 4];
+    let mut dims = [false; 4];
+    let mut flags = 0_u8;
+    let state = |levels: [i8; 4], mutes: [bool; 4], dims: [bool; 4], flags: u8| {
+        std::array::from_fn::<_, 4, _>(|index| {
+            (
+                Some(levels[index]),
+                mutes[index],
+                dims[index],
+                (-levels[index]) as u8 | (u8::from(mutes[index]) << 7),
+                flags,
+            )
+        })
+    };
+    let mut segments = vec![state(levels, mutes, dims, flags)];
+    for output in Output::ALL {
+        let i = output.index();
+        for level in [-96, -60, -30, 0] {
+            levels[i] = level;
+            segments.push(state(levels, mutes, dims, flags));
+        }
+        for muted in [true, false] {
+            mutes[i] = muted;
+            segments.push(state(levels, mutes, dims, flags));
+        }
+        for dimmed in [true, false] {
+            dims[i] = dimmed;
+            flags = if dimmed { output.dim_mask() } else { 0 };
+            segments.push(state(levels, mutes, dims, flags));
+        }
+    }
+    let mut observed = Vec::new();
+    let mut checked = 0;
+    for bytes in captured_reports("main_volumes.pcap", 0x82) {
+        let report: Report = bytes.try_into().unwrap();
+        if let Incoming::Status { outputs, .. } = decode_report(&report).unwrap() {
+            checked += 1;
+            let snapshot = outputs.map(|state| {
+                (
+                    state.level.map(|level| level.db()),
+                    state.muted,
+                    state.dimmed,
+                    state.raw_level,
+                    state.raw_dim_flags,
+                )
+            });
+            if observed.last() != Some(&snapshot) {
+                observed.push(snapshot);
+            }
+        }
+    }
+    assert_eq!(checked, 13524);
+    assert_eq!(observed, segments);
+}
+
 fn captured_commands(name: &str) -> Vec<Vec<u8>> {
     captured_reports(name, 0x01)
 }
@@ -58,7 +137,9 @@ fn phantom_writes_and_status_transitions_match_the_original_capture() {
     let mut segments = Vec::new();
     for report in captured_reports("48v_on_off.pcap", 0x82) {
         let r: Report = report.try_into().unwrap();
-        if let Incoming::Preamps(states) = decode_report(&r).unwrap()
+        if let Incoming::Status {
+            preamps: states, ..
+        } = decode_report(&r).unwrap()
             && segments.last() != Some(&states)
         {
             segments.push(states);
@@ -78,6 +159,62 @@ fn phantom_writes_and_status_transitions_match_the_original_capture() {
                 _ => segments[0][index].raw_input,
             };
             assert_eq!(state.raw_input, expected_raw);
+        }
+    }
+}
+
+#[test]
+fn labelled_channel_one_writes_identify_all_three_additional_mixes() {
+    let captured = captured_commands("ch1vol_different_mixes.pcap");
+    let expected: Vec<_> = [
+        (Mix::Monitor2, -20),
+        (Mix::Headphones1, -30),
+        (Mix::Headphones2, -40),
+    ]
+    .into_iter()
+    .map(|(mix, db)| {
+        Command::mixer(
+            mix,
+            MixerSlot::new(1).unwrap(),
+            MixerState::new(db, 0).unwrap(),
+        )
+        .report()
+        .to_vec()
+    })
+    .collect();
+    assert_eq!(captured, expected);
+    // Both startup recordings contain all four matching query shapes and blocks.
+    for name in ["winapp_init.pcap", "winapp_init_known.pcap"] {
+        let outgoing = captured_commands(name);
+        let incoming = captured_reports(name, 0x82);
+        for mix in Mix::ALL {
+            let query = d8_engine::Query::mixer(mix);
+            assert!(outgoing.contains(&Command::query(query).report().to_vec()));
+            let report: Report = incoming
+                .iter()
+                .find(|r| r[0] == 0x75 && r[8..16] == [4, 0, 0, 0, mix.id(), 0, 0, 0])
+                .unwrap()
+                .clone()
+                .try_into()
+                .unwrap();
+            let d8_engine::Incoming::Mixer {
+                mix: decoded,
+                states,
+            } = d8_engine::decode_report(&report).unwrap()
+            else {
+                panic!("mixer reply")
+            };
+            assert_eq!(decoded, mix);
+            for (index, state) in states.iter().enumerate() {
+                assert_eq!(state.volume_db(), -(report[18 + 2 * index] as i8));
+                assert_eq!(state.pan(), (report[19 + 2 * index] & 63) as i8 - 32);
+                assert_eq!(state.mute(), report[19 + 2 * index] & 64 != 0);
+                assert_eq!(state.solo(), report[19 + 2 * index] & 128 != 0);
+            }
+            let reply = d8_engine::decode_report(&report).unwrap();
+            for other in Mix::ALL {
+                assert_eq!(reply.answers(d8_engine::Query::mixer(other)), mix == other);
+            }
         }
     }
 }
@@ -263,7 +400,7 @@ fn mixer_validation_covers_boundaries_and_rejects_unknown_mixes() {
     for pan in [-31, 31, i16::MIN, i16::MAX] {
         assert!(MixerState::new(-20, pan).is_err());
     }
-    assert!("monitor2".parse::<Mix>().is_err());
+    assert!("unknown".parse::<Mix>().is_err());
     for (volume, pan, expected) in [(-90, -30, [90, 2]), (0, 30, [0, 62])] {
         let report = Command::mixer(
             Mix::Monitor1,
@@ -418,7 +555,7 @@ fn startup_queries_and_readback_match_the_labelled_device_capture() {
         .map(|bytes| bytes.try_into().unwrap())
         .collect();
     let first = reports.iter().find(|report| report[0] == 0x73).unwrap();
-    let Incoming::Preamps(preamps) = decode_report(first).unwrap() else {
+    let Incoming::Status { preamps, .. } = decode_report(first).unwrap() else {
         panic!("preamps")
     };
     assert_eq!(preamps[0].input, Some(InputType::Instrument));
@@ -430,7 +567,11 @@ fn startup_queries_and_readback_match_the_labelled_device_capture() {
         .iter()
         .find(|report| report[0] == 0x75 && report[8..16] == [4, 0, 0, 0, 0, 0, 0, 0])
         .unwrap();
-    let Incoming::Monitor1(states) = decode_report(report).unwrap() else {
+    let Incoming::Mixer {
+        mix: Mix::Monitor1,
+        states,
+    } = decode_report(report).unwrap()
+    else {
         panic!("mixer")
     };
     assert_eq!(states[0], MixerState::new(-20, -12).unwrap());
@@ -466,7 +607,10 @@ fn physical_controls_are_observed_without_commands_and_48v_preserves_mic_mode() 
     let mut checked = 0;
     for bytes in reports {
         let report: Report = bytes.try_into().unwrap();
-        if let Incoming::Preamps(states) = decode_report(&report).unwrap() {
+        if let Incoming::Status {
+            preamps: states, ..
+        } = decode_report(&report).unwrap()
+        {
             checked += 1;
             let state = states[0];
             let tuple = (

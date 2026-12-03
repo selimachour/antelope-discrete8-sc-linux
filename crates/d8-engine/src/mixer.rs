@@ -1,25 +1,65 @@
 use crate::{Error, Result};
 use std::{fmt, str::FromStr};
 
-/// Only mixes with a captured address can be selected.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// Captured strip-write IDs; independent of the master-output IDs.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Mix {
+    #[default]
     Monitor1,
+    Monitor2,
+    Headphones1,
+    Headphones2,
 }
 
 impl Mix {
+    pub const ALL: [Self; 4] = [
+        Self::Monitor1,
+        Self::Monitor2,
+        Self::Headphones1,
+        Self::Headphones2,
+    ];
+    pub const fn id(self) -> u8 {
+        match self {
+            Self::Monitor1 => 0,
+            Self::Headphones1 => 1,
+            Self::Headphones2 => 2,
+            Self::Monitor2 => 3,
+        }
+    }
+    pub const fn index(self) -> usize {
+        self.id() as usize
+    }
+    pub fn from_id(id: u8) -> Result<Self> {
+        match id {
+            0 => Ok(Self::Monitor1),
+            1 => Ok(Self::Headphones1),
+            2 => Ok(Self::Headphones2),
+            3 => Ok(Self::Monitor2),
+            _ => Err(Error::InvalidValue("mixer ID must be 0..3".into())),
+        }
+    }
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Monitor1 => "Monitor 1",
+            Self::Monitor2 => "Monitor 2",
+            Self::Headphones1 => "Headphones 1",
+            Self::Headphones2 => "Headphones 2",
+        }
+    }
+
     pub fn slug(self) -> &'static str {
         match self {
             Self::Monitor1 => "monitor1",
+            Self::Monitor2 => "monitor2",
+            Self::Headphones1 => "headphones1",
+            Self::Headphones2 => "headphones2",
         }
     }
 }
 
 impl fmt::Display for Mix {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Monitor1 => f.write_str("Monitor 1"),
-        }
+        f.write_str(self.name())
     }
 }
 
@@ -28,8 +68,11 @@ impl FromStr for Mix {
     fn from_str(value: &str) -> Result<Self> {
         match value.to_ascii_lowercase().as_str() {
             "monitor1" | "mon1" => Ok(Self::Monitor1),
+            "monitor2" | "mon2" => Ok(Self::Monitor2),
+            "headphones1" | "headphone1" | "hp1" => Ok(Self::Headphones1),
+            "headphones2" | "headphone2" | "hp2" => Ok(Self::Headphones2),
             _ => Err(Error::InvalidValue(
-                "only monitor1 is decoded and supported".into(),
+                "mix must be monitor1, monitor2, headphones1 or headphones2".into(),
             )),
         }
     }

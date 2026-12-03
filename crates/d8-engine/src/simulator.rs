@@ -1,8 +1,9 @@
 //! Synthetic preview device. No capture files, USB discovery or filesystem access.
 use crate::{
-    Command, DeviceSnapshot, Gain, InputType, MixerState, PreampState, Report, Result,
+    Command, DeviceSnapshot, Gain, InputType, Mix, MixerState, PreampState, Report, Result,
     RoutingLayout, RoutingTable, Transport,
 };
+use crate::{Output, OutputLevel, OutputState};
 use std::collections::VecDeque;
 
 pub struct SimulatedTransport {
@@ -29,7 +30,8 @@ impl SimulatedTransport {
                 raw_gain: 0,
                 raw_input: 0,
             }; 8],
-            monitor1: [MixerState::new(-90, 0).expect("initial preview level"); 32],
+            outputs: Output::ALL.map(|output| OutputState::from_raw(output, 96, 0)),
+            mixes: [[MixerState::new(-90, 0).expect("initial preview level"); 32]; 4],
             routing,
         };
         Self::from_snapshot(state)
@@ -49,6 +51,10 @@ impl SimulatedTransport {
             r[33 + i] = p.raw_gain as u8;
             r[41 + i] = p.raw_input;
         }
+        for output in Output::ALL {
+            r[output.status_offset()] = self.state.outputs[output.index()].raw_level;
+        }
+        r[69] = self.state.outputs[0].raw_dim_flags;
         r
     }
 }
@@ -67,11 +73,11 @@ impl Transport for SimulatedTransport {
             let mut reply = header(0x75);
             reply[8..16].copy_from_slice(&report[8..16]);
             match (report[8], report[12]) {
-                (4, 0) => {
+                (4, 0..=3) => {
                     reply[17] = 32;
-                    for (i, state) in self.state.monitor1.iter().enumerate() {
+                    for (i, state) in self.state.mixes[usize::from(report[12])].iter().enumerate() {
                         let wire = Command::mixer(
-                            crate::Mix::Monitor1,
+                            Mix::from_id(report[12])?,
                             crate::MixerSlot::new(i as u8 + 1)?,
                             *state,
                         )
@@ -96,6 +102,60 @@ impl Transport for SimulatedTransport {
             self.incoming.push_back(reply);
         } else if report[0] == 0x70 {
             match report[16] {
+                0x47 | 0x48 | 0x66 => {
+                    let output = Output::ALL
+                        .into_iter()
+                        .find(|output| {
+                            if report[16] == 0x66 {
+                                output.dim_id() == report[17]
+                            } else {
+                                output.level_id() == report[17]
+                            }
+                        })
+                        .ok_or_else(|| {
+                            crate::Error::InvalidValue("unknown synthetic output target".into())
+                        })?;
+                    let state = self.state.outputs[output.index()];
+                    let flags = state.raw_dim_flags;
+                    match report[16] {
+                        0x47 => {
+                            OutputLevel::new(-i16::from(report[18]))?;
+                            self.state.outputs[output.index()] = OutputState::from_raw(
+                                output,
+                                (state.raw_level & 0x80) | report[18],
+                                flags,
+                            );
+                        }
+                        0x48 if report[18] <= 1 => {
+                            self.state.outputs[output.index()] = OutputState::from_raw(
+                                output,
+                                (state.raw_level & 0x7f) | (report[18] << 7),
+                                flags,
+                            )
+                        }
+                        0x66 if report[18] <= 1 => {
+                            let flags = (flags & !output.dim_mask())
+                                | if report[18] == 1 {
+                                    output.dim_mask()
+                                } else {
+                                    0
+                                };
+                            for target in Output::ALL {
+                                self.state.outputs[target.index()] = OutputState::from_raw(
+                                    target,
+                                    self.state.outputs[target.index()].raw_level,
+                                    flags,
+                                );
+                            }
+                        }
+                        _ => {
+                            return Err(crate::Error::InvalidValue(
+                                "invalid output Boolean".into(),
+                            ));
+                        }
+                    }
+                    self.incoming.push_back(self.preamps());
+                }
                 0x51 if report[17] < 8 && report[18] <= 1 => {
                     let p = &mut self.state.preamps[usize::from(report[17])];
                     p.raw_input = (p.raw_input & !PreampState::PHANTOM_POWER_MASK)
@@ -122,8 +182,8 @@ impl Transport for SimulatedTransport {
                     }
                     self.incoming.push_back(self.preamps());
                 }
-                0xd4 if (1..=32).contains(&report[19]) => {
-                    self.state.monitor1[usize::from(report[19] - 1)] =
+                0xd4 if report[17] == 4 && report[18] < 4 && (1..=32).contains(&report[19]) => {
+                    self.state.mixes[usize::from(report[18])][usize::from(report[19] - 1)] =
                         MixerState::new(-i16::from(report[20]), i16::from(report[21] & 63) - 32)?
                             .with_mute(report[21] & 64 != 0)
                             .with_solo(report[21] & 128 != 0);
@@ -161,8 +221,9 @@ mod tests {
             transport
                 .write_report(&Command::phantom(crate::Channel::new(8).unwrap(), enabled).report())
                 .unwrap();
-            let Incoming::Preamps(states) =
-                decode_report(&transport.read_report().unwrap().unwrap()).unwrap()
+            let Incoming::Status {
+                preamps: states, ..
+            } = decode_report(&transport.read_report().unwrap().unwrap()).unwrap()
             else {
                 panic!("notification")
             };
@@ -171,7 +232,7 @@ mod tests {
             assert_eq!(states[7].input, None);
             assert_eq!(states[7].gain, original.preamps[7].gain);
             assert_eq!(states[7].phantom_power(), enabled);
-            assert_eq!(transport.snapshot().monitor1, original.monitor1);
+            assert_eq!(transport.snapshot().mixes, original.mixes);
             assert_eq!(transport.snapshot().routing, original.routing);
         }
     }
@@ -180,7 +241,10 @@ mod tests {
     fn synthetic_status_roundtrips_unknown_bytes_without_guessing_modes() {
         let mut transport = SimulatedTransport::default();
         transport.state.preamps[3].raw_input = 0x20;
-        let Incoming::Preamps(values) = decode_report(&transport.preamps()).unwrap() else {
+        let Incoming::Status {
+            preamps: values, ..
+        } = decode_report(&transport.preamps()).unwrap()
+        else {
             panic!("preamps")
         };
         assert_eq!(values[3].raw_input, 0x20);

@@ -42,6 +42,41 @@ impl PendingCommands {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn output_settings_coalesce_separately_and_never_overwrite_other_outputs() {
+        use d8_engine::{Output, OutputLevel};
+        let mut pending = PendingCommands::default();
+        pending.push(Command::output_level(
+            Output::Monitor1,
+            OutputLevel::new(-60).unwrap(),
+        ));
+        pending.push(Command::output_mute(Output::Monitor1, true));
+        pending.push(Command::output_dim(Output::Monitor1, true));
+        pending.push(Command::output_level(
+            Output::Monitor2,
+            OutputLevel::new(-30).unwrap(),
+        ));
+        let final_level = Command::output_level(Output::Monitor1, OutputLevel::new(-20).unwrap());
+        pending.push(final_level);
+        assert_eq!(pending.pop(), Some(final_level));
+        assert_eq!(
+            pending.pop(),
+            Some(Command::output_mute(Output::Monitor1, true))
+        );
+        assert_eq!(
+            pending.pop(),
+            Some(Command::output_dim(Output::Monitor1, true))
+        );
+        assert_eq!(
+            pending.pop(),
+            Some(Command::output_level(
+                Output::Monitor2,
+                OutputLevel::new(-30).unwrap()
+            ))
+        );
+        assert!(pending.is_empty());
+    }
     use d8_engine::{Channel, Gain, InputType};
 
     fn gain(channel: u8, db: i16) -> Command {
@@ -63,6 +98,37 @@ mod tests {
         assert_eq!(pending.pop(), Some(gain(1, 20)));
         assert_eq!(pending.pop(), Some(input));
         assert_eq!(pending.pop(), Some(other));
+        assert!(pending.is_empty());
+    }
+
+    #[test]
+    fn identical_channel_numbers_in_different_mixes_never_coalesce_together() {
+        use d8_engine::{Mix, MixerSlot, MixerState};
+        let mut pending = PendingCommands::default();
+        let slot = MixerSlot::new(1).unwrap();
+        for db in [-40, -20] {
+            for mix in Mix::ALL {
+                pending.push(Command::mixer(
+                    mix,
+                    slot,
+                    MixerState::new(db - i16::from(mix.id()), 0)
+                        .unwrap()
+                        .with_solo(true),
+                ));
+            }
+        }
+        for mix in Mix::ALL {
+            assert_eq!(
+                pending.pop(),
+                Some(Command::mixer(
+                    mix,
+                    slot,
+                    MixerState::new(-20 - i16::from(mix.id()), 0)
+                        .unwrap()
+                        .with_solo(true)
+                ))
+            );
+        }
         assert!(pending.is_empty());
     }
 

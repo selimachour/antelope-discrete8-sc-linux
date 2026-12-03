@@ -1,0 +1,340 @@
+use d8_engine::MixerState;
+use eframe::egui::{self, Color32, Response, Sense, Stroke, StrokeKind, Ui, Widget, vec2};
+
+pub struct VolumeFader<'a> {
+    pub value: &'a mut i16,
+    pub height: f32,
+}
+
+impl Widget for VolumeFader<'_> {
+    fn ui(self, ui: &mut Ui) -> Response {
+        let (rect, mut response) =
+            ui.allocate_exact_size(vec2(38.0, self.height), Sense::click_and_drag());
+        let before = *self.value;
+        let top = rect.top() + 15.0;
+        let bottom = rect.bottom() - 15.0;
+        let position = |value: i16| {
+            egui::remap(
+                f32::from(value),
+                f32::from(MixerState::VOLUME_MIN)..=f32::from(MixerState::VOLUME_MAX),
+                bottom..=top,
+            )
+        };
+        let from_y = |y: f32| {
+            egui::remap_clamp(
+                y,
+                top..=bottom,
+                f32::from(MixerState::VOLUME_MAX)..=f32::from(MixerState::VOLUME_MIN),
+            )
+            .round() as i16
+        };
+        let cap = egui::Rect::from_center_size(
+            egui::pos2(rect.center().x, position(*self.value)),
+            vec2(26.0, 30.0),
+        );
+        if ui.is_enabled() {
+            if response.drag_started() || response.clicked() {
+                response.request_focus();
+            }
+            if response.drag_started() {
+                let origin = ui.input(|input| input.pointer.press_origin());
+                let offset = origin
+                    .filter(|point| cap.contains(*point))
+                    .map_or(0.0, |point| point.y - cap.center().y);
+                ui.data_mut(|data| data.insert_temp(response.id.with("cap-offset"), offset));
+            }
+            if response.dragged()
+                && let Some(pointer) = response.interact_pointer_pos()
+            {
+                let offset = ui
+                    .data(|data| data.get_temp::<f32>(response.id.with("cap-offset")))
+                    .unwrap_or(0.0);
+                *self.value = from_y(pointer.y - offset);
+            } else if response.clicked()
+                && let Some(pointer) = response.interact_pointer_pos()
+                && !cap.contains(pointer)
+            {
+                *self.value = from_y(pointer.y);
+            }
+            if response.hovered() {
+                let wheel = ui.input_mut(|input| {
+                    let amount = input
+                        .raw
+                        .events
+                        .iter()
+                        .filter_map(|event| {
+                            if let egui::Event::MouseWheel { unit, delta, .. } = event {
+                                Some(
+                                    delta.y
+                                        * match unit {
+                                            egui::MouseWheelUnit::Line => 1.0,
+                                            egui::MouseWheelUnit::Point => 1.0 / 40.0,
+                                            egui::MouseWheelUnit::Page => 10.0,
+                                        },
+                                )
+                            } else {
+                                None
+                            }
+                        })
+                        .sum::<f32>();
+                    if amount != 0.0 {
+                        input.raw.events.retain(|event| !matches!(event, egui::Event::MouseWheel {delta,..} if delta.y!=0.0));
+                        input.raw_scroll_delta.y = 0.0;
+                        input.smooth_scroll_delta.y = 0.0;
+                    }
+                    amount
+                });
+                if wheel != 0.0 {
+                    let accumulated = ui.data_mut(|data| {
+                        let value = data.get_temp_mut_or(
+                            response.id.with("fader-wheel"),
+                            f32::from(*self.value),
+                        );
+                        if value.round() as i16 != *self.value {
+                            *value = f32::from(*self.value);
+                        }
+                        *value = (*value + wheel).clamp(
+                            f32::from(MixerState::VOLUME_MIN),
+                            f32::from(MixerState::VOLUME_MAX),
+                        );
+                        *value
+                    });
+                    *self.value = accumulated.round() as i16;
+                }
+            }
+            if response.has_focus() {
+                ui.input(|input| {
+                    for (key, step) in [
+                        (egui::Key::ArrowUp, 1),
+                        (egui::Key::ArrowRight, 1),
+                        (egui::Key::ArrowDown, -1),
+                        (egui::Key::ArrowLeft, -1),
+                    ] {
+                        if input.key_pressed(key) {
+                            *self.value += step;
+                        }
+                    }
+                    if input.key_pressed(egui::Key::Home) {
+                        *self.value = MixerState::VOLUME_MIN;
+                    }
+                    if input.key_pressed(egui::Key::End) {
+                        *self.value = MixerState::VOLUME_MAX;
+                    }
+                });
+            }
+            *self.value = (*self.value).clamp(MixerState::VOLUME_MIN, MixerState::VOLUME_MAX);
+        }
+        if *self.value != before {
+            response.mark_changed();
+        }
+        response.widget_info(|| {
+            egui::WidgetInfo::slider(ui.is_enabled(), f64::from(*self.value), "Volume in dB")
+        });
+        if ui.is_rect_visible(rect) {
+            let painter = ui.painter();
+            let x = rect.center().x;
+            let rail =
+                egui::Rect::from_min_max(egui::pos2(x - 3.0, top), egui::pos2(x + 3.0, bottom));
+            painter.rect(
+                rail,
+                3,
+                ui.visuals().extreme_bg_color,
+                Stroke::new(1.0_f32, ui.visuals().widgets.noninteractive.bg_stroke.color),
+                StrokeKind::Inside,
+            );
+            for value in [0, -12, -24, -48, -72, -90] {
+                let y = position(value);
+                for sign in [-1.0, 1.0] {
+                    painter.line_segment(
+                        [
+                            egui::pos2(x + sign * 7.0, y),
+                            egui::pos2(x + sign * 13.0, y),
+                        ],
+                        Stroke::new(1.0_f32, ui.visuals().weak_text_color().gamma_multiply(0.45)),
+                    );
+                }
+            }
+            let cap = egui::Rect::from_center_size(
+                egui::pos2(x, position(*self.value)),
+                vec2(26.0, 30.0),
+            );
+            painter.rect_filled(
+                cap.translate(vec2(1.5, 2.0)),
+                3,
+                Color32::from_black_alpha(90),
+            );
+            painter.rect(
+                cap,
+                3,
+                Color32::from_rgb(161, 169, 179),
+                Stroke::new(
+                    if response.has_focus() {
+                        2.0_f32
+                    } else {
+                        1.0_f32
+                    },
+                    if response.has_focus() {
+                        ui.visuals().selection.stroke.color
+                    } else {
+                        Color32::from_rgb(62, 68, 77)
+                    },
+                ),
+                StrokeKind::Inside,
+            );
+            painter.rect_filled(
+                egui::Rect::from_min_max(cap.min + vec2(2.0, 2.0), cap.max - vec2(2.0, 16.0)),
+                2,
+                Color32::from_rgb(199, 205, 212),
+            );
+            painter.rect_filled(
+                egui::Rect::from_min_max(cap.min + vec2(2.0, 17.0), cap.max - vec2(2.0, 2.0)),
+                2,
+                Color32::from_rgb(132, 141, 153),
+            );
+            for dy in [-9.0, -6.0, 6.0, 9.0] {
+                painter.line_segment(
+                    [cap.center() + vec2(-9.0, dy), cap.center() + vec2(9.0, dy)],
+                    Stroke::new(1.0_f32, Color32::from_rgb(98, 107, 119)),
+                );
+            }
+            painter.line_segment(
+                [
+                    cap.center() + vec2(-11.0, 0.0),
+                    cap.center() + vec2(11.0, 0.0),
+                ],
+                Stroke::new(3.0_f32, Color32::from_rgb(37, 43, 52)),
+            );
+            painter.line_segment(
+                [
+                    cap.center() + vec2(-10.0, 1.5),
+                    cap.center() + vec2(10.0, 1.5),
+                ],
+                Stroke::new(1.0_f32, Color32::from_rgb(224, 228, 234)),
+            );
+        }
+        response.on_hover_text("Volume · drag the cap or click the track · wheel/arrows: 1 dB")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn frame(
+        context: &egui::Context,
+        value: &mut i16,
+        enabled: bool,
+        events: Vec<egui::Event>,
+    ) -> Response {
+        let mut response = None;
+        let _ = context.run(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    vec2(300.0, 400.0),
+                )),
+                events,
+                ..Default::default()
+            },
+            |context| {
+                egui::CentralPanel::default().show(context, |ui| {
+                    response = Some(ui.add_enabled(
+                        enabled,
+                        VolumeFader {
+                            value,
+                            height: 190.0,
+                        },
+                    ));
+                });
+            },
+        );
+        response.unwrap()
+    }
+
+    fn wheel(lines: f32) -> egui::Event {
+        egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Line,
+            delta: vec2(0.0, lines),
+            modifiers: egui::Modifiers::NONE,
+        }
+    }
+
+    #[test]
+    fn wheel_over_empty_track_moves_one_db_consumes_scroll_and_respects_limits() {
+        let context = egui::Context::default();
+        let mut value = -20;
+        let response = frame(&context, &mut value, true, Vec::new());
+        let track = egui::pos2(response.rect.center().x, response.rect.bottom() - 40.0);
+        frame(
+            &context,
+            &mut value,
+            true,
+            vec![egui::Event::PointerMoved(track)],
+        );
+        assert!(frame(&context, &mut value, true, vec![wheel(1.0)]).changed());
+        assert_eq!(value, -19);
+        assert_eq!(context.input(|input| input.raw_scroll_delta.y), 0.0);
+        assert!(!frame(&context, &mut value, true, Vec::new()).changed());
+        assert_eq!(value, -19, "idle rendering must not repeat a wheel event");
+        value = 0;
+        assert!(!frame(&context, &mut value, true, vec![wheel(10.0)]).changed());
+        assert_eq!(value, 0);
+        frame(&context, &mut value, true, vec![wheel(-200.0)]);
+        assert_eq!(value, MixerState::VOLUME_MIN);
+        assert!(!frame(&context, &mut value, false, vec![wheel(1.0)]).changed());
+        assert_eq!(value, MixerState::VOLUME_MIN);
+    }
+
+    #[test]
+    fn grabbing_cap_off_center_preserves_gain_until_dragged() {
+        let context = egui::Context::default();
+        let mut value = -45;
+        let response = frame(&context, &mut value, true, Vec::new());
+        let grip = response.rect.center() + vec2(0.0, 10.0);
+        frame(
+            &context,
+            &mut value,
+            true,
+            vec![egui::Event::PointerMoved(grip)],
+        );
+        frame(
+            &context,
+            &mut value,
+            true,
+            vec![egui::Event::PointerButton {
+                pos: grip,
+                button: egui::PointerButton::Primary,
+                pressed: true,
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+        assert_eq!(value, -45);
+        let moved = grip - vec2(0.0, 20.0);
+        assert!(
+            frame(
+                &context,
+                &mut value,
+                true,
+                vec![egui::Event::PointerMoved(moved)]
+            )
+            .changed()
+        );
+        assert!(
+            (-35..=-33).contains(&value),
+            "drag must preserve grip offset: {value}"
+        );
+        let after = value;
+        frame(
+            &context,
+            &mut value,
+            true,
+            vec![egui::Event::PointerButton {
+                pos: moved,
+                button: egui::PointerButton::Primary,
+                pressed: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+        assert_eq!(value, after);
+    }
+}

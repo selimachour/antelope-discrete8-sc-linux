@@ -38,7 +38,7 @@ cargo run -p d8-cli -- devices
 # GUI preview; never accesses hardware
 cargo run -p d8-gui -- --dry-run
 
-# Normal GUI: starts disconnected and sends nothing until explicitly requested
+# Normal GUI: connects automatically and reads current state without changing settings
 cargo run -p d8-gui
 ```
 
@@ -57,24 +57,48 @@ The existing `d8ctl.py` remains available and unchanged.
 
 ## Device state and current limits
 
-This version controls preamp gain/input type/48V, the Monitor 1 internal mixer, and shared mixer input-source selection. [Technical.md](Technical.md) is the command reference, with capture evidence and remaining unknowns.
+This version controls preamp gain/input type/48V, all four internal mixers, shared mixer input-source selection, and four main-output levels/Mute/Dim. [Technical.md](Technical.md) is the command reference, with capture evidence and remaining unknowns.
 
 - Gain is limited to whole numbers from -12 to +65 dB. Captures cover five values on channels 1, 2 and 8; other values and channels use the same inferred encoding.
 - Mic and line selection are exposed on all eight inputs. Instrument mode is limited to channels 1 and 2 in this version; unlike the Python script, the Rust engine rejects unverified instrument commands on other channels.
 - Each preamp has an immediate `48V` on/off button, populated from device readback. CLI: `d8ctl phantom 1 on`, `d8ctl phantom 8 off`, or explicitly `all` (alias `48v`). Each action sends only the Boolean setting; it never changes gain/input selection. CH1/8 write and flag readback are capture-verified; other channels follow the shared addressing layout.
-- Live connection reads actual preamp, Monitor 1 and shared routing state before enabling controls. It sends six read-only queries and waits for matching replies plus a preamp report, with a five-second overall deadline. Missing/invalid snapshots stop the session instead of applying defaults or a historical layout.
+- Live connection reads actual preamp, all four mixes and shared routing state before enabling controls. It sends nine read-only queries and waits for matching replies plus a preamp report, with a five-second overall deadline. Missing/invalid snapshots stop the session instead of applying defaults or a historical layout.
 - Preamp gain, input icons and 48V buttons follow periodic device reports. Pending/recent edits retain their draft until a matching value is seen, or the one-second reconciliation interval expires; older reports cannot undo queued edits. The known `0x10` phantom-power flag is decoded separately, so Mic remains selected with 48V on; CLI JSON exposes `phantom_power`. Other unknown input bytes display a `?` with the raw value in a tooltip. Unknown gain disables that gain control. Instrument writes remain limited to inputs 1/2.
-- Monitor 1 has 32 narrow strips with source selection, M/S, volume −90…0 dB and pan −30…+30 in unit steps. Each edit writes all four strip values, preserving the companions populated from readback. Populating/rendering controls sends no settings.
+- Monitor 1, Monitor 2, Headphones 1 and Headphones 2 each have 32 narrow strips with source selection, M/S, volume −90…0 dB and pan −30…+30 in unit steps. Each edit writes all four strip values, preserving the companions populated from readback. Populating/rendering controls sends no settings.
 - Sources are global to all mixes and allow duplicates. There is no Routing Live switch. Connected choices send only affected complete table(s), retaining every unrelated raw entry. The device snapshot supersedes any saved layout. Reading and successful routing writes atomically update `routing.d8routes`, or `--routing PATH`; a cache-save failure blocks source edits and reports the error.
-- Refresh rereads preamps, Monitor 1 and routing while controls are temporarily disabled. Mixer/routing changes from external writers are not followed continuously; use Refresh and one active writer. Startup and Refresh never write settings.
-- Preview uses a synthetic engine transport, with no hardware discovery/access or capture files. It reads the same six queries, simulates edits and supports Refresh. A saved routing layout can seed the preview; simulated changes are never saved to the live profile. An explicitly invalid preview layout is reported.
-- CLI readback: `d8ctl status --json`, optionally `--routing PATH` to save observed routing for later source commands. `d8ctl --dry-run status --json` prints only the six encoded queries and returns no invented device snapshot. Live `status` sends no setting writes.
+- Refresh rereads preamps, all four mixes and routing while controls are temporarily disabled. Mixer/routing changes from external writers are not followed continuously; use Refresh and one active writer. Startup and Refresh never write settings.
+- Preview uses a synthetic engine transport, with no hardware discovery/access or capture files. It reads the same nine queries, simulates edits and supports Refresh. A saved routing layout can seed the preview; simulated changes are never saved to the live profile. An explicitly invalid preview layout is reported.
+- CLI readback: `d8ctl status --json`, optionally `--routing PATH` to save observed routing for later source commands. `d8ctl --dry-run status --json` prints only the nine encoded queries and returns no invented device snapshot. Live `status` sends no setting writes.
 - CLI source control still preserves a complete saved layout: `d8ctl source 32 computer-play:24 --routing routing.d8routes`. Mixer control takes complete state: `d8ctl mixer monitor1 SLOT VOLUME_DB PAN [--mute] [--solo]`; omitted flags mean false.
 - Rapid edits coalesce per setting or complete mixer strip. Sequential setting writes are spaced at least 20 ms apart. Disconnect/failure cancels pending writes; reconnect rereads state and never replays drafts. HID reads/writes run on the worker thread. EOF/I/O errors stop the session; automatic reconnect is not implemented.
 - Log retains every outgoing query/setting attempt with full 320-byte payload, timestamps, target and Written/Preview/Failed outcome across reconnects. Written means OS acceptance; decoded state is observed separately. Incoming periodic reports and external programs' traffic are outside this outgoing log.
-- Other mixes, master controls, FX control, clock/sample rate and meters remain unimplemented. Technical.md defines the decoded protocol independently of current GUI coverage.
+- Live Reamp switching, FX control, clock/sample rate and real metering remain unimplemented; meter placeholders stay dark. Technical.md defines the decoded protocol independently of current GUI coverage.
 
-The GUI follows the Omarchy accent color by re-reading the current theme every two seconds, with yellow as a fallback. It does not write desktop settings. Translation and app-launcher packaging can be added when the initial controls are settled.
+All eight preamps stay visible above the tab area in a single row at 1000 logical pixels. Smaller windows scroll the preamp row horizontally. Gain uses an 86 px rotary dial: drag vertically, scroll, or use arrow keys for whole-dB steps; Shift slows dragging. Unknown gain displays a dash and remains disabled until readback establishes it. Input buttons are 30 px vector icons.
+
+Log is the far-right tab when Debug is enabled, with Settings immediately to its left. The active tab joins the content panel; inactive tabs have raised folder-style edges. The Debug checkbox beside Connect/Disconnect reveals Todo, Changelog and Log; hiding Debug returns an active debug tab to Monitor 1. Logs continue collecting while hidden. Todo.md and changelog.md are embedded with `include_str!`, so Cargo recompiles the GUI when either changes. The executable does not need the repository files at runtime.
+
+Settings offers OS theme (default), Midnight (blue/cyan), Copper (warm charcoal), and Paper (ivory/teal). OS follows Omarchy background, foreground and accent colors every two seconds, including theme symlink changes; without Omarchy colors it follows the OS light/dark preference. Custom themes apply to preamps, mixer strips and tabs. Theme selection is for the current app session. The GUI does not write desktop settings. Translation and app-launcher packaging can be added when the initial controls are settled.
+
+Mixer source buttons show only a category icon and channel number. Preamp uses a three-pin XLR icon in Mic mode and a jack in Line/Instrument mode, following the referenced preamp’s draft/readback state; unknown modes show a question mark. Other source icons are a vintage microphone (EMU MIC), computer screen (COMPUTER PLAY), square wave (ADAT), cinch connector (SPDIF), and sine wave (OSCILLATOR). Mute sources are blank. Each category has a distinct color shared by its icon and number, with light/dark variants that retain their hue while the OS theme continues updating. Full source names remain in tooltips and in the unchanged category/channel menu, which also includes the icons.
+
+Mixer strips use 60 px content width, 4 px padding and 2 px gutters, with very light alternating backgrounds and no strip borders. Source buttons remain 52×30 px; M/S buttons are 28×22 px. Fader travel is capped at 190 px to keep the strips shorter. Each fader has a 26×30 px beveled metal-style cap with grip ridges and a center mark. Dragging preserves the grabbed point on the cap; clicking the track positions it directly.
+
+Wheel input works anywhere over the fader track, using 1 dB per scroll line with fractional accumulation for touchpads; arrow keys and the readout also remain available. Values stay within −90…0 dB. Vertical wheel input over a fader is consumed so it changes volume instead of scrolling the enclosing mixer. Disabled controls and idle rendering send no edits.
+
+When any channel in the current mix is soloed, every nonsolo channel gets a red border around its Mute button and a faded fader/readout, including when the soloed channel is offscreen. This is inferred solo feedback and does not set mute flags or send extra mute commands. Clearing the last solo removes the borders. Explicit Mute and a selected Mute source also fade the fader/readout to 35% opacity; the controls remain usable.
+
+The header and window title are “Discrete 8 Synergy Core”. Connect/Disconnect, Debug and Help sit on the right, with Refresh and Preview alongside them. Narrow windows place these controls on a second row.
+
+Mute buttons use a red background and Solo buttons use yellow, with desaturated tints when off. Ctrl-click any Mute button to clear every mute in the current mix, or any Solo button to clear every solo. This includes channels outside the visible bank and sends complete states only for channels whose flag changed, preserving their volume, pan and companion flag. Changes use the existing coalesced, paced command queue.
+
+Pan is a 52 px rotary dial above each fader, labelled C at center or L/R with the amount. Drag, wheel and arrow keys retain the integer −30…+30 range; double-click centers it. Gain and pan share the dial interaction code, including disabled-state protection.
+
+A persistent main-output sidebar groups four 86 px dials with Dim and Mute buttons underneath. Their −96…0 dB range is separate from the internal faders. The engine uses a dedicated `Output` type with separate level/mute and Dim target mappings. Startup/Refresh still send nine read-only queries; main-output state arrives in the same periodic `73` report as preamps. `Incoming::Status` carries both arrays, and `DeviceSnapshot::outputs` uses `Output::index()` (display order). Level, Mute and Dim have separate pending keys, so queued/recent drafts survive older reports and reconcile independently. Out-of-range levels remain unknown and disable only the level dial. Readback preserves raw output bytes and the shared Dim flags.
+
+Monitor 2 has a **preview-only Reamp interlock**, explicitly accepted for this stage. It disables the Monitor 2 level dial in synthetic preview and sends no USB command. Live Reamp switching and mode detection are still undecoded, so the live checkbox is unavailable and does not claim to report hardware mode.
+
+Each mixer fader and main-output dial has a segmented meter placeholder: dark green/yellow/red LEDs and a separate dark clip segment. They stay off regardless of control values, with an unavailable-data tooltip; no meter levels or clip events are fabricated. The shortcuts window is centered in the app, with a striped shortcut/action table and accent-colored key badges.
 
 ## GUI resource measurements
 
@@ -85,7 +109,24 @@ Measure a comparable idle preview after changes and record the result here. CPU 
 | 2026-12-03 07:56 Africa/Tunis | Existing debug binary, GUI `--dry-run` preview; sampled after 3 seconds | 5 seconds | 0.60% of one core | 256.22 MiB | Initial baseline; no previous comparable measurement recorded. |
 | 2026-12-03 07:57 Africa/Tunis | Same debug binary and idle preview | 5 seconds | 0.20% of one core | 256.62 MiB | CPU −0.40 percentage points; RSS +0.40 MiB. Small short-sample variation, with no app code change. |
 | 2026-12-03 07:59 Africa/Tunis | Same debug binary and idle preview | 5 seconds | 0.40% of one core | 257.02 MiB | CPU +0.20 percentage points; RSS +0.40 MiB compared with the previous sample. Small short-sample variation. |
+| 2026-12-03 08:03 Africa/Tunis | Updated debug binary, idle `--dry-run` Monitor 1 with persistent preamps; isolated 1000×760 Xvfb display using Mesa software rendering | 5 seconds | 2.00% of one core | 290.70 MiB | New baseline for this virtual-display workload. Previous desktop sample was 0.40% / 257.02 MiB; differing renderer and visible mixer make direct attribution to this change unreliable. |
+| 2026-12-03 08:07 Africa/Tunis | Same updated debug preview and virtual display; idle Monitor 1 after dial interaction | 5 seconds | 1.60% of one core | 290.98 MiB | CPU −0.40 percentage points; RSS +0.28 MiB versus the matching virtual-display sample. Small short-sample variation; memory is stable. |
+| 2026-12-03 08:08 Africa/Tunis | Final debug binary, same preview and virtual display; idle Monitor 1 after verified 0→+10 dB dial drag | 5 seconds | 1.60% of one core | 290.86 MiB | Same CPU; RSS −0.12 MiB versus the previous matching sample. Resource use is stable. |
 | 2026-12-03 08:03 Africa/Tunis | Existing debug binary rebuilt at 08:01, idle `--dry-run` preview; sampled after 3 seconds | 5 seconds | 0.80% of one core | 257.80 MiB | Previous sample: 0.40% and 257.02 MiB. The binary changed, so this is not a like-for-like comparison and the difference cannot be attributed to the documentation. |
+| 2026-12-03 08:26 Africa/Tunis | Updated debug binary with compact source icons; idle `--dry-run` Monitor 1 after source/mute checks, same 1000×760 Xvfb/Mesa software display | 5 seconds | 1.60% of one core | 291.84 MiB | Same CPU; RSS +0.98 MiB versus the 08:08 matching sample (290.86 MiB). Small difference in this short sample; no material resource increase observed. |
+| 2026-12-03 08:33 Africa/Tunis (run 1) | Unchanged 08:26 debug binary, fresh idle `--dry-run` Monitor 1/preamps; 1000×760 Xvfb/Mesa software OpenGL; 3-second warmup | 5 seconds | 3.00% of one core | 165.24 MiB | Earlier 08:26 virtual-display sample: 1.60% / 291.84 MiB. Current CPU +1.40 percentage points, RSS −126.60 MiB; earlier run followed interactions. No GUI code changed; the cause of this large cross-run RSS difference is unestablished. |
+| 2026-12-03 08:33 Africa/Tunis (run 2) | Same unchanged debug binary, fresh idle preview, display/renderer and warmup as run 1 | 5 seconds | 2.80% of one core | 165.86 MiB | Like-for-like repeat: CPU −0.20 percentage points, RSS +0.61 MiB. The fresh-run pair is stable; it does not explain the older interaction-warmed RSS value. |
+| 2026-12-03 08:40 Africa/Tunis | Updated debug binary with pan dials and styled tabs; idle `--dry-run` Monitor 1 after Ctrl-click/pan checks, Debug enabled, same 1000×760 Xvfb/Mesa software display | 5 seconds | 1.80% of one core | 292.12 MiB | CPU +0.20 percentage points and RSS +0.28 MiB versus the previous 08:26 matching sample (1.60%, 291.84 MiB). Small differences in short samples, consistent with the changed visible controls and menu state. |
+| 2026-12-03 08:59 Africa/Tunis | Four-mix debug binary, fresh idle `--dry-run` Monitor 1/preamps; same 1000×760 Xvfb/Mesa software OpenGL, 3-second warmup | 5 seconds | 3.40% of one core | 170.90 MiB | Versus matching fresh 08:33 run: CPU +0.60 percentage points, RSS +5.04 MiB. Includes intervening GUI improvements as well as four-mix support; modest growth, without isolated attribution. |
+| 2026-12-03 09:00 Africa/Tunis | Same four-mix debug preview, idle Monitor 1 after multi-mix fader/mute/solo/Refresh checks, Debug enabled; same virtual display | 5 seconds | 3.40% of one core | 171.32 MiB | Versus 08:40 after-interaction sample: CPU +1.60 percentage points, RSS −120.80 MiB. Interaction history differs; the large RSS difference remains unexplained. Same-run fresh→warm RSS grew only 0.42 MiB. |
+| 2026-12-03 09:02 Africa/Tunis | Debug preview with compact striped strips, custom faders and solo feedback; idle Monitor 1 after wheel/solo checks, same 1000×760 Xvfb/Mesa display | 5 seconds | 1.60% of one core | 292.84 MiB | Versus 08:40: CPU −0.20 percentage points; RSS +0.72 MiB. Concurrent multi-mix additions are included, so this difference cannot be attributed to fader changes alone. |
+| 2026-12-03 09:03 Africa/Tunis | Final four-mix debug rebuild, fresh idle preview; same 1000×760 Xvfb/Mesa software display and 3-second warmup | 5 seconds | 3.20% of one core | 171.16 MiB | Versus initial four-mix fresh sample: CPU −0.20 percentage points, RSS +0.26 MiB. Versus 08:33 fresh baseline: CPU +0.40 percentage points, RSS +5.30 MiB, including other intervening GUI changes. Short-sample resource use is stable. |
+| 2026-12-03 09:39 Africa/Tunis | Debug `--dry-run` preview with four main-output knobs and dark meter placeholders; idle after level/Dim/Mute, Reamp-interlock and shortcuts checks; 1000×760 Xvfb/Mesa display | 5 seconds | 1.80% of one core | 293.47 MiB | Compared with 09:02 (1.60%, 292.84 MiB): CPU +0.20 percentage points, RSS +0.63 MiB. Small differences in short samples; the sidebar replaces some visible mixer strips. |
+
+
+Resource samples for the main-output analysis are retained in [analysis/outputs/gui_resources.json](analysis/outputs/gui_resources.json). These measurements use the existing app; the protocol analysis adds no GUI runtime behavior.
+
+Four-mix samples are retained in [analysis/mixer/four_mix_gui_resources.json](analysis/mixer/four_mix_gui_resources.json). CPU values use one logical core as 100%; measurements are short idle observations, not performance guarantees.
 
 ## Verification
 
@@ -95,14 +136,14 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-The existing write-encoder tests read twenty capture fixtures and compare 129 messages byte for byte: 31 preamp/input, 4 phantom-power, 37 mixer (including mute/solo) and 57 source-routing writes. Additional tests cover value validation, complete mixer-state preservation, queue coalescing/cancellation, no setting writes on render/connect, complete startup/readback, unknown-field handling, missing replies/timeouts and simulated refresh, exact transport observation and full log export, internal routing paths, duplicate sources, layout preservation/persistence, transport errors, and CLI preview behavior. The readback decoder is also checked against the labelled startup capture. Capture-free synthetic vectors and fake transports cover the same core paths without recordings. Tests do not communicate with hardware.
+The existing write-encoder tests read twenty-two capture fixtures and compare 164 messages byte for byte: 31 preamp/input, 4 phantom-power, 40 mixer (including mute/solo and three additional mix IDs), 57 source-routing writes and 32 main-output writes. Additional tests cover value validation, complete mixer-state preservation, queue coalescing/cancellation, no setting writes on render/connect, complete startup/readback, unknown-field handling, missing replies/timeouts and simulated refresh, exact transport observation and full log export, internal routing paths, duplicate sources, layout preservation/persistence, transport errors, and CLI preview behavior. The readback decoder is also checked against the labelled startup capture. Capture-free synthetic vectors and fake transports cover the same core paths without recordings. GUI regression checks also verify automatic preview connection with nine read-only queries, eight nonoverlapping preamp cards within 1000 px, hidden debug-tab fallback, theme changes that queue no commands, pan centering/disabled input, Ctrl-click clearing that includes offscreen channels while preserving companion settings, wheel-over-track input with clamped bounds, cap dragging without jumps, and solo feedback that sets no mute flags. Output tests also match all 32 captured scalar writes and all 13,524 status reports, protect independently pending drafts, and exercise simulated companion preservation. Tests do not communicate with hardware.
 
 | Shortcut | Action |
 | --- | --- |
 | Q | Close the app when not editing a value |
 | ? / F1 | Toggle shortcut help |
 | Tab / Shift+Tab | Move keyboard focus |
-| Arrow keys | Adjust a focused slider |
+| Arrow keys | Adjust a focused gain dial or slider |
 | Enter / Space | Activate a focused button |
 
 
@@ -236,7 +277,7 @@ See [Technical.md, section 10](Technical.md#10-startup-queries-and-settings-read
 
 Everything else the control panel does, including:
 - pad, phase invert, low cut
-- monitor and headphone output levels, routing, and mixer functions beyond Monitor 1 strip volume/pan/mute/solo
+- output Reamp mode/stereo link, routing, and mixer functions beyond Monitor 1 strip volume/pan/mute/solo (main output level/mute/Dim protocol is decoded; see below)
 - the Synergy Core effects and DSP
 - sample rate and clock source
 - whether the device needs any initialization before it accepts commands (it did not for gain
@@ -297,3 +338,36 @@ udev also provides a stable path under `/dev/input/by-id/`.
 Gain changes act immediately on the live preamp. Turn monitors and headphones down before raising
 gain, and be careful above about +40 dB. These notes come from observation of one unit. Treat
 any parameter not listed in the verified table above as untested.
+
+
+## Main-output protocol analysis (2026-12-03)
+
+`main_volumes.pcap` establishes **level, mute and Dim writes/readback for Monitor 1/2 and Headphones 1/2**. These controls are implemented in the engine and GUI. CLI status JSON also includes their observed state; dedicated CLI output-setting subcommands remain unexposed. [Technical.md, section 14](Technical.md#14-main-monitorheadphone-output-level-mute-and-dim) contains the complete standalone byte layouts and evidence.
+
+Writes are zero-padded 320-byte `70` reports with `13` at byte 4, opcode at 16, target ID at 17, scalar at 18. Level opcode `47` uses positive attenuation (captured −96, −60, −30, 0 dB); mute opcode `48` and Dim opcode `66` use explicit Boolean 1/0. The inferred whole-dB range −96…0 differs from the internal strips' −90…0.
+
+| Output | Level/mute ID | Dim ID | `73` level/mute offset | `73` Dim mask at 69 |
+| --- | --- | --- | --- | --- |
+| Monitor 1 | `00` | `02` | 28 | `04` |
+| Monitor 2 | `04` | `04` | 32 | `10` |
+| Headphones 1 | `01` | `00` | 29 | `01` |
+| Headphones 2 | `02` | `01` | 30 | `02` |
+
+Use separate mappings for Dim and level/mute. The level byte follows attenuation; mute at 0 dB sets `80`. Decoding low seven bits as retained attenuation while muted at nonzero levels is inferred and needs a capture. Dim's mask changes without changing the stored volume; its attenuation depth is unknown. Simultaneous Dim masks, physical output control notifications, stereo linking and Monitor 2/Reamp mode remain unverified.
+
+No extra query/subscription appears in this recording: output state is in the existing periodic `73` stream. All 32 writes match exact expected 320-byte reports, and all 13,524 `73` packets form the 33 expected states without preamp/unrelated output changes. The first changed state follows its write by 8.372…15.854 ms; intervening reports may still be old. A future controller should read the first observed state, preserve pending drafts, reconcile periodic readback, and log each scalar write. No general acknowledgement/echo was decoded.
+
+The machine-readable ledger, complete REA Evidence and standalone offline validator are under `analysis/outputs/`. Run `python3 -B analysis/outputs/analyze_main_volumes.py Captures/main_volumes.pcap --output /tmp/main-volumes-check.json` to reproduce the assertions without USB access. No app source or hardware settings were changed by this investigation.
+
+
+## Four internal mixes (2026-12-03)
+
+The GUI now exposes Monitor 1, Monitor 2, Headphones 1 and Headphones 2 tabs, each with independent 32-strip volume/pan/mute/solo and scroll/widget state. All use one shared input-source routing model. Ctrl-click M/S clears flags only in the selected mix; switching tabs queues no writes.
+
+`ch1vol_different_mixes.pcap` directly confirms strip IDs Monitor 2=`03`, Headphones 1=`01`, Headphones 2=`02`, alongside the previous Monitor 1=`00`. These differ from the main-output control IDs. The additional mixes reuse the Monitor 1 packed strip format by extrapolation: only slot-1 volume/centered-pan/no-flags is newly captured. The four structurally identical startup read blocks use selector `04`, arguments 0…3; mapping named readback to the corresponding write ID is inferred and documented in [Technical.md, section 15](Technical.md#15-four-independent-internal-mixes).
+
+Connection and Refresh read all four mixer blocks and five routing banks: **nine queries**, then require a complete snapshot plus periodic preamp state before enabling edits. `DeviceSnapshot::mixes` is indexed by `Mix::index()` (wire-ID order), while `Mix::ALL` is display order. Pending commands include mix and slot in their key. The simulator keeps four independent blocks and returns matching reply IDs.
+
+CLI examples: `d8ctl mixer mon2 1 -20 0`, `d8ctl mixer hp1 32 -30 15 --mute`, `d8ctl mixer hp2 1 -40 -15 --solo`. Canonical JSON names are `monitor1`, `monitor2`, `headphones1`, `headphones2`. Status JSON adds `mixes` and retains the old `monitor1` key; text status lists every mix. `--dry-run` remains hardware-free.
+
+Validation includes all three exact captured reports, every state in the four mixer blocks from both startup captures, same-slot isolation across mix queues, companion-value preservation, missing-block readiness, synthetic refresh and tab rendering without writes. Hardware pan/mute/solo sweeps in the new mixes and independently labelled readback remain optional confidence-strengthening captures. Main-output knobs are implemented as described in section 14; live Monitor 2/Reamp switching remains pending.

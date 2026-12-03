@@ -67,6 +67,44 @@ fn phantom_cli_encodes_only_explicit_boolean_sets_without_device_access() {
 }
 
 #[test]
+fn all_mix_names_and_aliases_encode_the_right_id_and_complete_strip_state() {
+    for (name, id, slug) in [
+        ("mon1", 0, "monitor1"),
+        ("mon2", 3, "monitor2"),
+        ("hp1", 1, "headphones1"),
+        ("hp2", 2, "headphones2"),
+        ("headphone1", 1, "headphones1"),
+        ("headphones2", 2, "headphones2"),
+    ] {
+        let output = run(&[
+            "--dry-run",
+            "--json",
+            "--device",
+            "/does/not/exist",
+            "mixer",
+            name,
+            "32",
+            "-20",
+            "15",
+            "--mute",
+            "--solo",
+        ]);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let value: Value = serde_json::from_slice(&output.stdout).unwrap();
+        let command = &value["commands"][0];
+        assert_eq!(command["mix"], slug);
+        assert_eq!(
+            &command["report_hex"].as_str().unwrap()[32..44],
+            format!("d404{id:02x}2014ef")
+        );
+    }
+}
+
+#[test]
 fn dry_run_encodes_negative_gain_without_opening_explicit_device() {
     let output = run(&[
         "--dry-run",
@@ -202,7 +240,7 @@ fn invalid_mixer_values_fail_before_opening_device_and_pair_is_required() {
         assert_eq!(error["completed"], serde_json::json!([]));
     }
     assert!(
-        !run(&["--dry-run", "mixer", "monitor2", "1", "-20", "0"])
+        !run(&["--dry-run", "mixer", "unknown", "1", "-20", "0"])
             .status
             .success()
     );
@@ -324,7 +362,7 @@ fn mixer_cli_flags_write_the_complete_state_without_device_access() {
 }
 
 #[test]
-fn status_dry_run_prints_only_six_read_queries_without_opening_device_or_saving() {
+fn status_dry_run_prints_only_nine_read_queries_without_opening_device_or_saving() {
     let path =
         std::env::temp_dir().join(format!("d8-status-preview-{}.d8routes", std::process::id()));
     assert!(!path.exists());
@@ -344,7 +382,7 @@ fn status_dry_run_prints_only_six_read_queries_without_opening_device_or_saving(
     );
     let value: Value = serde_json::from_slice(&output.stdout).unwrap();
     let commands = value["commands"].as_array().unwrap();
-    assert_eq!(commands.len(), 6);
+    assert_eq!(commands.len(), 9);
     for command in commands {
         assert_eq!(command["parameter"], "query");
         assert_eq!(&command["report_hex"].as_str().unwrap()[..2], "74");

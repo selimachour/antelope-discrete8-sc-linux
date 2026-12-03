@@ -1,5 +1,5 @@
-use crate::Query;
 use crate::{Error, Mix, MixerSlot, MixerState, Result, RoutingTable};
+use crate::{Output, OutputLevel, OutputSetting, Query};
 use std::{fmt, str::FromStr};
 
 pub const REPORT_LEN: usize = 320;
@@ -119,6 +119,10 @@ pub enum CommandKind {
     Routing {
         table: RoutingTable,
     },
+    Output {
+        output: Output,
+        setting: OutputSetting,
+    },
 }
 
 /// Commands sharing a key replace one another in a pending-write queue.
@@ -128,11 +132,38 @@ pub enum CommandKey {
     Gain(Channel),
     Input(Channel),
     Phantom(Channel),
+    OutputLevel(Output),
+    OutputMute(Output),
+    OutputDim(Output),
     Mixer { mix: Mix, slot: MixerSlot },
     Routing { bank: u8 },
 }
 
 impl Command {
+    pub fn output_level(output: Output, level: OutputLevel) -> Self {
+        Self {
+            kind: CommandKind::Output {
+                output,
+                setting: OutputSetting::Level(level),
+            },
+        }
+    }
+    pub fn output_mute(output: Output, enabled: bool) -> Self {
+        Self {
+            kind: CommandKind::Output {
+                output,
+                setting: OutputSetting::Mute(enabled),
+            },
+        }
+    }
+    pub fn output_dim(output: Output, enabled: bool) -> Self {
+        Self {
+            kind: CommandKind::Output {
+                output,
+                setting: OutputSetting::Dim(enabled),
+            },
+        }
+    }
     pub fn query(query: Query) -> Self {
         Self {
             kind: CommandKind::Query(query),
@@ -189,6 +220,11 @@ impl Command {
 
     pub fn key(self) -> CommandKey {
         match self.kind {
+            CommandKind::Output { output, setting } => match setting {
+                OutputSetting::Level(_) => CommandKey::OutputLevel(output),
+                OutputSetting::Mute(_) => CommandKey::OutputMute(output),
+                OutputSetting::Dim(_) => CommandKey::OutputDim(output),
+            },
             CommandKind::Query(query) => CommandKey::Query(query),
             CommandKind::Preamp {
                 channel,
@@ -211,6 +247,14 @@ impl Command {
         let mut report = [0; REPORT_LEN];
         report[0] = 0x70;
         match self.kind {
+            CommandKind::Output { output, setting } => {
+                report[4] = 0x13;
+                (report[16], report[17], report[18]) = match setting {
+                    OutputSetting::Level(level) => (0x47, output.level_id(), (-level.db()) as u8),
+                    OutputSetting::Mute(enabled) => (0x48, output.level_id(), u8::from(enabled)),
+                    OutputSetting::Dim(enabled) => (0x66, output.dim_id(), u8::from(enabled)),
+                };
+            }
             CommandKind::Query(query) => {
                 report[0] = 0x74;
                 report[4] = 0x10;
@@ -228,9 +272,7 @@ impl Command {
             }
             CommandKind::Mixer { mix, slot, state } => {
                 report[4] = 0x16;
-                let prefix = match mix {
-                    Mix::Monitor1 => [0xd4, 0x04, 0x00],
-                };
+                let prefix = [0xd4, 0x04, mix.id()];
                 report[16..19].copy_from_slice(&prefix);
                 report[19] = slot.number();
                 report[20] = (-state.volume_db()) as u8;
@@ -253,6 +295,14 @@ impl Command {
 impl fmt::Display for Command {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.kind {
+            CommandKind::Output { output, setting } => {
+                write!(f, "{}: ", output.name())?;
+                match setting {
+                    OutputSetting::Level(level) => write!(f, "output level {} dB", level.db()),
+                    OutputSetting::Mute(enabled) => write!(f, "output mute {enabled}"),
+                    OutputSetting::Dim(enabled) => write!(f, "output Dim {enabled}"),
+                }
+            }
             CommandKind::Query(query) => write!(f, "{query}"),
             CommandKind::Preamp { channel, setting } => {
                 write!(f, "channel {}: ", channel.number())?;

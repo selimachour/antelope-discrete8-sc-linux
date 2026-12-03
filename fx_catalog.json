@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "catalog_id": "antelope_discrete8_synergy_core_fx",
-  "updated_on": "2026-12-02",
+  "updated_on": "2026-12-03",
   "device": {
     "name": "Antelope Discrete 8 Synergy Core",
     "processing_hardware_reported_by_user": [
@@ -36,7 +36,8 @@
     "parameters": "Parameters arrays are visual inventories and may contain provisional unlabelled controls. Add ranges, enum wire values, defaults, protocol mappings and captures as evidence becomes available.",
     "execution": "The interface has FPGA/DSP processing according to the user; screenshots do not identify which processor runs an individual FX.",
     "extensibility": "Append effects/parameters with stable ids; preserve source references. Extend protocol objects or add presets/constraints without treating missing data as a default.",
-    "protocol_status": "Partial protocol statuses distinguish chain operations, bypass and parameter addressing. A mapped effect_id does not mean its parameters, all channels, instance allocator or processor assignment are decoded."
+    "protocol_status": "Partial protocol statuses distinguish chain operations, bypass and parameter addressing. A mapped effect_id does not mean its parameters, all channels, instance allocator or processor assignment are decoded.",
+    "presentation": "Manufacturer images are downloaded for local use and include original source URLs and hashes. Descriptions are concise summaries; product pages are individual pages or bundle model sections. A null video means no verified YouTube video was found in the checked sources, not that no video exists. A probable_name_variant identity requires verification against the installed console. Product imagery does not prove device compatibility or license ownership."
   },
   "sources": [
     {
@@ -1179,7 +1180,28 @@
           1
         ]
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "Tremolo with selectable waveforms and a variable-speed control for changing the modulation rate.",
+        "description_source_url": "https://en.antelopeaudio.com/products/vari-speed-tremolo/",
+        "product_page_url": "https://en.antelopeaudio.com/products/vari-speed-tremolo/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/vari_speed_tremolo.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/Vari-Speed-Tremolo_small.jpg",
+          "sha256": "ec9d6efa616be32c1b5bd660bee0c1b4c03b06f1bc7f28c00dafd0de1487e3c9",
+          "mime_type": "image/jpeg",
+          "width": 800,
+          "height": 189
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=xtDwqtHv4HQ",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "space_flanger",
@@ -1579,7 +1601,24 @@
           0
         ]
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "Flanger with selectable modulation waveforms, delay, feedback, depth and dry/wet controls.",
+        "description_source_url": "https://en.antelopeaudio.com/products/space-flanger/",
+        "product_page_url": "https://en.antelopeaudio.com/products/space-flanger/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/space_flanger.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/Space-Flanger_small.jpg",
+          "sha256": "3daf35535efcc2aefa343e05e9a8a15dedd78c81df30738ceb56335d5a2252d6",
+          "mime_type": "image/jpeg",
+          "width": 800,
+          "height": 189
+        },
+        "video": null,
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "marble_white_autowah",
@@ -1811,7 +1850,28 @@
           0
         ]
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "An envelope-controlled wah modeled after a boutique Finnish pedal.",
+        "description_source_url": "https://en.antelopeaudio.com/products/marble-white-autowah/",
+        "product_page_url": "https://en.antelopeaudio.com/products/marble-white-autowah/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/marble_white_autowah.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/Marble-White-AutoWah.jpg",
+          "sha256": "c0a0a04e50a4d5be01fb02fdf1a66aa461819ba9c5394f06fe7e06e2b5186f84",
+          "mime_type": "image/jpeg",
+          "width": 800,
+          "height": 196
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=SLao3nobX4Y",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "adaptive_vibrato",
@@ -1846,7 +1906,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "Vibrato with selectable waveforms, latch and trigger modes, and rate, depth, delay and rise controls.",
+        "description_source_url": "https://en.antelopeaudio.com/products/adaptive-vibrato/",
+        "product_page_url": "https://en.antelopeaudio.com/products/adaptive-vibrato/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/adaptive_vibrato.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/Adaptive-Vibrato-1.jpg",
+          "sha256": "65f8b104ad73e4455ba7b0ae5773c4536cf4c2ac71cfd20ada320e9b331538af",
+          "mime_type": "image/jpeg",
+          "width": 800,
+          "height": 193
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=P_4d9xse8XM",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "memory_cat_brigade",
@@ -2253,7 +2334,28 @@
       },
       "notes": [
         "Original filename says Memory Cat Bridge; menu and panel both read Memory Cat Brigade. Original file is unchanged."
-      ]
+      ],
+      "presentation": {
+        "description": "A bucket-brigade delay with chorus and vibrato modulation, modeled after a vintage delay pedal.",
+        "description_source_url": "https://en.antelopeaudio.com/products/memory-cat-brigade/",
+        "product_page_url": "https://en.antelopeaudio.com/products/memory-cat-brigade/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/memory_cat_brigade.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/11/Memory-Cat-Brigade.jpg",
+          "sha256": "937f3563c1c8c8eae76bb442c3c12a4525091daaae2546c7cd4cdb3b182f8ef8",
+          "mime_type": "image/jpeg",
+          "width": 1000,
+          "height": 237
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=78knZegKm58",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "v12_chorus",
@@ -2766,7 +2868,28 @@
       },
       "notes": [
         "Numeric readouts are screenshot observations. Units absent from the image, including gain, pan and dry/wet, are not inferred from other FX or mixer controls."
-      ]
+      ],
+      "presentation": {
+        "description": "A multivoice stereo chorus with up to 12 voices, a color filter and randomized humanization.",
+        "description_source_url": "https://en.antelopeaudio.com/products/v12-chorus/",
+        "product_page_url": "https://en.antelopeaudio.com/products/v12-chorus/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/v12_chorus.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/12/V-12-Chorus_web.jpg",
+          "sha256": "1d1024de871a0786be0794e607d8d22603de45dab47cfd562268f4f979729b0c",
+          "mime_type": "image/jpeg",
+          "width": 1200,
+          "height": 284
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=2GrLAFxcvKQ",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "bbd_chorus",
@@ -3093,7 +3216,28 @@
       },
       "notes": [
         "Original filename says BDD Chorus; menu reads BBD Chorus and panel reads BBD-Chorus. Original file is unchanged."
-      ]
+      ],
+      "presentation": {
+        "description": "A modeled bucket-brigade chorus and vibrato with multiple stereo modes.",
+        "description_source_url": "https://en.antelopeaudio.com/products/bbd-chorus/",
+        "product_page_url": "https://en.antelopeaudio.com/products/bbd-chorus/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/bbd_chorus.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/12/BBD_Chorus_web.jpg",
+          "sha256": "d2de25c4882ac00d74c9daae27d2859e609caccb813e3056df36119e6af5de5e",
+          "mime_type": "image/jpeg",
+          "width": 1280,
+          "height": 302
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=WRbuYNqDXdE",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "instinct_synergy",
@@ -3128,7 +3272,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A combined distortion, dynamics and tone-shaping effect developed by Inertia Sound Systems.",
+        "description_source_url": "https://en.antelopeaudio.com/products/instinct-synergy/",
+        "product_page_url": "https://en.antelopeaudio.com/products/instinct-synergy/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/instinct_synergy.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/08/Instinct-Synergy-web.jpg",
+          "sha256": "91d174b18b04a12eb555a4ed27f077e5934e490a5511b3218de66d873500aa91",
+          "mime_type": "image/jpeg",
+          "width": 800,
+          "height": 379
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=VQWQVZtYF3w",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "master_de_esser",
@@ -3163,7 +3328,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A de-esser for reducing excessive vocal sibilance.",
+        "description_source_url": "https://en.antelopeaudio.com/products/master-de-esser/",
+        "product_page_url": "https://en.antelopeaudio.com/products/master-de-esser/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/master_de_esser.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/MASTERDEESSER.jpg",
+          "sha256": "dc466dec92317df0dc83c73d738d4ef02fbfd57994e357166adedcfae0416bac",
+          "mime_type": "image/jpeg",
+          "width": 1816,
+          "height": 430
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=nCaBRN5PyEg",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "reel_to_reel",
@@ -3198,7 +3384,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A tape machine emulation for tape-like saturation and coloration.",
+        "description_source_url": "https://en.antelopeaudio.com/products/reel-to-reel/",
+        "product_page_url": "https://en.antelopeaudio.com/products/reel-to-reel/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/reel_to_reel.png",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/Reel-to-reel.png",
+          "sha256": "ace64cbba4ca27c150832b7145ead57a7c44411c6cf7aa5a4192d7c8fd7b3f48",
+          "mime_type": "image/png",
+          "width": 1000,
+          "height": 241
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=HuEj15rcCN0",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "clearq",
@@ -3233,7 +3440,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A parametric equalizer for frequency shaping.",
+        "description_source_url": "https://en.antelopeaudio.com/products/clear-q/",
+        "product_page_url": "https://en.antelopeaudio.com/products/clear-q/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/clearq.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/CLEARQ.jpg",
+          "sha256": "de4556d39af71cc964731f7f208e179b669cbf55cdb967ac6c231cf47bd077f4",
+          "mime_type": "image/jpeg",
+          "width": 2227,
+          "height": 522
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=v0yiheRgKwA",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "powerffc",
@@ -3268,7 +3496,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A feed-forward compressor for controlling dynamics.",
+        "description_source_url": "https://en.antelopeaudio.com/products/powerffc/",
+        "product_page_url": "https://en.antelopeaudio.com/products/powerffc/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/powerffc.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/POWERFFC.jpg",
+          "sha256": "b369d335bbc3f5e32dd23c0290ef8df383600e3f341216372a4cf0e8fd7be7c0",
+          "mime_type": "image/jpeg",
+          "width": 2213,
+          "height": 522
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=Jsyv0k6IZnc",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "powergate",
@@ -3303,7 +3552,30 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "Antelope Audio’s noise gate effect for controlling unwanted signal between passages.",
+        "description_source_url": "https://en.antelopeaudio.com/products/power-gate/",
+        "product_page_url": "https://en.antelopeaudio.com/products/power-gate/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/powergate.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/POWERGATE.jpg",
+          "sha256": "d135b90e0d5133e960f2e8a8e426369a215736fb21e054be5874a56bebc5d4b9",
+          "mime_type": "image/jpeg",
+          "width": 2220,
+          "height": 530
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=DlFu972Ke0Q",
+          "source": "third_party_youtube",
+          "scope": "multi_effect_demonstration",
+          "title": "Synergy Core effects demonstration; PowerGate section starts at 27:32",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "powerex",
@@ -3338,7 +3610,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "An expander for increasing level differences in a signal.",
+        "description_source_url": "https://en.antelopeaudio.com/products/power-ex/",
+        "product_page_url": "https://en.antelopeaudio.com/products/power-ex/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/powerex.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/POWEREX.jpg",
+          "sha256": "514a6238bd2a3204a699e47433d08a9574296942184365bbdec2e615eb671b75",
+          "mime_type": "image/jpeg",
+          "width": 1816,
+          "height": 429
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=raiWgizekYg",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "auto_tune_synergy",
@@ -3373,7 +3666,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "Real-time pitch correction developed by Antares and Antelope Audio for Synergy Core.",
+        "description_source_url": "https://jp.antelopeaudio.com/products/auto-tune-synergy/",
+        "product_page_url": "https://jp.antelopeaudio.com/products/auto-tune-synergy/",
+        "source_scope": "individual_product_page_japanese",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/auto_tune_synergy.png",
+          "source_url": "https://jp.antelopeaudio.com/wp-content/uploads/2020/01/Auto-Tune-Synergy_interface_-1.png",
+          "sha256": "85a23df85e97cb0b7179b1c134fdbaf8650cb66f639694397de42a426df0a7ad",
+          "mime_type": "image/png",
+          "width": 2000,
+          "height": 763
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=c-Jz3-ZHXfE",
+          "source": "official_antelope_youtube",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_1a",
@@ -3430,7 +3744,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A vintage-style equalizer modeled after a classic tube design.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-1a/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-1a/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_1a.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQ1A.jpg",
+          "sha256": "0b172660da84ecaf5e9a6c93b6c7f0238f7be9da6bb2411270f8d388f8e7b17f",
+          "mime_type": "image/jpeg",
+          "width": 2212,
+          "height": 522
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=TE54YrpLmTo",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "vmeq_5",
@@ -3487,7 +3822,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A midrange equalizer with two peak bands and one dip band.",
+        "description_source_url": "https://en.antelopeaudio.com/products/vmeq-5/",
+        "product_page_url": "https://en.antelopeaudio.com/products/vmeq-5/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/vmeq_5.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VMEQ5.jpg",
+          "sha256": "eeea0f0fa1b98f959ae6f426c37d2b8b98f0c8155fbc94e6eb920e2bdfef19e2",
+          "mime_type": "image/jpeg",
+          "width": 2216,
+          "height": 521
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=TE54YrpLmTo",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_hlf",
@@ -3544,7 +3900,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A filter with separate low-cut and high-cut controls.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-hlf/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-hlf/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_hlf.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQHLF.jpg",
+          "sha256": "116ad060ea1f0fdef47aac66c82321e59e372b21b6040dafef361548f59d5b09",
+          "mime_type": "image/jpeg",
+          "width": 2212,
+          "height": 518
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=TE54YrpLmTo",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "bae_1073",
@@ -3601,7 +3978,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled vintage British console channel equalizer.",
+        "description_source_url": "https://en.antelopeaudio.com/products/bae-1073/",
+        "product_page_url": "https://en.antelopeaudio.com/products/bae-1073/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/bae_1073.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/BAE1073.jpg",
+          "sha256": "a65181d3c5353a67793e9389961f27f1929ff8c2608e09a34dd0bc1e6d11475a",
+          "mime_type": "image/jpeg",
+          "width": 2214,
+          "height": 523
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=ixKorHiSGNo",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "bae_1023",
@@ -3636,7 +4034,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled vintage console equalizer with selectable mid and high frequencies.",
+        "description_source_url": "https://en.antelopeaudio.com/products/bae-1023/",
+        "product_page_url": "https://en.antelopeaudio.com/products/bae-1023/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/bae_1023.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/BAE1023.jpg",
+          "sha256": "db19f719aeed76cab50afee573c3ae5c3a2cdb405d2f9812906a4e1a1cbb2444",
+          "mime_type": "image/jpeg",
+          "width": 2215,
+          "height": 524
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=DqGGcdaDjrg",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "bae_1084",
@@ -3671,7 +4090,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled vintage console equalizer with extensive frequency-shaping controls.",
+        "description_source_url": "https://en.antelopeaudio.com/products/bae-1084/",
+        "product_page_url": "https://en.antelopeaudio.com/products/bae-1084/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/bae_1084.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/BAE1084.jpg",
+          "sha256": "796b763946fe99334e34c4a0bfa4efcb33da9d409c7a2e89bc72a314bc0e915e",
+          "mime_type": "image/jpeg",
+          "width": 2214,
+          "height": 524
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=ANaWPLeBvqs",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_55a",
@@ -3706,7 +4146,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled vintage console equalizer for shaping the frequency balance of a signal.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-55a/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-55a/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_55a.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQ55A.jpg",
+          "sha256": "f105e88df5eebe54d3ef471d1b33b19d509ee3746b138155d5fe7c41e141baca",
+          "mime_type": "image/jpeg",
+          "width": 2215,
+          "height": 521
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=q1EruCBk-ko",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_55b",
@@ -3763,7 +4224,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A vintage-style equalizer with four bands offering boost and cut.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-55b/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-55b/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_55b.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQ55B.jpg",
+          "sha256": "6970db61da26935e8b5f239f2b9ec80e1f07dff36800d1fdfd8ef52935eb42e1",
+          "mime_type": "image/jpeg",
+          "width": 2214,
+          "height": 520
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=uCvWv1ZuNdI",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "uk_69",
@@ -3820,7 +4302,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled British console equalizer for detailed tonal shaping.",
+        "description_source_url": "https://en.antelopeaudio.com/products/uk-69/",
+        "product_page_url": "https://en.antelopeaudio.com/products/uk-69/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/uk_69.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/UK69.jpg",
+          "sha256": "86c0c01fb2255ea24d7122c98b4d6e2cfa3eef2b2429686d0e1383bacac1b628",
+          "mime_type": "image/jpeg",
+          "width": 2222,
+          "height": 528
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=KRKjBpNiRXw",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "lang_peq2",
@@ -3855,7 +4358,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A parametric equalizer modeled on a 1960s solid-state design.",
+        "description_source_url": "https://en.antelopeaudio.com/products/lang-peq2/",
+        "product_page_url": "https://en.antelopeaudio.com/products/lang-peq2/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/lang_peq2.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/LANGPEQ2.jpg",
+          "sha256": "28694a641a9632055a334ebbc29932b89eb46923d2f87fe33e40048e3b2a9bcc",
+          "mime_type": "image/jpeg",
+          "width": 2213,
+          "height": 525
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=WVa_Ce92GuU",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "neu_pev",
@@ -3912,7 +4436,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "An equalizer modeled after a 1960s German passive design.",
+        "description_source_url": "https://en.antelopeaudio.com/products/neu-pev/",
+        "product_page_url": "https://en.antelopeaudio.com/products/neu-pev/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/neu_pev.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/NEUPEV.jpg",
+          "sha256": "fe7e4b0204110cc9f4e4b4041f92468bb0668c80fc5835bcb2c377b5696d9be7",
+          "mime_type": "image/jpeg",
+          "width": 2209,
+          "height": 530
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=0sdppmvSVv4",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "neu_w492",
@@ -3969,7 +4514,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled German four-band equalizer.",
+        "description_source_url": "https://en.antelopeaudio.com/products/neu-w492/",
+        "product_page_url": "https://en.antelopeaudio.com/products/neu-w492/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/neu_w492.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/NEUW492.jpg",
+          "sha256": "6f60af436d8b3821a79c97076c41b2ab17d548a1de156e904ac66c6a61bb1165",
+          "mime_type": "image/jpeg",
+          "width": 2215,
+          "height": 529
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=uO6UwxO7uLg",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "neu_w495",
@@ -4026,7 +4592,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled German three-band equalizer.",
+        "description_source_url": "https://en.antelopeaudio.com/products/neu-w495/",
+        "product_page_url": "https://en.antelopeaudio.com/products/neu-w495/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/neu_w495.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/NEUW495.jpg",
+          "sha256": "fc86eeedb5ee32646085ddeb12f8dd8f5838589b8ba3793c715ea7d259c66267",
+          "mime_type": "image/jpeg",
+          "width": 2217,
+          "height": 529
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=THoUbJFysxU",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_4k_pink",
@@ -4061,7 +4648,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled console equalizer with proportional gain and high- and low-frequency shelves.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-4k-pink/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-4k-pink/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_4k_pink.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQ4KPINK.jpg",
+          "sha256": "6765bffbe581f54e8e84948ad3ecdace8cfa1c45cd8916930a2358403a5837d9",
+          "mime_type": "image/jpeg",
+          "width": 2216,
+          "height": 521
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=n5aF2SLR-hY",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_4k_orange",
@@ -4118,7 +4726,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A console equalizer model with curves inspired by valve equalizers.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-4k-orange/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-4k-orange/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_4k_orange.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQ4KORANGE.jpg",
+          "sha256": "63be2b55b0900af30f4a7a9fed75d397da1277e4e97d6991a74b71a48b1cab4b",
+          "mime_type": "image/jpeg",
+          "width": 2210,
+          "height": 519
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=n5aF2SLR-hY",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_4k_black",
@@ -4175,7 +4804,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled console channel equalizer in the VEQ-4K family.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-4k-black/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-4k-black/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_4k_black.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQ4KBLACK-1.jpg",
+          "sha256": "5c8373f2dda5f6643d3916b42b55db8f5e8dccca079fe3a86faaa9ba80552d7b",
+          "mime_type": "image/jpeg",
+          "width": 2216,
+          "height": 522
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=n5aF2SLR-hY",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_4k_brown",
@@ -4210,7 +4860,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled console equalizer in the VEQ-4K family.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-4k-brown/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-4k-brown/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_4k_brown.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQ4KBROWN.jpg",
+          "sha256": "453869cfbab33d51d4404a3e255a104d86cc92e5b24514c903561891fb45a3ee",
+          "mime_type": "image/jpeg",
+          "width": 2211,
+          "height": 522
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=n5aF2SLR-hY",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_stu_900",
@@ -4245,7 +4916,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled four-band semi-parametric console equalizer with selectable frequencies.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-stu-900/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-stu-900/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_stu_900.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQSTU900.jpg",
+          "sha256": "cdb6e99c403337633e2752af1961e47fbb2adf0b4fdda4b43a4c2bc0ba249224",
+          "mime_type": "image/jpeg",
+          "width": 2216,
+          "height": 521
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=1NiGf6_0Z38",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_stu_169",
@@ -4280,7 +4972,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "An equalizer modeled after a second-generation European analog console.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-stu-169/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-stu-169/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_stu_169.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQSTU169.jpg",
+          "sha256": "7243de65e6edc88cff39ba032457ed38c511adfcce56394a1428c08e66028ab0",
+          "mime_type": "image/jpeg",
+          "width": 2213,
+          "height": 522
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=FPMKYto98VM",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_stu_089",
@@ -4337,7 +5050,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "An equalizer modeled after a 1970s console channel strip.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-stu-089/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-stu-089/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_stu_089.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQSTU089.jpg",
+          "sha256": "8ef9d823ed1bcea9faf0b1f5520e027cfd1dd90172727ab5fae5e0e5d6ac8122",
+          "mime_type": "image/jpeg",
+          "width": 2215,
+          "height": 522
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=FPMKYto98VM",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_ha32c",
@@ -4394,7 +5128,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled four-band console channel equalizer.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-ha32c/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-ha32c/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_ha32c.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQHA32C.jpg",
+          "sha256": "3415b09b6f0e960c3fd638b5ead769ee2fa0c01d01055beef2ec3386ad1df5d3",
+          "mime_type": "image/jpeg",
+          "width": 2217,
+          "height": 519
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=qvSBTSpVD6Y",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq_432c",
@@ -4429,7 +5184,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A parametric mastering equalizer inspired by a classic processor.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-432c/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-432c/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq_432c.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VEQ-432C.jpg",
+          "sha256": "e8d4ac9aabbc3e159d8072d3fd1e2a12bdc5e5d8f2656a8f45854d5c223dd1b6",
+          "mime_type": "image/jpeg",
+          "width": 1000,
+          "height": 436
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=OwsJn4j-yvk",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "mg4_plus",
@@ -4486,7 +5262,30 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A model of a Series 500-style equalizer module.",
+        "description_source_url": "https://en.antelopeaudio.com/products/mg4plus/",
+        "product_page_url": "https://en.antelopeaudio.com/products/mg4plus/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/mg4_plus.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/MG4_Plus.jpg",
+          "sha256": "083fd843d8b88ebea49c98ec8f27cf1fe19db99c4d82549d0ed736e872c737f9",
+          "mime_type": "image/jpeg",
+          "width": 1000,
+          "height": 238
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=yIULzZvgW9w",
+          "source": "third_party_youtube",
+          "scope": "effect_review",
+          "title": "My Favorite Classic Equalizer | Antelope Audio VEQ MG4+",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "audio_baton",
@@ -4543,7 +5342,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled all-tube graphic equalizer inspired by the Blonder-Tongue Audio Baton.",
+        "description_source_url": "https://en.antelopeaudio.com/products/blonder-tongue-audio-baton/",
+        "product_page_url": "https://en.antelopeaudio.com/products/blonder-tongue-audio-baton/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/audio_baton.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/rsz_blonder_tongue_audio_baton_gui.jpg",
+          "sha256": "93d7a5264ebc1139a060e9c01a4e642a0e21f85d61063822de77ade03960ed5b",
+          "mime_type": "image/jpeg",
+          "width": 911,
+          "height": 221
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=zvA-syXNss4",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "filtek_mk3",
@@ -4600,7 +5420,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled vintage three-band equalizer with high- and low-pass filters.",
+        "description_source_url": "https://en.antelopeaudio.com/products/filtek-mk3/",
+        "product_page_url": "https://en.antelopeaudio.com/products/filtek-mk3/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/filtek_mk3.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/rsz_filtek_mk3_gui.jpg",
+          "sha256": "b3b3371c4272efb60025880af3fa4b77ea7b07c458821873e2e511fc682a7a8d",
+          "mime_type": "image/jpeg",
+          "width": 915,
+          "height": 209
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=SKImYVWr8NE",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "veq56",
@@ -4635,7 +5476,30 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled vintage console equalizer.",
+        "description_source_url": "https://en.antelopeaudio.com/products/veq-56/",
+        "product_page_url": "https://en.antelopeaudio.com/products/veq-56/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/veq56.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/08/VEQ-56-1.jpg",
+          "sha256": "45a0061edae5212d6e2a9c22d8aef4e8ac613f50445567030b47e6828e6bb7fa",
+          "mime_type": "image/jpeg",
+          "width": 975,
+          "height": 231
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=vBJEHV-m7sE",
+          "source": "official_antelope_youtube",
+          "scope": "featured_as_supporting_effect",
+          "title": "COMP-4K-BUS demo featuring VEQ-56",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "gyratec_xiv",
@@ -4692,7 +5556,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A passive tube equalizer model with a parallel G14 filter design.",
+        "description_source_url": "https://en.antelopeaudio.com/products/gyratec-xiv/",
+        "product_page_url": "https://en.antelopeaudio.com/products/gyratec-xiv/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/gyratec_xiv.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/11/Gyratec-XIV.jpg",
+          "sha256": "586afc434f222fd6535f25ba59cae408149a24ff8d00f44b2e0250936e9dec8c",
+          "mime_type": "image/jpeg",
+          "width": 1000,
+          "height": 237
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=DRgwkQbvvOk",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "fet_a76",
@@ -4749,7 +5634,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A vintage-style FET compressor and limiter.",
+        "description_source_url": "https://en.antelopeaudio.com/products/fet-a76/",
+        "product_page_url": "https://en.antelopeaudio.com/products/fet-a76/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/fet_a76.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/FETA76.jpg",
+          "sha256": "21bd0f8b32825c99e93750c31a430b5fa8c1b58078dfd5fc7ca709123929c36f",
+          "mime_type": "image/jpeg",
+          "width": 2215,
+          "height": 524
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=yl2SXQBXIDc",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "x903",
@@ -4806,7 +5712,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled VCA compressor inspired by a classic compressor module.",
+        "description_source_url": "https://en.antelopeaudio.com/products/x903/",
+        "product_page_url": "https://en.antelopeaudio.com/products/x903/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/x903.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/X903.jpg",
+          "sha256": "91f5172270d18892e9fe640177d5cbba4703016b27350882ee0fa9a44edf55aa",
+          "mime_type": "image/jpeg",
+          "width": 2217,
+          "height": 524
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=3JRpTAqNbYk",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "vca160",
@@ -4863,7 +5790,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A VCA compressor and limiter for subtle dynamics control or hard limiting.",
+        "description_source_url": "https://en.antelopeaudio.com/products/vca160/",
+        "product_page_url": "https://en.antelopeaudio.com/products/vca160/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/vca160.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VCA160.jpg",
+          "sha256": "6d4d24000a908fc38a69e894df6192774c78c80b460db833c22d418d2c350976",
+          "mime_type": "image/jpeg",
+          "width": 2218,
+          "height": 525
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=5Byl38iP7-A",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "liverpool",
@@ -4920,7 +5868,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A vari-mu compressor combining elements of British and American vintage compressor designs.",
+        "description_source_url": "https://en.antelopeaudio.com/products/liverpool/",
+        "product_page_url": "https://en.antelopeaudio.com/products/liverpool/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/liverpool.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/LIVERPOOL.jpg",
+          "sha256": "6156a98710590124aab4f14286fe56c51e3274b8a5a91333311536d581c27c0e",
+          "mime_type": "image/jpeg",
+          "width": 2214,
+          "height": 522
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=Dsf-AhobLwU",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "gyratec_x",
@@ -4977,7 +5946,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled Gyraf Audio vari-mu tube compressor.",
+        "description_source_url": "https://en.antelopeaudio.com/products/gyratec-x/",
+        "product_page_url": "https://en.antelopeaudio.com/products/gyratec-x/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/gyratec_x.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/GYRATECX.jpg",
+          "sha256": "38a32212c64121e6618c229f532f4ca343323218922a23f089a1e5b5d6928f88",
+          "mime_type": "image/jpeg",
+          "width": 2215,
+          "height": 521
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=UgbLteudVwA",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "tube_176",
@@ -5034,7 +6024,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A vari-mu compressor modeled around a vintage dual-triode tube design.",
+        "description_source_url": "https://en.antelopeaudio.com/products/tube176/",
+        "product_page_url": "https://en.antelopeaudio.com/products/tube176/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/tube_176.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/TUBE176.jpg",
+          "sha256": "c69854874e0d738b36f346c70b48f7a9910d8e4ebb4c416ffe9bba70c50b3c46",
+          "mime_type": "image/jpeg",
+          "width": 2218,
+          "height": 524
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=bQ_hextViCY",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "stay_levin",
@@ -5091,7 +6102,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A vintage-style vari-mu tube compressor.",
+        "description_source_url": "https://en.antelopeaudio.com/products/stay-levin/",
+        "product_page_url": "https://en.antelopeaudio.com/products/stay-levin/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/stay_levin.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/STAYLEVIN.jpg",
+          "sha256": "a51bad240638fe5a670d08120f1f68cd4b34ba2cb19ba82dc1f1c009ca0cb8d8",
+          "mime_type": "image/jpeg",
+          "width": 2218,
+          "height": 524
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=9gHQas6Bt8Q",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "alt_436c",
@@ -5148,7 +6180,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A single-channel vari-mu tube compressor with fixed attack times.",
+        "description_source_url": "https://en.antelopeaudio.com/products/alt-436c/",
+        "product_page_url": "https://en.antelopeaudio.com/products/alt-436c/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/alt_436c.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/ALT436C.jpg",
+          "sha256": "09b73154e7cc42a0c6ca886e0abdc900c2b501e326765c3baa5e446d1b5a20f9",
+          "mime_type": "image/jpeg",
+          "width": 2213,
+          "height": 522
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=JKGEJJksY5U",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "smt_100a",
@@ -5205,7 +6258,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "An easy-to-use compressor modeled after a 1980s classic.",
+        "description_source_url": "https://en.antelopeaudio.com/products/smt-100a/",
+        "product_page_url": "https://en.antelopeaudio.com/products/smt-100a/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/smt_100a.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/SMT100A.jpg",
+          "sha256": "dda8dd01585f52fc15687625f0d2082bcaa98fe87de006e633466fe2c63a6c09",
+          "mime_type": "image/jpeg",
+          "width": 2213,
+          "height": 521
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=vUJylaCEcZQ",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "fet_a78",
@@ -5262,7 +6336,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled FET compressor and stereo peak limiter.",
+        "description_source_url": "https://en.antelopeaudio.com/products/fet-a78/",
+        "product_page_url": "https://en.antelopeaudio.com/products/fet-a78/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/fet_a78.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/FETA78.jpg",
+          "sha256": "ce6f5f0f000b2613cc8527d98d8c95fea5383217b69458c3d30a59ddada8cbfe",
+          "mime_type": "image/jpeg",
+          "width": 2213,
+          "height": 520
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=Pz6BU1ZafO0",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "ba_6a",
@@ -5319,7 +6414,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled 1950s-style limiting amplifier.",
+        "description_source_url": "https://en.antelopeaudio.com/products/ba-6a/",
+        "product_page_url": "https://en.antelopeaudio.com/products/ba-6a/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/ba_6a.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/BA6A.jpg",
+          "sha256": "ec6770f9bd72771bf6ea749b4e35608d8c7d01a63cbfeb4bdfc6c76c4a6e4068",
+          "mime_type": "image/jpeg",
+          "width": 2218,
+          "height": 524
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=xzoAPYUvLOI",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "tubechild670",
@@ -5376,7 +6492,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled vintage vari-mu tube compressor and limiter.",
+        "description_source_url": "https://en.antelopeaudio.com/products/tubechild670/",
+        "product_page_url": "https://en.antelopeaudio.com/products/tubechild670/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/tubechild670.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/TUBECHILD670.jpg",
+          "sha256": "ad9b1754311e5944bd570ccaefbb19ae59befa37a4ebab868ee8d8a03451d5f2",
+          "mime_type": "image/jpeg",
+          "width": 2218,
+          "height": 526
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=_LIG7yREEkY",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "impresser",
@@ -5433,7 +6570,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A versatile modeled compressor with adjustable sidechain filtering and harmonic distortion.",
+        "description_source_url": "https://en.antelopeaudio.com/products/impresser/",
+        "product_page_url": "https://en.antelopeaudio.com/products/impresser/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/impresser.png",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2019/02/IMPRESSER.png",
+          "sha256": "146e4db7889ed6dcf23581bf82e22d293f88cc148659d0218b100bc52f3883ee",
+          "mime_type": "image/png",
+          "width": 1080,
+          "height": 1080
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=zKUBn08cyVA",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "bae10dcf",
@@ -5490,7 +6648,30 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "Vintage-style processor with separate limiter and compressor stages, with the limiter first.",
+        "description_source_url": "https://en.antelopeaudio.com/products/bae10dcf/",
+        "product_page_url": "https://en.antelopeaudio.com/products/bae10dcf/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/bae10dcf.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/BAE10DCF.jpg",
+          "sha256": "3cca94956c5ab4321c8bbcc5d68381cd0851bab5f5a52e261685642a75e06fb2",
+          "mime_type": "image/jpeg",
+          "width": 1813,
+          "height": 423
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=n0RgFMHaRkY",
+          "source": "official_antelope_youtube",
+          "scope": "effect_demo",
+          "title": "BAE 10DCF | Classic Compressor Recreation",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "opto_2a",
@@ -5547,7 +6728,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "An optical compressor modeled after a classic 1950s unit.",
+        "description_source_url": "https://en.antelopeaudio.com/products/opto-2a/",
+        "product_page_url": "https://en.antelopeaudio.com/products/opto-2a/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/opto_2a.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/Opto-2A_small.jpg",
+          "sha256": "9be6d2f5d4c4a83a88c77f1bec0aef8f81b5a32faef5336df82a640cbffc1292",
+          "mime_type": "image/jpeg",
+          "width": 800,
+          "height": 189
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=4B9VckmRJa0",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "comp_4k_strip",
@@ -5604,7 +6806,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled channel-strip compressor and expander with filtering.",
+        "description_source_url": "https://en.antelopeaudio.com/products/comp-4k-strip/",
+        "product_page_url": "https://en.antelopeaudio.com/products/comp-4k-strip/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/comp_4k_strip.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/COMP-4K-STRIP.jpg",
+          "sha256": "a200f0fb08fcb06246f9190ce8b3d66efd0909021df7acb7c6f24b959cac175e",
+          "mime_type": "image/jpeg",
+          "width": 800,
+          "height": 188
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=x1sdbE08kKk",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "comp_4k_bus",
@@ -5661,7 +6884,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled console bus compressor for controlling mix dynamics.",
+        "description_source_url": "https://en.antelopeaudio.com/products/comp-4k-bus/",
+        "product_page_url": "https://en.antelopeaudio.com/products/comp-4k-bus/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/comp_4k_bus.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/COMP-4K-BUS.jpg",
+          "sha256": "5e1361ee95e5705e1a51e8b062c2599bd37d9fc99cc3bc58af8534ae1724bbc6",
+          "mime_type": "image/jpeg",
+          "width": 800,
+          "height": 195
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=vBJEHV-m7sE",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "neu_473a",
@@ -5722,7 +6966,28 @@
       },
       "notes": [
         "DEMO-NEU-473A was selected in fx_list_5.pcap according to the action notes. The captured code is associated with this base entry; equivalence to the full-license variant is unverified."
-      ]
+      ],
+      "presentation": {
+        "description": "A modeled vintage VCA compressor and limiter.",
+        "description_source_url": "https://en.antelopeaudio.com/products/neu-473a/",
+        "product_page_url": "https://en.antelopeaudio.com/products/neu-473a/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/neu_473a.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2021/03/Neu-U473A-GUI.jpg",
+          "sha256": "cecc58442840d26a73e3d2ca50681817c70e7fd53887187921ee9a662afb1dc7",
+          "mime_type": "image/jpeg",
+          "width": 1451,
+          "height": 346
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=ORrz_qpdzH8",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "diode609",
@@ -5779,7 +7044,28 @@
           "captured_variant": "not_specified"
         }
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled diode-bridge compressor and limiter.",
+        "description_source_url": "https://en.antelopeaudio.com/products/diode-609/",
+        "product_page_url": "https://en.antelopeaudio.com/products/diode-609/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/diode609.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2021/03/Diode-609-GUI.jpg",
+          "sha256": "21700a85cea69076aab029d89baf26d7b0e97c7841131e7acd4c62ba0e54d34d",
+          "mime_type": "image/jpeg",
+          "width": 1451,
+          "height": 346
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=-v6OMf4Sp1w",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "brainiac",
@@ -5840,7 +7126,28 @@
       },
       "notes": [
         "DEMO-Brainiac was selected in fx_list_6.pcap according to the action notes. The captured code is associated with this base entry; equivalence to the full-license variant is unverified."
-      ]
+      ],
+      "presentation": {
+        "description": "A VCA compressor for controlling fast transients. The linked product is VP Brainiac II; its exact identity with the captured menu entry is unverified.",
+        "description_source_url": "https://en.antelopeaudio.com/products/vp-brainiac-ii/",
+        "product_page_url": "https://en.antelopeaudio.com/products/vp-brainiac-ii/",
+        "source_scope": "individual_product_page",
+        "identity_match": "probable_name_variant",
+        "image": {
+          "path": "assets/fx/brainiac.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2021/09/VP-BRAINIAC-II-web.jpg",
+          "sha256": "7b319629bdfe6abf8c32f0adf8f58dd59e23d95c292c47e82cf44bca402feca1",
+          "mime_type": "image/jpeg",
+          "width": 1200,
+          "height": 284
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=IXqOKsqh6uI",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "drum_all_nite",
@@ -5875,7 +7182,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A VCA dynamics processor designed for drums and other high-energy sources.",
+        "description_source_url": "https://en.antelopeaudio.com/products/vp-drum-all-nite/",
+        "product_page_url": "https://en.antelopeaudio.com/products/vp-drum-all-nite/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/drum_all_nite.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2021/09/VP-Drum-all-nite-web.jpg",
+          "sha256": "6847b111464001d5b29b6e915f7026d0508f11c20eef1f7aea12518dd6cd1601",
+          "mime_type": "image/jpeg",
+          "width": 1200,
+          "height": 284
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=rirsiDuGtYk",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": false
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "gate_keeper",
@@ -5910,7 +7238,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A VCA gate and expander. The linked product is VP Gate Keeper II; its exact identity with the captured menu entry is unverified.",
+        "description_source_url": "https://en.antelopeaudio.com/products/vp-gate-keeper-ii/",
+        "product_page_url": "https://en.antelopeaudio.com/products/vp-gate-keeper-ii/",
+        "source_scope": "individual_product_page",
+        "identity_match": "probable_name_variant",
+        "image": {
+          "path": "assets/fx/gate_keeper.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2021/09/VP-Gate-Keeper-II-web.jpg",
+          "sha256": "48be382d0b544d250a0d25723e6d2a81a7e2f8441a5e1dfbf0283668880e1731",
+          "mime_type": "image/jpeg",
+          "width": 1200,
+          "height": 284
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=IXqOKsqh6uI",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "gyratec_ix",
@@ -5945,7 +7294,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A real-time emulation of Gyraf Audio’s dual tube microphone preamp.",
+        "description_source_url": "https://en.antelopeaudio.com/products/gyratec-ix/",
+        "product_page_url": "https://en.antelopeaudio.com/products/gyratec-ix/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/gyratec_ix.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/GYRATECIX.jpg",
+          "sha256": "1358b1e6aa062b998e7c59b03fd98dc7f8972e222cce0f001779819317d23c17",
+          "mime_type": "image/jpeg",
+          "width": 1811,
+          "height": 424
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=hYNZcIrJfzQ",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "vpa_76",
@@ -5980,7 +7350,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled vintage German tube microphone preamp.",
+        "description_source_url": "https://en.antelopeaudio.com/products/vpa-76/",
+        "product_page_url": "https://en.antelopeaudio.com/products/vpa-76/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/vpa_76.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/VPA76.jpg",
+          "sha256": "0b6d54a604ec4c5a6e3388f17e2933a9a043e6c8cdb0476e236919879d287791",
+          "mime_type": "image/jpeg",
+          "width": 1815,
+          "height": 425
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=hYNZcIrJfzQ",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "bae_1073mp",
@@ -6015,7 +7406,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modeled British microphone and line preamp.",
+        "description_source_url": "https://en.antelopeaudio.com/products/bae-1073mp/",
+        "product_page_url": "https://en.antelopeaudio.com/products/bae-1073mp/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/bae_1073mp.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/BAE1073MP.jpg",
+          "sha256": "63747f05e3d798317b2fdfa6acfc7b7e9b357ed717648473a051cda1e2cb9ca6",
+          "mime_type": "image/jpeg",
+          "width": 1811,
+          "height": 426
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=hYNZcIrJfzQ",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "rd_47",
@@ -6050,7 +7462,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A valve line amplifier emulation inspired by a classic Abbey Road unit.",
+        "description_source_url": "https://en.antelopeaudio.com/products/rd-47/",
+        "product_page_url": "https://en.antelopeaudio.com/products/rd-47/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/rd_47.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/RD47.jpg",
+          "sha256": "07fb54f4467077801d83878182ea806d39d8250fda704f12dfbfdcc8ec69fc20",
+          "mime_type": "image/jpeg",
+          "width": 1814,
+          "height": 429
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=hYNZcIrJfzQ",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "ba_31",
@@ -6085,7 +7518,28 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A germanium-transistor preamp emulation inspired by a rare vintage design.",
+        "description_source_url": "https://en.antelopeaudio.com/products/ba-31/",
+        "product_page_url": "https://en.antelopeaudio.com/products/ba-31/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/ba_31.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/06/BA31.jpg",
+          "sha256": "fef1e137ca3a67e7c8da7ae2d91eb2368fba4726f5a99d172f597caac92981e9",
+          "mime_type": "image/jpeg",
+          "width": 1813,
+          "height": 428
+        },
+        "video": {
+          "youtube_url": "https://www.youtube.com/watch?v=hYNZcIrJfzQ",
+          "source": "embedded_on_product_page",
+          "shared_by_multiple_effects": true
+        },
+        "researched_on": "2026-12-03"
+      }
     },
     {
       "id": "darkface_65_us",
@@ -6120,7 +7574,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A vintage-style American guitar amp voiced for clear, natural tones and classic rock, jazz, country and blues.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/darkface_65_us.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_darkface.jpg",
+          "sha256": "2d06059312e69776992ba94688b08e276162de9e535de8fddd03dbb9285a7708",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "top30_uk_bright",
@@ -6155,7 +7635,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A bright British-style guitar amp model.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/top30_uk_bright.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_top30.jpg",
+          "sha256": "c2e002662d0bf948b818b8bcfdbfaab732ff2606312c6bb7960063a3cabe2f7f",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "modern_us_ch3",
@@ -6190,7 +7696,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A modern American-style guitar amp model with a high-gain channel.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/modern_us_ch3.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_modern.jpg",
+          "sha256": "3e28924a8cb10d0b8c94312e84b3bc9d9af65c48ddebd3d95f4609b6142cde3f",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "plexi_59_uk",
@@ -6225,7 +7757,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A British-style guitar amp model inspired by a classic late-1950s sound.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/plexi_59_uk.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_Plexi-59.jpg",
+          "sha256": "1784148590d9fcfadaca13dbce16cd67eebddc0e9999a189f52e38eb2a17f082",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "rock_22_10_uk",
@@ -6260,7 +7818,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A British-style guitar amp model voiced for rock.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/rock_22_10_uk.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_rock-22.10.jpg",
+          "sha256": "c4033d75940ae84f0bd558848869f9a2bcb03f6e739e8217cd59fc3d382cc3e9",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "rock_75_uk",
@@ -6295,7 +7879,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A British-style guitar amp model voiced for rock.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/rock_75_uk.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_rock-75.jpg",
+          "sha256": "d2b372bab7ada2e5cfd824a84c647ad4b966e1a540ba8c7c4d1d7d40998bf137",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "marcus_ii_us_lead",
@@ -6330,7 +7940,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "An American-style guitar amp model with a lead channel.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/marcus_ii_us_lead.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_Marcus-II-US.jpg",
+          "sha256": "00baae5a9aa209eb86484d5601eb0d8f933ce85c9b408f9655b6ec3d13b9406b",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "tweed_deluxe_us",
@@ -6365,7 +8001,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A vintage American tweed-style guitar amp model.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/tweed_deluxe_us.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_tweed-deluxe.jpg",
+          "sha256": "0e31e716b6089c7559df66fc6803eba70d53c655646b1d993b347bd339303fa6",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "overange_120_uk",
@@ -6400,7 +8062,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A British-style 120-watt guitar amp model.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/overange_120_uk.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_Overange-120-UK.jpg",
+          "sha256": "f07bb2b7828222e4cc2e57013d78f06983dea487a37ee2ec2e55d625d32671cd",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "burnsphere_de_lead",
@@ -6435,7 +8123,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A German-style guitar amp model with a lead channel.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/burnsphere_de_lead.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_Burnsphere-DE.jpg",
+          "sha256": "d303b397cc1cbc1160f26ff593f63f476626938896c5336f6455bcfd597df454",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "bass_supertube_vr",
@@ -6470,7 +8184,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A tube-style bass amplifier model.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-amps-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/bass_supertube_vr.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2022/07/349x159_Bass-SuperTube-VR.jpg",
+          "sha256": "71ff015f7605f4df1863594d86c77fda70a0ace1fa8cdd49857321879a372d48",
+          "mime_type": "image/jpeg",
+          "width": 349,
+          "height": 159
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "darkface_65_2x12",
@@ -6505,7 +8245,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A vintage two-speaker cabinet suited to rock, jazz, blues and country.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/darkface_65_2x12.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Darkface.png",
+          "sha256": "fa741e00c18c7efc2969c4b8fd6b5d2d9c1d13343d994be5865149436bdbde2f",
+          "mime_type": "image/png",
+          "width": 923,
+          "height": 217
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "top30_2x12",
@@ -6540,7 +8306,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A British-style two-speaker cabinet for clean and overdriven tones.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/top30_2x12.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Top30.png",
+          "sha256": "a36703f2e9b29048a14f37dcb469915252a0bca4f4d6203ea3d470a2674cb4fb",
+          "mime_type": "image/png",
+          "width": 916,
+          "height": 215
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "modern_4x12",
@@ -6575,7 +8367,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A four-speaker cabinet voiced for heavy tones with strong lows and mids.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/modern_4x12.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Modern.png",
+          "sha256": "675312236204b333024b13a46fcdb42871e52b618505245f9cd026a165a666fd",
+          "mime_type": "image/png",
+          "width": 917,
+          "height": 219
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "green_2x12",
@@ -6610,7 +8428,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A two-speaker cabinet with Green speakers, voiced for rock, metal and blues.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/green_2x12.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Green.png",
+          "sha256": "214f19b73f9b9d63992d5c7ed65be6374b00b9d0851bf4bf357ec90b6f36913e",
+          "mime_type": "image/png",
+          "width": 921,
+          "height": 218
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "vintage_4x12",
@@ -6645,7 +8489,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A four-speaker Vintage cabinet voiced for rock and metal.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/vintage_4x12.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Vintage%204x12.png",
+          "sha256": "d798034e2aec250e5647c8a7951aee943bcf336f46113ec0bd3b2d9814e1767d",
+          "mime_type": "image/png",
+          "width": 918,
+          "height": 234
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "green_4x12",
@@ -6680,7 +8550,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A four-speaker Green cabinet with extended bass and mids.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/green_4x12.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Green%204x12.png",
+          "sha256": "2020427c226902eca5b75e9dd19154d76f29e22f87574387d157120bf71720a0",
+          "mime_type": "image/png",
+          "width": 916,
+          "height": 218
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "caliper_50_1x10",
@@ -6715,7 +8611,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A compact single-speaker cabinet offering clean and overdriven tones.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/caliper_50_1x10.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Caliper.png",
+          "sha256": "f4ccdabe86c3df599fb92873b9f123442f848de35e5db4491dd638bfdf7f7a24",
+          "mime_type": "image/png",
+          "width": 921,
+          "height": 216
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "bluelux_1x12",
@@ -6750,7 +8672,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A single-speaker cabinet voiced for blues guitar.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/bluelux_1x12.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Bluelux.png",
+          "sha256": "8f8beb9ccfa46e25e4fcb4a5be3d205ff089b7886e6f283c2496f516a10a6cf6",
+          "mime_type": "image/png",
+          "width": 923,
+          "height": 216
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "clst_1x12",
@@ -6785,7 +8733,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A British-style single-speaker cabinet voiced for distortion.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/clst_1x12.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Clst.png",
+          "sha256": "cd2a6e3a509e06177424cec26e3ed7c9ddc5a1be53417bfe7817f92104718eb5",
+          "mime_type": "image/png",
+          "width": 919,
+          "height": 226
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "england_4x12",
@@ -6820,7 +8794,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A four-speaker cabinet designed for defined rock and metal tones.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/england_4x12.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/England.png",
+          "sha256": "54626611daf894d3fb6636827634bd78ea45810e2389c467c0b659f33713ae5c",
+          "mime_type": "image/png",
+          "width": 916,
+          "height": 222
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "bass_tube_1x15",
@@ -6855,7 +8855,33 @@
         "parameter_addressing": null,
         "capture_ids": []
       },
-      "notes": []
+      "notes": [],
+      "presentation": {
+        "description": "A bass cabinet with a 15-inch speaker and a vintage character.",
+        "description_source_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "product_page_url": "https://en.antelopeaudio.com/products/shred-guitar-cabinets-bundle/",
+        "source_scope": "bundle_model_section",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/bass_tube_1x15.png",
+          "source_url": "https://s3.amazonaws.com/software.antelopeaudio.com/marketing/assets/Cabinets%20and%20Amps/Cabs/Bass%20Tube%20VR.png",
+          "sha256": "fa8dc4408472cebc1b318d82cb5eeaba13401d37ce4ba723f09ea345cd4f1a77",
+          "mime_type": "image/png",
+          "width": 920,
+          "height": 222
+        },
+        "video": null,
+        "researched_on": "2026-12-03",
+        "related_videos": [
+          {
+            "youtube_url": "https://www.youtube.com/watch?v=n4inD23HMZM",
+            "title": "Dory Lobel trying out the FPGA Guitar Amps & Cabs",
+            "source": "official_antelope_youtube",
+            "scope": "guitar_amp_and_cabinet_category_demo",
+            "note": "General amps-and-cabinets demonstration; this individual model is not confirmed to appear."
+          }
+        ]
+      }
     },
     {
       "id": "atuner",
@@ -6892,7 +8918,24 @@
       },
       "notes": [
         "ATuner is a direct top-level menu entry, not a submenu. No tuner parameter panel is supplied."
-      ]
+      ],
+      "presentation": {
+        "description": "A real-time guitar tuner.",
+        "description_source_url": "https://en.antelopeaudio.com/products/a-tuner/",
+        "product_page_url": "https://en.antelopeaudio.com/products/a-tuner/",
+        "source_scope": "individual_product_page",
+        "identity_match": "exact",
+        "image": {
+          "path": "assets/fx/atuner.jpg",
+          "source_url": "https://en.antelopeaudio.com/wp-content/uploads/2020/08/ATuner.jpg",
+          "sha256": "5963efd14f6c710f78c99f2db8186ba6d3b6b06084ff2a8b95ee40db36afdaca",
+          "mime_type": "image/jpeg",
+          "width": 1500,
+          "height": 355
+        },
+        "video": null,
+        "researched_on": "2026-12-03"
+      }
     }
   ],
   "summary": {
@@ -6958,7 +9001,12 @@
     "effects_with_parameter_protocol_mapping": 0,
     "effects_with_insertion_capture": 40,
     "effects_with_removal_capture": 3,
-    "effects_with_demo_label_capture": 2
+    "effects_with_demo_label_capture": 2,
+    "effects_with_presentation_images": 92,
+    "effects_with_presentation_descriptions": 92,
+    "effects_with_product_page_video": 63,
+    "effects_with_presentation_video": 68,
+    "effects_with_related_category_video": 22
   },
   "open_questions": [
     "Chain insertion has capture evidence for 40 effect entries, with removal for the original three effects and bypass for Tremolo only. Other track addressing, allocation/reuse, remaining effect IDs, chain readback and parameter IDs/encodings need captures.",

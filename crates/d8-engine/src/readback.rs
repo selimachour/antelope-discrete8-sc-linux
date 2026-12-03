@@ -1,6 +1,7 @@
 use crate::{
-    Command, Error, Gain, InputType, MixerState, Report, Result, RoutingLayout, RoutingTable,
+    Command, Error, Gain, InputType, Mix, MixerState, Report, Result, RoutingLayout, RoutingTable,
 };
+use crate::{Output, OutputState};
 use std::fmt;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -13,6 +14,12 @@ impl Query {
         selector: 4,
         argument: 0,
     };
+    pub const fn mixer(mix: Mix) -> Self {
+        Self {
+            selector: 4,
+            argument: mix.id(),
+        }
+    }
     pub fn routing(bank: u8) -> Result<Self> {
         if !(8..=12).contains(&bank) {
             return Err(Error::InvalidValue(
@@ -30,9 +37,12 @@ impl Query {
     pub fn argument(self) -> u8 {
         self.argument
     }
-    pub fn startup() -> [Self; 6] {
+    pub fn startup() -> [Self; 9] {
         [
             Self::MONITOR1,
+            Self::mixer(Mix::Monitor2),
+            Self::mixer(Mix::Headphones1),
+            Self::mixer(Mix::Headphones2),
             Self {
                 selector: 3,
                 argument: 8,
@@ -58,8 +68,12 @@ impl Query {
 }
 impl fmt::Display for Query {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if *self == Self::MONITOR1 {
-            f.write_str("read Monitor 1")
+        if self.selector == 4 {
+            write!(
+                f,
+                "read {}",
+                Mix::from_id(self.argument).map_err(|_| fmt::Error)?
+            )
         } else {
             write!(f, "read shared routing bank {:02x}", self.argument)
         }
@@ -84,21 +98,28 @@ impl PreampState {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DeviceSnapshot {
     pub preamps: [PreampState; 8],
-    pub monitor1: [MixerState; 32],
+    pub outputs: [OutputState; 4],
+    pub mixes: [[MixerState; 32]; 4],
     pub routing: RoutingLayout,
 }
 
 #[derive(Debug, PartialEq)]
 pub enum Incoming {
-    Preamps([PreampState; 8]),
-    Monitor1([MixerState; 32]),
+    Status {
+        preamps: [PreampState; 8],
+        outputs: [OutputState; 4],
+    },
+    Mixer {
+        mix: Mix,
+        states: [MixerState; 32],
+    },
     Routing(RoutingTable),
     Other,
 }
 impl Incoming {
     pub fn answers(&self, query: Query) -> bool {
         match self {
-            Self::Monitor1(_) => query == Query::MONITOR1,
+            Self::Mixer { mix, .. } => query == Query::mixer(*mix),
             Self::Routing(table) => query.selector == 3 && query.argument == table.bank(),
             _ => false,
         }
@@ -113,28 +134,33 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
         return Err(Error::Device("malformed incoming HID report header".into()));
     }
     if report[0] == 0x73 {
-        return Ok(Incoming::Preamps(std::array::from_fn(|index| {
-            let raw_gain = report[33 + index] as i8;
-            let raw_input = report[41 + index];
-            // Clear only the established 48V flag. Preserve every other unknown bit.
-            let input = match raw_input & !PreampState::PHANTOM_POWER_MASK {
-                0 => Some(InputType::Mic),
-                1 => Some(InputType::Line),
-                2 if index < 2 => Some(InputType::Instrument),
-                _ => None,
-            };
-            PreampState {
-                gain: Gain::new(i16::from(raw_gain)).ok(),
-                input,
-                raw_gain,
-                raw_input,
-            }
-        })));
+        return Ok(Incoming::Status {
+            preamps: std::array::from_fn(|index| {
+                let raw_gain = report[33 + index] as i8;
+                let raw_input = report[41 + index];
+                // Clear only the established 48V flag. Preserve every other unknown bit.
+                let input = match raw_input & !PreampState::PHANTOM_POWER_MASK {
+                    0 => Some(InputType::Mic),
+                    1 => Some(InputType::Line),
+                    2 if index < 2 => Some(InputType::Instrument),
+                    _ => None,
+                };
+                PreampState {
+                    gain: Gain::new(i16::from(raw_gain)).ok(),
+                    input,
+                    raw_gain,
+                    raw_input,
+                }
+            }),
+            outputs: Output::ALL.map(|output| {
+                OutputState::from_raw(output, report[output.status_offset()], report[69])
+            }),
+        });
     }
     let selector = u32::from_le_bytes(report[8..12].try_into().expect("four bytes"));
     let argument = u32::from_le_bytes(report[12..16].try_into().expect("four bytes"));
     match (selector, argument) {
-        (4, 0) => {
+        (4, 0..=3) => {
             let mut states = [MixerState::new(-90, 0)?; 32];
             for (index, state) in states.iter_mut().enumerate() {
                 let offset = 18 + 2 * index;
@@ -143,7 +169,10 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
                     .with_mute(packed & 64 != 0)
                     .with_solo(packed & 128 != 0);
             }
-            Ok(Incoming::Monitor1(states))
+            Ok(Incoming::Mixer {
+                mix: Mix::from_id(argument as u8)?,
+                states,
+            })
         }
         (3, 8..=12) => {
             if report[16] != argument as u8 {
@@ -166,14 +195,18 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
 #[derive(Default)]
 pub(crate) struct Collector {
     preamps: Option<[PreampState; 8]>,
-    monitor1: Option<[MixerState; 32]>,
+    outputs: Option<[OutputState; 4]>,
+    mixes: [Option<[MixerState; 32]>; 4],
     routing: [Option<RoutingTable>; 5],
 }
 impl Collector {
     pub fn accept(&mut self, incoming: Incoming) {
         match incoming {
-            Incoming::Preamps(values) => self.preamps = Some(values),
-            Incoming::Monitor1(values) => self.monitor1 = Some(values),
+            Incoming::Status { preamps, outputs } => {
+                self.preamps = Some(preamps);
+                self.outputs = Some(outputs);
+            }
+            Incoming::Mixer { mix, states } => self.mixes[mix.index()] = Some(states),
             Incoming::Routing(table) => self.routing[usize::from(table.bank() - 8)] = Some(table),
             Incoming::Other => {}
         }
@@ -181,7 +214,13 @@ impl Collector {
     pub fn complete(&self) -> Option<DeviceSnapshot> {
         Some(DeviceSnapshot {
             preamps: self.preamps?,
-            monitor1: self.monitor1?,
+            outputs: self.outputs?,
+            mixes: [
+                self.mixes[0]?,
+                self.mixes[1]?,
+                self.mixes[2]?,
+                self.mixes[3]?,
+            ],
             routing: RoutingLayout::new([
                 self.routing[0]?,
                 self.routing[1]?,
@@ -194,7 +233,7 @@ impl Collector {
     }
 }
 
-pub fn startup_commands() -> [Command; 6] {
+pub fn startup_commands() -> [Command; 9] {
     Query::startup().map(Command::query)
 }
 
@@ -229,7 +268,10 @@ mod tests {
         let mut report = reply(0x73, 0, 0);
         report[33..41].copy_from_slice(&[10, 21, 0, 22, 16, 244, 250, 250]);
         report[41..49].copy_from_slice(&[2, 0, 1, 32, 0, 0, 1, 1]);
-        let Incoming::Preamps(values) = decode_report(&report).unwrap() else {
+        let Incoming::Status {
+            preamps: values, ..
+        } = decode_report(&report).unwrap()
+        else {
             panic!("preamps")
         };
         assert_eq!(
@@ -240,14 +282,21 @@ mod tests {
         assert_eq!(values[3].raw_input, 32);
         assert_eq!(values[3].input, None);
         report[33] = 127;
-        let Incoming::Preamps(values) = decode_report(&report).unwrap() else {
+        let Incoming::Status {
+            preamps: values, ..
+        } = decode_report(&report).unwrap()
+        else {
             panic!("preamps")
         };
         assert_eq!(values[0].raw_gain, 127);
         assert!(values[0].gain.is_none());
         let mut report = mixer_reply();
         report[82..].fill(255); // Opaque bytes must not create controls or failures.
-        let Incoming::Monitor1(states) = decode_report(&report).unwrap() else {
+        let Incoming::Mixer {
+            mix: Mix::Monitor1,
+            states,
+        } = decode_report(&report).unwrap()
+        else {
             panic!("mixer")
         };
         assert_eq!(states[0], MixerState::new(-20, -12).unwrap());
@@ -265,7 +314,7 @@ mod tests {
     #[test]
     fn query_vectors_have_no_setting_opcode_and_match_both_response_fields() {
         let queries = startup_commands();
-        assert_eq!(queries.len(), 6);
+        assert_eq!(queries.len(), 9);
         for command in queries {
             let wire = command.report();
             assert_eq!(wire[0], 0x74);
@@ -273,7 +322,7 @@ mod tests {
             assert!(!wire[16..].iter().any(|b| *b != 0));
         }
         assert_eq!(queries[0].report()[8..16], [4, 0, 0, 0, 0, 0, 0, 0]);
-        assert_eq!(queries[3].report()[8..16], [3, 0, 0, 0, 10, 0, 0, 0]);
+        assert_eq!(queries[6].report()[8..16], [3, 0, 0, 0, 10, 0, 0, 0]);
         assert!(Query::routing(7).is_err());
         assert!(Query::routing(13).is_err());
         let mut report = reply(0x75, 3, 9);
@@ -288,7 +337,7 @@ mod tests {
         assert_eq!(table.entries()[31], [0xee, 0xee]);
         report[16] = 8;
         assert!(decode_report(&report).is_err());
-        let unknown = reply(0x75, 4, 1);
+        let unknown = reply(0x75, 4, 4);
         assert_eq!(decode_report(&unknown).unwrap(), Incoming::Other);
         let mut malformed = mixer_reply();
         malformed[4] = 22;
@@ -310,7 +359,9 @@ mod tests {
             self.input.push_back(preamps);
             self.input.push_back(reply(0x75, 0xff, 0));
             if report[8] == 4 {
-                self.input.push_back(mixer_reply());
+                let mut mixer = mixer_reply();
+                mixer[12] = report[12];
+                self.input.push_back(mixer);
             } else {
                 let mut route = reply(0x75, 3, report[12]);
                 route[16] = report[12];
@@ -320,7 +371,7 @@ mod tests {
         }
     }
     #[test]
-    fn startup_handles_interleaved_periodic_reports_and_sends_only_six_queries() {
+    fn startup_handles_interleaved_periodic_reports_and_sends_only_nine_queries() {
         let mut engine = Engine::new(Interleaved {
             writes: Vec::new(),
             input: VecDeque::new(),
@@ -334,14 +385,14 @@ mod tests {
             })
             .unwrap();
         assert_eq!(state.preamps[1].gain.unwrap().db(), 21);
-        assert_eq!(state.monitor1[0].pan(), -12);
+        assert_eq!(state.mixes[Mix::Monitor1.index()][0].pan(), -12);
         assert_eq!(
             (*state.routing.tables()).map(|table| table.bank()),
             [8, 9, 10, 11, 12]
         );
         let transport = engine.into_transport();
         assert_eq!(attempts, transport.writes);
-        assert_eq!(attempts.len(), 6);
+        assert_eq!(attempts.len(), 9);
         assert!(attempts.iter().all(|r| r[0] == 0x74));
     }
     #[test]
@@ -371,12 +422,13 @@ mod tests {
         let mut snapshot = engine
             .synchronize(Duration::from_secs(2), |_, _, _| {})
             .unwrap();
-        snapshot.monitor1[0] = MixerState::new(-20, -12).unwrap().with_solo(true);
+        snapshot.mixes[Mix::Monitor1.index()][0] =
+            MixerState::new(-20, -12).unwrap().with_solo(true);
         engine
             .send(Command::mixer(
                 crate::Mix::Monitor1,
                 crate::MixerSlot::new(1).unwrap(),
-                snapshot.monitor1[0],
+                snapshot.mixes[Mix::Monitor1.index()][0],
             ))
             .unwrap();
         let observed = engine
@@ -384,6 +436,62 @@ mod tests {
             .unwrap();
         assert_eq!(observed, snapshot);
     }
+    #[test]
+    fn all_mixes_roundtrip_independently_and_a_missing_mix_prevents_readiness() {
+        let mut engine = Engine::new(SimulatedTransport::default());
+        let mut expected = engine
+            .synchronize(Duration::from_secs(2), |_, _, _| {})
+            .unwrap();
+        let original_routing = expected.routing;
+        for mix in Mix::ALL {
+            for slot in [1, 32] {
+                let state =
+                    MixerState::new(-20 - i16::from(mix.id()), i16::from(mix.id()) * 10 - 15)
+                        .unwrap()
+                        .with_mute(mix.id() % 2 == 0)
+                        .with_solo(slot == 32);
+                expected.mixes[mix.index()][usize::from(slot - 1)] = state;
+                engine
+                    .send(Command::mixer(
+                        mix,
+                        crate::MixerSlot::new(slot).unwrap(),
+                        state,
+                    ))
+                    .unwrap();
+            }
+        }
+        let observed = engine
+            .synchronize(Duration::from_secs(2), |_, _, _| {})
+            .unwrap();
+        assert_eq!(observed, expected);
+        assert_eq!(observed.routing, original_routing);
+        let mut collector = Collector::default();
+        collector.accept(Incoming::Status {
+            preamps: observed.preamps,
+            outputs: observed.outputs,
+        });
+        for table in *observed.routing.tables() {
+            collector.accept(Incoming::Routing(table));
+        }
+        for mix in Mix::ALL {
+            if mix != Mix::Headphones2 {
+                collector.accept(Incoming::Mixer {
+                    mix,
+                    states: observed.mixes[mix.index()],
+                });
+            }
+        }
+        assert!(
+            collector.complete().is_none(),
+            "never replace a missing mix with defaults"
+        );
+        collector.accept(Incoming::Mixer {
+            mix: Mix::Headphones2,
+            states: observed.mixes[Mix::Headphones2.index()],
+        });
+        assert_eq!(collector.complete(), Some(expected));
+    }
+
     #[test]
     fn phantom_power_is_separate_from_mode_and_unknown_bits_stay_unknown() {
         let mut report = reply(0x73, 0, 0);
@@ -399,7 +507,10 @@ mod tests {
             (0x13, None, true),
         ] {
             report[41] = raw;
-            let Incoming::Preamps(states) = decode_report(&report).unwrap() else {
+            let Incoming::Status {
+                preamps: states, ..
+            } = decode_report(&report).unwrap()
+            else {
                 panic!("preamp status")
             };
             assert_eq!(states[0].raw_input, raw);
@@ -407,7 +518,10 @@ mod tests {
             assert_eq!(states[0].phantom_power(), phantom);
         }
         report[43] = 0x12;
-        let Incoming::Preamps(states) = decode_report(&report).unwrap() else {
+        let Incoming::Status {
+            preamps: states, ..
+        } = decode_report(&report).unwrap()
+        else {
             panic!("preamp status")
         };
         assert!(

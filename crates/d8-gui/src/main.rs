@@ -1,13 +1,21 @@
+mod gain_dial;
 mod input_icons;
 mod log;
+mod meter;
 mod mixer;
+mod outputs;
+mod pan_dial;
 mod pending;
 mod routing;
+mod shortcuts;
+mod source_icons;
+mod theme;
+mod volume_fader;
 mod worker;
 
 use clap::Parser;
 use d8_engine::{
-    Channel, Command, CommandKey, CommandKind, DeviceSnapshot, Gain, InputType, PreampState,
+    Channel, Command, CommandKey, CommandKind, DeviceSnapshot, Gain, InputType, Mix, PreampState,
 };
 use eframe::egui::{self, Color32, RichText};
 use pending::PendingCommands;
@@ -93,20 +101,26 @@ impl ChannelStrip {
     }
 }
 
-#[derive(Default, PartialEq)]
+#[derive(Clone, Copy, Default, PartialEq)]
 enum Tab {
     #[default]
-    Preamps,
     Monitor1,
+    Monitor2,
+    Headphones1,
+    Headphones2,
     Log,
+    Todo,
+    Changelog,
+    Settings,
 }
 
 struct ControlApp {
     requests: Sender<Request>,
     events: Receiver<Event>,
     channels: [ChannelStrip; 8],
-    mixer: mixer::MixerPanel,
+    mixers: [mixer::MixerPanel; 4],
     routing: routing::SharedRouting,
+    outputs: outputs::OutputPanel,
     tab: Tab,
     log: log::LogPanel,
     preview: bool,
@@ -119,21 +133,24 @@ struct ControlApp {
     next_write: Instant,
     session: String,
     error: Option<String>,
-    accent: Color32,
-    next_theme_check: Instant,
+    appearance: theme::Appearance,
+    debug: bool,
     shortcuts: bool,
 }
 
 impl ControlApp {
-    fn new(context: &eframe::CreationContext<'_>, options: Options) -> Self {
-        let repaint = context.egui_ctx.clone();
+    fn new(context: &egui::Context, options: Options) -> Self {
+        let repaint = context.clone();
         let (requests, events) = worker::start(move || repaint.request_repaint());
         let mut app = Self {
             requests,
             events,
             channels: std::array::from_fn(|_| ChannelStrip::default()),
-            mixer: mixer::MixerPanel::default(),
+            mixers: std::array::from_fn(|index| {
+                mixer::MixerPanel::new(Mix::from_id(index as u8).expect("four mixes"))
+            }),
             routing: routing::SharedRouting::new(options.routing),
+            outputs: outputs::OutputPanel::default(),
             tab: Tab::default(),
             log: log::LogPanel::default(),
             preview: options.dry_run,
@@ -146,13 +163,11 @@ impl ControlApp {
             next_write: Instant::now(),
             session: "Disconnected".into(),
             error: None,
-            accent: Color32::from_rgb(255, 214, 10),
-            next_theme_check: Instant::now(),
+            appearance: theme::Appearance::default(),
+            debug: false,
             shortcuts: false,
         };
-        if app.preview {
-            app.connect();
-        }
+        app.connect();
         app
     }
 
@@ -222,7 +237,10 @@ impl ControlApp {
         for (strip, state) in self.channels.iter_mut().zip(snapshot.preamps) {
             strip.synchronize(state);
         }
-        self.mixer.synchronize(snapshot.monitor1);
+        for mix in Mix::ALL {
+            self.mixers[mix.index()].synchronize(snapshot.mixes[mix.index()]);
+        }
+        self.outputs.synchronize(snapshot.outputs);
         self.routing.synchronize(snapshot.routing, self.preview);
         self.connected = true;
         self.syncing = false;
@@ -233,8 +251,12 @@ impl ControlApp {
         loop {
             match self.events.try_recv() {
                 Ok(Event::Report(entry)) => self.log.push(*entry),
-                Ok(Event::Preamps(values)) => {
+                Ok(Event::Status {
+                    preamps: values,
+                    outputs,
+                }) => {
                     if self.connected && !self.syncing {
+                        self.outputs.observe(outputs, &self.pending, self.in_flight);
                         for (index, (strip, state)) in
                             self.channels.iter_mut().zip(values).enumerate()
                         {
@@ -305,44 +327,22 @@ impl ControlApp {
         }
     }
 
-    fn theme(&mut self, context: &egui::Context) {
-        if Instant::now() < self.next_theme_check {
-            return;
-        }
-        self.next_theme_check = Instant::now() + Duration::from_secs(2);
-        self.accent = omarchy_accent().unwrap_or(Color32::from_rgb(255, 214, 10));
-        let mut visuals = egui::Visuals::dark();
-        visuals.panel_fill = Color32::from_rgb(19, 22, 26);
-        visuals.selection.bg_fill = self.accent.gamma_multiply(0.25);
-        visuals.selection.stroke.color = self.accent;
-        for widget in [
-            &mut visuals.widgets.noninteractive,
-            &mut visuals.widgets.inactive,
-            &mut visuals.widgets.hovered,
-            &mut visuals.widgets.active,
-            &mut visuals.widgets.open,
-        ] {
-            widget.corner_radius = egui::CornerRadius::ZERO;
-        }
-        context.set_visuals(visuals);
-    }
-
-    fn channel_strip(&mut self, ui: &mut egui::Ui, index: usize) {
+    fn channel_strip(&mut self, ui: &mut egui::Ui, index: usize) -> egui::Rect {
         let mut commands = Vec::new();
         let channel = Channel::new(index as u8 + 1).expect("eight channel strips");
         let strip = &mut self.channels[index];
-        egui::Frame::group(ui.style())
-            .fill(Color32::from_rgb(28, 32, 37))
-            .inner_margin(16)
+        let card = egui::Frame::group(ui.style())
+            .fill(ui.visuals().faint_bg_color)
+            .inner_margin(6)
             .show(ui, |ui| {
-                ui.set_min_width(175.0);
+                ui.set_width(ui.available_width());
+                ui.spacing_mut().item_spacing = egui::vec2(3.0, 4.0);
                 ui.horizontal(|ui| {
                     ui.label(
                         RichText::new(format!("{:02}", index + 1))
-                            .size(28.0)
-                            .color(self.accent),
+                            .size(18.0)
+                            .color(self.appearance.accent),
                     );
-                    ui.label(RichText::new("PREAMP").small().strong());
                     let response = ui
                         .add_enabled(
                             self.connected && !self.syncing && strip.observed.is_some(),
@@ -355,13 +355,20 @@ impl ControlApp {
                         commands.push(Command::phantom(channel, strip.draft_phantom));
                     }
                 });
-                ui.add_space(12.0);
-                ui.label(RichText::new("GAIN · dB").small().color(Color32::GRAY));
+                ui.add_space(4.0);
                 let before = strip.draft_gain;
-                let gain = ui.add_enabled(
-                    self.connected && !self.syncing && strip.gain_known,
-                    egui::Slider::new(&mut strip.draft_gain, Gain::MIN..=Gain::MAX).integer(),
-                );
+                let gain = ui
+                    .vertical_centered(|ui| {
+                        ui.add_enabled(
+                            self.connected && !self.syncing && strip.gain_known,
+                            gain_dial::GainDial {
+                                value: &mut strip.draft_gain,
+                                known: strip.gain_known,
+                                accent: self.appearance.accent,
+                            },
+                        )
+                    })
+                    .inner;
                 if gain.changed() && before != strip.draft_gain {
                     match Gain::new(strip.draft_gain) {
                         Ok(gain) => {
@@ -371,19 +378,8 @@ impl ControlApp {
                         Err(error) => self.error = Some(error.to_string()),
                     }
                 }
-                ui.add_space(12.0);
-                ui.separator();
-                ui.add_space(8.0);
-                ui.label(RichText::new("INPUT").small().color(Color32::GRAY));
+                ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    if let Some(state) = strip.observed
-                        && state.input.is_none()
-                    {
-                        ui.label("?").on_hover_text(format!(
-                            "Unknown input mode 0x{:02x}; choose an icon to set a known mode",
-                            state.raw_input
-                        ));
-                    }
                     for kind in [InputType::Mic, InputType::Line, InputType::Instrument] {
                         let supported = kind != InputType::Instrument || index < 2;
                         let response = ui
@@ -392,7 +388,7 @@ impl ControlApp {
                                     ui,
                                     kind,
                                     strip.draft_input == Some(kind),
-                                    self.accent,
+                                    self.appearance.accent,
                                 )
                             })
                             .inner;
@@ -417,16 +413,238 @@ impl ControlApp {
                     }
                 });
             });
+        if let Some(state) = strip.observed
+            && state.input.is_none()
+        {
+            card.response.clone().on_hover_text(format!(
+                "Unknown input mode 0x{:02x}; choose an icon to set a known mode",
+                state.raw_input
+            ));
+        }
         for command in commands {
             self.pending.push(command);
         }
+        card.response.rect
     }
+
+    fn preamps(&mut self, ui: &mut egui::Ui) -> Vec<egui::Rect> {
+        let mut rects = Vec::new();
+        ui.label(
+            RichText::new("PREAMPS")
+                .small()
+                .strong()
+                .color(self.appearance.accent),
+        );
+        egui::ScrollArea::horizontal()
+            .id_salt("preamp-strip")
+            .show(ui, |ui| {
+                let width = ui.available_width().max(944.0);
+                ui.set_width(width);
+                ui.spacing_mut().item_spacing.x = 6.0;
+                ui.columns(8, |columns| {
+                    for (index, column) in columns.iter_mut().enumerate() {
+                        rects.push(self.channel_strip(column, index));
+                    }
+                });
+            });
+        rects
+    }
+
+    fn tabs(&mut self, ui: &mut egui::Ui) {
+        if !self.debug && matches!(self.tab, Tab::Log | Tab::Todo | Tab::Changelog) {
+            self.tab = Tab::Monitor1;
+        }
+        let baseline = ui.cursor().top() + 32.0;
+        ui.painter().hline(
+            ui.available_rect_before_wrap().x_range(),
+            baseline,
+            egui::Stroke::new(1.0_f32, ui.visuals().widgets.noninteractive.bg_stroke.color),
+        );
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            for (tab, mix) in [
+                (Tab::Monitor1, Mix::Monitor1),
+                (Tab::Monitor2, Mix::Monitor2),
+                (Tab::Headphones1, Mix::Headphones1),
+                (Tab::Headphones2, Mix::Headphones2),
+            ] {
+                tab_button(ui, &mut self.tab, tab, mix.name(), self.appearance.accent);
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if self.debug {
+                    tab_button(ui, &mut self.tab, Tab::Log, "Log", self.appearance.accent);
+                }
+                tab_button(
+                    ui,
+                    &mut self.tab,
+                    Tab::Settings,
+                    "Settings",
+                    self.appearance.accent,
+                );
+                if self.debug {
+                    tab_button(
+                        ui,
+                        &mut self.tab,
+                        Tab::Changelog,
+                        "Changelog",
+                        self.appearance.accent,
+                    );
+                    tab_button(ui, &mut self.tab, Tab::Todo, "Todo", self.appearance.accent);
+                }
+            });
+        });
+    }
+}
+
+fn tab_button(ui: &mut egui::Ui, current: &mut Tab, tab: Tab, label: &str, accent: Color32) {
+    let active = *current == tab;
+    let text = ui.painter().layout_no_wrap(
+        label.into(),
+        egui::FontId::proportional(14.0),
+        if active {
+            accent
+        } else {
+            ui.visuals().text_color()
+        },
+    );
+    let (rect, response) = ui.allocate_exact_size(
+        egui::vec2((text.size().x + 28.0).max(80.0), 32.0),
+        egui::Sense::click(),
+    );
+    response.widget_info(|| {
+        egui::WidgetInfo::selected(
+            egui::WidgetType::SelectableLabel,
+            ui.is_enabled(),
+            active,
+            label,
+        )
+    });
+    let fill = if active {
+        ui.visuals().faint_bg_color
+    } else {
+        ui.style().interact(&response).bg_fill
+    };
+    let shape = if active {
+        rect
+    } else {
+        rect.with_min_y(rect.top() + 3.0)
+    };
+    ui.painter().rect(
+        shape,
+        egui::CornerRadius {
+            nw: 6,
+            ne: 6,
+            sw: 0,
+            se: 0,
+        },
+        fill,
+        egui::Stroke::new(
+            1.0_f32,
+            if response.has_focus() {
+                accent
+            } else {
+                ui.visuals().widgets.noninteractive.bg_stroke.color
+            },
+        ),
+        egui::StrokeKind::Inside,
+    );
+    if active {
+        ui.painter().hline(
+            rect.x_range(),
+            rect.top() + 1.0,
+            egui::Stroke::new(2.0_f32, accent),
+        );
+        ui.painter().hline(
+            (rect.left() + 1.0)..=(rect.right() - 1.0),
+            rect.bottom(),
+            egui::Stroke::new(3.0_f32, fill),
+        );
+    }
+    ui.painter().galley(
+        rect.center() - text.size() / 2.0,
+        text,
+        ui.visuals().text_color(),
+    );
+    if response.clicked() {
+        *current = tab;
+    }
+}
+
+const TODO: &str = include_str!("../../../Todo.md");
+const CHANGELOG: &str = include_str!("../../../changelog.md");
+
+fn document_tab(ui: &mut egui::Ui, title: &str, text: &str) {
+    ui.horizontal(|ui| {
+        ui.heading(title);
+        ui.weak("Included at compile time");
+        if ui.button("Copy").clicked() {
+            ui.ctx().copy_text(text.to_owned());
+        }
+    });
+    egui::ScrollArea::vertical()
+        .id_salt(title)
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            ui.add(
+                egui::Label::new(RichText::new(text).monospace())
+                    .selectable(true)
+                    .wrap(),
+            );
+        });
 }
 
 impl eframe::App for ControlApp {
     fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
+        self.ui(context);
+    }
+}
+
+impl ControlApp {
+    fn connection_controls(&mut self, ui: &mut egui::Ui) {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if ui.button("?").on_hover_text("Keyboard shortcuts").clicked() {
+                self.shortcuts = !self.shortcuts;
+            }
+            ui.checkbox(&mut self.debug, "Debug")
+                .on_hover_text("Show Log, Todo and Changelog tabs");
+            if self.connected {
+                if ui
+                    .add_enabled(!self.busy, egui::Button::new("Disconnect"))
+                    .clicked()
+                {
+                    self.request(Request::Disconnect);
+                }
+            } else if ui
+                .add_enabled(!self.busy, egui::Button::new("Connect"))
+                .clicked()
+            {
+                self.connect();
+            }
+            if self.connected
+                && ui
+                    .add_enabled(
+                        !self.busy && self.pending.is_empty() && !self.syncing,
+                        egui::Button::new("Refresh"),
+                    )
+                    .on_hover_text("Read current state without changing settings")
+                    .clicked()
+            {
+                self.request(Request::Refresh);
+            }
+            ui.add_enabled(
+                !self.connected && !self.busy,
+                egui::Checkbox::new(&mut self.preview, "Preview"),
+            )
+            .on_hover_text("No hardware access in preview mode");
+            if self.busy {
+                ui.spinner();
+            }
+        });
+    }
+
+    fn ui(&mut self, context: &egui::Context) {
         self.poll_events();
-        self.theme(context);
+        self.appearance.apply(context, false);
         context.request_repaint_after(Duration::from_secs(2));
         if !context.wants_keyboard_input() {
             if context.input(|input| input.key_pressed(egui::Key::Q)) {
@@ -439,29 +657,41 @@ impl eframe::App for ControlApp {
             }
         }
         egui::TopBottomPanel::top("header").show(context, |ui| {
-            ui.add_space(6.0);
-            ui.horizontal_wrapped(|ui| {
-                ui.heading(RichText::new("DISCRETE 8").strong().color(self.accent));
-                ui.separator();
-                let (indicator, response) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
-                ui.painter().circle_filled(indicator.center(), 3.0, if self.connected { Color32::LIGHT_GREEN } else { Color32::GRAY });
-                response.on_hover_text(format!("{}\nStartup reads preamps, Monitor 1 and routing. Preamps update continuously; Refresh rereads mixer/routing. Connecting writes no settings.", self.session));
-                ui.add_enabled(!self.connected && !self.busy, egui::Checkbox::new(&mut self.preview, "Preview"))
-                    .on_hover_text("No hardware access in preview mode");
-                if self.connected {
-                    if ui.add_enabled(!self.busy, egui::Button::new("Disconnect")).clicked() {
-                        self.request(Request::Disconnect);
-                    }
-                } else if ui.add_enabled(!self.busy, egui::Button::new("Connect")).clicked() {
-                    self.connect();
+            ui.add_space(4.0);
+            let wide = ui.available_width() >= 740.0;
+            ui.horizontal(|ui| {
+                ui.heading(
+                    RichText::new("Discrete 8 Synergy Core")
+                        .size(18.0)
+                        .strong()
+                        .color(self.appearance.accent),
+                );
+                let (indicator, response) =
+                    ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+                ui.painter().circle_filled(
+                    indicator.center(),
+                    3.0,
+                    if self.connected {
+                        Color32::LIGHT_GREEN
+                    } else {
+                        Color32::GRAY
+                    },
+                );
+                response.on_hover_text(format!(
+                    "{}\nConnection reads current state without changing settings.",
+                    self.session
+                ));
+                if wide {
+                    self.connection_controls(ui);
                 }
-                if self.connected && ui.add_enabled(!self.busy && self.pending.is_empty() && !self.syncing, egui::Button::new("Refresh")).on_hover_text("Read current state without writing settings").clicked() {
-                    self.request(Request::Refresh);
-                }
-                if self.busy { ui.spinner(); }
-                if ui.button("?").on_hover_text("Keyboard shortcuts").clicked() { self.shortcuts = !self.shortcuts; }
             });
-            ui.add_space(6.0);
+            if !wide {
+                ui.horizontal(|ui| self.connection_controls(ui));
+            }
+            ui.add_space(4.0);
+        });
+        egui::TopBottomPanel::top("preamps").show(context, |ui| {
+            self.preamps(ui);
         });
         if self.error.is_some() || self.routing.error().is_some() {
             egui::TopBottomPanel::bottom("errors").show(context, |ui| {
@@ -473,80 +703,79 @@ impl eframe::App for ControlApp {
                 }
             });
         }
-        egui::CentralPanel::default().show(context, |ui| {
-            ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.tab, Tab::Preamps, "Preamps");
-                ui.selectable_value(&mut self.tab, Tab::Monitor1, "Monitor 1");
-                ui.selectable_value(&mut self.tab, Tab::Log, "Log");
+        egui::TopBottomPanel::top("main-tabs")
+            .frame(
+                egui::Frame::new()
+                    .fill(context.style().visuals.panel_fill)
+                    .inner_margin(egui::Margin {
+                        left: 8,
+                        right: 8,
+                        top: 8,
+                        bottom: 0,
+                    }),
+            )
+            .show(context, |ui| {
+                egui::ScrollArea::horizontal()
+                    .id_salt("main-tabs-scroll")
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width().max(if self.debug {
+                            800.0
+                        } else {
+                            540.0
+                        }));
+                        self.tabs(ui);
+                    });
             });
-            ui.separator();
-            ui.add_space(8.0);
-            if self.tab == Tab::Monitor1 {
-                for command in self.mixer.ui(
+        egui::SidePanel::right("main-outputs")
+            .exact_width(232.0)
+            .resizable(false)
+            .show(context, |ui| {
+                for command in self.outputs.ui(
                     ui,
                     self.connected && !self.syncing,
-                    self.accent,
-                    &mut self.routing,
+                    self.preview,
+                    self.appearance.accent,
                 ) {
                     self.pending.push(command);
                 }
-                return;
-            }
-            if self.tab == Tab::Log {
-                self.log.ui(ui);
-                return;
-            }
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                let count = ((ui.available_width() / 225.0) as usize).clamp(1, 4);
-                for start in (0..8).step_by(count) {
-                    ui.columns(count, |columns| {
-                        for (offset, column) in columns.iter_mut().enumerate() {
-                            if start + offset < 8 {
-                                self.channel_strip(column, start + offset);
+            });
+        egui::CentralPanel::default().show(context, |ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            egui::Frame::new()
+                .fill(ui.visuals().faint_bg_color)
+                .inner_margin(8)
+                .show(ui, |ui| {
+                    ui.spacing_mut().item_spacing.y = 8.0;
+                    ui.set_min_size(ui.available_size());
+                    match self.tab {
+                        Tab::Monitor1 | Tab::Monitor2 | Tab::Headphones1 | Tab::Headphones2 => {
+                            let mix = match self.tab {
+                                Tab::Monitor1 => Mix::Monitor1,
+                                Tab::Monitor2 => Mix::Monitor2,
+                                Tab::Headphones1 => Mix::Headphones1,
+                                Tab::Headphones2 => Mix::Headphones2,
+                                _ => unreachable!(),
+                            };
+                            for command in self.mixers[mix.index()].ui(
+                                ui,
+                                self.connected && !self.syncing,
+                                self.appearance.accent,
+                                &mut self.routing,
+                                &self.channels.each_ref().map(|strip| strip.draft_input),
+                            ) {
+                                self.pending.push(command);
                             }
                         }
-                    });
-                    ui.add_space(12.0);
-                }
-            });
+                        Tab::Log => self.log.ui(ui),
+                        Tab::Todo => document_tab(ui, "Todo", TODO),
+                        Tab::Changelog => document_tab(ui, "Changelog", CHANGELOG),
+                        Tab::Settings => self.appearance.ui(ui),
+                    }
+                });
         });
-        egui::Window::new("Keyboard shortcuts")
-            .open(&mut self.shortcuts)
-            .show(context, |ui| {
-                ui.label("Q — close the app");
-                ui.label("? or F1 — show or hide this help");
-                ui.label("Tab / Shift+Tab — move between controls");
-                ui.label("Arrow keys — adjust a focused gain, volume or pan slider");
-                ui.label("Enter / Space — activate a focused button");
-            });
+        shortcuts::window(context, &mut self.shortcuts, self.appearance.accent);
         self.flush_pending(context);
     }
-}
-
-/// Re-read the resolved theme path so symlink replacements are picked up too.
-fn omarchy_accent() -> Option<Color32> {
-    let path = PathBuf::from(std::env::var_os("HOME")?)
-        .join(".local/state/omarchy/current/theme/colors.toml");
-    let text = std::fs::read_to_string(path).ok()?;
-    for line in text.lines() {
-        let Some((key, value)) = line.split_once('=') else {
-            continue;
-        };
-        if key.trim() == "accent" {
-            let value = value.trim().trim_matches(['"', '\'']).strip_prefix('#')?;
-            if value.len() != 6 {
-                return None;
-            }
-            let rgb = u32::from_str_radix(value, 16).ok()?;
-            return Some(Color32::from_rgb(
-                (rgb >> 16) as u8,
-                (rgb >> 8) as u8,
-                rgb as u8,
-            ));
-        }
-    }
-    None
 }
 
 fn main() -> eframe::Result {
@@ -554,22 +783,140 @@ fn main() -> eframe::Result {
     let native = eframe::NativeOptions {
         renderer: eframe::Renderer::Wgpu,
         viewport: egui::ViewportBuilder::default()
-            .with_title("Discrete 8 Control")
+            .with_title("Discrete 8 Synergy Core")
             .with_app_id("d8control")
-            .with_inner_size([1060.0, 820.0])
+            .with_inner_size([1000.0, 760.0])
             .with_min_inner_size([460.0, 480.0]),
         ..Default::default()
     };
     eframe::run_native(
         "d8control",
         native,
-        Box::new(move |context| Ok(Box::new(ControlApp::new(context, options)))),
+        Box::new(move |context| Ok(Box::new(ControlApp::new(&context.egui_ctx, options)))),
     )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn preview(context: &egui::Context) -> ControlApp {
+        let mut app = ControlApp::new(
+            context,
+            Options {
+                dry_run: true,
+                device: None,
+                routing: None,
+            },
+        );
+        assert!(app.busy && app.syncing, "startup must request connection");
+        let mut queries = 0;
+        loop {
+            match app.events.recv_timeout(Duration::from_secs(2)).unwrap() {
+                Event::Report(entry) => {
+                    assert_eq!(entry.report[0], 0x74, "startup sends queries only");
+                    queries += 1;
+                    app.log.push(*entry);
+                }
+                Event::Connected { snapshot, .. } => {
+                    app.apply_snapshot(*snapshot);
+                    break;
+                }
+                _ => panic!("unexpected startup event"),
+            }
+        }
+        assert_eq!(queries, 9);
+        assert!(app.connected && !app.syncing);
+        app
+    }
+
+    fn screen() -> egui::RawInput {
+        egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1000.0, 760.0),
+            )),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn switching_between_all_mix_tabs_preserves_state_and_queues_no_settings() {
+        let context = egui::Context::default();
+        let mut app = preview(&context);
+        for tab in [
+            Tab::Monitor1,
+            Tab::Monitor2,
+            Tab::Headphones1,
+            Tab::Headphones2,
+            Tab::Monitor1,
+        ] {
+            app.tab = tab;
+            let _ = context.run(screen(), |ctx| app.ui(ctx));
+            assert!(app.tab == tab);
+            assert!(app.pending.is_empty());
+            assert!(app.in_flight.is_none());
+        }
+    }
+
+    #[test]
+    fn startup_reads_state_and_eight_preamps_fit_one_row_at_1000_pixels() {
+        let context = egui::Context::default();
+        let mut app = preview(&context);
+        for _ in 0..2 {
+            let _ = context.run(screen(), |ctx| {
+                egui::TopBottomPanel::top("preamps").show(ctx, |ui| {
+                    let rects = app.preamps(ui);
+                    assert_eq!(rects.len(), 8);
+                    for rect in &rects {
+                        assert!(rect.width() >= 100.0);
+                        assert!(
+                            rect.right() <= 1000.0,
+                            "preamp extends past window: {rect:?}"
+                        );
+                        assert!((rect.top() - rects[0].top()).abs() < 1.0);
+                    }
+                    for pair in rects.windows(2) {
+                        assert!(pair[0].right() <= pair[1].left());
+                    }
+                });
+            });
+        }
+        assert!(
+            app.pending.is_empty(),
+            "rendering must never queue defaults"
+        );
+    }
+
+    #[test]
+    fn hiding_debug_returns_from_debug_tabs_and_theme_changes_queue_no_commands() {
+        let context = egui::Context::default();
+        let mut app = preview(&context);
+        for tab in [Tab::Log, Tab::Todo, Tab::Changelog] {
+            app.tab = tab;
+            app.debug = true;
+            let _ = context.run(screen(), |ctx| app.ui(ctx));
+            assert!(matches!(app.tab, Tab::Log | Tab::Todo | Tab::Changelog));
+            app.debug = false;
+            let _ = context.run(screen(), |ctx| app.ui(ctx));
+            assert!(app.tab == Tab::Monitor1);
+        }
+        for theme in theme::Theme::ALL {
+            app.appearance.selected = theme;
+            app.appearance.apply(&context, true);
+            app.tab = Tab::Settings;
+            let _ = context.run(screen(), |ctx| app.ui(ctx));
+            assert!(app.tab == Tab::Settings);
+            assert!(app.pending.is_empty());
+            assert!(app.in_flight.is_none());
+            if theme != theme::Theme::Os {
+                assert_eq!(
+                    context.style().visuals.dark_mode,
+                    theme != theme::Theme::Paper
+                );
+            }
+        }
+    }
     fn state(gain: i8, input: Option<InputType>, raw: u8) -> PreampState {
         PreampState {
             gain: Gain::new(i16::from(gain)).ok(),

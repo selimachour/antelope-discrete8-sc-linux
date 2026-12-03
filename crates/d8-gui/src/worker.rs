@@ -1,7 +1,7 @@
 use crate::log::{Entry, Outcome};
 use d8_engine::{
-    Command, DeviceSnapshot, Engine, HidTransport, Incoming, PreampState, Report, Result,
-    RoutingLayout, SimulatedTransport, Transport,
+    Command, DeviceSnapshot, Engine, HidTransport, Incoming, OutputState, PreampState, Report,
+    Result, RoutingLayout, SimulatedTransport, Transport,
 };
 use std::{
     path::PathBuf,
@@ -26,7 +26,10 @@ pub enum Event {
         snapshot: Box<DeviceSnapshot>,
     },
     Refreshed(Box<DeviceSnapshot>),
-    Preamps([PreampState; 8]),
+    Status {
+        preamps: [PreampState; 8],
+        outputs: [OutputState; 4],
+    },
     Disconnected,
     Sent(Command),
     Report(Box<Entry>),
@@ -65,7 +68,7 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
         let start = Instant::now();
         let mut preview = false;
         let mut target = String::new();
-        let mut last_preamps = None;
+        let mut last_status = None;
         let mut last_emit = Instant::now();
         loop {
             let request = match receive_requests.recv_timeout(Duration::from_millis(5)) {
@@ -80,7 +83,7 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                     layout,
                 }) => {
                     engine = None;
-                    last_preamps = None;
+                    last_status = None;
                     preview = selected;
                     let opened: Result<(Box<dyn Transport>, String)> = if preview {
                         let simulated = layout.map_or_else(SimulatedTransport::default, |layout| {
@@ -111,7 +114,7 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                             Ok(snapshot)
                         }) {
                             Ok(snapshot) => {
-                                last_preamps = Some(snapshot.preamps);
+                                last_status = Some((snapshot.preamps, snapshot.outputs));
                                 last_emit = Instant::now();
                                 Event::Connected {
                                     label: target.clone(),
@@ -133,7 +136,7 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                             })
                         }) {
                         Ok(snapshot) => {
-                            last_preamps = Some(snapshot.preamps);
+                            last_status = Some((snapshot.preamps, snapshot.outputs));
                             Event::Refreshed(Box::new(snapshot))
                         }
                         Err(error) => {
@@ -144,7 +147,7 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                 ),
                 Some(Request::Disconnect) => {
                     engine = None;
-                    last_preamps = None;
+                    last_status = None;
                     Some(Event::Disconnected)
                 }
                 Some(Request::Send(command)) => Some(
@@ -176,13 +179,22 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                 let mut failure = None;
                 for _ in 0..64 {
                     match active.receive() {
-                        Ok(Some(Incoming::Preamps(values))) => {
-                            if last_preamps != Some(values)
+                        Ok(Some(Incoming::Status {
+                            preamps: values,
+                            outputs,
+                        })) => {
+                            if last_status != Some((values, outputs))
                                 || last_emit.elapsed() >= Duration::from_millis(100)
                             {
-                                last_preamps = Some(values);
+                                last_status = Some((values, outputs));
                                 last_emit = Instant::now();
-                                if events.send(Event::Preamps(values)).is_err() {
+                                if events
+                                    .send(Event::Status {
+                                        preamps: values,
+                                        outputs,
+                                    })
+                                    .is_err()
+                                {
                                     return;
                                 }
                                 repaint();
@@ -217,7 +229,7 @@ mod tests {
         events.recv_timeout(Duration::from_secs(2)).unwrap()
     }
     #[test]
-    fn preview_connect_reads_six_queries_before_enabling_and_refreshes_without_settings() {
+    fn preview_connect_reads_nine_queries_before_enabling_and_refreshes_without_settings() {
         let (requests, events) = start(|| {});
         requests
             .send(Request::Connect {
@@ -226,7 +238,7 @@ mod tests {
                 layout: None,
             })
             .unwrap();
-        for _ in 0..6 {
+        for _ in 0..9 {
             let Event::Report(entry) = next(&events) else {
                 panic!("startup query")
             };
@@ -241,7 +253,10 @@ mod tests {
         };
         assert_eq!(entry.report, command.report());
         assert!(matches!(next(&events),Event::Sent(sent) if sent==command));
-        let Event::Preamps(values) = next(&events) else {
+        let Event::Status {
+            preamps: values, ..
+        } = next(&events)
+        else {
             panic!("preamp readback")
         };
         assert_eq!(values[1].gain.unwrap().db(), -12);
@@ -253,13 +268,16 @@ mod tests {
         assert_eq!(entry.report, phantom.report());
         assert_eq!(entry.outcome, Outcome::Preview);
         assert!(matches!(next(&events), Event::Sent(sent) if sent == phantom));
-        let Event::Preamps(values) = next(&events) else {
+        let Event::Status {
+            preamps: values, ..
+        } = next(&events)
+        else {
             panic!("48V readback")
         };
         assert!(values[7].phantom_power());
         assert!(values[..7].iter().all(|state| !state.phantom_power()));
         requests.send(Request::Refresh).unwrap();
-        for _ in 0..6 {
+        for _ in 0..9 {
             let Event::Report(entry) = next(&events) else {
                 panic!("refresh query")
             };

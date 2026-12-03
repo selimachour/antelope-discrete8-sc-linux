@@ -10,7 +10,7 @@ use std::{path::PathBuf, process::ExitCode, str::FromStr, thread, time::Duration
 #[command(
     name = "d8ctl",
     version,
-    about = "Control Discrete 8 preamps and Monitor 1 mixer over USB without a GUI"
+    about = "Control Discrete 8 preamps and four mixers over USB without a GUI"
 )]
 struct Args {
     /// Print commands without discovering, opening or writing any device.
@@ -59,7 +59,7 @@ impl PowerState {
 
 #[derive(Subcommand)]
 enum Action {
-    /// Read preamps, Monitor 1 and shared routing; sends queries, never settings.
+    /// Read preamps, all four mixers and shared routing; sends queries, never settings.
     Status {
         /// Optionally save the observed routing layout for later source commands.
         #[arg(long)]
@@ -88,7 +88,7 @@ enum Action {
         #[arg(value_enum)]
         state: PowerState,
     },
-    /// Write complete volume/pan/mute/solo state; only monitor1 (alias mon1) is decoded.
+    /// Write complete strip state for monitor1, monitor2, headphones1 or headphones2.
     Mixer {
         mix: Mix,
         /// Mixer slot number 1-32.
@@ -187,6 +187,14 @@ fn commands(action: &Action) -> d8_engine::Result<Plan> {
 
 fn command_json(command: Command, preview: bool) -> Value {
     let mut result = match command.kind() {
+        CommandKind::Output { output, setting } => {
+            let (parameter, value) = match setting {
+                d8_engine::OutputSetting::Level(level) => ("output_level", json!(level.db())),
+                d8_engine::OutputSetting::Mute(enabled) => ("output_mute", json!(enabled)),
+                d8_engine::OutputSetting::Dim(enabled) => ("output_dim", json!(enabled)),
+            };
+            json!({"output":output.slug(),"parameter":parameter,"value":value})
+        }
         CommandKind::Query(query) => {
             json!({"parameter":"query", "selector":query.selector(), "argument":query.argument()})
         }
@@ -221,16 +229,23 @@ fn snapshot_json(snapshot: &DeviceSnapshot) -> Value {
         "channel":index+1,"gain_db":state.gain.map(|gain|gain.db()),"input":state.input.map(|kind|kind.to_string()),
         "raw_gain":state.raw_gain,"raw_input":state.raw_input,"phantom_power":state.phantom_power(),
     })).collect();
-    let monitor1: Vec<_> = snapshot.monitor1.iter().enumerate().map(|(index,state)| json!({
-        "slot":index+1,"volume_db":state.volume_db(),"pan":state.pan(),"mute":state.mute(),"solo":state.solo(),
-    })).collect();
+    let mixes: serde_json::Map<String, Value> = Mix::ALL.into_iter().map(|mix| {
+        let states: Vec<_> = snapshot.mixes[mix.index()].iter().enumerate().map(|(index,state)| json!({
+            "slot":index+1,"volume_db":state.volume_db(),"pan":state.pan(),"mute":state.mute(),"solo":state.solo(),
+        })).collect();
+        (mix.slug().into(), json!(states))
+    }).collect();
     let routing: Vec<_> = snapshot
         .routing
         .tables()
         .iter()
         .map(|table| json!({"bank":table.bank(),"entries":table.entries()}))
         .collect();
-    json!({"source":"device_readback","preamps":preamps,"monitor1":monitor1,"routing":routing})
+    let outputs:serde_json::Map<String,Value>=d8_engine::Output::ALL.into_iter().map(|output| {
+        let state=snapshot.outputs[output.index()];
+        (output.slug().into(),json!({"level_db":state.level.map(|level|level.db()),"mute":state.muted,"dim":state.dimmed,"raw_level":state.raw_level,"raw_dim_flags":state.raw_dim_flags}))
+    }).collect();
+    json!({"source":"device_readback","outputs":outputs,"preamps":preamps,"monitor1":mixes["monitor1"],"mixes":mixes,"routing":routing})
 }
 
 fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error::Error>> {
@@ -286,15 +301,17 @@ fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error
                     if state.phantom_power() { "on" } else { "off" }
                 );
             }
-            for (index, state) in snapshot.monitor1.iter().enumerate() {
-                println!(
-                    "Monitor 1, slot {}: {} dB, pan {:+}, mute {}, solo {}",
-                    index + 1,
-                    state.volume_db(),
-                    state.pan(),
-                    state.mute(),
-                    state.solo()
-                );
+            for mix in Mix::ALL {
+                for (index, state) in snapshot.mixes[mix.index()].iter().enumerate() {
+                    println!(
+                        "{mix}, slot {}: {} dB, pan {:+}, mute {}, solo {}",
+                        index + 1,
+                        state.volume_db(),
+                        state.pan(),
+                        state.mute(),
+                        state.solo()
+                    );
+                }
             }
             if let Some(path) = routing {
                 println!("Routing saved to {}", path.display());

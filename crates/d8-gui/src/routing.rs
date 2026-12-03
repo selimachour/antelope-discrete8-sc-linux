@@ -1,5 +1,6 @@
+use crate::source_icons;
 use d8_engine::{Command, MixerSlot, MixerSource, RoutingLayout, RoutingTable, SourceGroup};
-use eframe::egui;
+use eframe::egui::{self, RichText};
 use std::path::PathBuf;
 
 /// Shared across all mix panels; source routing is not a per-mix strip property.
@@ -109,34 +110,25 @@ impl SharedRouting {
         Vec::new()
     }
 
+    pub fn source(&self, slot: MixerSlot) -> Option<MixerSource> {
+        self.layout
+            .as_ref()
+            .and_then(|layout| layout.get(slot).ok())
+    }
+
     pub fn selector(
         &mut self,
         ui: &mut egui::Ui,
         slot: MixerSlot,
         connected: bool,
+        preamp_inputs: &[Option<d8_engine::InputType>; 8],
     ) -> Vec<Command> {
-        let selected = self
-            .layout
-            .as_ref()
-            .and_then(|layout| layout.get(slot).ok());
-        let caption = selected.map_or_else(
-            || "?".into(),
-            |source| {
-                let group = match source.group() {
-                    SourceGroup::ComputerPlay => "PLAY",
-                    SourceGroup::Oscillator => "OSC",
-                    _ => return source.label(),
-                };
-                format!("{group} {}", source.channel())
-            },
-        );
+        let selected = self.source(slot);
         let mut choice = None;
         let response = ui
             .add_enabled_ui(connected && !self.blocked && self.layout.is_some(), |ui| {
                 egui::containers::menu::MenuButton::from_button(
-                    egui::Button::new(caption)
-                        .wrap()
-                        .min_size(egui::vec2(72.0, 32.0)),
+                    egui::Button::new("").min_size(egui::vec2(52.0, 30.0)),
                 )
                 .ui(ui, |ui| {
                     for group in SourceGroup::ALL {
@@ -150,26 +142,65 @@ impl SharedRouting {
                                 ui.close();
                             }
                         } else {
-                            ui.menu_button(group.label(), |ui| {
-                                egui::ScrollArea::vertical()
-                                    .max_height(420.0)
-                                    .show(ui, |ui| {
-                                        for channel in 1..=group.count() {
-                                            let source = MixerSource::new(group, channel)
-                                                .expect("bounded source group");
-                                            if ui
-                                                .selectable_label(
-                                                    selected == Some(source),
-                                                    source.label(),
-                                                )
-                                                .clicked()
-                                            {
-                                                choice = Some(source);
-                                                ui.close();
-                                            }
-                                        }
-                                    });
-                            });
+                            let response = ui
+                                .menu_button(
+                                    (
+                                        egui::Atom::custom(
+                                            ui.id().with("source-icon"),
+                                            egui::vec2(20.0, 20.0),
+                                        ),
+                                        RichText::new(group.label()).color(source_icons::color(
+                                            group,
+                                            ui.visuals().dark_mode,
+                                        )),
+                                    ),
+                                    |ui| {
+                                        egui::ScrollArea::vertical().max_height(420.0).show(
+                                            ui,
+                                            |ui| {
+                                                for channel in 1..=group.count() {
+                                                    let source = MixerSource::new(group, channel)
+                                                        .expect("bounded source group");
+                                                    let response = ui.selectable_label(
+                                                        selected == Some(source),
+                                                        (
+                                                            egui::Atom::custom(
+                                                                ui.id().with("source-icon"),
+                                                                egui::vec2(20.0, 20.0),
+                                                            ),
+                                                            RichText::new(source.label()).color(
+                                                                source_icons::color(
+                                                                    group,
+                                                                    ui.visuals().dark_mode,
+                                                                ),
+                                                            ),
+                                                        ),
+                                                    );
+                                                    source_icons::menu_icon(
+                                                        ui,
+                                                        response.rect,
+                                                        source_icons::for_source(
+                                                            source,
+                                                            preamp_inputs,
+                                                        ),
+                                                        group,
+                                                    );
+                                                    if response.clicked() {
+                                                        choice = Some(source);
+                                                        ui.close();
+                                                    }
+                                                }
+                                            },
+                                        );
+                                    },
+                                )
+                                .response;
+                            source_icons::menu_icon(
+                                ui,
+                                response.rect,
+                                source_icons::for_group(group),
+                                group,
+                            );
                         }
                     }
                     if choice.is_some() {
@@ -179,6 +210,14 @@ impl SharedRouting {
                 .0
             })
             .inner;
+        source_icons::compact(ui, response.rect, selected, preamp_inputs);
+        response.widget_info(|| {
+            egui::WidgetInfo::labeled(
+                egui::WidgetType::Button,
+                response.enabled(),
+                selected.map_or_else(|| "Unknown source".into(), MixerSource::label),
+            )
+        });
         response.on_hover_text(format!(
             "Shared source for mixer slot {}. Changes affect every mix.\n{}\n{}\nOnly the tables affected by a selection are sent.",
             slot.number(), selected.map_or_else(|| "Unknown source".into(), MixerSource::label), self.origin

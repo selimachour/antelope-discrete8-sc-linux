@@ -1,0 +1,50 @@
+{
+  "binary_sha256": "f21b63cac82b30509036dd86f459d620262db7cca728a43bffea5a582e9a5cb1",
+  "samples": [
+    {
+      "local_time": "2026-12-03 08:59 Africa/Tunis",
+      "build": "debug four-mix binary",
+      "mode": "--dry-run, private 1000x760 Xvfb/Mesa software OpenGL",
+      "workload": "fresh idle Monitor 1/preamps after 3-second warmup",
+      "observation_seconds": 5.00035850400036,
+      "cpu_percent_one_core": 3.399756234757921,
+      "rss_initial_mib": 170.7890625,
+      "rss_final_mib": 170.8984375
+    },
+    {
+      "local_time": "2026-12-03 09:00 Africa/Tunis",
+      "build": "debug four-mix binary",
+      "mode": "--dry-run, private 1000x760 Xvfb/Mesa software OpenGL",
+      "workload": "idle Monitor 1 after multi-mix fader/mute/solo/refresh checks; Debug enabled",
+      "observation_seconds": 5.000302195000131,
+      "cpu_percent_one_core": 3.3997945198189257,
+      "rss_initial_mib": 171.1328125,
+      "rss_final_mib": 171.3203125
+    }
+  ],
+  "comparison": {
+    "fresh_previous": {
+      "date": "2026-12-03 08:33 Africa/Tunis",
+      "cpu_percent": 2.8,
+      "rss_mib": 165.86
+    },
+    "after_interaction_previous": {
+      "date": "2026-12-03 08:40 Africa/Tunis",
+      "cpu_percent": 1.8,
+      "rss_mib": 292.12
+    }
+  },
+  "interpretation": "Fresh idle vs previous fresh idle: CPU +0.60 percentage points, RSS +5.04 MiB. Other intervening GUI improvements also changed the binary, so this is not an isolated attribution to mixer support. Interaction-warmed RSS differs markedly from the older 08:40 run; its cause remains unestablished.",
+  "final_binary_sha256": "b92f49f172d75055ecf5112e97e7ec06db3521c99260b60729bb298050b2aaa7",
+  "final_sample": {
+    "local_time": "2026-12-03 09:03 Africa/Tunis",
+    "build": "debug four-mix binary",
+    "mode": "--dry-run, private 1000x760 Xvfb/Mesa software OpenGL",
+    "workload": "fresh idle Monitor 1/preamps after 3-second warmup",
+    "observation_seconds": 5.000359244000265,
+    "cpu_percent_one_core": 3.199770100357847,
+    "rss_initial_mib": 170.9921875,
+    "rss_final_mib": 171.16015625
+  },
+  "final_comparison": "Same-workload final rebuild vs initial four-mix fresh sample: CPU -0.20 percentage points, RSS +0.26 MiB. Versus earlier 08:33 fresh baseline: CPU +0.40 percentage points, RSS +5.30 MiB; includes intervening GUI improvements."
+}
