@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-02. Scope: USB device `23e5:a2b4`, using the recorded Windows control-panel traffic and the existing Linux controller. Thunderbolt is outside this investigation.
 
-This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPMENT.md) describes the Rust application, and [README.md](README.md) contains the original capture and Linux-access notes.
+This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPMENT.md) describes the Rust application, and [DEVELOPMENT.md](DEVELOPMENT.md#original-readme-historical-capture-and-setup-notes) preserves the original capture and Linux-access notes. For a concise introduction, see [TLDR.md](TLDR.md).
 
 ## How to use this document
 

@@ -1,8 +1,6 @@
 # Todo
 
 ## Doc
- * the app is on github so README.md should change to match what people except to see on the project page. don't loose any info from README. move to DEVELOPMENT ot Technical. Make it attractive, explain it's still at very early stage and only tested on latest Omarchy
- * create a TLDR.md that explains in simple terms (still for a programmer) how usb messages are sent and how different parameters are sent/read, which byte and value for what. all around explenation without complicated terms
 
 ## UX
  * what is the preview checkbox for ?
