@@ -4,8 +4,14 @@
 
 ## UX
  * what is the preview checkbox for ?
+ * center preamp selectors
+ * dim un unsaturate disabled 48V and flip phase.
  * in mixes, remove the 8 block selectors on top of faders
  * below faders, we'll add a nagivator that shwos 32 boxes stripped with small meter and ch number and a big global overlay box depicting the current viewport. moving it scrolls the faders. the navigator is 100% width of channel mixer. and remove scrollbar.
+ * in preamp 48v far right and phase flip to it's left
+ * move master volumes to the left. tabs start after. when a monitor mix is selected make master of same mix stand out,
+ * in settings tab, add the fieldsets with these legends: app (theme selector), oscillators ( osc1 and osc2 configuration + global osc level), outputs (line level trim (it's a global trim on db25 output), monitor trim), hardware (brightness). they should look like html fieldsets with their legend. the fieldsets in a grid. "follows omarchy colors live ...." becomes a title that appear on hover for long time. we should be able to see all settings at once
+ * when a fader meter clips, keep clip indicator red until clicked, and if any clip is on add a red "clipping [nb of clips detected even at 30fps] button in title bar. clicking it resets all clicks
  * mouse scroll on channels input selector should select next/previous jumping to prev/next category if needed. (move mute to last choice)
  * shift + mute creates a fade out from current volume to -90 in 3 seconds, then mutes the track, then sets the fader back to original position
  * add a preset browser (saves/restores all console parameter), clicking it opens a dropdown with list of saved presets and at the end "create new ..."
