@@ -7,6 +7,7 @@
  * Pan value inside of know up 1 or 2 pixels
  * shift + mute creates a fade out from current volume to -90 in 3 seconds, then mutes the track, then sets the fader back to original position
  * when 48V on, the writing should turn red on white
+ * when launching 2 instances, changing preamp settings and main mix volumes reflects on 2nd instance instantly. the mix channels don't, no fader move, no pan , no mute or solo. only if i click refresh, do i get right positions
  * double-click on pan should toggle -30,0,30,-30,0,30 ... if anyother value center then cycle
  * hide guitars input selector on 3-8
  * add a preset browser (saves/restores all console parameter), clicking it opens a dropdown with list of saved presets and at the end "create new ..."
