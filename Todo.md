@@ -1,6 +1,7 @@
 # Todo
 
 ## Doc
+  * add to the skill the fact that all .pcap need to be zipped before comminting
 
 ## UX
  * what is the preview checkbox for ?
@@ -18,6 +19,7 @@
  * add a per preamp preset browser that saves preamp state (small icon is enough, clicking it opens context menu, we need the preamp not to occupy too much space)
 
 ## USB Protocol Analysis
+ * zip all captures .pcap (much better for git)
  * optional locked two-instance hardware validation (file-lock/peer tests pass; final hardware scenario not rerun; user reports the cross-platform device issue clears after a power cycle)
  * optional hardware validation of inferred pan/mute/solo and named readback in monitor 2, headphones 1/2 (four-mix implementation complete)
  * decode live Monitor 2/Reamp switching and mode readback (preview-only interlock is implemented)
