@@ -59,6 +59,14 @@ impl PowerState {
 
 #[derive(Subcommand)]
 enum Action {
+    /// Set the device sample rate in Hz.
+    SampleRate { hz: u32 },
+    /// Invert preamp polarity on/off (independent of 48V).
+    Phase {
+        channel: Channels,
+        #[arg(value_enum)]
+        state: PowerState,
+    },
     /// Read preamps, all four mixers and shared routing; sends queries, never settings.
     Status {
         /// Optionally save the observed routing layout for later source commands.
@@ -125,6 +133,14 @@ struct Plan {
 fn commands(action: &Action) -> d8_engine::Result<Plan> {
     let mut accepted_layout = None;
     let commands = match action {
+        Action::SampleRate { hz } => {
+            vec![Command::sample_rate(d8_engine::SampleRate::from_hz(*hz)?)]
+        }
+        Action::Phase { channel, state } => channel
+            .0
+            .iter()
+            .map(|c| Command::phase(*c, state.enabled()))
+            .collect(),
         Action::Gain { channel, db } => {
             let gain = Gain::new(*db)?;
             channel
@@ -187,6 +203,10 @@ fn commands(action: &Action) -> d8_engine::Result<Plan> {
 
 fn command_json(command: Command, preview: bool) -> Value {
     let mut result = match command.kind() {
+        CommandKind::SampleRate(rate) => json!({"parameter":"sample_rate_hz","value":rate.hz()}),
+        CommandKind::PreampLink { pair, enabled } => {
+            json!({"parameter":"preamp_link","first":pair.first().number(),"value":enabled})
+        }
         CommandKind::Output { output, setting } => {
             let (parameter, value) = match setting {
                 d8_engine::OutputSetting::Level(level) => ("output_level", json!(level.db())),
@@ -202,6 +222,7 @@ fn command_json(command: Command, preview: bool) -> Value {
             let (parameter, value) = match setting {
                 Setting::Gain(gain) => ("gain", json!(gain.db())),
                 Setting::Input(kind) => ("input", json!(kind.to_string())),
+                Setting::Phase(enabled) => ("phase_inverted", json!(enabled)),
                 Setting::Phantom(enabled) => ("phantom_power", json!(enabled)),
             };
             json!({"channel": channel.number(), "parameter": parameter, "value": value})
@@ -227,7 +248,7 @@ fn command_json(command: Command, preview: bool) -> Value {
 fn snapshot_json(snapshot: &DeviceSnapshot) -> Value {
     let preamps: Vec<_> = snapshot.preamps.iter().enumerate().map(|(index, state)| json!({
         "channel":index+1,"gain_db":state.gain.map(|gain|gain.db()),"input":state.input.map(|kind|kind.to_string()),
-        "raw_gain":state.raw_gain,"raw_input":state.raw_input,"phantom_power":state.phantom_power(),
+        "raw_gain":state.raw_gain,"raw_input":state.raw_input,"phantom_power":state.phantom_power(),"phase_inverted":state.phase_inverted(),
     })).collect();
     let mixes: serde_json::Map<String, Value> = Mix::ALL.into_iter().map(|mix| {
         let states: Vec<_> = snapshot.mixes[mix.index()].iter().enumerate().map(|(index,state)| json!({
@@ -245,7 +266,7 @@ fn snapshot_json(snapshot: &DeviceSnapshot) -> Value {
         let state=snapshot.outputs[output.index()];
         (output.slug().into(),json!({"level_db":state.level.map(|level|level.db()),"mute":state.muted,"dim":state.dimmed,"raw_level":state.raw_level,"raw_dim_flags":state.raw_dim_flags}))
     }).collect();
-    json!({"source":"device_readback","outputs":outputs,"preamps":preamps,"monitor1":mixes["monitor1"],"mixes":mixes,"routing":routing})
+    json!({"source":"device_readback","sample_rate_hz":snapshot.sample_rate.map(|r|r.hz()),"outputs":outputs,"preamps":preamps,"monitor1":mixes["monitor1"],"mixes":mixes,"routing":routing})
 }
 
 fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error::Error>> {
@@ -286,6 +307,12 @@ fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error
             );
         } else {
             println!("Device state read successfully");
+            println!(
+                "Sample rate: {}",
+                snapshot
+                    .sample_rate
+                    .map_or("unknown".into(), |r| format!("{} Hz", r.hz()))
+            );
             for (index, state) in snapshot.preamps.iter().enumerate() {
                 let gain = state.gain.map_or_else(
                     || format!("unknown ({})", state.raw_gain),
@@ -296,8 +323,9 @@ fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error
                     |input| input.to_string(),
                 );
                 println!(
-                    "Preamp {}: {gain}, {input}, 48V {}",
+                    "Preamp {}: {gain}, {input}, phase {}°, 48V {}",
                     index + 1,
+                    if state.phase_inverted() { 180 } else { 0 },
                     if state.phantom_power() { "on" } else { "off" }
                 );
             }

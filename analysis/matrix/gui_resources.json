@@ -1,0 +1,23 @@
+{
+  "local_time": "2026-12-03 14:25 Africa/Tunis",
+  "build": "debug",
+  "display": "1000x760 isolated Xvfb/Mesa, egui/wgpu",
+  "mode": "synthetic --dry-run; no hardware access",
+  "monitor1_idle": {
+    "warmup_seconds": 3,
+    "observation_seconds": 5.0000190129976545,
+    "cpu_percent_one_core": 1.599993915863886,
+    "rss_mib": 293.76171875
+  },
+  "matrix_after_interaction": {
+    "warmup": "3 seconds then native wheel/mute/solo, strip-view comparison, last-column navigation and 48V preview toggle",
+    "observation_seconds": 5.0000191789986275,
+    "cpu_percent_one_core": 1.399994629900983,
+    "rss_mib": 293.7578125
+  },
+  "previous_recorded_monitor1_idle": {
+    "cpu_percent_one_core": 1.5999946918572847,
+    "rss_mib": 294.1328125
+  },
+  "comparison": "Monitor 1 idle CPU unchanged; RSS -0.37 MiB, within short-sample variation. Matrix idle sample is a baseline for the new view; it also remains inexpensive. No connected-hardware meter load was measured."
+}

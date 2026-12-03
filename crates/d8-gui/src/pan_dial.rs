@@ -70,7 +70,7 @@ impl Widget for PanDial<'_> {
                 Stroke::new(2.0_f32, accent),
             );
             ui.painter().text(
-                center + vec2(0.0, 2.0),
+                center,
                 Align2::CENTER_CENTER,
                 if *self.value == 0 {
                     "C".into()

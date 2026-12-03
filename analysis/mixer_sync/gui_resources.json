@@ -1,0 +1,32 @@
+{
+  "local_time": "2026-12-03 14:10 Africa/Tunis",
+  "build": "debug",
+  "mode": "synthetic --dry-run",
+  "workload": "idle Monitor 1, all four mixes polled in background, 1000x760 isolated Xvfb/Mesa, egui/wgpu",
+  "warmup_seconds": 3,
+  "observation_seconds": 5.000016588001017,
+  "cpu_percent_one_core": 1.5999946918572847,
+  "rss_mib": 294.1328125,
+  "fresh_previous_build": {
+    "cpu_percent_one_core": 1.5999941347416828,
+    "rss_mib": 293.78125,
+    "observation_seconds": 5.000018328999431
+  },
+  "comparison": "CPU unchanged; RSS +0.35 MiB. Essentially unchanged idle resource use.",
+  "hardware_attempt": {
+    "mode": "two offscreen hardware connection attempts, read queries only; USB connection timed out (OS error 110) before synchronization",
+    "warmup_seconds": 4,
+    "observation_seconds": 5.000016942001821,
+    "instances": [
+      {
+        "cpu_percent_one_core": 34.1998841171002,
+        "rss_mib": 287.09765625
+      },
+      {
+        "cpu_percent_one_core": 33.99988479477798,
+        "rss_mib": 287.26171875
+      }
+    ],
+    "comparison": "Transient failed-connection workload, not a steady connected meter baseline; not comparable with idle preview."
+  }
+}

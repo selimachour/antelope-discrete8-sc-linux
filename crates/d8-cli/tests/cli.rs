@@ -105,6 +105,38 @@ fn all_mix_names_and_aliases_encode_the_right_id_and_complete_strip_state() {
 }
 
 #[test]
+fn phase_and_sample_rate_cli_validate_without_device_access() {
+    for (args, body) in [
+        (["phase", "8", "on"], "520701"),
+        (["phase", "1", "off"], "520000"),
+    ] {
+        let output = run(&[
+            "--dry-run",
+            "--json",
+            "--device",
+            "/does/not/exist",
+            args[0],
+            args[1],
+            args[2],
+        ]);
+        assert!(output.status.success());
+        let v: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(
+            &v["commands"][0]["report_hex"].as_str().unwrap()[32..38],
+            body
+        );
+    }
+    let output = run(&["--dry-run", "--json", "sample-rate", "192000"]);
+    assert!(output.status.success());
+    let v: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(
+        &v["commands"][0]["report_hex"].as_str().unwrap()[32..36],
+        "0306"
+    );
+    assert!(!run(&["--dry-run", "sample-rate", "12345"]).status.success());
+}
+
+#[test]
 fn dry_run_encodes_negative_gain_without_opening_explicit_device() {
     let output = run(&[
         "--dry-run",

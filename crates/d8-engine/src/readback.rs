@@ -1,7 +1,7 @@
 use crate::{
     Command, Error, Gain, InputType, Mix, MixerState, Report, Result, RoutingLayout, RoutingTable,
 };
-use crate::{Output, OutputState};
+use crate::{Output, OutputState, SampleRate};
 use std::fmt;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -90,6 +90,9 @@ pub struct PreampState {
 impl PreampState {
     /// Incoming state flag derived from the physical CH1 48V capture.
     pub const PHANTOM_POWER_MASK: u8 = 0x10;
+    pub fn phase_inverted(self) -> bool {
+        self.raw_input & 0x40 != 0
+    }
     pub fn phantom_power(self) -> bool {
         self.raw_input & Self::PHANTOM_POWER_MASK != 0
     }
@@ -97,6 +100,7 @@ impl PreampState {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DeviceSnapshot {
+    pub sample_rate: Option<SampleRate>,
     pub meters: crate::MeterSnapshot,
     pub preamps: [PreampState; 8],
     pub outputs: [OutputState; 4],
@@ -107,6 +111,7 @@ pub struct DeviceSnapshot {
 #[derive(Debug, PartialEq)]
 pub enum Incoming {
     Status {
+        sample_rate: Option<SampleRate>,
         preamps: [PreampState; 8],
         outputs: [OutputState; 4],
         meters: crate::MeterSnapshot,
@@ -137,12 +142,13 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
     }
     if report[0] == 0x73 {
         return Ok(Incoming::Status {
+            sample_rate: SampleRate::from_code(report[18]),
             meters: crate::MeterSnapshot::from_report(report),
             preamps: std::array::from_fn(|index| {
                 let raw_gain = report[33 + index] as i8;
                 let raw_input = report[41 + index];
                 // Clear only the established 48V flag. Preserve every other unknown bit.
-                let input = match raw_input & !PreampState::PHANTOM_POWER_MASK {
+                let input = match raw_input & !(PreampState::PHANTOM_POWER_MASK | 0x40) {
                     0 => Some(InputType::Mic),
                     1 => Some(InputType::Line),
                     2 if index < 2 => Some(InputType::Instrument),
@@ -198,6 +204,7 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
 #[derive(Default)]
 pub(crate) struct Collector {
     preamps: Option<[PreampState; 8]>,
+    sample_rate: Option<SampleRate>,
     outputs: Option<[OutputState; 4]>,
     meters: Option<crate::MeterSnapshot>,
     mixes: [Option<[MixerState; 32]>; 4],
@@ -207,10 +214,12 @@ impl Collector {
     pub fn accept(&mut self, incoming: Incoming) {
         match incoming {
             Incoming::Status {
+                sample_rate,
                 preamps,
                 outputs,
                 meters,
             } => {
+                self.sample_rate = sample_rate;
                 self.meters = Some(meters);
                 self.preamps = Some(preamps);
                 self.outputs = Some(outputs);
@@ -222,6 +231,7 @@ impl Collector {
     }
     pub fn complete(&self) -> Option<DeviceSnapshot> {
         Some(DeviceSnapshot {
+            sample_rate: self.sample_rate,
             meters: self.meters?,
             preamps: self.preamps?,
             outputs: self.outputs?,
@@ -273,6 +283,72 @@ mod tests {
         report[28] = 10;
         report
     }
+    #[test]
+    fn a_busy_control_reservation_defers_without_writing_or_logging() {
+        struct Busy {
+            ready: bool,
+            writes: usize,
+        }
+        impl crate::Transport for Busy {
+            fn ready_to_write(&mut self) -> crate::Result<bool> {
+                Ok(self.ready)
+            }
+            fn write_report(&mut self, _: &Report) -> crate::Result<()> {
+                self.writes += 1;
+                Ok(())
+            }
+        }
+        let command = startup_commands()[0];
+        let mut engine = crate::Engine::new(Busy {
+            ready: false,
+            writes: 0,
+        });
+        assert!(
+            !engine
+                .try_send_observed(command, |_, _| panic!(
+                    "a deferred write must not be logged as attempted"
+                ))
+                .unwrap()
+        );
+        let mut device = engine.into_transport();
+        assert_eq!(device.writes, 0);
+        device.ready = true;
+        let mut engine = crate::Engine::new(device);
+        assert!(
+            engine
+                .try_send_observed(command, |report, result| {
+                    assert_eq!(*report, command.report());
+                    assert!(result.is_ok());
+                })
+                .unwrap()
+        );
+        assert_eq!(engine.into_transport().writes, 1);
+    }
+
+    #[test]
+    fn failed_first_os_write_names_the_query_and_never_retries_or_sends_settings() {
+        #[derive(Default)]
+        struct FailedOutput(Vec<Report>);
+        impl crate::Transport for FailedOutput {
+            fn write_report(&mut self, report: &Report) -> crate::Result<()> {
+                self.0.push(*report);
+                Err(std::io::Error::from_raw_os_error(110).into())
+            }
+        }
+        let mut engine = crate::Engine::new(FailedOutput::default());
+        let error = engine
+            .synchronize(std::time::Duration::from_secs(1), |_, _, _| {})
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("read Monitor 1"));
+        assert!(error.contains("110"));
+        assert!(error.contains("No setting commands were sent"));
+        assert_eq!(
+            engine.into_transport().0,
+            vec![startup_commands()[0].report()]
+        );
+    }
+
     #[test]
     fn capture_free_vectors_decode_unknown_modes_and_complete_mixer_state() {
         let mut report = reply(0x73, 0, 0);
@@ -477,6 +553,7 @@ mod tests {
         assert_eq!(observed.routing, original_routing);
         let mut collector = Collector::default();
         collector.accept(Incoming::Status {
+            sample_rate: observed.sample_rate,
             preamps: observed.preamps,
             outputs: observed.outputs,
             meters: observed.meters,

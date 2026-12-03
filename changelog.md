@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-12-03 16:00 Africa/Tunis · Connection diagnosis clarification
+
+- Record the user's power-cycle recovery and identical symptom on Windows; withdraw the Linux-specific causal inference.
+- Retain defensive synchronization changes and automated checks; leave final locked hardware validation explicitly unverified and end the requested investigation.
+
+## 2026-12-03 15:21 Africa/Tunis · USB connection recovery and mixer-sync hardening
+
+- Observe OS-level query-write timeouts in both pre-polling/current paths and successful reads after reported reconnection; later power-cycle clarification supersedes USB-only recovery attribution.
+- Add defensive cross-process transaction serialization with matching-reply/quiet-period guards; concurrent timeout observations do not establish the lockup cause.
+- Replace idle mixer polling with device-scoped local edit notices, coalesced reads and one bounded settling read.
+- Keep preamp/output/meter connectivity when optional mixer readback fails; improve state-query failure diagnostics.
+- Verify idle silence, two-instance change propagation, IPC isolation/cleanup, real file-lock exclusion and nonfatal optional-read errors; record native recovery/reproduction evidence.
+
+## 2026-12-03 14:32 Africa/Tunis · Sample rate, phase and preamp pairs
+
+- Add the seven device sample rates to Settings, with startup/periodic readback and CLI control.
+- Add polarity inversion beside48V; preserve independent flags and expose CLI phase on/off.
+- Add∞ between odd/even preamps, align input/gain on enable and mirror subsequent GUI edits in either direction; keep unreadable initial link state explicit.
+- Verify33 complete captured reports and preview interactions; preserve compact eight-preamp layout and independent setting reconciliation.
+
+## 2026-12-03 14:23 Africa/Tunis · Mixer matrix and preamp controls
+
+- Add a 32-input/four-mix matrix with shared source selectors, connection lines, level boxes, fixed mix labels and stereo meters mirroring the output panel.
+- Wheel changes level; click toggles mute; right-click toggles solo. Preserve pan/companion flags and share state, queues and readback with strip views.
+- Raise pan text by two pixels, hide instrument buttons on inputs 3–8, and show enabled48V in red on white.
+- Verify matrix gestures, input32 navigation, write-free rendering and native strip/matrix consistency; workspace tests and Clippy pass.
+
+## 2026-12-03 14:08 Africa/Tunis · Automatic mixer synchronization
+
+- Follow external fader, pan, mute and solo changes across all four mixes through bounded background reads; keep user writes responsive.
+- Protect queued, in-flight and active strip edits from older replies, with bounded readback reconciliation.
+- Keep background query logs bounded and preserve normal setting/startup history.
+- All 90 tests and Clippy pass, including two independent workers sharing a simulated device; hardware verification remains pending after USB connection timeouts.
+
 ## 2026-12-03 11:29 Africa/Tunis · Global settings protocol
 
 - Decode Monitor Out Trim, physical brightness and Line Out level/mute, including periodic state fields.

@@ -1,4 +1,4 @@
-use d8_engine::{Command, Report};
+use d8_engine::{Command, CommandKind, Mix, Report};
 use eframe::egui::{self, Color32, RichText};
 use std::{
     fmt::Write as _,
@@ -65,9 +65,11 @@ impl Entry {
     }
 }
 
-/// Retains every transport attempt for this app session; rendering is virtualized.
+/// Retains user/startup attempts and one latest background query per mix.
 pub struct LogPanel {
     entries: Vec<Entry>,
+    polls: [Option<Entry>; 4],
+    poll_counts: [u64; 4],
     selected: Option<usize>,
     follow: bool,
 }
@@ -76,6 +78,8 @@ impl Default for LogPanel {
     fn default() -> Self {
         Self {
             entries: Vec::new(),
+            polls: [None, None, None, None],
+            poll_counts: [0; 4],
             selected: None,
             follow: true,
         }
@@ -83,6 +87,17 @@ impl Default for LogPanel {
 }
 
 impl LogPanel {
+    pub fn push_poll(&mut self, entry: Entry) {
+        if let CommandKind::Query(query) = entry.command.kind()
+            && let Some(mix) = Mix::ALL
+                .into_iter()
+                .find(|mix| query == d8_engine::Query::mixer(*mix))
+        {
+            self.poll_counts[mix.index()] += 1;
+            self.polls[mix.index()] = Some(entry);
+        }
+    }
+
     pub fn push(&mut self, entry: Entry) {
         if self.entries.is_empty() || self.follow {
             self.selected = Some(self.entries.len());
@@ -92,7 +107,7 @@ impl LogPanel {
 
     pub fn ui(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.label(format!("{} reports", self.entries.len())).on_hover_text("All outgoing reports from this GUI, retained until the app closes. Preview reports never reach USB. Written means accepted by the OS; control state is read separately from device reports.");
+            ui.label(format!("{} reports", self.entries.len())).on_hover_text("User, startup and Refresh reports retained until the app closes. Edit-triggered mixer reads have separate bounded history. Preview reports never reach USB. Written means accepted by the OS; control state is read separately from device reports.");
             ui.checkbox(&mut self.follow, "Follow");
             if ui.add_enabled(self.selected.is_some(), egui::Button::new("Copy report")).clicked() {
                 let index = self.selected.expect("selected report");
@@ -102,6 +117,33 @@ impl LogPanel {
                 ui.ctx().copy_text(self.entries.iter().enumerate().map(|(index, entry)| entry.text(index)).collect::<Vec<_>>().join("\n"));
             }
         });
+        ui.collapsing(
+            format!(
+                "Mixer readback · {} total",
+                self.poll_counts.iter().sum::<u64>()
+            ),
+            |ui| {
+                ui.weak(
+                    "Latest exact query per mix and total attempts; background history is bounded.",
+                );
+                for mix in Mix::ALL {
+                    let index = mix.index();
+                    if let Some(entry) = &self.polls[index] {
+                        ui.horizontal(|ui| {
+                            ui.label(format!(
+                                "{} · {} attempts · {}",
+                                mix.name(),
+                                self.poll_counts[index],
+                                entry.status()
+                            ));
+                            if ui.small_button("Copy latest").clicked() {
+                                ui.ctx().copy_text(entry.text(0));
+                            }
+                        });
+                    }
+                }
+            },
+        );
         let rows_height = (ui.available_height() * 0.35).clamp(80.0, 240.0);
         egui::ScrollArea::both()
             .id_salt("transport-log-rows")
@@ -151,6 +193,32 @@ mod tests {
     use super::*;
     use d8_engine::{Channel, Gain};
 
+    #[test]
+    fn background_queries_keep_exact_latest_reports_and_counts_without_growing_history() {
+        let mut log = LogPanel::default();
+        for _ in 0..1000 {
+            for mix in Mix::ALL {
+                let command = Command::query(d8_engine::Query::mixer(mix));
+                log.push_poll(Entry {
+                    command,
+                    report: command.report(),
+                    time: UNIX_EPOCH,
+                    elapsed: Duration::ZERO,
+                    target: "test".into(),
+                    outcome: Outcome::Preview,
+                });
+            }
+        }
+        assert!(log.entries.is_empty());
+        assert_eq!(log.poll_counts, [1000; 4]);
+        for mix in Mix::ALL {
+            let entry = log.polls[mix.index()].as_ref().unwrap();
+            assert_eq!(
+                entry.report,
+                Command::query(d8_engine::Query::mixer(mix)).report()
+            );
+        }
+    }
     #[test]
     fn export_keeps_all_320_bytes_including_zeros_and_failed_attempts() {
         let command = Command::gain(Channel::new(1).unwrap(), Gain::new(20).unwrap());

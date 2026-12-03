@@ -1,4 +1,4 @@
-use d8_engine::{MeterLevel, MeterSnapshot};
+use d8_engine::{MeterLevel, MeterSnapshot, Output};
 use eframe::egui::{self, Color32, Response, Sense, Ui, Widget, vec2};
 use std::{
     sync::{Arc, Mutex},
@@ -26,6 +26,15 @@ impl MeterFeed {
     #[cfg(test)]
     pub fn current(&self, now: Instant) -> Option<MeterSnapshot> {
         self.reading(now).map(|(snapshot, _)| snapshot)
+    }
+}
+
+/// Both output views share the same mapping and unavailable/freshness semantics.
+pub fn output_levels(output: Output, meters: Option<&MeterSnapshot>) -> [Option<MeterLevel>; 2] {
+    if output == Output::Monitor1 {
+        meters.map_or([None; 2], |snapshot| snapshot.monitor1.map(Some))
+    } else {
+        [None; 2]
     }
 }
 

@@ -6,13 +6,15 @@ A small, independent Linux control application for the **Antelope Audio Discrete
 
 ## What works so far
 
-- **Preamps:** read and adjust gain, input type and 48V phantom power for eight channels. Instrument mode is limited to channels 1 and 2.
+- **Preamps:** read and adjust gain, input type, polarity and 48V phantom power for eight channels; link odd/even input/gain pairs. Instrument mode is limited to channels 1 and 2.
 - **Four mixers:** Monitor 1, Monitor 2 and Headphones 1/2 each have 32 strips with volume, pan, mute and solo; input-source assignments are shared across mixes.
 - **Main outputs:** four large level knobs with Mute/Dim buttons, populated from device readback. Reamp is preview-only while its live protocol is unknown.
 - **Two front ends:** a compact graphical controller (`d8control`) and a command-line tool (`d8ctl`) share the same Rust device engine.
 - **Safe preview:** explore the GUI with simulated state, without opening the audio interface.
 
 Some behavior is inferred from captures rather than verified on every channel or with every value. In particular, the FX rack is not yet controlled by the app; live Reamp switching, real metering, sample rate and clock controls remain work in progress. The visible meters are dark placeholders. The device's audio streaming is handled separately by the standard `snd-usb-audio` driver.
+
+Sample rate is selectable in Settings (32–192 kHz across the seven captured choices). Pair-link status is session-based until device readback is decoded.
 
 ## Get started
 

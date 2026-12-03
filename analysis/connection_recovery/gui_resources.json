@@ -1,0 +1,31 @@
+{
+  "build": "debug",
+  "live_workload": "two connected read-only native instances, 1000x760 Xvfb/Mesa, meter/status repainting, sampled after startup and read notices",
+  "observation_seconds": 5.000032186999306,
+  "instances": [
+    {
+      "cpu_percent_one_core": 98.79936398898798,
+      "rss_mib": 292.27734375
+    },
+    {
+      "cpu_percent_one_core": 18.599880265133365,
+      "rss_mib": 292.8515625
+    }
+  ],
+  "comparison": "This is a failed/paused readback workload with software-rendered live status, not a valid working-connection performance baseline. Do not compare it to idle preview.",
+  "phase": "unlocked repeated readback test; warnings and failed control output were subsequently confirmed",
+  "serialized_preview": {
+    "local_time": "2026-12-03 15:46 Africa/Tunis",
+    "build": "debug",
+    "mode": "synthetic --dry-run",
+    "workload": "idle Monitor 1, 1000x760 Xvfb/Mesa, 3-second warmup",
+    "observation_seconds": 5.000019440001779,
+    "cpu_percent_one_core": 1.5999937792236172,
+    "rss_mib": 294.06640625,
+    "previous_comparable": {
+      "cpu_percent_one_core": 1.599993915863886,
+      "rss_mib": 293.76171875
+    },
+    "comparison": "CPU unchanged; RSS +0.30 MiB, within short-sample variation."
+  }
+}

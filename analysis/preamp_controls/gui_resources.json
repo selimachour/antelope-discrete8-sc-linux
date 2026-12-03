@@ -1,0 +1,24 @@
+{
+  "initial_sample": {
+    "local_time": "2026-12-03 14:27 Africa/Tunis",
+    "build": "debug preamp/rate binary",
+    "mode": "--dry-run, private 1000x760 Xvfb/Mesa software OpenGL",
+    "workload": "fresh idle Monitor 1/preamps after 3-second warmup",
+    "observation_seconds": 5.000342216997524,
+    "cpu_percent_one_core": 3.3997673083678888,
+    "rss_initial_mib": 168.05078125,
+    "rss_final_mib": 169.0078125
+  },
+  "final_sample": {
+    "local_time": "2026-12-03 14:32 Africa/Tunis",
+    "build": "debug preamp/rate binary",
+    "mode": "--dry-run, private 1000x760 Xvfb/Mesa software OpenGL",
+    "workload": "fresh idle Monitor 1/preamps after 3-second warmup",
+    "observation_seconds": 5.000326525001583,
+    "cpu_percent_one_core": 3.5997649173509316,
+    "rss_initial_mib": 168.578125,
+    "rss_final_mib": 168.3125
+  },
+  "final_binary_sha256": "ff6d33c99e9f9d9787fb9d4e1c95e3eb1bbf8410c5835b00709530706a876ac8",
+  "comparison": "Same fresh-idle debug preview workload: CPU +0.20 percentage points and RSS -0.70 MiB from the initial preamp/rate build to the final build. Earlier settings-analysis fresh preview was3.60%/168.94MiB; final is3.60%/168.31MiB. Short-sample resource use is stable; other intervening GUI work is included."
+}

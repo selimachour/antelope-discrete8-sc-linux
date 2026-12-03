@@ -24,6 +24,7 @@ impl Default for SimulatedTransport {
 impl SimulatedTransport {
     pub fn new(routing: RoutingLayout) -> Self {
         let state = DeviceSnapshot {
+            sample_rate: crate::SampleRate::from_code(2),
             meters: crate::MeterSnapshot::SILENT,
             preamps: [PreampState {
                 gain: Some(Gain::new(0).expect("zero gain")),
@@ -48,6 +49,7 @@ impl SimulatedTransport {
     }
     fn preamps(&self) -> Report {
         let mut r = header(0x73);
+        r[18] = self.state.sample_rate.map_or(255, |r| r.code());
         for (i, p) in self.state.preamps.iter().enumerate() {
             r[33 + i] = p.raw_gain as u8;
             r[41 + i] = p.raw_input;
@@ -111,6 +113,16 @@ impl Transport for SimulatedTransport {
             self.incoming.push_back(reply);
         } else if report[0] == 0x70 {
             match report[16] {
+                3 => {
+                    self.state.sample_rate = crate::SampleRate::from_code(report[17]);
+                    self.incoming.push_back(self.preamps());
+                }
+                0xa2 if report[18] < 4 && report[19] <= 1 => {}
+                0x52 if report[17] < 8 && report[18] <= 1 => {
+                    let p = &mut self.state.preamps[report[17] as usize];
+                    p.raw_input = (p.raw_input & !0x40) | (report[18] * 0x40);
+                    self.incoming.push_back(self.preamps());
+                }
                 0x47 | 0x48 | 0x66 => {
                     let output = Output::ALL
                         .into_iter()
@@ -181,7 +193,7 @@ impl Transport for SimulatedTransport {
                         p.raw_gain = report[18] as i8;
                         p.gain = Gain::new(i16::from(p.raw_gain)).ok();
                     } else {
-                        p.raw_input = report[18];
+                        p.raw_input = (p.raw_input & 0x50) | report[18];
                         p.input = match report[18] {
                             0 => Some(InputType::Mic),
                             1 => Some(InputType::Line),

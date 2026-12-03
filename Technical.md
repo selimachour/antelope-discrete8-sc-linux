@@ -6,7 +6,7 @@ This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPME
 
 ## How to use this document
 
-For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–20 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
+For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–22 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
 
 ## Evidence and confidence
 
@@ -691,7 +691,7 @@ Enumeration includes ordinary USB/HID setup, including the request `21 0a 00 00 
 
 A live connection reads incoming reports, obtains preamps from `73`, requests Monitor 1 with `04/0`, and requests routing banks with `03/08…0c` before enabling edits. The current implementation additionally reads the other three mixes, as described in section 15. A reader must validate family/length, keep unknown values explicit, and handle periodic packets while awaiting a query reply. It must not initialize controls from zeros or treat every successful write as device confirmation.
 
-Known protocol state is now sufficient to prototype initial preamp and Monitor 1 synchronization. Sustained/externally triggered mixer updates, independent readback labels for additional mixes (section 15), unknown input flags, device-specific query error responses and concurrent-writer reconciliation remain unresolved. The implementation applies explicit local deadlines and preserves unknown fields.
+Known protocol state is now sufficient to prototype initial preamp and Monitor 1 synchronization. Unsolicited mixer/routing notifications, independent readback labels for additional mixes (section 15), unknown input flags and device-specific query error responses remain unresolved. Section 21 describes explicit background mixer queries and local edit reconciliation. The implementation applies explicit local deadlines and preserves unknown fields.
 
 ## 11. Standalone implementation contract (no captures required)
 
@@ -715,8 +715,8 @@ Sections 1–5, 9 and 10 are the wire specification for the **decoded subset**. 
 3. Validate all 32 states in each of the four mixes and assemble all five raw routing tables before enabling mixer/source edits. Require a preamp report before presenting the session as synchronized. Preserve unknown input modes/gains as unknown; do not substitute a device value of zero. A malformed snapshot or missing response must not fall back to a captured profile or replay defaults.
 4. Populate controls from the completed snapshot. Rendering/populating controls generates **no setting writes**. User edits send only the affected setting, whole mixer strip state, or routing table(s).
 5. Continue decoding `73` reports for current preamp state. While a gain/input/48V edit is queued or awaiting a matching state report, keep its requested draft separate from the last observed value; older incoming reports must not undo newer edits. Bound that wait, then reconcile to observed state if the device does not match.
-6. Mixer/routing changes from other writers are not yet decoded in periodic traffic. An explicit refresh repeats the nine queries and replaces those snapshots while controls are temporarily disabled. Read snapshots atomically; do not combine routing banks from different refreshes. Do not claim continuous external mixer synchronization.
-7. Disconnect/failure clears queued writes and readiness. Reconnect starts from a fresh read; never replay previous drafts. Keep a log of every outgoing query/setting attempt and its exact 320 bytes. Simulated preview must never open/discover hardware and must label its synthetic values/reports.
+6. Unsolicited mixer/routing changes are not decoded in periodic traffic. The GUI reads affected mixes after local or peer-instance edits using selector04 (section21), applying volume/pan/mute/solo while protecting local drafts. Idle instances send no recurring mixer queries. Unannounced external writers and routing still require explicit Refresh. Refresh repeats all nine queries with controls temporarily disabled; do not combine routing banks from different refreshes.
+7. Disconnect/failure clears queued writes and readiness. Reconnect starts from a fresh read; never replay previous drafts. Retain every outgoing setting/startup/Refresh attempt and its exact320 bytes. For fixed background mixer queries, retain the latest exact report per mix and total attempt counts, with bounded history (section21). Simulated preview must never open/discover hardware and must label its synthetic values/reports.
 
 Timing policy is an application choice, not a device guarantee: the current implementation targets a 5-second overall synchronization deadline, 20 ms between outgoing reports, and short nonblocking read intervals. Queries may time out without any partial setting change; do not silently enable controls from an incomplete snapshot. Tests should use a fake transport/clock rather than a real interface.
 
@@ -749,7 +749,7 @@ Require report length 320, zero bytes 1…3 and the u32le value 320 at bytes 4�
 - `73`: Monitor 1 bus meters are at 204/205 (L/R). The 32 logical input meters occupy 208…239: channel `n` is at `207+n` (sections 17–18), before per-mix fader/pan. Raw 96 is a floor/silence value; clip/overrange encoding remains unknown.
 - `73`: oscillator configuration is the packed byte at 20 (section 16); it is independent of the meter candidates at 200 onward.
 - `73`: main output fields are at bytes 28, 29, 30, 32, with Dim flags at 69 (section 14). These are independent of the preamp fields.
-- `73`: gain for channel `c` is signed byte `32+c`; input is raw byte `40+c`. Accept gain only within −12…65. Clear only the known phantom-power flag `10` to decode input mode; recognize 0/1, plus 2 on CH1/2. Preserve the full raw byte and all other unknown bits. Expose 48V as `bool(raw & 10)`; raw `20`/`30` remain unknown modes/flags. See section 12 for validation and inferred combinations.
+- `73`: gain for channel `c` is signed byte `32+c`; input is raw byte `40+c`. Accept gain only within −12…65. Clear only the known flags `10` (48V) and `40` (polarity) to decode input mode; recognize 0/1, plus 2 on CH1/2. Preserve the full raw byte and all other unknown bits. Expose 48V as `bool(raw & 10)`; raw `20`/`30` remain unknown modes/flags. See section 12 for validation and inferred combinations.
 - `75`, selector 4/argument mix ID 0…3 (section 15): for slot `n`, attenuation at `16+2*n`, packed pan/flags at `17+2*n`. Reject attenuation >90 or low-six-bit pan outside 2…62. Decode negative attenuation, pan offset −32, and flag bits `40`/`80`. Decode all 32 successfully before publishing the block; bytes 16–17 and 82 onward remain opaque.
 - `75`, selector 3/argument bank 8…12: byte 16 must equal the requested bank. Copy 64 bytes 17…80 into the raw table. Retain unknown group codes/internal references. Other returned routing banks are outside this source-control subset.
 - No `75` reply to a setting write is required by the observed protocol. Do not mark an arbitrary next incoming packet as that write's acknowledgement.
@@ -807,11 +807,11 @@ The byte at `40 + channel` in a `73` report packs the known input mode and a **4
 ```text
 raw_input     = report[40 + channel]
 phantom_power = bool(raw_input & 0x10)
-mode_code     = raw_input & ~0x10
+mode_code     = raw_input & ~(0x10 | 0x40)
 input_type    = {0: MIC, 1: LINE, 2: INSTRUMENT}.get(mode_code)
 ```
 
-Clear **only** the established `10` flag when decoding mode. Do not mask the entire upper nibble or silently discard unknown flags: raw `20` and `30` still represent unknown input modes/flags, with the original byte preserved. Instrument remains validated only on inputs 1/2. A raw `10` means Mic with 48V on, not an unknown fourth input selection.
+The original capture establishes `10` for 48V; the later phase capture in section 22 additionally establishes `40`. Clear **only** these known flags when decoding mode. Do not mask the entire upper nibble or silently discard unknown flags: raw `20` and `30` still represent unknown input modes/flags, with the original byte preserved. Instrument remains validated only on inputs 1/2. A raw `10` means Mic with 48V on, not an unknown fourth input selection.
 
 The 48V flag is derived directly on **CH1**. Applying the same flag to other preamp fields, or combining it with Line/Instrument, follows the inferred shared byte layout; those combinations were not exercised here. In particular, the former unknown raw `10` on CH4 in the original startup can now be interpreted as Mic/48V-on under that shared-layout inference.
 
@@ -1305,3 +1305,79 @@ The capture is 8,678,351 bytes, 42,758 complete frames and 85.456055 seconds. Th
 - Reproduce all 18 full-report comparisons, 10,678 status checks and 56 independent packet comparisons: `python3 -B analysis/settings/analyze_settings.py --output /tmp/settings-check.json`.
 
 This investigation adds analysis/documentation only. App source and hardware settings are unchanged. Talkback, latency/animations, exact analog trim scope and unmeasured flag combinations remain follow-ups.
+
+
+## 21. Edit-triggered mixer readback between instances
+
+Periodic `73` carries preamp/output state and meters; unsolicited strip-state notifications remain undecoded. The original continuous50ms mixer-query rotation was replaced after investigation of a USB control-write timeout. No new device notification, subscription, acknowledgement or field is inferred.
+
+Instances use local Unix datagram edit notices in a private user-owned runtime directory (`$XDG_RUNTIME_DIR/d8control-sync`, falling back to `/tmp/d8control-sync-UID`). Socket paths are removed on normal exit; stale sockets are cleaned on failed delivery. Notices contain a version prefix, device-session key and mix ID only. Malformed/other-device notices are ignored. No setting values or executable commands are accepted from IPC; receiving an edit notice schedules an actual device read. Independent synthetic previews do not join this bus.
+
+After an accepted local mixer write, notify peers and schedule the affected mix locally. Coalesce notices for80ms, then send the existing320-byte selector04 query. After the final edit, schedule one settling read after1.1seconds so fresh concurrent/late state can reconcile beyond the GUI draft's one-second guard. A new edit moves this settling deadline; after the settling read, query traffic stops. Idle sessions with no edits send only their nine initial synchronization queries. At most one background read is pending, and validated selector04 replies must match its exact mix. User writes take priority. All cooperating Rust GUI/CLI processes reserve the same HID inode with an advisory exclusive lock for a complete transaction: a query holds it until its matching75 reply plus20ms quiet time; a setting holds it through the single OS write plus20ms. GUI sends defer nonblockingly while another transaction owns the channel, so status reading continues. Before a reserved write, drain old replies so another instance's queued75 cannot satisfy the new query; keep a bounded64-report buffer of non-reply input. A missing reply expires the transport lease after2seconds; the GUI's optional read timeout remains1second. No partial/failed setting is retried. Normal periodic input/status traffic is continuously drained.
+
+Read replies carry their query-start time to the GUI. The whole strip stays protected during queued/in-flight/active edits; a reply from a query begun before the latest local edit/send cannot undo the draft. Matching fresh state clears the guard; the settling read can reconcile a fresh mismatch after the guard expires. Applying readback never generates setting writes or clears unrelated drafts. All32 channels in the notified mix update, including hidden strips/tabs. Same-strip conflicting writes remain last-writer-wins because the wire command contains all four fields.
+
+If a background read times out or its write fails, pause mixer readback and show a warning. Keep the transport and preamp/output/meter stream connected; do not disconnect the whole app because one optional mixer read failed. Explicit Refresh retries complete state read and resets the pause. A genuine transport read error or failed user setting write still ends readiness, and reconnect never replays drafts. IPC setup failure is a warning with manual Refresh available. Background logs retain the latest exact read report and attempt count per mix; normal setting/startup/Refresh history remains separate.
+
+These timing/debounce/timeout values are application policy, not device guarantees. New local instances must all run this implementation to exchange notices. Writes from other applications that do not send these notices still need manual Refresh. No periodic routing polling is added.
+
+### Connection-timeout diagnosis and recovery
+
+On2026-12-03, incoming status remained healthy (250 reports each of`73` and`83` over2seconds) while a standalone Python write of the first known read query failed after5.286seconds with OS error110. No controller process held the HID node; the node was writable, the USB device authorized/active, and autosuspend was disabled (`power/control=on`). A rebuilt pre-polling commit`59d17b4` failed on the first query too, with zero completed queries. This locates the observed failure in the HID output/USB control path below GUI startup; background reads start only after successful synchronization. It does not identify whether firmware, the host driver, prior traffic or another earlier event caused that state.
+
+After the user reported reconnection, the pre-polling and current CLI each completed all nine queries in approximately0.27seconds. Two current native GUI instances subsequently connected and handled local read notices; a further CLI read after closing them still completed. No setting commands, driver detachment, software USB reset or permission changes were used. A later simultaneous read-notice/settling burst reproduced missing replies and OS110, followed by failure of the independent CLI again. This was a temporal association with concurrent readbacks, not proof of their causing the device fault. The user subsequently reported the same symptom on Windows and clarified that disconnecting power for a few seconds restored operation; USB-only recovery is not established. The process-shared transaction lock was added after this reproduction. The lock remains a defensive coordination measure, not a verified remedy for the cross-platform lockup. Final locked two-instance hardware verification was not rerun; the user requested ending this investigation. Query-send failures now identify the particular state query and explicitly report that synchronization sent no setting commands.
+
+Regression checks cover idle silence before edits and after bounded settling, two independent workers sharing a device, preserved local edit guards, wrong-query/timeout/reset behavior, device-scoped IPC, malformed notices, socket cleanup, read-only followers and nonfatal background read failure. Local-socket tests need a host environment that permits Unix sockets; the restricted execution sandbox rejects their creation.
+
+
+## 22. Preamp polarity, pair linking and sample rate
+
+This implementation uses the labelled `preamp_phase_flip_48.pcap`, `preamp_link.pcap` and `sample_rate.pcap`. Complete packet Evidence and a machine-readable write ledger are retained in `analysis/preamp_controls/`; each file is independently hashed and cross-checked against raw pcap bytes. No hardware was accessed by the implementation or its tests.
+
+### Polarity inversion (phase 0/180 degrees)
+
+For a 320-byte zero-filled report assign `0=70,4=13,16=52,17=channel-1,18=enabled`. Channels are1…8; enabled1 means inverted/180°,0 means normal. This command is an independent Boolean setting, not a packed input write or a toggle. The capture directly exercises CH1 and CH8; other channels use their shared contiguous addressing.
+
+Incoming `73` byte `40+channel` packs polarity at **40**, alongside phantom-power at **10**. Decode input mode by clearing only these two flags: `raw_input & ~50`. Mode0=Mic,1=Line,2=Instrument on CH1/2; preserve all unknown bits and the original byte. For example, raw50 is Mic with both 48V and inversion enabled,40 is Mic/inverted/48V off, and20/30/60 still contain unknown mode/flag bits. Do not clear the entire upper nibble.
+
+The 12 captured reports include eight initial polarity toggles, then CH8 48V on, inversion on, 48V off, inversion off. Incoming bytes41/48 track them independently, including raw50. The GUI uses a selected **Ø** button beside48V, initialized and updated from readback. Queued/recent phase edits receive separate reconciliation protection; phase writes never change gain, input, 48V or a linked companion's phase. CLI: `d8ctl phase 8 on` / `d8ctl phase 8 off` (also `all`), with full dry-run/JSON support.
+
+### Odd/even preamp linking
+
+For a 320-byte zero-filled report assign `0=70,4=14,16=a2,17=00,18=pair_index,19=enabled`. Pair index0…3 means1–2,3–4,5–6,7–8. No other pair is valid. The meaning of the constant byte17 beyond its captured value is not established.
+
+The capture has eight link/unlink actions but **13 reports**: Windows aligns the even channel's input/gain with the odd channel after enabling when they differ. Link1–2 adds CH2 gain+10; link3–4 adds CH4 Line and0 dB; link5–6 needs no companions; link7–8 adds CH8 Line and−6 dB. Unlinks send only the flag command. These companion writes are essential to reproduce the captured behavior; do not pretend the link command alone proves automatic hardware synchronization.
+
+`PreampPair` validates pair starts1/3/5/7. Engine `link_plan(pair, enabled, preamps)` validates the entire plan before transport: on enable, require known left gain/input, then produce the flag and only differing right input/gain writes, in that order. Unknown left state fails without partial I/O. The GUI uses current drafts backed by observed state so queued edits are not lost.
+
+A compact **∞** control sits between each pair of preamp cards. Enabling uses the odd channel as leader. Subsequent GUI gain/input edits from either member explicitly mirror to the other; 48V and polarity remain independent. Pair disable stops this GUI mirroring. Queue keys remain per channel/control, so rapid edits preserve final companion values and unrelated settings.
+
+**Readback limitation:** no link-state field was identified in any periodic `73`/`83` report. Changed gain/input values are not link flags, and equal values do not prove a pair is linked. Live startup therefore marks pair status unknown; clicking∞ explicitly requests link, and right-click “Unlink pair” explicitly requests off. Selected state records this GUI session's requested mode, not independently confirmed device link status. Reconnect forgets it; Refresh preserves session intent while reading actual gain/input. Preview begins with synthetic unlinked pairs. External software link changes, hardware-knob follow behavior, and whether hardware itself mirrors later edits need additional evidence. Readback alone never triggers pair-copy writes.
+
+The engine exports the raw typed link command and the full alignment planner independently of the GUI. The CLI currently exposes gain/input/phase/rate, but does not add a misleading raw-link shortcut that omits the alignment plan.
+
+### Device sample rate
+
+For a 320-byte zero-filled report assign `0=70,4=12,16=03,17=rate_code`:
+
+| Code | Rate |
+| --- | --- |
+| 00 | 32000 Hz |
+| 01 | 44100 Hz |
+| 02 | 48000 Hz |
+| 03 | 88200 Hz |
+| 04 | 96000 Hz |
+| 05 | 176400 Hz |
+| 06 | 192000 Hz |
+
+All seven codes plus a return to48kHz are captured. Incoming `73[18]` directly carries the rate enum. Unknown codes remain unknown, not a default48kHz. Bytes21…23 also follow the rate as a big-endian24-bit Hz number, and byte27 changes across rate families; those correlated fields are not written or assigned further control meanings. The implementation uses the captured enum, allowing incidental fields to settle independently.
+
+The Settings tab shows a device sample-rate dropdown, separate from appearance settings. Connection/Refresh populate it without writes; changes send one paced command, with independent pending/one-second reconciliation. Periodic changes update it. CLI: `d8ctl sample-rate 48000`, or `--dry-run --json sample-rate 192000`. Invalid rates fail before opening hardware. `status` text/JSON expose observed sample rate and phase; existing startup queries are unchanged, with the additional state obtained from the existing periodic report.
+
+The simulator emits the chosen rate at18, preserves phase/48V during independent edits and supports the same readback path. It accepts the raw link flag, while explicit GUI companion commands model captured alignment; it does not invent hardware follow semantics. Sample-rate switching during an active audio stream and externally controlled linked pairs remain unverified on live Linux hardware.
+
+### Verification
+
+Rust capture tests reproduce all **33 complete captured writes**:12 phase/48V,13 link/alignment and8 sample-rate reports. Every phase and rate status report is decoded against its raw flags/code; synthetic checks cover companion preservation and malformed values. GUI tests cover independent phase reconciliation, paired gain edits, unlink behavior, four-pair placement with eight nonoverlapping preamps at1000px, and controls rendering without writes. Pending commands and logs use dedicated keys for phase, pair and rate.
+
+The Evidence files `analysis/preamp_controls/{name}.{out,status}.rea.json` retain all33 OUT reports plus52 first/last status samples under the exact source digests, without truncated records. The ledger [analysis/preamp_controls/captures.json](analysis/preamp_controls/captures.json) retains metadata and payloads. Reproduce the golden comparison using `cargo test -p d8-engine --test captures phase_rate_and_link_commands_match_the_labelled_captures`. Pan/mute/mixer protocol families and unknown input flags retain their existing handling.

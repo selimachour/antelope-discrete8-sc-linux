@@ -1,4 +1,8 @@
-use crate::{gain_dial::LevelDial, meter::LevelMeter, pending::PendingCommands};
+use crate::{
+    gain_dial::LevelDial,
+    meter::{LevelMeter, output_levels},
+    pending::PendingCommands,
+};
 use d8_engine::{Command, CommandKey, Output, OutputLevel, OutputState};
 use eframe::egui::{self, Color32, RichText};
 use std::time::{Duration, Instant};
@@ -99,7 +103,7 @@ impl OutputPanel {
                                 ui.horizontal(|ui| {
                                     ui.spacing_mut().item_spacing.x=2.0;
                                     for side in 0..2 {
-                                        let level = if output == Output::Monitor1 {meters.map(|snapshot| snapshot.monitor1[side])} else {None};
+                                        let level = output_levels(output, meters)[side];
                                         let label = if output == Output::Monitor1 {
                                             if side == 0 {"Monitor 1 bus · L (master/Dim tap unconfirmed)"} else {"Monitor 1 bus · R (master/Dim tap unconfirmed)"}
                                         } else {"Output stereo meter mapping unconfirmed"};

@@ -220,6 +220,94 @@ fn labelled_channel_one_writes_identify_all_three_additional_mixes() {
 }
 
 #[test]
+fn phase_rate_and_link_commands_match_the_labelled_captures() {
+    use d8_engine::{CommandKind, Incoming, PreampPair, SampleRate, Setting, link_plan};
+    let phase: Vec<_> = [
+        (1, true),
+        (1, false),
+        (1, true),
+        (1, false),
+        (8, true),
+        (8, false),
+        (8, true),
+        (8, false),
+    ]
+    .into_iter()
+    .map(|(ch, on)| Command::phase(Channel::new(ch).unwrap(), on))
+    .chain([
+        Command::phantom(Channel::new(8).unwrap(), true),
+        Command::phase(Channel::new(8).unwrap(), true),
+        Command::phantom(Channel::new(8).unwrap(), false),
+        Command::phase(Channel::new(8).unwrap(), false),
+    ])
+    .map(|c| c.report().to_vec())
+    .collect();
+    assert_eq!(captured_commands("preamp_phase_flip_48.pcap"), phase);
+    for wire in captured_reports("preamp_phase_flip_48.pcap", 0x82) {
+        if let Incoming::Status { preamps, .. } =
+            d8_engine::decode_report(&wire.try_into().unwrap()).unwrap()
+        {
+            for index in [0, 7] {
+                let p = preamps[index];
+                assert_eq!(p.input, Some(InputType::Mic));
+                assert_eq!(p.phase_inverted(), p.raw_input & 64 != 0);
+                assert_eq!(p.phantom_power(), p.raw_input & 16 != 0);
+            }
+        }
+    }
+    let rates: Vec<_> = [32000, 44100, 48000, 88200, 96000, 176400, 192000, 48000]
+        .into_iter()
+        .map(|hz| {
+            Command::sample_rate(SampleRate::from_hz(hz).unwrap())
+                .report()
+                .to_vec()
+        })
+        .collect();
+    assert_eq!(captured_commands("sample_rate.pcap"), rates);
+    for wire in captured_reports("sample_rate.pcap", 0x82) {
+        let wire: Report = wire.try_into().unwrap();
+        if let Incoming::Status { sample_rate, .. } = d8_engine::decode_report(&wire).unwrap() {
+            assert_eq!(sample_rate, SampleRate::from_code(wire[18]));
+            assert!(sample_rate.is_some());
+        }
+    }
+    let first = captured_reports("preamp_link.pcap", 0x82)
+        .into_iter()
+        .find_map(
+            |r| match d8_engine::decode_report(&r.try_into().unwrap()).unwrap() {
+                Incoming::Status { preamps, .. } => Some(preamps),
+                _ => None,
+            },
+        )
+        .unwrap();
+    let mut state = first;
+    let mut expected = Vec::new();
+    for (first, on) in [
+        (1, true),
+        (1, false),
+        (3, true),
+        (5, true),
+        (7, true),
+        (3, false),
+        (5, false),
+        (7, false),
+    ] {
+        for command in link_plan(PreampPair::new(first).unwrap(), on, &state).unwrap() {
+            expected.push(command.report().to_vec());
+            if let CommandKind::Preamp { channel, setting } = command.kind() {
+                let p = &mut state[usize::from(channel.number() - 1)];
+                match setting {
+                    Setting::Gain(g) => p.gain = Some(g),
+                    Setting::Input(i) => p.input = Some(i),
+                    _ => {}
+                }
+            }
+        }
+    }
+    assert_eq!(captured_commands("preamp_link.pcap"), expected);
+}
+
+#[test]
 fn all_31_commands_match_original_capture_bytes() {
     let mut checked = 0;
     for channel in [1, 2, 8] {

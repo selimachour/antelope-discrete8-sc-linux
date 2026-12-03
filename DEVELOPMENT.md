@@ -63,7 +63,7 @@ This version controls preamp gain/input type/48V, all four internal mixers, shar
 - Mic and line selection are exposed on all eight inputs. Instrument mode is limited to channels 1 and 2 in this version; unlike the Python script, the Rust engine rejects unverified instrument commands on other channels.
 - Each preamp has an immediate `48V` on/off button, populated from device readback. CLI: `d8ctl phantom 1 on`, `d8ctl phantom 8 off`, or explicitly `all` (alias `48v`). Each action sends only the Boolean setting; it never changes gain/input selection. CH1/8 write and flag readback are capture-verified; other channels follow the shared addressing layout.
 - Live connection reads actual preamp, all four mixes and shared routing state before enabling controls. It sends nine read-only queries and waits for matching replies plus a preamp report, with a five-second overall deadline. Missing/invalid snapshots stop the session instead of applying defaults or a historical layout.
-- Preamp gain, input icons and 48V buttons follow periodic device reports. Pending/recent edits retain their draft until a matching value is seen, or the one-second reconciliation interval expires; older reports cannot undo queued edits. The known `0x10` phantom-power flag is decoded separately, so Mic remains selected with 48V on; CLI JSON exposes `phantom_power`. Other unknown input bytes display a `?` with the raw value in a tooltip. Unknown gain disables that gain control. Instrument writes remain limited to inputs 1/2.
+- Preamp gain, input icons and 48V buttons follow periodic device reports. Pending/recent edits retain their draft until a matching value is seen, or the one-second reconciliation interval expires; older reports cannot undo queued edits. Known `0x10` phantom-power and `0x40` polarity flags are decoded separately, so Mic remains selected with 48V on; CLI JSON exposes `phantom_power`. Other unknown input bytes display a `?` with the raw value in a tooltip. Unknown gain disables that gain control. Instrument writes remain limited to inputs 1/2.
 - Monitor 1, Monitor 2, Headphones 1 and Headphones 2 each have 32 narrow strips with source selection, M/S, volume −90…0 dB and pan −30…+30 in unit steps. Each edit writes all four strip values, preserving the companions populated from readback. Populating/rendering controls sends no settings.
 - Sources are global to all mixes and allow duplicates. There is no Routing Live switch. Connected choices send only affected complete table(s), retaining every unrelated raw entry. The device snapshot supersedes any saved layout. Reading and successful routing writes atomically update `routing.d8routes`, or `--routing PATH`; a cache-save failure blocks source edits and reports the error.
 - Refresh rereads preamps, all four mixes and routing while controls are temporarily disabled. Mixer/routing changes from external writers are not followed continuously; use Refresh and one active writer. Startup and Refresh never write settings.
@@ -72,7 +72,7 @@ This version controls preamp gain/input type/48V, all four internal mixers, shar
 - CLI source control still preserves a complete saved layout: `d8ctl source 32 computer-play:24 --routing routing.d8routes`. Mixer control takes complete state: `d8ctl mixer monitor1 SLOT VOLUME_DB PAN [--mute] [--solo]`; omitted flags mean false.
 - Rapid edits coalesce per setting or complete mixer strip. Sequential setting writes are spaced at least 20 ms apart. Disconnect/failure cancels pending writes; reconnect rereads state and never replays drafts. HID reads/writes run on the worker thread. EOF/I/O errors stop the session; automatic reconnect is not implemented.
 - Log retains every outgoing query/setting attempt with full 320-byte payload, timestamps, target and Written/Preview/Failed outcome across reconnects. Written means OS acceptance; decoded state is observed separately. Incoming periodic reports and external programs' traffic are outside this outgoing log.
-- Live Reamp switching, FX control, clock/sample rate and real metering remain unimplemented; meter placeholders stay dark. Technical.md defines the decoded protocol independently of current GUI coverage.
+- Live Reamp switching, FX control, clock source remain unimplemented; sample-rate switching is implemented and measured input/Monitor 1 meters are live. Technical.md defines the decoded protocol independently of current GUI coverage.
 
 All eight preamps stay visible above the tab area in a single row at 1000 logical pixels. Smaller windows scroll the preamp row horizontally. Gain uses an 86 px rotary dial: drag vertically, scroll, or use arrow keys for whole-dB steps; Shift slows dragging. Unknown gain displays a dash and remains disabled until readback establishes it. Input buttons are 30 px vector icons.
 
@@ -128,6 +128,9 @@ Measure a comparable idle preview after changes and record the result here. CPU 
 
 | 2026-12-03 11:30 Africa/Tunis | Existing 11:26 debug binary; fresh idle hardware-free preview, 1000×760 Xvfb/Mesa software OpenGL, 3-second warmup | 5 seconds | 3.60% of one core | 168.94 MiB | Versus 10:46: CPU unchanged; RSS +0.61 MiB. Independent app updates changed the binary; settings analysis adds no runtime behavior. |
 
+| 2026-12-03 14:27 Africa/Tunis | Initial phase/link/rate debug build; fresh idle Monitor 1 preview, private1000×760 Xvfb/Mesa software OpenGL, 3-second warmup | 5 seconds | 3.40% of one core | 169.01 MiB | Comparable settings-analysis fresh sample:3.60%,168.94MiB; includes intervening GUI changes. |
+| 2026-12-03 14:32 Africa/Tunis | Final phase/link/rate debug build; same fresh preview/display/renderer and warmup | 5 seconds | 3.60% of one core | 168.31 MiB | Versus initial preamp/rate build: CPU+0.20 percentage points, RSS−0.70MiB. Stable short-sample resource use; no isolated regression observed. |
+
 
 Resource samples for the main-output analysis are retained in [analysis/outputs/gui_resources.json](analysis/outputs/gui_resources.json). These measurements use the existing app; the protocol analysis adds no GUI runtime behavior.
 
@@ -143,7 +146,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-The existing write-encoder tests read twenty-two capture fixtures and compare 164 messages byte for byte: 31 preamp/input, 4 phantom-power, 40 mixer (including mute/solo and three additional mix IDs), 57 source-routing writes and 32 main-output writes. Additional tests cover value validation, complete mixer-state preservation, queue coalescing/cancellation, no setting writes on render/connect, complete startup/readback, unknown-field handling, missing replies/timeouts and simulated refresh, exact transport observation and full log export, internal routing paths, duplicate sources, layout preservation/persistence, transport errors, and CLI preview behavior. The readback decoder is also checked against the labelled startup capture. Capture-free synthetic vectors and fake transports cover the same core paths without recordings. GUI regression checks also verify automatic preview connection with nine read-only queries, eight nonoverlapping preamp cards within 1000 px, hidden debug-tab fallback, theme changes that queue no commands, pan centering/disabled input, Ctrl-click clearing that includes offscreen channels while preserving companion settings, wheel-over-track input with clamped bounds, cap dragging without jumps, and solo feedback that sets no mute flags. Output tests also match all 32 captured scalar writes and all 13,524 status reports, protect independently pending drafts, and exercise simulated companion preservation. Tests do not communicate with hardware.
+The existing write-encoder tests read twenty-five capture fixtures and compare 197 messages byte for byte: 31 preamp/input, 4 phantom-power, 40 mixer (including mute/solo and three additional mix IDs), 57 source-routing writes 32 main-output writes and33 new phase/link/rate reports including alignment companions. Additional tests cover value validation, complete mixer-state preservation, queue coalescing/cancellation, no setting writes on render/connect, complete startup/readback, unknown-field handling, missing replies/timeouts and simulated refresh, exact transport observation and full log export, internal routing paths, duplicate sources, layout preservation/persistence, transport errors, and CLI preview behavior. The readback decoder is also checked against the labelled startup capture. Capture-free synthetic vectors and fake transports cover the same core paths without recordings. GUI regression checks also verify automatic preview connection with nine read-only queries, eight nonoverlapping preamp cards within 1000 px, hidden debug-tab fallback, theme changes that queue no commands, pan centering/disabled input, Ctrl-click clearing that includes offscreen channels while preserving companion settings, wheel-over-track input with clamped bounds, cap dragging without jumps, and solo feedback that sets no mute flags. Output tests also match all 32 captured scalar writes and all 13,524 status reports, protect independently pending drafts, and exercise simulated companion preservation. Tests do not communicate with hardware.
 
 | Shortcut | Action |
 | --- | --- |
@@ -274,11 +277,11 @@ Two things worth knowing about the data:
 
 ## Status reports and readback (device to host)
 
-Later analysis identified preamp state in periodic `0x73` reports: signed gain at offset `32 + channel`, and an input-mode byte at `40 + channel` (one-based channels). The recorded input enum is mic=0, line=1, instrument=2 after clearing the known `0x10` phantom-power flag; other unknown bits remain preserved. Physical CH1 changes independently confirm gain, mode and 48V readback with no outgoing control reports. Gain/input sweeps validate 31 changes against all 22,113 settled reports. Some unlabelled channels still rely on the inferred contiguous layout.
+Later analysis identified preamp state in periodic `0x73` reports: signed gain at offset `32 + channel`, and an input-mode byte at `40 + channel` (one-based channels). The recorded input enum is mic=0, line=1, instrument=2 after clearing known `0x10` phantom-power and `0x40` polarity flags; other unknown bits remain preserved. Physical CH1 changes independently confirm gain, mode and 48V readback with no outgoing control reports. Gain/input sweeps validate 31 changes against all 22,113 settled reports. Some unlabelled channels still rely on the inferred contiguous layout.
 
 The startup captures also identify explicit `0x74` requests and `0x75` replies: selector `0x04`, argument 0 returns Monitor 1's 32 strip states, while selector `0x03` reads routing banks. The labelled second startup confirms the mixer volume/pan/mute/solo fields. `0x83` remains largely undecoded, and a generic write acknowledgement or subscription/renewal mechanism has not been identified.
 
-See [Technical.md, section 10](Technical.md#10-startup-queries-and-settings-readback) for byte layouts, evidence and limitations. The GUI now reads initial state on connection, follows periodic preamp updates and provides Refresh for mixer/routing. The CLI exposes the same initial read as `d8ctl status [--json] [--routing PATH]`.
+See [Technical.md, section 10](Technical.md#10-startup-queries-and-settings-readback) for byte layouts, evidence and limitations. The GUI now reads initial state on connection, follows periodic preamp/output updates and reads mixes after local or peer-instance edits. Unannounced external writers and routing still require explicit Refresh; local mixer synchronization is described below. The CLI exposes the same initial read as `d8ctl status [--json] [--routing PATH]`.
 
 ## Not yet explored
 
@@ -456,3 +459,88 @@ Line Out fills output ID 03: level opcode 47, mute opcode 48, target 03, scalar 
 Talkback, latency, ASIO and animation controls visible in the screenshot were not exercised. The image's−29 dB Line Out readout is a layout reference, not the labelled final capture state. The offline validator in `analysis/settings/` checks all 18 reports,10,678 statuses and 56 independent Evidence samples without USB access. Remaining TODOs stay open.
 
 Settings-analysis resource measurements: [analysis/settings/gui_resources.json](analysis/settings/gui_resources.json).
+
+
+## Automatic mixer synchronization · 2026-12-03 14:07 Africa/Tunis
+
+This initial continuous polling implementation is superseded by the edit-notice design below.
+
+Mixer strips now follow changes from other instances through the existing selector04 query/reply decoder. A nonblocking background loop reads one mix every50ms (all four approximately every200ms), with one outstanding query and a one-second reply deadline. User writes take priority and share20ms spacing with reads. Background state resets on Refresh/disconnect/reconnect; source routing remains explicitly refreshed.
+
+`Event::Mixer` carries the actual32-strip block and the query start time. `MixerPanel` protects the whole strip during queued/in-flight edits, fader/pan dragging and numeric editing, rejects queries predating the latest local edit/send, and reconciles fresh unmatched readback after one second. Hidden channels/tabs receive updates. Incoming readback cannot enqueue settings or call the full-snapshot path that clears other drafts. See [Technical.md, section21](Technical.md#21-edit-triggered-mixer-readback-between-instances).
+
+Background queries use a separate bounded log: latest exact320-byte attempt plus total count for each mix. User/startup/Refresh history and copy/export remain separate. Unchanged replies do not force GUI repainting, while deferred local edits schedule short reconciliation checks. Preview queries do not create fake live meter activity.
+
+A shared-device regression runs two independent workers, writes all four mixer fields on CH1/CH32 in every mix through one session, and observes them on the other without Refresh. It verifies that the follower never writes settings, spacing remains at least20ms per handle and routing is not polled. Tests also cover stale queries, edit guards, timeout/correlation/reset and constant-size background logs. Native hardware verification was attempted with two offscreen instances and only read queries, but the USB session timed out (OS error110) before synchronization. No levels/mutes were changed; live cross-instance change testing remains outstanding.
+
+
+### Mixer synchronization resource check · 2026-12-03 14:10 Africa/Tunis
+
+Final debug `d8control --dry-run`, idle Monitor1 while all four mixes are polled, isolated1000×760 Xvfb/Mesa with egui/wgpu:3-second warmup and5.000-second sample give **1.60% of one CPU core,294.13MiB RSS**. Fresh previous-build sample under the same harness/workload was **1.60%,293.78MiB**: unchanged CPU and+0.35MiB RSS, with no material idle regression. The earlier recorded meter build was1.60%/293.80MiB, also comparable.
+
+Two offscreen hardware connection attempts were also measured after4seconds over5.000seconds:34.20%/287.10MiB and34.00%/287.26MiB. Both were part of a failed-connect/USB-timeout workload, not a steady live-meter baseline; these numbers are not directly comparable with idle preview. Read queries were the only outgoing operations. Raw samples and workload labels are in [analysis/mixer_sync/gui_resources.json](analysis/mixer_sync/gui_resources.json).
+
+
+## Matrix and compact control refinements · 2026-12-03 14:23 Africa/Tunis
+
+The Matrix tab shares the four `MixerPanel` models with the strip tabs. It presents32 shared input-source selectors across the top and four rows in display order: Monitor1, Monitor2, Headphones1, Headphones2. Vertical input lines and horizontal bus lines meet behind52×32px level boxes. Mix labels and compact stereo meters remain fixed on the left while the64px input columns scroll horizontally. Range buttons jump immediately to inputs1–8,9–16,17–24 or25–32, keeping the view usable at1000px. The right-hand output controls remain visible.
+
+Wheel input changes the selected intersection in1dB steps using the same bounded/fractional wheel handling as faders. Primary click toggles mute; secondary click toggles solo. Each command carries the preserved pan and companion flags. Muted/solo boxes use red/yellow tint and M/S markers; indirect solo muting has a red outline. Rendering, scrolling and switching tabs produce no setting writes. Edits use the existing coalesced queue, readback protection and background synchronization. Shared source selection updates the same routing model as the strips.
+
+Both meter views use one output-meter mapping helper and the same per-frame fresh snapshot. Monitor1 shows the known bus L/R; unmapped output pairs stay unavailable in both views. This UI introduces no new USB field or command. Pan's text is raised2px, guitar selectors are omitted on preamps3–8, and enabled48V uses red text on white.
+
+Regression checks cover wheel/click/right-click preservation of pan/flags, disabled input, shared mixer state, no default writes and input32 navigation. Existing view-switch and fader-wheel tests also pass. Native1000×760 hardware-free preview confirms a matrix edit to−89dB with mute+solo appears in the strip view, and verifies the last input group, hidden guitar controls, pan positioning and48V styling.
+
+
+### Matrix resource check · 2026-12-03 14:25 Africa/Tunis
+
+Debug hardware-free preview on an isolated1000×760 Xvfb/Mesa display through egui/wgpu. Fresh idle Monitor1,3-second warmup then5.000-second sample: **1.60% of one CPU core,293.76MiB RSS**. Previous recorded same-workload sample was **1.60%,294.13MiB**: CPU unchanged and RSS−0.37MiB, consistent with short-sample variation.
+
+The new Matrix view, idle after native wheel/mute/solo edits, strip-view comparison, last-input navigation and a preview48V toggle, measured **1.40%,293.76MiB RSS** over5.000seconds. Treat this as the Matrix workload baseline, not evidence of a performance improvement over a different view. Both runs contain synthetic floor meters; active connected-hardware metering was not measured. Raw observations are in [analysis/matrix/gui_resources.json](analysis/matrix/gui_resources.json).
+
+
+## Sample rate, phase and preamp pairs (2026-12-03)
+
+Settings now includes the seven captured sample rates (32/44.1/48/88.2/96/176.4/192 kHz), populated from periodic `73[18]`; edits send03/code reports, and pending drafts reconcile independently. CLI: `d8ctl sample-rate 48000`, including dry-run/JSON. Snapshot/status include sample rate; unknown codes remain unknown.
+
+Each preamp has **Ø** beside 48V, controlling independent polarity inversion (`52`, zero-based channel, Boolean). Readback is bit 40 in the existing input byte; clear only 40/10 to decode mode and preserve unknown bits. CLI: `d8ctl phase 8 on` / `off` / channel`all`.
+
+An **∞** button sits between each odd/even pair. Engine `PreampPair`, `Command::preamp_link` and `link_plan` remain GUI-independent. Enabling emits the captured `a2 00 pair enabled` report, then copies differing right input/gain from the left; subsequent GUI gain/input edits mirror in either direction. Phase and 48V do not mirror. Plans validate known left state before any writes. Unlink stops GUI mirroring; right-click explicitly unlinks an initially unknown pair.
+
+No link readback field was found: live initial pair status remains unknown, selected∞ records session intent, reconnect forgets it and Refresh preserves intent. External link changes and hardware-knob follow remain unverified. The simulator models explicit alignment commands without inventing hardware follow. Full recipes, evidence and limitations are in [Technical.md, section 22](Technical.md#22-preamp-polarity-pair-linking-and-sample-rate).
+
+Capture tests compare 33 exact phase/link/rate payloads including companion writes and phase-plus-48V. GUI/synthetic tests cover draft reconciliation, pair isolation, malformed rates, preserved modes/flags and compact pair layout. No hardware commands were sent during development/testing.
+
+Preamp/rate resource samples: [analysis/preamp_controls/gui_resources.json](analysis/preamp_controls/gui_resources.json). Preview also verified linked Line selection, independent phase/48V, and a96kHz selection surviving Refresh.
+
+
+## USB connection recovery and edit-driven sync · 2026-12-03 15:21 Africa/Tunis
+
+The failure was reproduced below the GUI: passive reads returned250`73` and250`83` reports in2seconds, but a single valid read-query write timed out with OS errno110 after5.286seconds. The pre-polling build from`59d17b4` also failed before completing any query. The device was authorized/active, writable and not autosuspended; no controller processes held the node. These observations locate the current fault in the HID output path; they do not prove its original trigger or rule out earlier polling as a contributor.
+
+After the user reported reconnection, the old and current nine-query reads succeeded (0.270s and0.268s respectively). The later power-cycle clarification below means this is not proof of USB-only recovery. Two native instances then connected and accepted read-only local edit notices; a subsequent CLI status read still passed (0.271s). Neither control levels nor routing/sample-rate settings were changed during these checks.
+
+Replace continuous20queries/second per idle instance with local Unix datagram notices keyed by the device session. After a successful mixer write, peers and the writer read only that mix after80ms coalescing, plus a bounded settling read1.1seconds after the last edit. Initial/settled idle instances issue no recurring USB queries. Messages cannot carry settings or device-state claims; the receiving app obtains the actual state through the existing decoder. Runtime sockets are private to the user, cleaned on exit, and unavailable IPC produces a warning rather than a connection failure. Independent previews remain independent.
+
+A background read failure now pauses only mixer synchronization, preserving periodic preamp/output/meter readback and readiness for other controls. Refresh retries synchronization. UI warning handling clears readback repaint waits; expired waits stop scheduling frames. User-write/transport-read failures retain the existing disconnect behavior. Startup query failures now name the query and state that no setting commands were sent.
+
+The suite covers zero idle traffic before/after edits, notice coalescing/settling and all four mix fields on CH1/CH32 across two independent workers; the follower sends no settings. It also covers malformed/other-device notices, socket cleanup, first-write errno110 diagnostics and a missing optional mixer reply that leaves other controls usable. Run socket tests in a normal host environment; the restricted sandbox denies Unix socket creation. [Technical.md, section21](Technical.md#21-edit-triggered-mixer-readback-between-instances) is the current implementation contract. The continuous-polling notes/resource rows above are historical.
+
+
+### Timeout observations and defensive transaction serialization
+
+The first edit-notice-only change was insufficient: another two-instance read burst reproduced a missing Monitor1 reply in one instance and OS errno110 in the other. Both still received periodic status, but the subsequent standalone CLI failed its first write again. Preserve this failure in the diagnosis ledger; do not treat green status indicators as proof that control writes work.
+
+Add a process-shared exclusive advisory lock on the validated HID node. A query owns the channel until its matching75 reply and20ms quiet interval; a setting owns its one OS write plus20ms. GUI `try_send_observed` defers a busy write without logging/sending it and continues receiving reports. Standard CLI/startup sends wait up to5seconds for the reservation. Old queued75 replies are drained before a reserved write, with up to64 non-reply reports buffered. An unanswered query's transport lease expires after2seconds, preventing a permanently held lock. File close releases the reservation; there is no automatic setting retry or USB reset. Old controllers that do not honor the lock must be closed.
+
+A real HID-node metadata-only probe confirmed exclusion between independent descriptors without sending USB reports. Deterministic file-lock tests cover matching/mismatching replies, quiet periods, settings and lease expiry. Engine tests prove a deferred write neither writes nor logs an attempted report. This adds missing cross-process coordination. It does not establish the original device-lockup cause or prove that serialization repairs it.
+
+
+### Serialized-control preview resource check · 2026-12-03 15:46 Africa/Tunis
+
+Debug hardware-free idle Monitor1, isolated1000×760 Xvfb/Mesa,3-second warmup then5.000-second sample: **1.60% of one CPU core,294.07MiB RSS**. The previous comparable preview was1.60%/293.76MiB: CPU unchanged and RSS+0.30MiB, within short-sample variation. Earlier two-window live/software-rendered measurements are explicitly marked as failed/paused readback workloads, not a working-connection baseline. [analysis/connection_recovery/diagnosis.json](analysis/connection_recovery/diagnosis.json) preserves the failure/recovery/reproduction sequence; [gui_resources.json](analysis/connection_recovery/gui_resources.json) preserves workload-labelled samples. The final locked hardware scenario was not rerun; the user reported power-cycle recovery and requested ending diagnosis.
+
+
+### Power-cycle clarification · 2026-12-03 16:00 Africa/Tunis
+
+The user reports that disconnecting **power** for a few seconds restored operation, and that the same issue occurs on Windows. Withdraw the earlier Linux/two-instance causal inference: the original trigger remains unknown, and the observations do not establish an OS-wide Linux fault or an app-specific defect. Retain transaction serialization and edit-driven readback as defensive implementation changes, with the existing automated checks. Do not present them as a confirmed remedy for this cross-platform device condition. No additional hardware testing or resets were performed after the user requested ending the investigation.

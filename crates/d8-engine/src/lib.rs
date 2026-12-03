@@ -3,12 +3,15 @@
 //! A successful send means the OS accepted a report, not that the device confirmed
 //! its setting. Readback is obtained separately from periodic reports and queries.
 
+mod control_lock;
 mod device;
 mod meter;
 pub use meter::{MeterLevel, MeterSnapshot};
 mod mixer;
 mod output;
 pub use output::{Output, OutputLevel, OutputSetting, OutputState};
+mod preamp_controls;
+pub use preamp_controls::{PreampPair, SampleRate, link_plan};
 mod protocol;
 mod readback;
 mod routing;
@@ -60,6 +63,10 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 /// Implement this to substitute recording or simulated transports for USB.
 pub trait Transport: Send {
+    /// Reserve the output channel without blocking. False has no write/log side effect.
+    fn ready_to_write(&mut self) -> Result<bool> {
+        Ok(true)
+    }
     fn write_report(&mut self, report: &Report) -> Result<()>;
     /// Nonblocking: None means no complete report is available yet.
     fn read_report(&mut self) -> Result<Option<Report>> {
@@ -68,6 +75,9 @@ pub trait Transport: Send {
 }
 
 impl<T: Transport + ?Sized> Transport for Box<T> {
+    fn ready_to_write(&mut self) -> Result<bool> {
+        (**self).ready_to_write()
+    }
     fn write_report(&mut self, report: &Report) -> Result<()> {
         (**self).write_report(report)
     }
@@ -103,6 +113,19 @@ impl<T: Transport> Engine<T> {
         result
     }
 
+    /// A busy shared control channel is deferred, not treated as a failed write.
+    pub fn try_send_observed(
+        &mut self,
+        command: Command,
+        observe: impl FnOnce(&Report, &Result<()>),
+    ) -> Result<bool> {
+        if !self.transport.ready_to_write()? {
+            return Ok(false);
+        }
+        self.send_observed(command, observe)?;
+        Ok(true)
+    }
+
     pub fn receive(&mut self) -> Result<Option<Incoming>> {
         self.transport
             .read_report()?
@@ -131,7 +154,10 @@ impl<T: Transport> Engine<T> {
             let CommandKind::Query(query) = command.kind() else {
                 unreachable!()
             };
-            self.send_observed(command, |report, result| observe(command, report, result))?;
+            self.send_observed(command, |report, result| observe(command, report, result))
+                .map_err(|error| Error::Device(format!(
+                    "State read failed while sending {query}: {error}. No setting commands were sent."
+                )))?;
             let sent = Instant::now();
             loop {
                 if Instant::now() >= deadline {

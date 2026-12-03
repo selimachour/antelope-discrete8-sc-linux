@@ -1,10 +1,12 @@
 mod gain_dial;
 mod input_icons;
 mod log;
+mod matrix;
 mod meter;
 mod mixer;
 mod outputs;
 mod pan_dial;
+mod peer_sync;
 mod pending;
 mod routing;
 mod shortcuts;
@@ -15,7 +17,8 @@ mod worker;
 
 use clap::Parser;
 use d8_engine::{
-    Channel, Command, CommandKey, CommandKind, DeviceSnapshot, Gain, InputType, Mix, PreampState,
+    Channel, Command, CommandKey, CommandKind, DeviceSnapshot, Gain, InputType, Mix, PreampPair,
+    PreampState, SampleRate,
 };
 use eframe::egui::{self, Color32, RichText};
 use pending::PendingCommands;
@@ -49,6 +52,8 @@ struct ChannelStrip {
     draft_gain: i16,
     draft_input: Option<InputType>,
     draft_phantom: bool,
+    draft_phase: bool,
+    phase_wait: Option<Instant>,
     gain_known: bool,
     observed: Option<PreampState>,
     gain_wait: Option<Instant>,
@@ -93,7 +98,18 @@ impl ChannelStrip {
             self.phantom_wait = None;
         }
     }
+    fn observe_phase(&mut self, state: PreampState, protected: bool, now: Instant) {
+        if !protected
+            && (state.phase_inverted() == self.draft_phase
+                || self.phase_wait.is_none_or(|d| now >= d))
+        {
+            self.draft_phase = state.phase_inverted();
+            self.phase_wait = None;
+        }
+    }
     fn synchronize(&mut self, state: PreampState) {
+        self.phase_wait = None;
+        self.observe_phase(state, false, Instant::now());
         self.gain_wait = None;
         self.input_wait = None;
         self.phantom_wait = None;
@@ -108,6 +124,7 @@ enum Tab {
     Monitor2,
     Headphones1,
     Headphones2,
+    Matrix,
     Log,
     Todo,
     Changelog,
@@ -119,9 +136,13 @@ struct ControlApp {
     events: Receiver<Event>,
     meter_feed: meter::MeterFeed,
     channels: [ChannelStrip; 8],
+    links: [Option<bool>; 4],
+    sample_rate: Option<SampleRate>,
+    rate_wait: Option<Instant>,
     mixers: [mixer::MixerPanel; 4],
     routing: routing::SharedRouting,
     outputs: outputs::OutputPanel,
+    matrix: matrix::MatrixPanel,
     tab: Tab,
     log: log::LogPanel,
     preview: bool,
@@ -148,11 +169,15 @@ impl ControlApp {
             events,
             meter_feed,
             channels: std::array::from_fn(|_| ChannelStrip::default()),
+            links: [None; 4],
+            sample_rate: None,
+            rate_wait: None,
             mixers: std::array::from_fn(|index| {
                 mixer::MixerPanel::new(Mix::from_id(index as u8).expect("four mixes"))
             }),
             routing: routing::SharedRouting::new(options.routing),
             outputs: outputs::OutputPanel::default(),
+            matrix: matrix::MatrixPanel::default(),
             tab: Tab::default(),
             log: log::LogPanel::default(),
             preview: options.dry_run,
@@ -176,6 +201,11 @@ impl ControlApp {
     fn request(&mut self, request: Request) {
         match &request {
             Request::Connect { .. } => {
+                self.links = if self.preview {
+                    [Some(false); 4]
+                } else {
+                    [None; 4]
+                };
                 self.connected = false;
                 self.syncing = true;
                 self.in_flight = None;
@@ -234,6 +264,8 @@ impl ControlApp {
     }
 
     fn apply_snapshot(&mut self, snapshot: DeviceSnapshot) {
+        self.sample_rate = snapshot.sample_rate;
+        self.rate_wait = None;
         self.pending.clear();
         self.in_flight = None;
         for (strip, state) in self.channels.iter_mut().zip(snapshot.preamps) {
@@ -253,11 +285,43 @@ impl ControlApp {
         loop {
             match self.events.try_recv() {
                 Ok(Event::Report(entry)) => self.log.push(*entry),
+                Ok(Event::PollReport(entry)) => self.log.push_poll(*entry),
+                Ok(Event::SyncWarning(warning)) => {
+                    for panel in &mut self.mixers {
+                        panel.readback_paused();
+                    }
+                    self.error = Some(warning);
+                }
+                Ok(Event::Mixer {
+                    mix,
+                    states,
+                    requested,
+                }) => {
+                    if self.connected && !self.syncing {
+                        self.mixers[mix.index()].observe(
+                            states,
+                            &self.pending,
+                            self.in_flight,
+                            requested,
+                            Instant::now(),
+                        );
+                    }
+                }
                 Ok(Event::Status {
+                    sample_rate,
                     preamps: values,
                     outputs,
                 }) => {
                     if self.connected && !self.syncing {
+                        let now = Instant::now();
+                        if !self.pending.contains(CommandKey::SampleRate)
+                            && self.in_flight != Some(CommandKey::SampleRate)
+                            && (sample_rate == self.sample_rate
+                                || self.rate_wait.is_none_or(|d| now >= d))
+                        {
+                            self.sample_rate = sample_rate;
+                            self.rate_wait = None;
+                        }
                         self.outputs.observe(outputs, &self.pending, self.in_flight);
                         for (index, (strip, state)) in
                             self.channels.iter_mut().zip(values).enumerate()
@@ -266,6 +330,12 @@ impl ControlApp {
                             let gain = CommandKey::Gain(channel);
                             let input = CommandKey::Input(channel);
                             let phantom = CommandKey::Phantom(channel);
+                            let phase = CommandKey::Phase(channel);
+                            strip.observe_phase(
+                                state,
+                                self.pending.contains(phase) || self.in_flight == Some(phase),
+                                Instant::now(),
+                            );
                             strip.observe(
                                 state,
                                 self.pending.contains(gain) || self.in_flight == Some(gain),
@@ -282,6 +352,9 @@ impl ControlApp {
                 }
                 Ok(Event::Refreshed(snapshot)) => self.apply_snapshot(*snapshot),
                 Ok(Event::Sent(command)) => {
+                    if let CommandKind::Mixer { mix, .. } = command.kind() {
+                        self.mixers[mix.index()].protect(command, Instant::now());
+                    }
                     self.busy = false;
                     self.in_flight = None;
                     self.next_write = Instant::now() + Duration::from_millis(20);
@@ -335,7 +408,7 @@ impl ControlApp {
         let strip = &mut self.channels[index];
         let card = egui::Frame::group(ui.style())
             .fill(ui.visuals().faint_bg_color)
-            .inner_margin(6)
+            .inner_margin(5)
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.spacing_mut().item_spacing = egui::vec2(3.0, 4.0);
@@ -348,13 +421,33 @@ impl ControlApp {
                     let response = ui
                         .add_enabled(
                             self.connected && !self.syncing && strip.observed.is_some(),
-                            egui::Button::new("48V").selected(strip.draft_phantom),
+                            if strip.draft_phantom {
+                                egui::Button::new(
+                                    RichText::new("48V").color(Color32::from_rgb(205, 35, 45)),
+                                )
+                                .fill(Color32::WHITE)
+                                .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(205, 35, 45)))
+                            } else {
+                                egui::Button::new("48V")
+                            },
                         )
                         .on_hover_text("48V phantom power");
                     if response.clicked() {
                         strip.draft_phantom = !strip.draft_phantom;
                         strip.phantom_wait = Some(Instant::now() + Duration::from_secs(1));
                         commands.push(Command::phantom(channel, strip.draft_phantom));
+                    }
+                    if ui
+                        .add_enabled(
+                            self.connected && !self.syncing && strip.observed.is_some(),
+                            egui::Button::new("Ø").selected(strip.draft_phase),
+                        )
+                        .on_hover_text("Invert polarity · 180°")
+                        .clicked()
+                    {
+                        strip.draft_phase = !strip.draft_phase;
+                        strip.phase_wait = Some(Instant::now() + Duration::from_secs(1));
+                        commands.push(Command::phase(channel, strip.draft_phase));
                     }
                 });
                 ui.add_space(4.0);
@@ -382,10 +475,13 @@ impl ControlApp {
                 }
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 1.0;
                     for kind in [InputType::Mic, InputType::Line, InputType::Instrument] {
-                        let supported = kind != InputType::Instrument || index < 2;
+                        if kind == InputType::Instrument && index >= 2 {
+                            continue;
+                        }
                         let response = ui
-                            .add_enabled_ui(self.connected && !self.syncing && supported, |ui| {
+                            .add_enabled_ui(self.connected && !self.syncing, |ui| {
                                 input_icons::button(
                                     ui,
                                     kind,
@@ -394,13 +490,6 @@ impl ControlApp {
                                 )
                             })
                             .inner;
-                        let response = if !supported {
-                            response.on_disabled_hover_text(
-                                "Instrument mode is available on inputs 1 and 2",
-                            )
-                        } else {
-                            response
-                        };
                         if response.clicked() {
                             match Command::input(channel, kind) {
                                 Ok(input) => {
@@ -424,9 +513,104 @@ impl ControlApp {
             ));
         }
         for command in commands {
-            self.pending.push(command);
+            self.queue_preamp(command);
         }
         card.response.rect
+    }
+
+    fn queue_preamp(&mut self, command: Command) {
+        if let CommandKind::Preamp { channel, setting } = command.kind() {
+            let index = usize::from(channel.number() - 1);
+            if self.links[index / 2] == Some(true) {
+                let buddy = index ^ 1;
+                let other = Channel::new(buddy as u8 + 1).expect("pair");
+                match setting {
+                    d8_engine::Setting::Gain(gain) => {
+                        self.channels[buddy].draft_gain = i16::from(gain.db());
+                        self.channels[buddy].gain_wait =
+                            Some(Instant::now() + Duration::from_secs(1));
+                        self.pending.push(Command::gain(other, gain));
+                    }
+                    d8_engine::Setting::Input(input) => {
+                        if let Ok(cmd) = Command::input(other, input) {
+                            self.channels[buddy].draft_input = Some(input);
+                            self.channels[buddy].input_wait =
+                                Some(Instant::now() + Duration::from_secs(1));
+                            self.pending.push(cmd);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        self.pending.push(command);
+    }
+    fn set_link(&mut self, pair: PreampPair, enabled: bool) {
+        let states = std::array::from_fn(|i| {
+            let mut state = self.channels[i].observed.unwrap_or(PreampState {
+                gain: None,
+                input: None,
+                raw_gain: 0,
+                raw_input: 0,
+            });
+            state.gain = if self.channels[i].gain_known {
+                Gain::new(self.channels[i].draft_gain).ok()
+            } else {
+                None
+            };
+            state.input = self.channels[i].draft_input;
+            state
+        });
+        match d8_engine::link_plan(pair, enabled, &states) {
+            Ok(commands) => {
+                self.links[pair.index()] = Some(enabled);
+                for command in commands {
+                    if let CommandKind::Preamp { channel, setting } = command.kind() {
+                        let strip = &mut self.channels[usize::from(channel.number() - 1)];
+                        match setting {
+                            d8_engine::Setting::Gain(gain) => {
+                                strip.draft_gain = i16::from(gain.db());
+                                strip.gain_wait = Some(Instant::now() + Duration::from_secs(1));
+                            }
+                            d8_engine::Setting::Input(input) => {
+                                strip.draft_input = Some(input);
+                                strip.input_wait = Some(Instant::now() + Duration::from_secs(1));
+                            }
+                            _ => {}
+                        }
+                    }
+                    self.pending.push(command);
+                }
+            }
+            Err(error) => self.error = Some(error.to_string()),
+        }
+    }
+    fn device_settings(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            ui.label("Sample rate");
+            ui.add_enabled_ui(self.connected && !self.syncing, |ui| {
+                egui::ComboBox::from_id_salt("sample-rate")
+                    .selected_text(
+                        self.sample_rate
+                            .map_or("Unknown".into(), |r| format!("{} Hz", r.hz())),
+                    )
+                    .show_ui(ui, |ui| {
+                        for rate in SampleRate::ALL {
+                            if ui
+                                .selectable_label(
+                                    self.sample_rate == Some(rate),
+                                    format!("{} Hz", rate.hz()),
+                                )
+                                .clicked()
+                            {
+                                self.sample_rate = Some(rate);
+                                self.rate_wait = Some(Instant::now() + Duration::from_secs(1));
+                                self.pending.push(Command::sample_rate(rate));
+                            }
+                        }
+                    });
+            });
+        });
     }
 
     fn preamps(&mut self, ui: &mut egui::Ui) -> Vec<egui::Rect> {
@@ -440,12 +624,24 @@ impl ControlApp {
         egui::ScrollArea::horizontal()
             .id_salt("preamp-strip")
             .show(ui, |ui| {
-                let width = ui.available_width().max(944.0);
+                let width = ui.available_width().max(976.0);
                 ui.set_width(width);
                 ui.spacing_mut().item_spacing.x = 6.0;
-                ui.columns(8, |columns| {
-                    for (index, column) in columns.iter_mut().enumerate() {
-                        rects.push(self.channel_strip(column, index));
+                ui.columns(4, |columns| {
+                    for (pair_index, column) in columns.iter_mut().enumerate() {
+                        let w=(column.available_width()-34.0)/2.0;
+                        column.horizontal_top(|ui| {
+                            let left=ui.allocate_ui_with_layout(egui::vec2(w,0.0),egui::Layout::top_down(egui::Align::Min),|ui|self.channel_strip(ui,pair_index*2)).inner;
+                            ui.vertical(|ui| {ui.set_width(22.0);ui.add_space(62.0);
+                                let pair=PreampPair::ALL[pair_index];
+                                let response=ui.add_enabled(self.connected && !self.syncing,egui::Button::new(RichText::new("∞").size(20.0)).min_size(egui::vec2(22.0,24.0)).selected(self.links[pair_index]==Some(true)))
+                                    .on_hover_text("Link gain and input for this pair. Initial device link status is unavailable; click to toggle, right-click to explicitly unlink.");
+                                if response.clicked() {self.set_link(pair, self.links[pair_index]!=Some(true));}
+                                response.context_menu(|ui| {if ui.button("Unlink pair").clicked() {self.set_link(pair,false);ui.close();}});
+                            });
+                            let right=ui.allocate_ui_with_layout(egui::vec2(w,0.0),egui::Layout::top_down(egui::Align::Min),|ui|self.channel_strip(ui,pair_index*2+1)).inner;
+                            rects.extend([left,right]);
+                        });
                     }
                 });
             });
@@ -472,6 +668,13 @@ impl ControlApp {
             ] {
                 tab_button(ui, &mut self.tab, tab, mix.name(), self.appearance.accent);
             }
+            tab_button(
+                ui,
+                &mut self.tab,
+                Tab::Matrix,
+                "Matrix",
+                self.appearance.accent,
+            );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if self.debug {
                     tab_button(ui, &mut self.tab, Tab::Log, "Log", self.appearance.accent);
@@ -645,6 +848,18 @@ impl ControlApp {
     }
 
     fn ui(&mut self, context: &egui::Context) {
+        let selected_mix = match self.tab {
+            Tab::Monitor1 => Some(Mix::Monitor1),
+            Tab::Monitor2 => Some(Mix::Monitor2),
+            Tab::Headphones1 => Some(Mix::Headphones1),
+            Tab::Headphones2 => Some(Mix::Headphones2),
+            _ => None,
+        };
+        for mix in Mix::ALL {
+            if selected_mix != Some(mix) {
+                self.mixers[mix.index()].end_interaction();
+            }
+        }
         self.poll_events();
         let reading = if self.connected && !self.syncing {
             self.meter_feed.reading(Instant::now())
@@ -655,6 +870,9 @@ impl ControlApp {
             context.request_repaint_after(remaining);
         }
         let meters = reading.map(|(snapshot, _)| snapshot);
+        if self.connected && !self.syncing && self.mixers.iter().any(mixer::MixerPanel::waiting) {
+            context.request_repaint_after(Duration::from_millis(100));
+        }
         self.appearance.apply(context, false);
         context.request_repaint_after(Duration::from_secs(2));
         if !context.wants_keyboard_input() {
@@ -730,9 +948,9 @@ impl ControlApp {
                     .id_salt("main-tabs-scroll")
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width().max(if self.debug {
-                            800.0
+                            900.0
                         } else {
-                            540.0
+                            640.0
                         }));
                         self.tabs(ui);
                     });
@@ -779,10 +997,32 @@ impl ControlApp {
                                 self.pending.push(command);
                             }
                         }
+                        Tab::Matrix => {
+                            for command in self.matrix.ui(
+                                ui,
+                                matrix::MatrixView {
+                                    connected: self.connected && !self.syncing,
+                                    accent: self.appearance.accent,
+                                    mixers: &mut self.mixers,
+                                    routing: &mut self.routing,
+                                    preamp_inputs: &self
+                                        .channels
+                                        .each_ref()
+                                        .map(|strip| strip.draft_input),
+                                    meters: meters.as_ref(),
+                                },
+                            ) {
+                                self.pending.push(command);
+                            }
+                        }
                         Tab::Log => self.log.ui(ui),
                         Tab::Todo => document_tab(ui, "Todo", TODO),
                         Tab::Changelog => document_tab(ui, "Changelog", CHANGELOG),
-                        Tab::Settings => self.appearance.ui(ui),
+                        Tab::Settings => {
+                            self.device_settings(ui);
+                            ui.separator();
+                            self.appearance.ui(ui);
+                        }
                     }
                 });
         });
@@ -916,6 +1156,7 @@ mod tests {
             Tab::Monitor2,
             Tab::Headphones1,
             Tab::Headphones2,
+            Tab::Matrix,
             Tab::Monitor1,
         ] {
             app.tab = tab;
@@ -924,6 +1165,61 @@ mod tests {
             assert!(app.pending.is_empty());
             assert!(app.in_flight.is_none());
         }
+    }
+
+    #[test]
+    fn phase_draft_waits_for_matching_readback_without_changing_phantom_or_mode() {
+        let now = Instant::now();
+        let off = state(20, Some(InputType::Mic), 16);
+        let on = state(20, Some(InputType::Mic), 80);
+        let mut strip = ChannelStrip::default();
+        strip.synchronize(off);
+        strip.draft_phase = true;
+        strip.phase_wait = Some(now + Duration::from_secs(1));
+        strip.observe_phase(off, true, now + Duration::from_secs(2));
+        assert!(strip.draft_phase);
+        strip.observe_phase(off, false, now);
+        assert!(strip.draft_phase);
+        strip.observe_phase(on, false, now);
+        assert!(strip.phase_wait.is_none());
+        assert!(strip.draft_phantom);
+        assert_eq!(strip.draft_input, Some(InputType::Mic));
+        strip.observe_phase(off, false, now);
+        assert!(!strip.draft_phase);
+    }
+
+    #[test]
+    fn linking_mirrors_only_gain_input_in_both_directions_and_unlink_stops_it() {
+        let context = egui::Context::default();
+        let mut app = preview(&context);
+        app.set_link(PreampPair::new(1).unwrap(), true);
+        app.pending.clear();
+        app.queue_preamp(Command::gain(
+            Channel::new(2).unwrap(),
+            Gain::new(27).unwrap(),
+        ));
+        let a = app.pending.pop().unwrap();
+        let b = app.pending.pop().unwrap();
+        assert!(matches!(a.key(), CommandKey::Gain(_)) && matches!(b.key(), CommandKey::Gain(_)));
+        assert_ne!(a.key(), b.key());
+        assert_eq!(app.channels[0].draft_gain, 27);
+        app.queue_preamp(Command::phase(Channel::new(1).unwrap(), true));
+        assert_eq!(
+            app.pending.pop().unwrap().key(),
+            CommandKey::Phase(Channel::new(1).unwrap())
+        );
+        assert!(app.pending.is_empty());
+        app.set_link(PreampPair::new(1).unwrap(), false);
+        app.pending.clear();
+        app.queue_preamp(Command::gain(
+            Channel::new(2).unwrap(),
+            Gain::new(10).unwrap(),
+        ));
+        assert_eq!(
+            app.pending.pop().unwrap().key(),
+            CommandKey::Gain(Channel::new(2).unwrap())
+        );
+        assert!(app.pending.is_empty());
     }
 
     #[test]

@@ -1,0 +1,33 @@
+
+-------------------------------------------------------------------------------
+   ROBOCOPY     ::     Robust File Copy for Windows                              
+-------------------------------------------------------------------------------
+
+  Started : Thursday, December 3, 2026 2:06:58 PM
+   Source : C:\
+     Dest = \\VBOXSVR\vmshare\
+
+    Files : *.pcap
+	    
+  Options : /DCOPY:DA /COPY:DAT /XO /XN /XC /R:0 /W:0 
+
+------------------------------------------------------------------------------
+
+	                   3	C:\
+	    New File  		   3.5 m	preamp_link.pcap 14%   28%   42%   56%   70%   84%   98%  100%  
+	    New File  		   5.3 m	preamp_phase_flip_48.pcap  9%   18%   27%   37%   46%   55%   65%   74%   83%   93%  100%  
+	    New File  		   3.7 m	sample_rate.pcap 13%   26%   40%   53%   66%   80%   93%  100%  
+
+------------------------------------------------------------------------------
+
+               Total    Copied   Skipped  Mismatch    FAILED    Extras
+    Dirs :         1         0         1         0         0         0
+   Files :         3         3         0         0         0         0
+   Bytes :   12.67 m   12.67 m         0         0         0         0
+   Times :   0:00:00   0:00:00                       0:00:00   0:00:00
+
+
+   Speed :           282,719,744 Bytes/sec.
+   Speed :            16,177.354 MegaBytes/min.
+   Ended : Thursday, December 3, 2026 2:06:58 PM
+

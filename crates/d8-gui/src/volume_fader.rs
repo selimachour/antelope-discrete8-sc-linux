@@ -56,52 +56,7 @@ impl Widget for VolumeFader<'_> {
             {
                 *self.value = from_y(pointer.y);
             }
-            if response.hovered() {
-                let wheel = ui.input_mut(|input| {
-                    let amount = input
-                        .raw
-                        .events
-                        .iter()
-                        .filter_map(|event| {
-                            if let egui::Event::MouseWheel { unit, delta, .. } = event {
-                                Some(
-                                    delta.y
-                                        * match unit {
-                                            egui::MouseWheelUnit::Line => 1.0,
-                                            egui::MouseWheelUnit::Point => 1.0 / 40.0,
-                                            egui::MouseWheelUnit::Page => 10.0,
-                                        },
-                                )
-                            } else {
-                                None
-                            }
-                        })
-                        .sum::<f32>();
-                    if amount != 0.0 {
-                        input.raw.events.retain(|event| !matches!(event, egui::Event::MouseWheel {delta,..} if delta.y!=0.0));
-                        input.raw_scroll_delta.y = 0.0;
-                        input.smooth_scroll_delta.y = 0.0;
-                    }
-                    amount
-                });
-                if wheel != 0.0 {
-                    let accumulated = ui.data_mut(|data| {
-                        let value = data.get_temp_mut_or(
-                            response.id.with("fader-wheel"),
-                            f32::from(*self.value),
-                        );
-                        if value.round() as i16 != *self.value {
-                            *value = f32::from(*self.value);
-                        }
-                        *value = (*value + wheel).clamp(
-                            f32::from(MixerState::VOLUME_MIN),
-                            f32::from(MixerState::VOLUME_MAX),
-                        );
-                        *value
-                    });
-                    *self.value = accumulated.round() as i16;
-                }
-            }
+            wheel_level(ui, &response, self.value);
             if response.has_focus() {
                 ui.input(|input| {
                     for (key, step) in [
@@ -213,6 +168,59 @@ impl Widget for VolumeFader<'_> {
             );
         }
         response.on_hover_text("Volume · drag the cap or click the track · wheel/arrows: 1 dB")
+    }
+}
+
+/// Shared volume-wheel behavior for faders and matrix intersections.
+pub fn wheel_level(ui: &mut Ui, response: &Response, level: &mut i16) {
+    if !ui.is_enabled() {
+        return;
+    }
+    if response.hovered() {
+        let wheel = ui.input_mut(|input| {
+            let amount = input
+                .raw
+                .events
+                .iter()
+                .filter_map(|event| {
+                    if let egui::Event::MouseWheel { unit, delta, .. } = event {
+                        Some(
+                            delta.y
+                                * match unit {
+                                    egui::MouseWheelUnit::Line => 1.0,
+                                    egui::MouseWheelUnit::Point => 1.0 / 40.0,
+                                    egui::MouseWheelUnit::Page => 10.0,
+                                },
+                        )
+                    } else {
+                        None
+                    }
+                })
+                .sum::<f32>();
+            if amount != 0.0 {
+                input.raw.events.retain(
+                    |event| !matches!(event, egui::Event::MouseWheel {delta,..} if delta.y!=0.0),
+                );
+                input.raw_scroll_delta.y = 0.0;
+                input.smooth_scroll_delta.y = 0.0;
+            }
+            amount
+        });
+        if wheel != 0.0 {
+            let accumulated = ui.data_mut(|data| {
+                let value =
+                    data.get_temp_mut_or(response.id.with("fader-wheel"), f32::from(*level));
+                if value.round() as i16 != *level {
+                    *value = f32::from(*level);
+                }
+                *value = (*value + wheel).clamp(
+                    f32::from(MixerState::VOLUME_MIN),
+                    f32::from(MixerState::VOLUME_MAX),
+                );
+                *value
+            });
+            *level = accumulated.round() as i16;
+        }
     }
 }
 

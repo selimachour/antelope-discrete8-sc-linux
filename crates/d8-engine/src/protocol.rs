@@ -1,5 +1,5 @@
 use crate::{Error, Mix, MixerSlot, MixerState, Result, RoutingTable};
-use crate::{Output, OutputLevel, OutputSetting, Query};
+use crate::{Output, OutputLevel, OutputSetting, PreampPair, Query, SampleRate};
 use std::{fmt, str::FromStr};
 
 pub const REPORT_LEN: usize = 320;
@@ -97,6 +97,7 @@ pub enum Setting {
     Gain(Gain),
     Input(InputType),
     Phantom(bool),
+    Phase(bool),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -106,6 +107,11 @@ pub struct Command {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandKind {
+    SampleRate(SampleRate),
+    PreampLink {
+        pair: PreampPair,
+        enabled: bool,
+    },
     Query(Query),
     Preamp {
         channel: Channel,
@@ -128,6 +134,9 @@ pub enum CommandKind {
 /// Commands sharing a key replace one another in a pending-write queue.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandKey {
+    SampleRate,
+    PreampLink(PreampPair),
+    Phase(Channel),
     Query(Query),
     Gain(Channel),
     Input(Channel),
@@ -140,6 +149,25 @@ pub enum CommandKey {
 }
 
 impl Command {
+    pub fn sample_rate(rate: SampleRate) -> Self {
+        Self {
+            kind: CommandKind::SampleRate(rate),
+        }
+    }
+    pub fn preamp_link(pair: PreampPair, enabled: bool) -> Self {
+        Self {
+            kind: CommandKind::PreampLink { pair, enabled },
+        }
+    }
+    pub fn phase(channel: Channel, enabled: bool) -> Self {
+        Self {
+            kind: CommandKind::Preamp {
+                channel,
+                setting: Setting::Phase(enabled),
+            },
+        }
+    }
+
     pub fn output_level(output: Output, level: OutputLevel) -> Self {
         Self {
             kind: CommandKind::Output {
@@ -220,6 +248,12 @@ impl Command {
 
     pub fn key(self) -> CommandKey {
         match self.kind {
+            CommandKind::SampleRate(_) => CommandKey::SampleRate,
+            CommandKind::PreampLink { pair, .. } => CommandKey::PreampLink(pair),
+            CommandKind::Preamp {
+                channel,
+                setting: Setting::Phase(_),
+            } => CommandKey::Phase(channel),
             CommandKind::Output { output, setting } => match setting {
                 OutputSetting::Level(_) => CommandKey::OutputLevel(output),
                 OutputSetting::Mute(_) => CommandKey::OutputMute(output),
@@ -247,6 +281,17 @@ impl Command {
         let mut report = [0; REPORT_LEN];
         report[0] = 0x70;
         match self.kind {
+            CommandKind::SampleRate(rate) => {
+                report[4] = 0x12;
+                report[16] = 3;
+                report[17] = rate.code();
+            }
+            CommandKind::PreampLink { pair, enabled } => {
+                report[4] = 0x14;
+                report[16] = 0xa2;
+                report[18] = pair.index() as u8;
+                report[19] = u8::from(enabled);
+            }
             CommandKind::Output { output, setting } => {
                 report[4] = 0x13;
                 (report[16], report[17], report[18]) = match setting {
@@ -268,6 +313,7 @@ impl Command {
                     Setting::Gain(gain) => (0x50, gain.db() as u8),
                     Setting::Input(input) => (0x4f, input.byte()),
                     Setting::Phantom(enabled) => (0x51, u8::from(enabled)),
+                    Setting::Phase(enabled) => (0x52, u8::from(enabled)),
                 };
             }
             CommandKind::Mixer { mix, slot, state } => {
@@ -295,6 +341,14 @@ impl Command {
 impl fmt::Display for Command {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.kind {
+            CommandKind::SampleRate(rate) => write!(f, "sample rate {} Hz", rate.hz()),
+            CommandKind::PreampLink { pair, enabled } => write!(
+                f,
+                "preamp {}–{} link {}",
+                pair.first().number(),
+                pair.second().number(),
+                if enabled { "on" } else { "off" }
+            ),
             CommandKind::Output { output, setting } => {
                 write!(f, "{}: ", output.name())?;
                 match setting {
@@ -307,6 +361,9 @@ impl fmt::Display for Command {
             CommandKind::Preamp { channel, setting } => {
                 write!(f, "channel {}: ", channel.number())?;
                 match setting {
+                    Setting::Phase(enabled) => {
+                        write!(f, "phase {}°", if enabled { 180 } else { 0 })
+                    }
                     Setting::Gain(gain) => write!(f, "gain {:+} dB", gain.db()),
                     Setting::Input(input) => write!(f, "input {input}"),
                     Setting::Phantom(enabled) => {

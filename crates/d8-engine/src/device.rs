@@ -1,9 +1,11 @@
 use crate::{Error, REPORT_LEN, Report, Result, Transport};
 use std::{
+    collections::VecDeque,
     fs::{self, File, OpenOptions},
     io::{ErrorKind, Read, Write},
     os::unix::fs::OpenOptionsExt,
     path::{Path, PathBuf},
+    time::{Duration, Instant},
 };
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -64,6 +66,8 @@ fn discover_in(sys_root: &Path, dev_root: &Path) -> Result<Vec<DeviceInfo>> {
 pub struct HidTransport {
     file: File,
     path: PathBuf,
+    control: crate::control_lock::ControlLock,
+    buffered: VecDeque<Report>,
 }
 
 impl HidTransport {
@@ -109,6 +113,8 @@ impl HidTransport {
         Ok(Self {
             file,
             path: device.path,
+            control: crate::control_lock::ControlLock::default(),
+            buffered: VecDeque::new(),
         })
     }
 
@@ -117,8 +123,8 @@ impl HidTransport {
     }
 }
 
-impl Transport for HidTransport {
-    fn read_report(&mut self) -> Result<Option<Report>> {
+impl HidTransport {
+    fn read_raw(&mut self) -> Result<Option<Report>> {
         let mut bytes = [0; REPORT_LEN + 1];
         match self.file.read(&mut bytes) {
             Ok(REPORT_LEN) => Ok(Some(
@@ -138,17 +144,75 @@ impl Transport for HidTransport {
             Err(error) => Err(error.into()),
         }
     }
-
+    fn discard_stale_replies(&mut self) -> Result<()> {
+        for _ in 0..256 {
+            let Some(report) = self.read_raw()? else {
+                return Ok(());
+            };
+            if report[0] != 0x75 {
+                if self.buffered.len() == 64 {
+                    self.buffered.pop_front();
+                }
+                self.buffered.push_back(report);
+            }
+        }
+        Err(Error::Device(
+            "HID input did not drain before a control transaction".into(),
+        ))
+    }
+}
+impl Transport for HidTransport {
+    fn ready_to_write(&mut self) -> Result<bool> {
+        self.control.ready(&self.file, Instant::now())
+    }
+    fn read_report(&mut self) -> Result<Option<Report>> {
+        self.control.tick(&self.file, Instant::now())?;
+        if let Some(report) = self.buffered.pop_front() {
+            return Ok(Some(report));
+        }
+        let report = self.read_raw()?;
+        if let Some(report) = &report {
+            self.control.observe(report, Instant::now());
+        }
+        Ok(report)
+    }
     fn write_report(&mut self, report: &Report) -> Result<()> {
-        // Preserve the exact one-write framing of the working Python controller.
-        // Retrying a remainder would turn it into a separate HID report.
-        let written = self.file.write(report)?;
-        if written != REPORT_LEN {
-            return Err(Error::Device(format!(
-                "short HID write: {written} of {REPORT_LEN} bytes; command outcome is unknown"
-            )));
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !self.ready_to_write()? {
+            if Instant::now() >= deadline {
+                return Err(Error::Device(
+                    "Timed out waiting for the shared HID control channel".into(),
+                ));
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        // Exclude old replies before starting a newly reserved transaction.
+        self.discard_stale_replies()?;
+        // Exactly one OS write. Never retry a partial/failed setting command.
+        match self.file.write(report) {
+            Ok(REPORT_LEN) => self.control.written(report, Instant::now()),
+            Ok(length) => {
+                self.control.failed_or_setting(Instant::now());
+                return Err(Error::Device(format!(
+                    "short HID write: {length} of {REPORT_LEN} bytes; command outcome is unknown"
+                )));
+            }
+            Err(error) => {
+                self.control.failed_or_setting(Instant::now());
+                return Err(error.into());
+            }
+        }
+        if report[0] != 0x74 {
+            std::thread::sleep(crate::control_lock::QUIET);
+            self.control.tick(&self.file, Instant::now())?;
         }
         Ok(())
+    }
+}
+impl Drop for HidTransport {
+    fn drop(&mut self) {
+        std::thread::sleep(self.control.closing_delay(Instant::now()));
+        let _ = self.control.release(&self.file);
     }
 }
 

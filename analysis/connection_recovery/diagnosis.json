@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Africa/Tunis",
+  "device": "23e5:a2b4, HID interface 3",
+  "before_reconnect": {
+    "passive_seconds": 2,
+    "reports_73": 250,
+    "reports_83": 250,
+    "single_read_query_write_errno": 110,
+    "write_elapsed_seconds": 5.286049221998837,
+    "pre_poll_commit": "59d17b4",
+    "pre_poll_status_ok": false,
+    "completed_queries": 0,
+    "node_rw_access": true,
+    "usb_authorized": true,
+    "runtime_status": "active",
+    "power_control": "on"
+  },
+  "recovery": "After the user reported reconnection, nine-query reads succeeded. The user later clarified that disconnecting power for a few seconds was required and that the same issue occurs on Windows. USB-only recovery and Linux-specific causality are not established.",
+  "after_reconnect": {
+    "pre_poll_status": {
+      "ok": true,
+      "queries": 9,
+      "seconds": 0.2703848579985788
+    },
+    "current_status": {
+      "ok": true,
+      "queries": 9,
+      "seconds": 0.2679854650014022
+    },
+    "status_after_first_native_test": {
+      "ok": true,
+      "queries": 9,
+      "seconds": 0.2711764280029456
+    },
+    "native_two_instance_check": {
+      "both_ready": true,
+      "read_notice_requests": 8,
+      "settling_reads": "one bounded followup per mix",
+      "setting_commands": 0,
+      "qualification": "Initial short check appeared successful; a later repeated burst reproduced failure. See unlocked_reproduction."
+    }
+  },
+  "limits": "The HID write timeout was observed below GUI startup and during concurrent readbacks. Neither observation establishes the original trigger. The user reports the same condition on Windows, clearing after a power cycle. Serialization is defensive coordination, not a proven remedy for that condition.",
+  "unlocked_reproduction": {
+    "local_edit_notices_alone_insufficient": true,
+    "warning_instance_1": "timed out reading Monitor 1",
+    "warning_instance_2": "USB write timeout (OS error 110)",
+    "following_cli_status_ok": false,
+    "following_cli_completed_queries": 0,
+    "settings_changed": false,
+    "screenshots": [
+      "/tmp/d8-recovered-live-instance-0.png",
+      "/tmp/d8-recovered-live-instance-1.png"
+    ]
+  },
+  "serialization_patch": {
+    "process_shared_hid_inode_lock": true,
+    "hold_query_until_matching_reply": true,
+    "quiet_ms": 20,
+    "query_lease_timeout_ms": 2000,
+    "nonblocking_gui_deferral": true,
+    "stale_reply_drain": true,
+    "failed_setting_retry": false,
+    "hardware_verification": "Final locked two-instance hardware test not rerun. User reports power-cycle recovery; investigation ended at their request."
+  },
+  "user_clarification": {
+    "power_disconnected_seconds": "a few",
+    "operation_restored": true,
+    "same_symptom_on_windows": true,
+    "stop_investigation_requested": true
+  }
+}

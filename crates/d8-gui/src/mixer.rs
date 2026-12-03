@@ -1,10 +1,14 @@
 use crate::{
-    meter::LevelMeter, pan_dial::PanDial, routing::SharedRouting, volume_fader::VolumeFader,
+    meter::LevelMeter, pan_dial::PanDial, pending::PendingCommands, routing::SharedRouting,
+    volume_fader::VolumeFader,
 };
-use d8_engine::{Command, InputType, Mix, MixerSlot, MixerState, SourceGroup};
+use d8_engine::{
+    Command, CommandKey, CommandKind, InputType, Mix, MixerSlot, MixerState, SourceGroup,
+};
 use eframe::egui::{self, Color32, RichText};
+use std::time::{Duration, Instant};
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 struct Strip {
     volume_db: i16,
     pan: i16,
@@ -36,11 +40,26 @@ impl Strip {
     }
 }
 
+impl From<MixerState> for Strip {
+    fn from(state: MixerState) -> Self {
+        Self {
+            volume_db: i16::from(state.volume_db()),
+            pan: i16::from(state.pan()),
+            mute: state.mute(),
+            solo: state.solo(),
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct MixerPanel {
     mix: Mix,
     strips: [Strip; 32],
     scroll_to: Option<usize>,
+    active: [bool; 32],
+    deferred: [bool; 32],
+    edited: [Option<Instant>; 32],
+    waits: [Option<Instant>; 32],
 }
 
 impl MixerPanel {
@@ -52,13 +71,83 @@ impl MixerPanel {
     }
 
     pub fn synchronize(&mut self, states: [MixerState; 32]) {
-        for (strip, state) in self.strips.iter_mut().zip(states) {
-            *strip = Strip {
-                volume_db: i16::from(state.volume_db()),
-                pan: i16::from(state.pan()),
-                mute: state.mute(),
-                solo: state.solo(),
+        self.strips = states.map(Strip::from);
+        self.active.fill(false);
+        self.deferred.fill(false);
+        self.edited.fill(None);
+        self.waits.fill(None);
+    }
+
+    pub fn state(&self, slot: MixerSlot) -> MixerState {
+        let strip = self.strips[usize::from(slot.number() - 1)];
+        MixerState::new(strip.volume_db, strip.pan)
+            .expect("bounded strip")
+            .with_mute(strip.mute)
+            .with_solo(strip.solo)
+    }
+    pub fn edit(&mut self, slot: MixerSlot, state: MixerState) -> Option<Command> {
+        if self.state(slot) == state {
+            return None;
+        }
+        self.strips[usize::from(slot.number() - 1)] = Strip::from(state);
+        let command = Command::mixer(self.mix, slot, state);
+        self.protect(command, Instant::now());
+        Some(command)
+    }
+
+    pub fn protect(&mut self, command: Command, now: Instant) {
+        if let CommandKind::Mixer { mix, slot, .. } = command.kind()
+            && mix == self.mix
+        {
+            let index = usize::from(slot.number() - 1);
+            self.edited[index] = Some(now);
+            self.waits[index] = Some(now + Duration::from_secs(1));
+        }
+    }
+    pub fn end_interaction(&mut self) {
+        self.active.fill(false);
+    }
+    pub fn readback_paused(&mut self) {
+        self.waits.fill(None);
+        self.deferred.fill(false);
+    }
+    pub fn waiting(&self) -> bool {
+        let now = Instant::now();
+        self.waits
+            .iter()
+            .any(|deadline| deadline.is_some_and(|deadline| now < deadline))
+            || self.deferred.iter().any(|waiting| *waiting)
+    }
+
+    pub fn observe(
+        &mut self,
+        states: [MixerState; 32],
+        pending: &PendingCommands,
+        in_flight: Option<CommandKey>,
+        requested: Instant,
+        now: Instant,
+    ) {
+        for (index, state) in states.into_iter().enumerate() {
+            let key = CommandKey::Mixer {
+                mix: self.mix,
+                slot: MixerSlot::new(index as u8 + 1).expect("32 strips"),
             };
+            if self.active[index]
+                || pending.contains(key)
+                || in_flight == Some(key)
+                || self.edited[index].is_some_and(|edited| requested < edited)
+            {
+                self.deferred[index] = true;
+                continue;
+            }
+            let observed = Strip::from(state);
+            if observed == self.strips[index]
+                || self.waits[index].is_none_or(|deadline| now >= deadline)
+            {
+                self.strips[index] = observed;
+                self.waits[index] = None;
+                self.deferred[index] = false;
+            }
         }
     }
 
@@ -73,6 +162,7 @@ impl MixerPanel {
     ) -> Vec<Command> {
         let mut commands = Vec::new();
         let before = self.strips;
+        self.active.fill(false);
         let any_solo = self.strips.iter().any(|strip| strip.solo);
         let mut clear_mutes = false;
         let mut clear_solos = false;
@@ -94,6 +184,7 @@ impl MixerPanel {
                     ui.spacing_mut().item_spacing.x = 2.0;
                     for (index, strip) in self.strips.iter_mut().enumerate() {
                         let slot = MixerSlot::new(index as u8 + 1).expect("32 strips");
+                        let active = &mut self.active[index];
                         let indirectly_muted = any_solo && !strip.solo;
                         let stripe = ui.visuals().faint_bg_color.lerp_to_gamma(
                             if ui.visuals().dark_mode { Color32::WHITE } else { Color32::BLACK },
@@ -138,7 +229,7 @@ impl MixerPanel {
                                                     }
                                                 });
                                                 ui.label(RichText::new("PAN").size(10.0).weak());
-                                                ui.add(PanDial { value: &mut strip.pan, accent });
+                                                *active |= ui.add(PanDial { value: &mut strip.pan, accent }).dragged();
                                                 ui.add_space(4.0);
                                                 let faded = strip.mute || indirectly_muted
                                                     || routing.source(slot).is_some_and(|source| source.group() == SourceGroup::Mute);
@@ -146,19 +237,20 @@ impl MixerPanel {
                                                     ui.spacing_mut().item_spacing.x=3.0;
                                                     ui.scope(|ui| {
                                                         if faded {ui.multiply_opacity(0.35);}
-                                                        ui.add(VolumeFader { value: &mut strip.volume_db, height: fader_height })
-                                                            .on_hover_text(format!("{} · channel {} volume", self.mix.name(), slot.number()));
+                                                        *active |= ui.add(VolumeFader { value: &mut strip.volume_db, height: fader_height })
+                                                            .on_hover_text(format!("{} · channel {} volume", self.mix.name(), slot.number())).dragged();
                                                     });
                                                     // Shared input tap: never synthesize or fade it from per-mix controls.
                                                     ui.add(LevelMeter {height:fader_height, width:8.0, level:meters.map(|levels| levels[index]), label:"Shared input · before mix fader/pan"});
                                                 });
                                                 ui.scope(|ui| {
                                                     if faded {ui.multiply_opacity(0.35);}
-                                                    ui.add(
+                                                    let response=ui.add(
                                                         egui::DragValue::new(&mut strip.volume_db)
                                                             .range(MixerState::VOLUME_MIN..=MixerState::VOLUME_MAX)
                                                             .speed(1.0).suffix(" dB"),
                                                     );
+                                                    *active |= response.dragged() || (response.has_focus() && ui.ctx().wants_keyboard_input());
                                                 });
                                             });
                                         });
@@ -175,6 +267,9 @@ impl MixerPanel {
         if connected {
             self.clear_switches(clear_mutes, clear_solos);
             commands.extend(self.changed_commands(&before));
+            for command in &commands {
+                self.protect(*command, Instant::now());
+            }
         }
         commands
     }
@@ -253,6 +348,81 @@ fn switch_button(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn external_reads_update_all_fields_and_channels_without_clobbering_local_edits() {
+        let now = Instant::now();
+        let old = MixerState::new(-60, 0).unwrap();
+        let external = MixerState::new(-20, 15)
+            .unwrap()
+            .with_mute(true)
+            .with_solo(true);
+        let mut panel = MixerPanel::new(Mix::Headphones2);
+        panel.synchronize([old; 32]);
+        let pending = PendingCommands::default();
+        panel.observe([external; 32], &pending, None, now, now);
+        assert_eq!(panel.strips, [Strip::from(external); 32]);
+        let slot = MixerSlot::new(32).unwrap();
+        let local = MixerState::new(-10, -15).unwrap();
+        let command = Command::mixer(Mix::Headphones2, slot, local);
+        panel.strips[31] = Strip::from(local);
+        panel.protect(command, now);
+        let mut queued = PendingCommands::default();
+        queued.push(command);
+        // Queued and in-flight whole-strip writes stay intact beyond the wait deadline.
+        panel.observe(
+            [external; 32],
+            &queued,
+            None,
+            now + Duration::from_secs(2),
+            now + Duration::from_secs(2),
+        );
+        assert_eq!(panel.strips[31], Strip::from(local));
+        panel.observe(
+            [external; 32],
+            &pending,
+            Some(command.key()),
+            now + Duration::from_secs(2),
+            now + Duration::from_secs(2),
+        );
+        assert_eq!(panel.strips[31], Strip::from(local));
+        // An old query cannot roll back the edit even if its reply arrives late.
+        panel.observe(
+            [external; 32],
+            &pending,
+            None,
+            now - Duration::from_millis(1),
+            now + Duration::from_secs(3),
+        );
+        assert_eq!(panel.strips[31], Strip::from(local));
+        // A currently held fader/pan or numeric edit is also protected.
+        panel.active[31] = true;
+        panel.observe(
+            [external; 32],
+            &pending,
+            None,
+            now + Duration::from_secs(3),
+            now + Duration::from_secs(3),
+        );
+        assert_eq!(panel.strips[31], Strip::from(local));
+        panel.end_interaction();
+        panel.observe(
+            [external; 32],
+            &pending,
+            None,
+            now + Duration::from_secs(3),
+            now + Duration::from_secs(3),
+        );
+        assert_eq!(panel.strips, [Strip::from(external); 32]);
+        // Matching readback reconciles promptly; rendering remote state emits no changes.
+        panel.strips[31] = Strip::from(local);
+        panel.protect(command, now);
+        let mut confirmed = [external; 32];
+        confirmed[31] = local;
+        panel.observe(confirmed, &pending, None, now, now);
+        assert!(panel.waits[31].is_none());
+        assert!(panel.changed_commands(&panel.strips).is_empty());
+    }
 
     #[test]
     fn offscreen_solo_adds_red_borders_without_setting_any_mute_flags() {
