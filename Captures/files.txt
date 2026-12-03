@@ -52,3 +52,13 @@ physical_preamp_gain.pcap : Set PREAMP 1 at -12db then gradually change to 0db [
 main_volumes.pcap : Mon1: volume -96 [pause] volume -60 [pause] volume -30 [pause] volume 0 [pause] mute on [pause] mute off [pause] dim on [pause] dim off [pause] .... same with monitor 2 then headphone 1 then headphone 2
 
 ch1vol_different_mixes.pcap: Monitor 2: CH1 fader → −20 dB. [pause] Headphones 1: CH1 fader → −30 dB [pause] Headphones 2: CH1 fader → −40 dB.
+
+
+// Metering
+pan_law.pcap : set pan law to -6 [pause] -4.5 [pause] -3 [pause] 0 [pause] -3
+ch1_meters.pcap (ch1 is already set to osc1 and level -10 and pan center and osc1 level 0) : osc 1 unmute [pause] osc1 mute [pause] osc1 unmute [pause] osc1 level -18 [pause] osc1 level -12 [pause] osc1 level -6 [pause] ch1 PAN -30 [pause] CH1 PAN 30 [pause] CH1 PAN 10 [pause] CH1 VOL -20
+ch2_ch32_meters.pcap (all preamps unassigned to remove noise. osc1 at -6db) : CH2 assign osc 1 [pause] CH2 unuassign osc1 [pause] CH32 assign osc1 [pause] CH8 assign osc1
+
+// oscillators (they same the same level drop down but have each a mute and a 440Hz/1KHz selector, only sine wave)
+osc1.pcap (oscillator 1): mute [pause] unmute [pause] mute [pause] set 440Hz [pause] set 1K [pause]  set 440Hz [pause] set 1K [pause]  set Level -18dBfs [pause] set Level -12dBfs [pause] set Level -6dBfs [pause] set Level 0dBfs [pause] set Level -6dBfs
+osc2.pcap (oscillator 2): mute [pause] unmute [pause] mute [pause] set 440Hz [pause] set 1K [pause]  set 440Hz [pause] set 1K [pause]  set Level -18dBfs [pause] set Level -12dBfs [pause] set Level -6dBfs [pause] set Level 0dBfs [pause] set Level -6dBfs

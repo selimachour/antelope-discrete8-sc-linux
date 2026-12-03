@@ -1,4 +1,4 @@
-use crate::{gain_dial::LevelDial, meter::InactiveMeter, pending::PendingCommands};
+use crate::{gain_dial::LevelDial, meter::LevelMeter, pending::PendingCommands};
 use d8_engine::{Command, CommandKey, Output, OutputLevel, OutputState};
 use eframe::egui::{self, Color32, RichText};
 use std::time::{Duration, Instant};
@@ -80,6 +80,7 @@ impl OutputPanel {
         connected: bool,
         preview: bool,
         accent: Color32,
+        meters: Option<&d8_engine::MeterSnapshot>,
     ) -> Vec<Command> {
         let mut commands = Vec::new();
         ui.label(RichText::new("MAIN OUTPUTS").small().strong().color(accent));
@@ -95,12 +96,22 @@ impl OutputPanel {
                                 let response=ui.add_enabled(connected && control.known && !(preview && self.reamp_preview && output==Output::Monitor2),LevelDial {
                                     value:&mut control.level,known:control.known,accent,range:OutputLevel::MIN..=OutputLevel::MAX,label:"Main output level",
                                 });
-                                ui.add(InactiveMeter {height:86.0});
+                                ui.horizontal(|ui| {
+                                    ui.spacing_mut().item_spacing.x=2.0;
+                                    for side in 0..2 {
+                                        let level = if output == Output::Monitor1 {meters.map(|snapshot| snapshot.monitor1[side])} else {None};
+                                        let label = if output == Output::Monitor1 {
+                                            if side == 0 {"Monitor 1 bus · L (master/Dim tap unconfirmed)"} else {"Monitor 1 bus · R (master/Dim tap unconfirmed)"}
+                                        } else {"Output stereo meter mapping unconfirmed"};
+                                        ui.add(LevelMeter {height:86.0,width:5.0,level,label});
+                                    }
+                                });
                                 if response.changed() {
                                     control.waits[0]=Some(Instant::now()+Duration::from_secs(1));
                                     commands.push(Command::output_level(output,OutputLevel::new(control.level).expect("bounded output dial")));
                                 }
                             });
+                            ui.weak(RichText::new(if output == Output::Monitor1 {"Bus L/R"} else {"Meter unavailable"}).size(10.0));
                             ui.add_enabled_ui(connected && control.observed.is_some(),|ui| {
                                 ui.horizontal(|ui| {
                                     if ui.add_sized([43.0,24.0],egui::Button::new("Dim").selected(control.dim)).clicked() {
@@ -183,7 +194,11 @@ mod tests {
                     },
                     |context| {
                         egui::CentralPanel::default().show(context, |ui| {
-                            assert!(panel.ui(ui, connected, preview, Color32::YELLOW).is_empty());
+                            assert!(
+                                panel
+                                    .ui(ui, connected, preview, Color32::YELLOW, None)
+                                    .is_empty()
+                            );
                         });
                     },
                 );

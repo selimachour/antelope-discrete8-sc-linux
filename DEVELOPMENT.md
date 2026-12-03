@@ -122,11 +122,18 @@ Measure a comparable idle preview after changes and record the result here. CPU 
 | 2026-12-03 09:02 Africa/Tunis | Debug preview with compact striped strips, custom faders and solo feedback; idle Monitor 1 after wheel/solo checks, same 1000×760 Xvfb/Mesa display | 5 seconds | 1.60% of one core | 292.84 MiB | Versus 08:40: CPU −0.20 percentage points; RSS +0.72 MiB. Concurrent multi-mix additions are included, so this difference cannot be attributed to fader changes alone. |
 | 2026-12-03 09:03 Africa/Tunis | Final four-mix debug rebuild, fresh idle preview; same 1000×760 Xvfb/Mesa software display and 3-second warmup | 5 seconds | 3.20% of one core | 171.16 MiB | Versus initial four-mix fresh sample: CPU −0.20 percentage points, RSS +0.26 MiB. Versus 08:33 fresh baseline: CPU +0.40 percentage points, RSS +5.30 MiB, including other intervening GUI changes. Short-sample resource use is stable. |
 | 2026-12-03 09:39 Africa/Tunis | Debug `--dry-run` preview with four main-output knobs and dark meter placeholders; idle after level/Dim/Mute, Reamp-interlock and shortcuts checks; 1000×760 Xvfb/Mesa display | 5 seconds | 1.80% of one core | 293.47 MiB | Compared with 09:02 (1.60%, 292.84 MiB): CPU +0.20 percentage points, RSS +0.63 MiB. Small differences in short samples; the sidebar replaces some visible mixer strips. |
+| 2026-12-03 10:15 Africa/Tunis | Existing 09:40 debug binary, fresh idle `--dry-run` Monitor 1/preamps; same 1000×760 Xvfb/Mesa software OpenGL, 3-second warmup; oscillator analysis changes no GUI source | 5 seconds | 3.40% of one core | 168.20 MiB | Versus fresh-idle 09:03 reference: CPU +0.20 percentage points, RSS −2.96 MiB; intervening GUI work changed the binary. RSS fell 173.87→168.20 MiB within the sample. The newer 09:39 interaction-warmed result (1.80%, 293.47 MiB) is not directly comparable. No runtime effect is attributable to these analysis files. |
+| 2026-12-03 10:32 Africa/Tunis | Existing 10:25 debug binary; fresh idle `--dry-run` Monitor 1/preamps; 1000×760 Xvfb/Mesa software OpenGL, 3-second warmup; CH1 analysis changes no app source | 5 seconds | 3.60% of one core | 168.50 MiB | Versus 10:15 fresh sample (3.40%, 168.20 MiB): CPU +0.20 percentage points, RSS +0.30 MiB. The binary was updated independently; these small short-sample changes cannot be attributed to analysis files. |
+| 2026-12-03 10:46 Africa/Tunis | Same existing 10:25 debug binary and fresh idle `--dry-run` Monitor 1/preamps; 1000×760 Xvfb/Mesa software OpenGL, 3-second warmup | 5 seconds | 3.60% of one core | 168.33 MiB | Versus 10:32: same binary/workload, CPU unchanged, RSS −0.17 MiB. Short-sample resource use is stable; channel mapping adds no runtime behavior. |
+
+| 2026-12-03 11:30 Africa/Tunis | Existing 11:26 debug binary; fresh idle hardware-free preview, 1000×760 Xvfb/Mesa software OpenGL, 3-second warmup | 5 seconds | 3.60% of one core | 168.94 MiB | Versus 10:46: CPU unchanged; RSS +0.61 MiB. Independent app updates changed the binary; settings analysis adds no runtime behavior. |
 
 
 Resource samples for the main-output analysis are retained in [analysis/outputs/gui_resources.json](analysis/outputs/gui_resources.json). These measurements use the existing app; the protocol analysis adds no GUI runtime behavior.
 
 Four-mix samples are retained in [analysis/mixer/four_mix_gui_resources.json](analysis/mixer/four_mix_gui_resources.json). CPU values use one logical core as 100%; measurements are short idle observations, not performance guarantees.
+
+CH1 meter analysis resource samples: [analysis/meters/gui_resources.json](analysis/meters/gui_resources.json). The existing binary ran only in hardware-free preview.
 
 ## Verification
 
@@ -371,3 +378,66 @@ Connection and Refresh read all four mixer blocks and five routing banks: **nine
 CLI examples: `d8ctl mixer mon2 1 -20 0`, `d8ctl mixer hp1 32 -30 15 --mute`, `d8ctl mixer hp2 1 -40 -15 --solo`. Canonical JSON names are `monitor1`, `monitor2`, `headphones1`, `headphones2`. Status JSON adds `mixes` and retains the old `monitor1` key; text status lists every mix. `--dry-run` remains hardware-free.
 
 Validation includes all three exact captured reports, every state in the four mixer blocks from both startup captures, same-slot isolation across mix queues, companion-value preservation, missing-block readiness, synthetic refresh and tab rendering without writes. Hardware pan/mute/solo sweeps in the new mixes and independently labelled readback remain optional confidence-strengthening captures. Main-output knobs are implemented as described in section 14; live Monitor 2/Reamp switching remains pending.
+
+
+## Oscillator and pan-law analysis (2026-12-03)
+
+The three new captures decode the oscillator configuration and selectable pan-law commands; they add analysis/evidence only. The app has no new oscillator/pan-law controls and real meters remain unavailable. [Technical.md, section 16](Technical.md#16-oscillator-configuration-selectable-pan-law-and-meter-leads) is the standalone specification.
+
+Both commands are 320 zero-padded bytes with `70` at 0, `12` at 4, opcode at 16 and **value at 17**. Pan law uses opcode `24`, with selectors 0 dB=`00`, −6=`01`, −3=`02`, −4.5=`03`. These are enum values, not dB amounts. No dedicated pan-law readback field was found in the unchanged `73` settings region 16…115.
+
+Oscillators use opcode `0a` and one shared packed byte, read back at `73[20]`: OSC1 440 Hz flag=`01`, OSC2 440 Hz flag=`04` (clear selects 1 kHz); shared level bits `30` encode 0/−6/−12/−18 dBFS as `00/10/20/30`; mute flags are `40` and `80`. Preserve unknown bits `02/08`. A future implementation needs one merged configuration draft/queue key for both oscillators, based on observed raw state, so a change to one control preserves its companions. Only the captured two sine frequencies and four shared levels are established.
+
+All 29 OUT reports match full expected payloads. The offline validator checks 15,339 `73` reports and independently compares 115 complete REA samples, including state transitions and candidate-meter bursts. Ledger, hashes, Evidence and the reproducible validator are under `analysis/oscillators/`.
+
+Useful meter leads appear in `73`: offsets 200/201, 202/203 and 206/207 shift with pan law, and these plus offset 208 fall to 96 when OSC1 is muted and restore on unmute. An attenuation scale/silence floor is inferred; named channels, calibration, peak/RMS, clip flags and tap points remain unknown. Brief five-report non-floor bursts also occur while mute flags are set, with unknown cause/audio significance. These observations do not activate meter placeholders.
+
+All oscillator frequency/level changes in these captures were made after the final mute action. For the next meter capture, explicitly unmute OSC1 at 1 kHz and sweep the supported −18/−12/−6 dBFS settings, with CH1 fader/pan/output settings fixed and a known pan law; capture displayed readings. Use a separate fader/pan sweep afterward. No −60/−40 dBFS oscillator setting is established by this dropdown capture.
+
+The analysis-only GUI resource check is retained in [analysis/oscillators/gui_resources.json](analysis/oscillators/gui_resources.json); it uses the existing debug app with no hardware access.
+
+
+## CH1 meter calibration (2026-12-03)
+
+`ch1_meters.pcap` establishes **Monitor 1 stereo bus meter left/right at `73[204]`/`73[205]`**. Raw values track source level, the Monitor 1 CH1 fader and pan; hard-left/right pan isolates the side assignment. **`73[208]` follows OSC1's 0/−18/−12/−6 dBFS settings as 0/18/12/6 and ignores CH1 fader/pan.** That capture alone left source-versus-channel association unresolved. The subsequent routing study below now establishes the logical channel array at offsets208…239.
+
+Observed levels use approximately negative dBFS as positive integer attenuation; raw 96 denotes floor/silence. Exact peak/RMS, clipping, rounding and overrange meanings remain unknown. At center with the −10 dB fader, the stereo pair is 13/13 for oscillator 0, consistent with −3 dB center attenuation. At oscillator −6 it is 19/19; pan −30 gives 16/96, pan +30 gives 96/16, pan +10 gives 22/18, and lowering the fader to −20 gives 32/27. Preserve the observed quantization rather than generating values from controls.
+
+The output master remains −62 dB with Dim off, supporting a bus tap before the master; a controlled master change is still needed for independent verification. Three other pairs respond to oscillator level but not Monitor 1 fader/pan; their apparent Headphones1/2/Monitor2 assignments rely on historical fader values and remain inferred. Pan steps retain mixed old/new side values for five reports (~40 ms), with independent hold/decay versus asynchronous update behavior unresolved.
+
+The offline checks compare all ten outgoing reports, every one of 7,466 status reports, 14 meter-state segments and 50 independent REA packet samples. Full standalone rules, scale limits and the next source-assignment test are in [Technical.md, section 17](Technical.md#17-ch1-signal-calibration-and-monitor-1-stereo-meters). Reproduce with `python3 -B analysis/meters/analyze_ch1.py --output /tmp/ch1-meter-check.json`. The ledger/Evidence are in `analysis/meters/`.
+
+This is analysis-only work: no meter GUI/engine source was changed and no hardware was accessed. The subsequent routing capture below completes the proposed assignment test and establishes the logical input array. Other stereo pair names, clip behavior and implementation remain on the TODO list.
+
+
+## Logical input-meter mapping (2026-12-03)
+
+`ch2_ch32_meters.pcap` confirms a contiguous logical input-meter block in `73[208..240]` (exclusive upper bound): **channel n uses offset207+n**. Together with the CH1 calibration, directly checked channels are CH1=208, CH2=209, CH8=215 and CH32=239. The remaining channels use the supported one-byte stride inference.
+
+OSC1 stays unmuted at −6 dBFS throughout. CH2 reads raw6 on assignment and falls to96 on unassignment. CH32 then reads6, and adding the same source to CH8 leaves both CH8 and CH32 at6. CH1's byte208 stays96 in every report while unassigned, resolving the former dedicated-OSC1/source-meter alternative. The shared input bars therefore need channel indexing, without source-specific meter-address lookup. Reuse this input-level array across mix tabs; these are not separately measured post-fader levels for every mix.
+
+Scale remains approximately negative dBFS as positive integer codes, with raw96 a floor/silence indication and overrange/clip semantics unresolved. A five-report CH4 raw7 transient after CH2 unassignment is retained as unexplained. Exact strip-mute/FX placement, other source calibration, remaining named stereo pairs and master/Dim tap are not established by this capture.
+
+The validator checks all seven full routing reports, all 3,943 status reports, six input-state segments and 23 independent REA packet samples. Evidence, hashes and the complete reproduction command are in [Technical.md, section 18](Technical.md#18-shared-32-channel-input-meter-block) and `analysis/meters/`. Run `python3 -B analysis/meters/analyze_channel_mapping.py --output /tmp/channel-meter-map-check.json` without USB access.
+
+This investigation updates analysis and documentation only. The mapping is ready for a separate engine/GUI meter implementation; preview data must remain clearly synthetic or unavailable, and an all-zero preview report must not accidentally show full-scale meters. The remaining meter TODOs are preserved.
+
+The channel-mapping resource check is saved in [analysis/meters/channel_mapping_gui_resources.json](analysis/meters/channel_mapping_gui_resources.json).
+
+
+## Live meter delivery and display (2026-12-03)
+
+`d8-engine::MeterSnapshot` now travels with validated `73` state and completed connection/Refresh snapshots. It contains all32 logical input meters and the independently isolated Monitor1 stereo bus. `MeterLevel` retains raw bytes, returns approximate dBFS only for0…95, distinguishes floor96, and leaves larger codes unknown. No new metering requests or writes are added. [Technical.md, section19](Technical.md#19-live-meter-implementation-2026-12-03) records runtime policy and evidence boundaries.
+
+The worker publishes to a single latest-reading mailbox instead of accumulating meter events. Meter repaint requests are spaced33ms, with independent control repainting retained. Live synchronization waits for a new periodic report instead of re-dating an older collected snapshot. GUI timestamps expire after500ms; disconnected/synchronizing sessions do not display old levels. All mix tabs use the same actual input bytes, independently of their separate fader/pan/mute/solo settings. Monitor1 renders measured bus L/R beside its output dial. Other output pairs are labelled unavailable until their names are independently isolated; master/Dim tap and clip/overrange/ballistics remain TODOs.
+
+The segment thresholds (−72…0dBFS) are display choices, not decoded ballistics. Raw0 can illuminate the top level segment but never the separate clip indicator. Default preview explicitly serializes silence/floor96, including unused candidate meter bytes; it never accidentally emits full-scale input meters from zero-filled reports. Preview contains no generated meter animation or hardware access.
+
+Verification checks all11,409 new captured `73` reports against independent plateau/count expectations, including dual-source routing and40ms mixed-side transitions. A transport-injected worker test proves meter bursts publish the latest readings without new USB requests or per-report repainting. GUI tests render measured levels on every mix tab, preserve read-only rendering and expire stalled data without inventing a disconnect. No matching Antelope HID node is connected on this host, so actual hardware playback/meter comparison remains untested.
+
+
+### GUI resource check · 2026-12-03 11:26 Africa/Tunis
+
+Final debug `d8control --dry-run`, idle Monitor 1 with persistent preamps and four output controls, private 1000×760 Xvfb/Mesa display through egui/wgpu; 3-second warmup followed by a 5.000-second `/proc` sample: **1.60% of one CPU core, 293.80 MiB RSS**. The interface is disconnected; this measures idle preview with dark meters, not an active hardware meter stream.
+
+A fresh pre-change baseline using the same binary workload/display/harness measured **1.80%, 293.39 MiB**. The final change is−0.20 percentage points CPU and+0.41 MiB RSS, consistent with short-sample variation; no material idle regression was observed. This also remains close to the earlier09:39 GUI sample (1.80%,293.47MiB). The analysis chat's later3.60%/168.33MiB sample used a different renderer/run setup and is not a direct comparison. Raw measurements are retained in [analysis/meters/live_gui_resources.json](analysis/meters/live_gui_resources.json).

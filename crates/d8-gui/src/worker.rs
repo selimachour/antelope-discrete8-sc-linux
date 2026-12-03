@@ -1,4 +1,7 @@
-use crate::log::{Entry, Outcome};
+use crate::{
+    log::{Entry, Outcome},
+    meter::MeterFeed,
+};
 use d8_engine::{
     Command, DeviceSnapshot, Engine, HidTransport, Incoming, OutputState, PreampState, Report,
     Result, RoutingLayout, SimulatedTransport, Transport,
@@ -60,9 +63,39 @@ fn log(
 }
 
 /// Owns the USB handle and drains incoming reports independently of GUI rendering.
-pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<Event>) {
+pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<Event>, MeterFeed) {
+    start_with(repaint, |preview, device, layout| {
+        if preview {
+            let simulated = layout.map_or_else(SimulatedTransport::default, |layout| {
+                SimulatedTransport::new(*layout)
+            });
+            Ok((
+                Box::new(simulated),
+                "Preview · synthetic state · no hardware access".into(),
+            ))
+        } else {
+            HidTransport::open(device.as_deref()).map(|transport| {
+                let label = format!("USB session · {}", transport.path().display());
+                (Box::new(transport) as Box<dyn Transport>, label)
+            })
+        }
+    })
+}
+
+fn start_with(
+    repaint: impl Fn() + Send + 'static,
+    mut open: impl FnMut(
+        bool,
+        Option<PathBuf>,
+        Option<Box<RoutingLayout>>,
+    ) -> Result<(Box<dyn Transport>, String)>
+    + Send
+    + 'static,
+) -> (Sender<Request>, Receiver<Event>, MeterFeed) {
     let (requests, receive_requests) = mpsc::channel();
     let (events, receive_events) = mpsc::channel();
+    let meter_feed = MeterFeed::default();
+    let worker_meters = meter_feed.clone();
     thread::spawn(move || {
         let mut engine: Option<Engine<Box<dyn Transport>>> = None;
         let start = Instant::now();
@@ -70,6 +103,7 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
         let mut target = String::new();
         let mut last_status = None;
         let mut last_emit = Instant::now();
+        let mut last_meter_repaint = Instant::now();
         loop {
             let request = match receive_requests.recv_timeout(Duration::from_millis(5)) {
                 Ok(request) => Some(request),
@@ -83,22 +117,10 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                     layout,
                 }) => {
                     engine = None;
+                    worker_meters.clear();
                     last_status = None;
                     preview = selected;
-                    let opened: Result<(Box<dyn Transport>, String)> = if preview {
-                        let simulated = layout.map_or_else(SimulatedTransport::default, |layout| {
-                            SimulatedTransport::new(*layout)
-                        });
-                        Ok((
-                            Box::new(simulated),
-                            "Preview · synthetic state · no hardware access".into(),
-                        ))
-                    } else {
-                        HidTransport::open(device.as_deref()).map(|transport| {
-                            let label = format!("USB session · {}", transport.path().display());
-                            (Box::new(transport) as Box<dyn Transport>, label)
-                        })
-                    };
+                    let opened = open(preview, device, layout);
                     Some(
                         match opened.and_then(|(transport, label)| {
                             target = label;
@@ -114,6 +136,11 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                             Ok(snapshot)
                         }) {
                             Ok(snapshot) => {
+                                // A synchronization snapshot may contain an old status
+                                // report. Live meters wait for the next actual USB read.
+                                if preview {
+                                    worker_meters.publish(snapshot.meters, Instant::now());
+                                }
                                 last_status = Some((snapshot.preamps, snapshot.outputs));
                                 last_emit = Instant::now();
                                 Event::Connected {
@@ -125,28 +152,46 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                         },
                     )
                 }
-                Some(Request::Refresh) => Some(
-                    match engine
-                        .as_mut()
-                        .ok_or_else(|| d8_engine::Error::Device("Connect a session first".into()))
-                        .and_then(|engine| {
-                            engine.synchronize(Duration::from_secs(5), |command, report, result| {
-                                log(&events, command, report, result, preview, &target, start);
-                                repaint();
+                Some(Request::Refresh) => {
+                    worker_meters.clear();
+                    Some(
+                        match engine
+                            .as_mut()
+                            .ok_or_else(|| {
+                                d8_engine::Error::Device("Connect a session first".into())
                             })
-                        }) {
-                        Ok(snapshot) => {
-                            last_status = Some((snapshot.preamps, snapshot.outputs));
-                            Event::Refreshed(Box::new(snapshot))
-                        }
-                        Err(error) => {
-                            engine = None;
-                            Event::Failed(error.to_string())
-                        }
-                    },
-                ),
+                            .and_then(|engine| {
+                                engine.synchronize(
+                                    Duration::from_secs(5),
+                                    |command, report, result| {
+                                        log(
+                                            &events, command, report, result, preview, &target,
+                                            start,
+                                        );
+                                        repaint();
+                                    },
+                                )
+                            }) {
+                            Ok(snapshot) => {
+                                // A synchronization snapshot may contain an old status
+                                // report. Live meters wait for the next actual USB read.
+                                if preview {
+                                    worker_meters.publish(snapshot.meters, Instant::now());
+                                }
+                                last_status = Some((snapshot.preamps, snapshot.outputs));
+                                Event::Refreshed(Box::new(snapshot))
+                            }
+                            Err(error) => {
+                                worker_meters.clear();
+                                engine = None;
+                                Event::Failed(error.to_string())
+                            }
+                        },
+                    )
+                }
                 Some(Request::Disconnect) => {
                     engine = None;
+                    worker_meters.clear();
                     last_status = None;
                     Some(Event::Disconnected)
                 }
@@ -161,6 +206,7 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                         }) {
                         Ok(()) => Event::Sent(command),
                         Err(error) => {
+                            worker_meters.clear();
                             engine = None;
                             Event::Failed(error.to_string())
                         }
@@ -182,7 +228,13 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                         Ok(Some(Incoming::Status {
                             preamps: values,
                             outputs,
+                            meters,
                         })) => {
+                            worker_meters.publish(meters, Instant::now());
+                            if last_meter_repaint.elapsed() >= Duration::from_millis(33) {
+                                last_meter_repaint = Instant::now();
+                                repaint();
+                            }
                             if last_status != Some((values, outputs))
                                 || last_emit.elapsed() >= Duration::from_millis(100)
                             {
@@ -209,6 +261,7 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
                     }
                 }
                 if let Some(error) = failure {
+                    worker_meters.clear();
                     engine = None;
                     if events.send(Event::Failed(error)).is_err() {
                         break;
@@ -218,7 +271,7 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
             }
         }
     });
-    (requests, receive_events)
+    (requests, receive_events, meter_feed)
 }
 
 #[cfg(test)]
@@ -230,7 +283,7 @@ mod tests {
     }
     #[test]
     fn preview_connect_reads_nine_queries_before_enabling_and_refreshes_without_settings() {
-        let (requests, events) = start(|| {});
+        let (requests, events, _meters) = start(|| {});
         requests
             .send(Request::Connect {
                 preview: true,
@@ -292,8 +345,107 @@ mod tests {
         assert!(matches!(next(&events), Event::Disconnected));
     }
     #[test]
+    fn streaming_meter_updates_are_read_only_latest_only_and_clear_on_disconnect() {
+        use std::sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        };
+        struct Stream {
+            device: SimulatedTransport,
+            reports: Receiver<Report>,
+            writes: Arc<AtomicUsize>,
+        }
+        impl Transport for Stream {
+            fn write_report(&mut self, report: &Report) -> Result<()> {
+                self.writes.fetch_add(1, Ordering::SeqCst);
+                self.device.write_report(report)
+            }
+            fn read_report(&mut self) -> Result<Option<Report>> {
+                Ok(self
+                    .device
+                    .read_report()?
+                    .or_else(|| self.reports.try_recv().ok()))
+            }
+        }
+        let (send_reports, reports) = mpsc::channel();
+        let writes = Arc::new(AtomicUsize::new(0));
+        let repaints = Arc::new(AtomicUsize::new(0));
+        let notify = repaints.clone();
+        let mut stream = Some(Stream {
+            device: SimulatedTransport::default(),
+            reports,
+            writes: writes.clone(),
+        });
+        let (requests, events, meters) = start_with(
+            move || {
+                notify.fetch_add(1, Ordering::SeqCst);
+            },
+            move |_, _, _| Ok((Box::new(stream.take().unwrap()), "test stream".into())),
+        );
+        requests
+            .send(Request::Connect {
+                preview: false,
+                device: None,
+                layout: None,
+            })
+            .unwrap();
+        for _ in 0..9 {
+            assert!(matches!(next(&events), Event::Report(_)));
+        }
+        let Event::Connected { snapshot, .. } = next(&events) else {
+            panic!("connected")
+        };
+        assert_eq!(snapshot.meters, d8_engine::MeterSnapshot::SILENT);
+        assert!(
+            meters.current(Instant::now()).is_none(),
+            "live meters wait for fresh USB data after synchronization"
+        );
+        repaints.store(0, Ordering::SeqCst);
+        // Preserve real status fields; vary only meter bytes at USB-report rate.
+        let mut simulated = SimulatedTransport::default();
+        simulated
+            .write_report(&d8_engine::startup_commands()[0].report())
+            .unwrap();
+        let mut report = simulated.read_report().unwrap().unwrap();
+        for raw in (6..70).rev() {
+            report[208] = raw;
+            report[239] = raw;
+            report[204] = 16;
+            report[205] = 96;
+            send_reports.send(report).unwrap();
+        }
+        let deadline = Instant::now() + Duration::from_secs(1);
+        loop {
+            if let Some(latest) = meters.current(Instant::now())
+                && latest.inputs[0].raw() == 6
+            {
+                assert_eq!(latest.inputs[31].raw(), 6);
+                assert_eq!(latest.monitor1.map(|level| level.raw()), [16, 96]);
+                break;
+            }
+            assert!(Instant::now() < deadline, "USB stream was not drained");
+            thread::sleep(Duration::from_millis(2));
+        }
+        assert_eq!(
+            writes.load(Ordering::SeqCst),
+            9,
+            "meters send no USB requests/settings"
+        );
+        assert!(
+            repaints.load(Ordering::SeqCst) <= 3,
+            "a burst must not repaint per report"
+        );
+        requests.send(Request::Disconnect).unwrap();
+        loop {
+            if matches!(next(&events), Event::Disconnected) {
+                break;
+            }
+        }
+        assert!(meters.current(Instant::now()).is_none());
+    }
+    #[test]
     fn no_session_cannot_send_or_log_a_transport_attempt() {
-        let (requests, events) = start(|| {});
+        let (requests, events, _meters) = start(|| {});
         requests
             .send(Request::Send(Command::gain(
                 Channel::new(1).unwrap(),

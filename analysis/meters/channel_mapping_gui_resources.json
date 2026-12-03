@@ -1,0 +1,20 @@
+{
+  "local_time": "2026-12-03 10:46 Africa/Tunis",
+  "binary": "existing debug binary built 2026-12-03 10:25 Africa/Tunis",
+  "mode": "synthetic --dry-run",
+  "workload": "idle default Monitor 1 with persistent preamps; private 1000x760 Xvfb, Mesa software OpenGL",
+  "warmup_seconds": 3,
+  "observation_seconds": 5.000346605000232,
+  "cpu_percent_one_core": 3.5997504616980764,
+  "rss_initial_mib": 168.34375,
+  "rss_final_mib": 168.33203125,
+  "binary_sha256": "ba85cd9954cd43382517c0b6e77701a5074357eb583ffd2dcf5f3a720a574ef0",
+  "same_binary_as_previous_sample": true,
+  "previous": {
+    "local_time": "2026-12-03 10:32 Africa/Tunis",
+    "binary": "existing debug binary built 2026-12-03 10:25 Africa/Tunis",
+    "cpu_percent_one_core": 3.5997505812022124,
+    "rss_final_mib": 168.5
+  },
+  "comparison": "Same binary and fresh-idle workload as 10:32: CPU unchanged at 3.60% of one core; final RSS -0.17 MiB. Stable short-sample resource use; this investigation changes no app source."
+}

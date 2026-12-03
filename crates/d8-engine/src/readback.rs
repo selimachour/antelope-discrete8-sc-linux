@@ -97,6 +97,7 @@ impl PreampState {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DeviceSnapshot {
+    pub meters: crate::MeterSnapshot,
     pub preamps: [PreampState; 8],
     pub outputs: [OutputState; 4],
     pub mixes: [[MixerState; 32]; 4],
@@ -108,6 +109,7 @@ pub enum Incoming {
     Status {
         preamps: [PreampState; 8],
         outputs: [OutputState; 4],
+        meters: crate::MeterSnapshot,
     },
     Mixer {
         mix: Mix,
@@ -135,6 +137,7 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
     }
     if report[0] == 0x73 {
         return Ok(Incoming::Status {
+            meters: crate::MeterSnapshot::from_report(report),
             preamps: std::array::from_fn(|index| {
                 let raw_gain = report[33 + index] as i8;
                 let raw_input = report[41 + index];
@@ -196,13 +199,19 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
 pub(crate) struct Collector {
     preamps: Option<[PreampState; 8]>,
     outputs: Option<[OutputState; 4]>,
+    meters: Option<crate::MeterSnapshot>,
     mixes: [Option<[MixerState; 32]>; 4],
     routing: [Option<RoutingTable>; 5],
 }
 impl Collector {
     pub fn accept(&mut self, incoming: Incoming) {
         match incoming {
-            Incoming::Status { preamps, outputs } => {
+            Incoming::Status {
+                preamps,
+                outputs,
+                meters,
+            } => {
+                self.meters = Some(meters);
                 self.preamps = Some(preamps);
                 self.outputs = Some(outputs);
             }
@@ -213,6 +222,7 @@ impl Collector {
     }
     pub fn complete(&self) -> Option<DeviceSnapshot> {
         Some(DeviceSnapshot {
+            meters: self.meters?,
             preamps: self.preamps?,
             outputs: self.outputs?,
             mixes: [
@@ -469,6 +479,7 @@ mod tests {
         collector.accept(Incoming::Status {
             preamps: observed.preamps,
             outputs: observed.outputs,
+            meters: observed.meters,
         });
         for table in *observed.routing.tables() {
             collector.accept(Incoming::Routing(table));

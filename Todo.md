@@ -13,7 +13,7 @@
  * optional hardware validation of inferred pan/mute/solo and named readback in monitor 2, headphones 1/2 (four-mix implementation complete)
  * decode live Monitor 2/Reamp switching and mode readback (preview-only interlock is implemented)
  * sample rate toggle ?
- * figure out how meters update works
+ * confirm the remaining stereo meter pairs and master/Dim tap; decode clip/overrange and ballistics (32 input meters and Monitor 1 L/R implemented)
  * figure out surgical eq params and meters
 
 ## OCS proxy

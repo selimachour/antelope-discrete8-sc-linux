@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-03 11:26 Africa/Tunis · Live input and Monitor 1 meters
+
+- Display all 32 measured input levels across the four mix tabs and separate Monitor 1 bus L/R beside its master knob.
+- Deliver the latest USB reading at a bounded display rate; clear stale/session data and keep floor, reserved codes and undecoded clip indicators explicit.
+- Keep remaining output pairs visibly unavailable pending confirmed mappings; initialize synthetic preview meters to silence.
+- Verify 11,409 captured reports, stream delivery and read-only rendering; all 86 tests and Clippy pass. Idle preview resource use remains essentially unchanged.
+
+## 2026-12-03 10:46 Africa/Tunis · Shared 32-channel input-meter layout
+
+- Establish channel-indexed input meters at bytes208…239, checking CH2, CH8 and CH32 against the earlier CH1 calibration.
+- Confirm duplicate-source channels have independent meter fields; preserve routing-change transients and keep remaining stereo/clip questions open.
+- Save full packet evidence and an offline validator, update the standalone protocol reference, and retain meter implementation on the TODO list.
+
+## 2026-12-03 10:32 Africa/Tunis · CH1 and Monitor 1 meter calibration
+
+- Identify Monitor 1 left/right meter bytes and calibrate the OSC1-fed pre-fader level field from the labelled capture.
+- Preserve floor codes, coarse level behavior and 40 ms mixed-side transitions; keep source/channel indexing, other stereo pairs and clip semantics unresolved.
+- Add complete capture evidence and an offline validator; update the technical/development references and retain the unfinished meter TODOs.
+
+## 2026-12-03 10:15 Africa/Tunis · Oscillators and pan-law protocol decoded
+
+- Decode both oscillators' shared level, independent mute/frequency flags and packed state readback, plus the pan-law selector enum.
+- Verify all 29 writes and 15,339 status reports; retain complete packet evidence, meter candidates/transients and a reproducible offline validator.
+- Update the standalone technical reference and development notes; keep meter decoding and app controls pending.
+
 ## 2026-12-03 09:39 Africa/Tunis · Main outputs, meters and shortcuts
 
 - Add four main-output level knobs with Dim/Mute, startup/periodic readback, independent edit protection and queued scalar writes.

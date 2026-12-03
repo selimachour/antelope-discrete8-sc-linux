@@ -1,0 +1,16 @@
+{
+  "local_time": "2026-12-03 11:26 Africa/Tunis",
+  "build": "debug",
+  "mode": "synthetic --dry-run; no hardware access",
+  "workload": "idle Monitor 1, persistent preamps, output knobs, dark input/bus meters; 1000x760 Xvfb/Mesa, egui/wgpu",
+  "warmup_seconds": 3,
+  "observation_seconds": 5.000015509998775,
+  "cpu_percent_one_core": 1.5999950368157878,
+  "rss_mib": 293.8046875,
+  "fresh_pre_change_baseline": {
+    "observation_seconds": 5.0000152030006575,
+    "cpu_percent_one_core": 1.7999945269364044,
+    "rss_mib": 293.390625
+  },
+  "comparison": "Same idle preview harness: CPU -0.20 percentage points; RSS +0.41 MiB. Essentially unchanged. Active hardware meter workload not measured."
+}

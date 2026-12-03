@@ -1,5 +1,5 @@
 use crate::{
-    meter::InactiveMeter, pan_dial::PanDial, routing::SharedRouting, volume_fader::VolumeFader,
+    meter::LevelMeter, pan_dial::PanDial, routing::SharedRouting, volume_fader::VolumeFader,
 };
 use d8_engine::{Command, InputType, Mix, MixerSlot, MixerState, SourceGroup};
 use eframe::egui::{self, Color32, RichText};
@@ -69,6 +69,7 @@ impl MixerPanel {
         accent: Color32,
         routing: &mut SharedRouting,
         preamp_inputs: &[Option<InputType>; 8],
+        meters: Option<&[d8_engine::MeterLevel; 32]>,
     ) -> Vec<Command> {
         let mut commands = Vec::new();
         let before = self.strips;
@@ -139,30 +140,24 @@ impl MixerPanel {
                                                 ui.label(RichText::new("PAN").size(10.0).weak());
                                                 ui.add(PanDial { value: &mut strip.pan, accent });
                                                 ui.add_space(4.0);
-                                                ui.scope(|ui| {
-                                                    if strip.mute || indirectly_muted
-                                                        || routing.source(slot).is_some_and(
-                                                            |source| {
-                                                                source.group() == SourceGroup::Mute
-                                                            },
-                                                        )
-                                                    {
-                                                        ui.multiply_opacity(0.35);
-                                                    }
-                                                    ui.horizontal(|ui| {
-                                                        ui.spacing_mut().item_spacing.x=3.0;
+                                                let faded = strip.mute || indirectly_muted
+                                                    || routing.source(slot).is_some_and(|source| source.group() == SourceGroup::Mute);
+                                                ui.horizontal(|ui| {
+                                                    ui.spacing_mut().item_spacing.x=3.0;
+                                                    ui.scope(|ui| {
+                                                        if faded {ui.multiply_opacity(0.35);}
                                                         ui.add(VolumeFader { value: &mut strip.volume_db, height: fader_height })
                                                             .on_hover_text(format!("{} · channel {} volume", self.mix.name(), slot.number()));
-                                                        ui.add(InactiveMeter {height:fader_height});
                                                     });
+                                                    // Shared input tap: never synthesize or fade it from per-mix controls.
+                                                    ui.add(LevelMeter {height:fader_height, width:8.0, level:meters.map(|levels| levels[index]), label:"Shared input · before mix fader/pan"});
+                                                });
+                                                ui.scope(|ui| {
+                                                    if faded {ui.multiply_opacity(0.35);}
                                                     ui.add(
                                                         egui::DragValue::new(&mut strip.volume_db)
-                                                            .range(
-                                                                MixerState::VOLUME_MIN
-                                                                    ..=MixerState::VOLUME_MAX,
-                                                            )
-                                                            .speed(1.0)
-                                                            .suffix(" dB"),
+                                                            .range(MixerState::VOLUME_MIN..=MixerState::VOLUME_MAX)
+                                                            .speed(1.0).suffix(" dB"),
                                                     );
                                                 });
                                             });
@@ -296,7 +291,8 @@ mod tests {
                                     true,
                                     Color32::YELLOW,
                                     &mut routing,
-                                    &[Some(InputType::Mic); 8]
+                                    &[Some(InputType::Mic); 8],
+                                    None,
                                 )
                                 .is_empty()
                         );
@@ -385,6 +381,7 @@ mod tests {
                             Color32::YELLOW,
                             &mut routing,
                             &[Some(InputType::Mic); 8],
+                            None,
                         );
                     });
                 },
@@ -535,6 +532,7 @@ mod tests {
                             Color32::YELLOW,
                             &mut SharedRouting::new(None),
                             &[Some(InputType::Mic); 8],
+                            None,
                         );
                     });
                 },

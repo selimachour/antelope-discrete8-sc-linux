@@ -1,0 +1,25 @@
+{
+  "local_time": "2026-12-03 10:15 Africa/Tunis",
+  "binary": "existing debug binary built 2026-12-03 09:40 Africa/Tunis",
+  "mode": "synthetic --dry-run",
+  "workload": "idle default Monitor 1 with persistent preamps; private 1000x760 Xvfb, Mesa software OpenGL",
+  "warmup_seconds": 3,
+  "observation_seconds": 5.000361231999705,
+  "cpu_percent_one_core": 3.399754379985361,
+  "rss_initial_mib": 173.87109375,
+  "rss_final_mib": 168.19921875,
+  "binary_sha256": "bd98061ba52cefa6b99e508930bcbd6d939b5768da6133309d639c86a4cb3b37",
+  "comparison": {
+    "previous_fresh_idle": {
+      "local_time": "2026-12-03 09:03 Africa/Tunis",
+      "cpu_percent_one_core": 3.2,
+      "rss_mib": 171.16
+    },
+    "previous_most_recent_warmed": {
+      "local_time": "2026-12-03 09:39 Africa/Tunis",
+      "cpu_percent_one_core": 1.8,
+      "rss_mib": 293.47
+    },
+    "interpretation": "Versus fresh-idle reference: CPU +0.20 percentage points, final RSS -2.96 MiB. The binary includes intervening GUI work, with no runtime/source changes from this analysis. The latest older sample followed interactions and is not directly comparable. RSS also fell from 173.87 to 168.20 MiB within this short observation, indicating allocation/timing variation."
+  }
+}

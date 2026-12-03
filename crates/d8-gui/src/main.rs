@@ -117,6 +117,7 @@ enum Tab {
 struct ControlApp {
     requests: Sender<Request>,
     events: Receiver<Event>,
+    meter_feed: meter::MeterFeed,
     channels: [ChannelStrip; 8],
     mixers: [mixer::MixerPanel; 4],
     routing: routing::SharedRouting,
@@ -141,10 +142,11 @@ struct ControlApp {
 impl ControlApp {
     fn new(context: &egui::Context, options: Options) -> Self {
         let repaint = context.clone();
-        let (requests, events) = worker::start(move || repaint.request_repaint());
+        let (requests, events, meter_feed) = worker::start(move || repaint.request_repaint());
         let mut app = Self {
             requests,
             events,
+            meter_feed,
             channels: std::array::from_fn(|_| ChannelStrip::default()),
             mixers: std::array::from_fn(|index| {
                 mixer::MixerPanel::new(Mix::from_id(index as u8).expect("four mixes"))
@@ -644,6 +646,15 @@ impl ControlApp {
 
     fn ui(&mut self, context: &egui::Context) {
         self.poll_events();
+        let reading = if self.connected && !self.syncing {
+            self.meter_feed.reading(Instant::now())
+        } else {
+            None
+        };
+        if let Some((_, remaining)) = reading {
+            context.request_repaint_after(remaining);
+        }
+        let meters = reading.map(|(snapshot, _)| snapshot);
         self.appearance.apply(context, false);
         context.request_repaint_after(Duration::from_secs(2));
         if !context.wants_keyboard_input() {
@@ -735,6 +746,7 @@ impl ControlApp {
                     self.connected && !self.syncing,
                     self.preview,
                     self.appearance.accent,
+                    meters.as_ref(),
                 ) {
                     self.pending.push(command);
                 }
@@ -762,6 +774,7 @@ impl ControlApp {
                                 self.appearance.accent,
                                 &mut self.routing,
                                 &self.channels.each_ref().map(|strip| strip.draft_input),
+                                meters.as_ref().map(|meters| &meters.inputs),
                             ) {
                                 self.pending.push(command);
                             }
@@ -840,6 +853,60 @@ mod tests {
         }
     }
 
+    #[test]
+    fn live_meter_rendering_is_shared_read_only_and_expires_without_a_disconnect() {
+        use d8_engine::{MeterLevel, MeterSnapshot};
+        fn green_segments(shape: &egui::epaint::Shape) -> usize {
+            match shape {
+                egui::epaint::Shape::Rect(rect) => {
+                    usize::from(rect.fill == Color32::from_rgb(47, 191, 104))
+                }
+                egui::epaint::Shape::Vec(shapes) => shapes.iter().map(green_segments).sum(),
+                _ => 0,
+            }
+        }
+        let context = egui::Context::default();
+        let mut app = preview(&context);
+        let mut reading = MeterSnapshot::SILENT;
+        reading.inputs[0] = MeterLevel::from_raw(6);
+        reading.monitor1 = [MeterLevel::from_raw(16), MeterLevel::FLOOR];
+        for tab in [
+            Tab::Monitor1,
+            Tab::Monitor2,
+            Tab::Headphones1,
+            Tab::Headphones2,
+        ] {
+            app.tab = tab;
+            app.meter_feed.publish(reading, Instant::now());
+            // First frame initializes tab/scroll geometry; second paints it.
+            let _ = context.run(screen(), |context| app.ui(context));
+            let painted = context.run(screen(), |context| app.ui(context));
+            let active: usize = painted
+                .shapes
+                .iter()
+                .map(|shape| green_segments(&shape.shape))
+                .sum();
+            assert!(active > 0, "measured input and stereo bus must be visible");
+            assert!(app.pending.is_empty());
+            assert!(app.in_flight.is_none());
+        }
+        app.meter_feed
+            .publish(reading, Instant::now() - Duration::from_secs(1));
+        let painted = context.run(screen(), |context| app.ui(context));
+        assert_eq!(
+            painted
+                .shapes
+                .iter()
+                .map(|shape| green_segments(&shape.shape))
+                .sum::<usize>(),
+            0
+        );
+        assert!(
+            app.connected,
+            "a stale meter must not fabricate a disconnect"
+        );
+        assert!(app.pending.is_empty());
+    }
     #[test]
     fn switching_between_all_mix_tabs_preserves_state_and_queues_no_settings() {
         let context = egui::Context::default();

@@ -6,7 +6,7 @@ This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPME
 
 ## How to use this document
 
-For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–15 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
+For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–19 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
 
 ## Evidence and confidence
 
@@ -156,7 +156,7 @@ pan_position = (packed_byte & 0x3f) - 32
 | +15 | `2f` | 47 |
 | +30 | `3e` | 62 |
 
-This sequence is identical on slots 1 and 32. The user specifies −30…+30 in steps of 1. Values between the captured points follow the inferred offset rule. The low-six-bit values `00`, `01` and `3f` are outside the requested pan range. The high bits are mute/solo flags, not additional pan positions. The audio pan law, center attenuation and any stereo-link behavior are unknown.
+This sequence is identical on slots 1 and 32. The user specifies −30…+30 in steps of 1. Values between the captured points follow the inferred offset rule. The low-six-bit values `00`, `01` and `3f` are outside the requested pan range. The high bits are mute/solo flags, not additional pan positions. The selectable pan-law command is now decoded in section 16. Its full audio curve and stereo-link behavior remain unmeasured.
 
 ### One message carries both values
 
@@ -730,6 +730,8 @@ Every recipe starts with 320 zero bytes; listed fields are the only assigned byt
 | Main output level `id, db` | `0=70, 4=13, 16=47, 17=id, 18=-db`; output IDs and range in section 14 |
 | Main output mute `id, enabled` | `0=70, 4=13, 16=48, 17=id, 18=1` on / `0` off |
 | Main output Dim `dim_id, enabled` | `0=70, 4=13, 16=66, 17=dim_id, 18=1` on / `0` off; Dim IDs differ from level/mute IDs |
+| Pan law `law` | `0=70, 4=12, 16=24, 17=code`; `0 dB→00, −6→01, −3→02, −4.5→03` (section 16) |
+| Oscillators, complete packed state `raw` | `0=70, 4=12, 16=0a, 17=raw`; preserve both oscillators/shared level/unknown bits (section 16) |
 | 48V `ch, enabled` | `0=70, 4=13, 16=51, 17=ch-1, 18=1` for on or `0` for off |
 | Input `ch, mode` | `0=70, 4=13, 16=4f, 17=ch-1, 18=mode` (`0` mic, `1` line, `2` instrument on CH1/2) |
 | Mixer `mix_id, slot, db, pan, mute, solo` | `0=70, 4=16, 16=d4, 17=04, 18=mix_id, 19=slot, 20=-db, 21=(pan+32) OR (40 if mute) OR (80 if solo)`; IDs in section 15 |
@@ -744,6 +746,8 @@ Hex constants above omit the `0x` prefix. Gain range is −12…65 dB; Monitor 1
 
 Require report length 320, zero bytes 1…3 and the u32le value 320 at bytes 4…7 for decoded incoming families. Preserve or ignore opaque fields; do not use them as editable state. Unknown report families/selectors can be ignored without losing the session.
 
+- `73`: Monitor 1 bus meters are at 204/205 (L/R). The 32 logical input meters occupy 208…239: channel `n` is at `207+n` (sections 17–18), before per-mix fader/pan. Raw 96 is a floor/silence value; clip/overrange encoding remains unknown.
+- `73`: oscillator configuration is the packed byte at 20 (section 16); it is independent of the meter candidates at 200 onward.
 - `73`: main output fields are at bytes 28, 29, 30, 32, with Dim flags at 69 (section 14). These are independent of the preamp fields.
 - `73`: gain for channel `c` is signed byte `32+c`; input is raw byte `40+c`. Accept gain only within −12…65. Clear only the known phantom-power flag `10` to decode input mode; recognize 0/1, plus 2 on CH1/2. Preserve the full raw byte and all other unknown bits. Expose 48V as `bool(raw & 10)`; raw `20`/`30` remain unknown modes/flags. See section 12 for validation and inferred combinations.
 - `75`, selector 4/argument mix ID 0…3 (section 15): for slot `n`, attenuation at `16+2*n`, packed pan/flags at `17+2*n`. Reject attenuation >90 or low-six-bit pan outside 2…62. Decode negative attenuation, pan offset −32, and flag bits `40`/`80`. Decode all 32 successfully before publishing the block; bytes 16–17 and 82 onward remain opaque.
@@ -977,3 +981,275 @@ The new capture has 2,117,797 bytes, 10,440 complete frames and duration 20.8440
 - Golden comparisons verify every byte of all three writes. Both startup captures are checked for all four query shapes and all 32 decoded states in each block. Capture-free tests exercise independent companion flags, slots 1/32, query identity, a missing mix preventing readiness, same-slot queue isolation, simulated roundtrip/refresh and GUI tab rendering without writes.
 
 This mix-ID work is independent of the main-output controls subsequently implemented in section 14. Live Monitor 2/Reamp switching remains undecoded. No real device was opened or written during this implementation/testing.
+
+
+## 16. Oscillator configuration, selectable pan law and meter leads
+
+The labelled `pan_law.pcap`, `osc1.pcap` and `osc2.pcap` establish two short scalar command families. This investigation adds protocol documentation and offline evidence only; no oscillator, pan-law or meter controls are implemented by it.
+
+### Pan-law command
+
+Start with exactly 320 zero bytes; assign `0=70, 4=12, 16=24, 17=selector`. All remaining bytes, including 18…319, stay zero. The captured meaningful length field is `12 00 00 00` (18 decimal), unlike the 19-byte preamp/output commands. Byte 17 is the value; there is **no channel or mix address** in this command.
+
+| Selected pan law | Byte 17 |
+| --- | --- |
+| 0 dB | `00` |
+| −6 dB | `01` |
+| −3 dB | `02` |
+| −4.5 dB | `03` |
+
+These are non-linear enum IDs; never encode the dB amount directly or assume enum order follows attenuation. The five actions are −6, −4.5, −3, 0, −3 dB, at OUT frames 1805, 3787, 6113, 8059, 10205. There are no additional OUT reports or `75` replies. Every byte in the `73` settings region 16…115 remains constant throughout this capture, so a dedicated pan-law state field is **not established**. A future implementation may explicitly set a chosen law, but cannot present a fabricated readback value. Its exact device/mix scope is not addressed in the message; several anonymous stereo candidate pairs respond together. The full pan curve at intermediate positions remains unmeasured.
+
+### One shared oscillator configuration byte
+
+Start with 320 zero bytes; assign `0=70,4=12,16=0a,17=raw_config`. All other bytes remain zero. There is no separate oscillator index field: **one packed byte contains both oscillators plus their shared level**.
+
+| Bit(s) | Mask | Captured meaning |
+| --- | --- | --- |
+| 0 | `01` | OSC1: set = 440 Hz, clear = 1 kHz |
+| 1 | `02` | Unknown; preserve |
+| 2 | `04` | OSC2: set = 440 Hz, clear = 1 kHz |
+| 3 | `08` | Unknown; preserve |
+| 4…5 | `30` | Shared level enum, below |
+| 6 | `40` | OSC1 mute: set = muted |
+| 7 | `80` | OSC2 mute: set = muted |
+
+| Shared level | Packed level bits |
+| --- | --- |
+| 0 dBFS | `00` |
+| −6 dBFS | `10` |
+| −12 dBFS | `20` |
+| −18 dBFS | `30` |
+
+These four levels and two frequencies are the captured choices; do not extrapolate a continuous oscillator gain range or additional frequencies/waveforms. The notes identify sine wave only. Bits 1/3 might belong to wider internal fields, but their meaning was not exercised. Preserve them rather than clearing them.
+
+For a future controller, obtain `raw_config` from the current `73` report at **offset 20**. Edit only the selected mask, then write the complete resulting byte:
+
+```text
+set shared level: raw = (raw & ~0x30) | level_bits[level_dbfs]
+set OSC1 mute:    raw = (raw & ~0x40) | (0x40 if muted else 0)
+set OSC2 mute:    raw = (raw & ~0x80) | (0x80 if muted else 0)
+set OSC1 freq:    raw = (raw & ~0x01) | (0x01 if hz == 440 else 0)
+set OSC2 freq:    raw = (raw & ~0x04) | (0x04 if hz == 440 else 0)
+```
+
+Validate the selected enum first. Every setting write must preserve the other oscillator, the shared level, and unknown bits. Use **one shared pending configuration/draft and queue key**, merging edits across both oscillators; coalescing independently by oscillator could overwrite newer companion changes. Readback/population must send no writes, and a missing initial raw state must not fall back to a default byte. Pending-draft protection should compare the shared configuration with periodic readback, as for other settings.
+
+### Captured sequences and state readback
+
+The OSC1 capture begins with `raw_config=20`: both oscillators unmuted, both 1 kHz, shared level −12 dBFS, unknown bits clear. Its 12 writes are:
+
+```text
+60 20 60     # OSC1 mute, unmute, mute
+61 60 61 60  # OSC1 440 Hz, 1 kHz, 440 Hz, 1 kHz
+70 60 50 40 50  # shared level −18, −12, −6, 0, −6 dBFS
+```
+
+The OSC2 capture begins at `50`: OSC1 muted, OSC2 unmuted, both 1 kHz, shared level −6 dBFS. Its writes are:
+
+```text
+d0 50 d0     # OSC2 mute, unmute, mute; OSC1 stays muted
+d4 d0 d4 d0  # OSC2 440 Hz, 1 kHz, 440 Hz, 1 kHz
+f0 e0 d0 c0 d0  # shared level −18, −12, −6, 0, −6 dBFS
+```
+
+All **12,522 `73` reports across the oscillator captures** match 13 expected state segments per file at offset 20. The remaining settings-region bytes 16…115 stay unchanged. Every new configuration appears 8.239…15.328 ms after its OUT write. This is periodic state observation, not a generic transaction acknowledgement. There are no queries or `75` replies in these three captures.
+
+The initial states are captured values, not device defaults. All frequency and level changes occur **after the final mute action** in each file. OSC1 remains muted during its frequency/level sweep; in OSC2's sweep, both oscillators remain muted. This limits how these recordings can calibrate sustained signal meters.
+
+### Meter candidates: observations, not a finished decoder
+
+In `pan_law.pcap`, six `73` bytes form three anonymous equal-valued pairs:
+
+| Offsets | Initial / law 0 | Law −6 | Law −4.5 | Law −3 |
+| --- | --- | --- | --- | --- |
+| 200, 201 | 42 | 48 | 47 | 45 |
+| 202, 203 | 52 | 58 | 57 | 55 |
+| 206, 207 | 32 | 38 | 37 | 35 |
+
+The +6/+5/+3 shifts are consistent with quantized positive attenuation values responding to pan-law changes. They do not establish exact audio attenuation, the display rounding rule, or the physical output/channel labels. The stable candidate changes occur 57.894…113.229 ms after the pan-law writes; this timing is not pan-law state readback latency.
+
+In `osc1.pcap`, those six bytes plus offset 208 have stable active values `[45,45,55,55,35,35,12]`. OSC1 mute takes them to `[96,96,96,96,96,96,96]`; unmute restores the original values, and the next mute returns to 96. Offset 209 stays 96. A positive dB-attenuation scale with a silence floor of 96 is a **promising inference**, not yet a validated meter definition. The `73` family therefore contains signal-responsive candidate fields; meter investigation must inspect it as well as `83`.
+
+There are also brief exceptions: at OSC1's 0 dBFS selection, frames 20875…20891 show `[42,42,52,52,32,32,9]` for five reports (about 40 ms), despite its mute flag remaining set. The OSC2 capture has two similar five-report bursts at frames 1401…1417 and 4705…4721, with last values 8 and 9 respectively. Their cause, relationship to meter ballistics and any audio significance are **unknown**. Do not infer audible leakage or invent a clip event from these raw bytes. The ledger retains these transients rather than filtering them away.
+
+These three initial captures alone do not establish source assignment, channel-array stride, stereo order, pre/post-fader position, peak/RMS behavior, clip encoding or the complete scale. The later CH1 study in section 17 confirms the Monitor 1 L/R pair and calibrates a signal-level field. `83` does not show a validated corresponding control/level field in the stable comparison windows. These captures are useful preparation but do not justify activating the GUI meter placeholders yet.
+
+### Next controlled meter capture
+
+Use the available shared levels, rather than the previously suggested uncaptured −60/−40 oscillator settings. Keep a known pan law (0 dB is convenient), OSC1 at 1 kHz, only CH1 assigned to OSC1, its fader at 0 dB/pan center, no FX, and fixed output controls. **Unmute OSC1**, then hold −18, −12 and −6 dBFS for about five seconds each, ending with mute. Record actual displayed meter readings and all starting settings. A separate fader/pan sweep with the oscillator fixed then identifies the tap point and left/right mapping. Keep listening outputs at a safe physical level during test tones.
+
+### Evidence and reproducible validation
+
+| Capture | Bytes / frames / duration | OUT | `73` / `83` |
+| --- | --- | --- | --- |
+| `pan_law.pcap` | 2,289,941 / 11,288 / 22.542814 s | 5 | 2,817 / 2,816 |
+| `osc1.pcap` | 4,829,471 / 23,798 / 47.531027 s | 12 | 5,941 / 5,940 |
+| `osc2.pcap` | 5,349,963 / 26,362 / 52.659842 s | 12 | 6,581 / 6,582 |
+
+All pcap records are complete. All 29 outgoing reports match the standalone byte recipes in full, including all zero padding. Checks cover 15,339 `73` reports, pan-law candidate segments and both oscillator state sequences. Independent REA/TShark evidence verifies 115 complete sampled reports: all 29 OUT reports, 64 first/last state samples and 22 additional candidate/transient samples.
+
+- Ledger and capture hashes: [analysis/oscillators/controls.json](analysis/oscillators/controls.json).
+- Reproduce without USB access: `python3 -B analysis/oscillators/analyze_controls.py --output /tmp/oscillator-pan-check.json`.
+- Complete Evidence files: `analysis/oscillators/{pan_law,osc1,osc2}.{out,status}.rea.json`, plus `osc1.candidates.rea.json` and `osc2.candidates.rea.json` in the same directory. The ledger retains all Evidence IDs and each producer's limitations.
+- OUT Evidence IDs: pan law `ev_75dd9fa45bee754357dbf426a4ea095dff8b8f5efe2c1e7dcc6b7c1184f90a4f`; OSC1 `ev_98e203755720c45906a83a7e3781996bf891ebbe9b8d992a1f909167d1cf8dae`; OSC2 `ev_b0942a4a609f5c93f9b53b51bf1c940f245b9fff27facb1d99e8f22e882ee03a`.
+
+No hardware was opened or written, and no app source or meter behavior was changed by this analysis.
+
+
+## 17. CH1 signal calibration and Monitor 1 stereo meters
+
+`ch1_meters.pcap` records the labelled setup **CH1 assigned to OSC1, CH1 fader −10 dB/pan center, oscillator level 0 dBFS**. The actions are OSC1 unmute/mute/unmute; shared oscillator level −18/−12/−6 dBFS; CH1 pan −30/+30/+10; then CH1 fader −20 dB. The four strip writes are `d4 04 00`, independently identifying the edited mix as Monitor 1. Other source assignments, FX state and displayed numerical meter readings were not supplied, so do not assume additional isolation beyond the notes.
+
+### Established incoming fields
+
+All offsets below are zero-based within a **320-byte `73` report**, with the usual `73 00 00 00 40 01 00 00` header.
+
+| Offset | Derived meaning | Evidence boundary |
+| --- | --- | --- |
+| 204 | Monitor 1 stereo bus **left** level | Follows its CH1 fader; hard-left pan retains left while right falls to the floor |
+| 205 | Monitor 1 stereo bus **right** level | Hard-right pan reverses the two fields |
+| 208 | CH1 logical input level, unaffected by its fader/pan | Tracks the four oscillator settings exactly; the subsequent routing capture in section 18 establishes the channel association |
+| 209 | Constant 96 in this capture | Section 18 subsequently establishes this as the CH2 input meter |
+
+The derived scale is approximately **negative dBFS as positive integer attenuation**, not linear amplitude. At byte 208, generator settings 0, −18, −12 and −6 dBFS give raw `0`, `18`, `12`, `6`. Muting OSC1 gives raw `96`, which is therefore a floor/silence code. Do not report it as a precise measured −96 dBFS: silence and below-floor levels are not distinguished here. Intermediate integer codes use the inferred same scale; only the captured values are calibrated. Codes above 96, clipping/overload flags and any sentinel variants remain unknown.
+
+A bounded future decoder can expose `dbfs≈-raw` for observed in-range levels and a separate `at_floor` state for raw 96, retaining the raw byte. It must not light a clip indicator merely because raw is zero. Peak-versus-RMS behavior, display rounding and amplitude accuracy are not independently measured by these test tones.
+
+### Settled calibration table
+
+All rows refer to Monitor 1 CH1. Fader stays −10 dB until the final row; oscillator frequency stays at the captured 1 kHz setting. Both oscillator mute flags initially are set; the first action clears only OSC1's mute flag.
+
+| Action / settled state | Byte 208 | Left 204 | Right 205 |
+| --- | --- | --- | --- |
+| OSC1 muted | 96 | 96 | 96 |
+| OSC1 unmuted, 0 dBFS, center | 0 | 13 | 13 |
+| OSC1 −18 dBFS, center | 18 | 31 | 31 |
+| OSC1 −12 dBFS, center | 12 | 25 | 25 |
+| OSC1 −6 dBFS, center | 6 | 19 | 19 |
+| OSC1 −6, pan −30 | 6 | 16 | 96 |
+| OSC1 −6, pan +30 | 6 | 96 | 16 |
+| OSC1 −6, pan +10 | 6 | 22 | 18 |
+| OSC1 −6, pan +10, fader −20 | 6 | 32 | 27 |
+
+The center/full-pan difference is consistent with −3 dB center attenuation and unity at the endpoints. No pan-law selection occurs in this recording; −3 dB is an inference supported by these readings and the preceding pan-law capture, not a newly decoded pan-law readback field. Do not fit an exact pan curve from these few points.
+
+Moving the fader from −10 to −20 changes left attenuation by 10 codes and right by 9 codes. Treat this as evidence of coarse/unknown rounding or level quantization, rather than forcing exact arithmetic in a decoder or synthesizing meter readings from control values. Actual Windows meter display values were not supplied.
+
+The output-control state at `73[28]` remains 62 (Monitor 1 output master −62 dB) and Dim flags at byte 69 remain zero throughout. Meter readings matching the CH1 signal/fader/pan without that additional 62 dB are consistent with a **bus tap before the final output master**. A controlled master/Dim change with a steady tone is still needed to independently verify that tap relationship.
+
+### Update timing and retained transitions
+
+The file contains 7,466 `73` and 7,465 `83` reports over 59.732274 seconds—approximately 125 reports/s per family. Ten outgoing messages are exactly the expected six oscillator configurations and four Monitor 1 strip writes. No query, subscription or `75` reply appears.
+
+The monitored bytes 200…209 form 14 exact state segments, including three five-report intermediate plateaus during the pan steps:
+
+- Pan left: `L=19,R=19 → L=16,R=19 → L=16,R=96`.
+- Pan right: `L=16,R=96 → L=16,R=16 → L=96,R=16`.
+- Pan +10: `L=96,R=16 → L=22,R=16 → L=22,R=18`.
+
+Each intermediate plateau lasts about **40 ms**. The pattern is consistent with independent meter hold/decay or asynchronous updates; the capture does not distinguish these mechanisms. Packets contain both bytes, but their signal-time history should not be assumed atomic. Fully settled vectors appear 52.238…130.241 ms after their corresponding writes; these are observed host timestamps, not guaranteed meter latency. Raw reports continue at roughly 8 ms intervals even when these meter values repeat.
+
+No `83` field follows the calibrated oscillator/fader/pan changes in the same manner: its changing values at 16/18 fluctuate near the floor. That bounded result does not establish that `83` contains no other meters.
+
+### Other meter assignments remain separate
+
+The other three pairs follow oscillator level but **do not respond to the Monitor 1 CH1 pan/fader changes**:
+
+| Pair | At oscillator 0 / −18 / −12 / −6 dBFS | Possible association |
+| --- | --- | --- |
+| 200/201 | 33 / 51 / 45 / 39 | Headphones 1, if the earlier −30 dB CH1 fader remains in effect |
+| 202/203 | 43 / 61 / 55 / 49 | Headphones 2, if its earlier −40 dB setting remains |
+| 206/207 | 23 / 41 / 35 / 29 | Monitor 2, if its earlier −20 dB setting remains |
+
+Those names are **inferred from historical fader settings**, not independently isolated by this file. One labelled CH1 fader change in each other mix with a steady tone can confirm their destinations.
+
+This CH1-only capture did not by itself distinguish a dedicated OSC1/source meter from a logical CH1 meter. The subsequent CH2/CH32/CH8 routing capture in section 18 resolves this: the field moves with the assigned channel, establishing `207+channel` for the shared 32-input meter block. Direct calibration of additional source types remains useful, but no per-source address lookup is required for these logical input bars.
+
+### Evidence, validation and implementation scope
+
+- Capture: 6,066,959 bytes; 29,894 complete pcap frames; 59.732274 seconds. No truncated records.
+- SHA-256: `c4c3120945a55be41aa5be634e1321b7ef960c9c8455c64d71688a8f6c881a95`.
+- Ledger: [analysis/meters/ch1_meters.json](analysis/meters/ch1_meters.json), including all ten complete OUT reports, 14 meter segments, seven oscillator-state segments, settled windows and confidence boundaries.
+- Independent OUT Evidence: [analysis/meters/ch1_meters.out.rea.json](analysis/meters/ch1_meters.out.rea.json), `ev_e6213609e1badc42108e48e1114f9cf11d98ddcdb5192ddbd2cfd681bc5704e1`, EOF scan, ten matches.
+- Independent status Evidence: [analysis/meters/ch1_meters.status.rea.json](analysis/meters/ch1_meters.status.rea.json), `ev_06da50d9bceadddc701b160a0c4f5d19099d712f471d99513c58d924a1062216`, all 40 selected first/last state samples, including intermediate plateaus. Same capture hash; no diagnostics.
+- Reproduce the full-report comparisons, all 7,466 status checks and all 50 independent byte comparisons without USB access: `python3 -B analysis/meters/analyze_ch1.py --output /tmp/ch1-meter-check.json`.
+
+This investigation updates analysis/documentation only. The current engine/GUI meter placeholders are unchanged. Section 18 subsequently establishes the logical input-meter array. Remaining stereo assignments, clip semantics and meter ballistics stay open; no hardware was accessed during the analysis.
+
+
+## 18. Shared 32-channel input-meter block
+
+`ch2_ch32_meters.pcap` resolves the channel/source ambiguity from section 17. The notes specify preamps unassigned to reduce noise, OSC1 running at −6 dBFS, then CH2 assign OSC1, CH2 unassign, CH32 assign OSC1, and finally CH8 assign OSC1. **CH32 stays assigned when CH8 is added**, giving a useful duplicate-source test.
+
+### Standalone input-meter decoder
+
+For a valid 320-byte `73` report, the logical input meter for channel `n` (1…32) is:
+
+```text
+raw = report[207 + n]             # contiguous bytes208…239
+raw == 96: floor/silence          # not a precise measurement of -96 dBFS
+raw < 96:  level_dbfs ≈ -raw      # calibrated/inferred integer attenuation scale
+raw > 96:  unknown/reserved       # retain raw; no invented clip interpretation
+```
+
+Validate the normal incoming header `73 00 00 00 40 01 00 00` before using these offsets. The scale is calibrated by the previous CH1 oscillator sweep at raw 0/6/12/18, and by −6 dBFS at CH2/CH8/CH32 here. The one-byte stride and complete 32-field span are strongly supported by these four positions, including the endpoint; intermediate channels follow the same contiguous-layout inference. Exact rounding and non-oscillator calibration remain unmeasured.
+
+| Channel | Offset | Stable value with OSC1 at −6 dBFS |
+| --- | --- | --- |
+| CH1 | 208 | Previously 6 when assigned; stays 96 throughout this capture while unassigned |
+| CH2 | 209 | 6 while assigned, then 96 after unassignment |
+| CH8 | 215 | 6 after the final assignment |
+| CH32 | 239 | 6 after assignment, remaining 6 when CH8 is also assigned |
+
+Byte 208 stays at 96 in **every one of the 3,943 `73` reports**, despite OSC1 being active on the other channels. This rules out its being a fixed OSC1 meter. With both CH8 and CH32 assigned to OSC1, both 215 and 239 independently read 6. Duplicate sources therefore need neither a shared single meter address nor source-specific lookup for these logical strip meters.
+
+The block is associated with the **shared input channels after source assignment**, before the per-mix volume/pan controls tested in section 17. A UI can reuse the same input-meter array across all four mix tabs, retaining separate fader/pan/mute/solo state. This does not identify 128 independent post-fader meters. The tap relative to strip mute, FX and other processing is not fully measured.
+
+A future implementation should use measured input bytes, not compute them from fader positions. Keep USB reading continuous and pass current meter snapshots to the GUI at a bounded refresh rate. Preview should explicitly model synthetic levels or keep meters unavailable; an all-zero fake report must not accidentally present 32 full-scale inputs. This investigation changes no runtime app behavior.
+
+### Routing and stable meter states
+
+The four logical actions produce seven complete routing writes:
+
+| Action | OUT frames | Routing path | Settled non-floor input meters |
+| --- | --- | --- | --- |
+| CH2 assign OSC1 | 2917 | Bank08 entry2=`0a 00` | CH2=6 |
+| CH2 unassign | 6571 | Bank08 entry2=`09 00` | None |
+| CH32 assign OSC1 | 10615,10619,10623,10627 | Direct entry32=`0a 00` in banks09…0c | CH32=6 |
+| CH8 also assign OSC1 | 14681 | Bank08 entry8=`0a 00`; CH32 retained | CH8=6 and CH32=6 |
+
+All writes preserve every other raw routing entry. Unused entries in bank08 still contain `00 00`; they are not proof that an active logical slot is assigned preamp1. Source resolution must follow the downstream reference tables, as in section 5.
+
+Fully settled input vectors appear 96.843, 113.078, 59.443 and 34.198 ms after the last write of each logical action. The CH32 action completes four routing-bank writes before its input level appears. Timing is observed, not guaranteed.
+
+There is a retained five-report intermediate state after CH2 unassignment: frames 6609…6625 still show CH2=6 and briefly show raw7 at CH4's offset211, followed by all-floor input values at frame6629. The cause and audio significance remain unknown. Brief stereo-bus transients also occur around assignment changes. The offline validator retains these states instead of filtering them away or treating them as stable routing assignments.
+
+The three other stereo pairs are still not independently named by a labelled per-mix fader/pan change. This capture shows stable right-side responses at 201 and 207 after CH32 assignment, consistent with earlier Headphones1/Monitor2 hypotheses and historical CH32 settings, but those names remain inferred. Monitor1 L/R at 204/205 remains the directly isolated pair from section 17.
+
+### Evidence and verification
+
+The capture is 3,205,471 bytes, 15,798 complete pcap frames and 31.548849 seconds. It contains seven nonempty OUT reports, 3,943 `73` and 3,943 `83` reports; no `74` query or `75` reply appears. All settings-region bytes 16…115 are constant, including oscillator configuration `90` (OSC1 unmuted at −6 dBFS, OSC2 muted). Input-meter changes therefore track routing while oscillator settings remain fixed.
+
+- SHA-256: `a7d45ee5deeb78cc630f9e24db894e4b05565b7b8a7315089a72af2d3f6968e3`.
+- Ledger: [analysis/meters/ch2_ch32_meters.json](analysis/meters/ch2_ch32_meters.json).
+- Complete OUT Evidence: [analysis/meters/ch2_ch32_meters.out.rea.json](analysis/meters/ch2_ch32_meters.out.rea.json), `ev_60b21076a6a08620ccf7816a938ec3527d9e5e63f98a08935c700403e61775b0`.
+- Independent boundary/transition samples: [analysis/meters/ch2_ch32_meters.status.rea.json](analysis/meters/ch2_ch32_meters.status.rea.json), `ev_1b38daa33fb2a2610f6da67697b1e33d53ac3c9161d1bd09426e85c640f11db8`, all16 selected samples, matching digest and no diagnostics.
+- Reproduce all seven exact routing-report comparisons, every 3,943-report input-meter check, six input-state segments and 23 independent byte comparisons: `python3 -B analysis/meters/analyze_channel_mapping.py --output /tmp/channel-meter-map-check.json`.
+
+This completes the logical input-meter address mapping needed for 32 strip bars. Remaining work includes implementing meter delivery/rendering, independently confirming the remaining stereo-output pair names and master/Dim tap, and decoding clip/overrange and ballistics. No app source or hardware state was changed by this analysis.
+
+
+## 19. Live meter implementation (2026-12-03)
+
+The engine now decodes `MeterSnapshot` from each validated periodic `73` report: the shared 32-channel input array at 208…239 and Monitor 1 L/R at 204/205. Both initial synchronization and continuous readback carry these measured bytes. This needs no additional query, subscription or setting write; the nine startup/Refresh queries are unchanged.
+
+`MeterLevel` preserves every raw byte. Codes 0…95 expose approximate `-raw` dBFS; 96 has a separate floor state and no numerical level; 97…255 remain unknown. These ranges use the scale inference/calibration boundaries in sections 17–18. Full-scale raw0 does not establish clipping. No new protocol field or clip flag is inferred by the implementation.
+
+The USB worker replaces one shared latest reading, timestamped at receipt. After live synchronization it waits for a new `73` read instead of refreshing the timestamp of an older collected snapshot. Meter changes do not enter the control-status event queue. Repaint requests for meters are spaced at least33ms; control notifications may repaint independently. The GUI clears the bars after500ms without fresh `73` data and hides them during synchronization/disconnection. A reconnect/Refresh starts fresh. These rates/deadlines are application policies, not device timing guarantees.
+
+All four mix tabs reuse the same measured input array. Per-mix fader/pan/mute/solo do not calculate, scale or dim the input bars. Monitor 1 has two independent compact bars beside its main-output knob, labelled **Bus L/R**; master level, mute and Dim do not alter their measured values in software. A pre-master tap remains supported but unconfirmed by a dedicated sweep. The other three outputs explicitly show **Meter unavailable** pending independently labelled pair mappings; the historical pair-name hypotheses in section17 are not promoted to facts.
+
+Bars use display thresholds from−72 to0 dBFS with green/yellow/red segments, raw-level/floor/unknown tooltips and an always-dark clip segment. Exact device ballistics, peak/RMS, overrange and clipping are still unknown; no smoothing or peak-hold behavior is fabricated. Synthetic preview initializes meter bytes to96, avoiding false full-scale meters from zero-filled reports; it does not generate an audio signal or access hardware.
+
+Rust capture tests check all7,466 CH1 reports against the14 calibrated input/Monitor1 plateaus (including mixed-side pan transitions), and all3,943 routing-study reports against all32 inputs and six exact plateaus, including the retained CH4 transient. Worker tests inject a read-only stream, check latest-reading delivery and bounded repainting, and confirm only the nine startup queries were written. GUI checks cover all mix tabs, no setting writes from rendering, expiry and dark unknown/floor values. Live hardware verification remains outstanding because this host has no matching Discrete8 HID device connected.

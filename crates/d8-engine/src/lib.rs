@@ -4,6 +4,8 @@
 //! its setting. Readback is obtained separately from periodic reports and queries.
 
 mod device;
+mod meter;
+pub use meter::{MeterLevel, MeterSnapshot};
 mod mixer;
 mod output;
 pub use output::{Output, OutputLevel, OutputSetting, OutputState};

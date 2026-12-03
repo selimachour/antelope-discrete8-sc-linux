@@ -24,6 +24,7 @@ impl Default for SimulatedTransport {
 impl SimulatedTransport {
     pub fn new(routing: RoutingLayout) -> Self {
         let state = DeviceSnapshot {
+            meters: crate::MeterSnapshot::SILENT,
             preamps: [PreampState {
                 gain: Some(Gain::new(0).expect("zero gain")),
                 input: Some(InputType::Mic),
@@ -55,6 +56,14 @@ impl SimulatedTransport {
             r[output.status_offset()] = self.state.outputs[output.index()].raw_level;
         }
         r[69] = self.state.outputs[0].raw_dim_flags;
+        // Zero-filled reports would falsely imply full-scale signal.
+        r[200..240].fill(96);
+        for (index, level) in self.state.meters.inputs.iter().enumerate() {
+            r[208 + index] = level.raw();
+        }
+        for (index, level) in self.state.meters.monitor1.iter().enumerate() {
+            r[204 + index] = level.raw();
+        }
         r
     }
 }

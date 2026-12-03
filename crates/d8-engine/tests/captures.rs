@@ -638,3 +638,88 @@ fn physical_controls_are_observed_without_commands_and_48v_preserves_mic_mode() 
     ]);
     assert_eq!(transitions, expected);
 }
+
+#[test]
+fn calibrated_input_and_monitor1_meters_retain_every_captured_plateau() {
+    use d8_engine::{Incoming, decode_report};
+    // Labelled oscillator, fader and pan sweep, including the three 40 ms
+    // mixed-side transitions. Expected values/counts come from the packet ledger.
+    let expected = [
+        ([96, 96, 96], 1155),
+        ([0, 13, 13], 390),
+        ([96, 96, 96], 355),
+        ([0, 13, 13], 680),
+        ([18, 31, 31], 490),
+        ([12, 25, 25], 860),
+        ([6, 19, 19], 660),
+        ([6, 16, 19], 5),
+        ([6, 16, 96], 1005),
+        ([6, 16, 16], 5),
+        ([6, 96, 16], 835),
+        ([6, 22, 16], 5),
+        ([6, 22, 18], 690),
+        ([6, 32, 27], 331),
+    ];
+    let mut observed: Vec<([u8; 3], usize)> = Vec::new();
+    for bytes in captured_reports("ch1_meters.pcap", 0x82) {
+        let report: Report = bytes.try_into().unwrap();
+        if let Incoming::Status {
+            meters, outputs, ..
+        } = decode_report(&report).unwrap()
+        {
+            assert_eq!(outputs[0].level.unwrap().db(), -62);
+            let values = [
+                meters.inputs[0].raw(),
+                meters.monitor1[0].raw(),
+                meters.monitor1[1].raw(),
+            ];
+            if let Some((last, count)) = observed.last_mut()
+                && *last == values
+            {
+                *count += 1;
+            } else {
+                observed.push((values, 1));
+            }
+        }
+    }
+    assert_eq!(observed, expected);
+    assert_eq!(observed.iter().map(|(_, count)| count).sum::<usize>(), 7466);
+}
+
+#[test]
+fn all_32_input_meters_follow_routing_including_duplicates_and_unexplained_transient() {
+    use d8_engine::{Incoming, decode_report};
+    let floor = [96; 32];
+    let mut ch2 = floor;
+    ch2[1] = 6;
+    let mut transient = ch2;
+    transient[3] = 7;
+    let mut ch32 = floor;
+    ch32[31] = 6;
+    let mut duplicate = ch32;
+    duplicate[7] = 6;
+    let expected = [
+        (floor, 738),
+        (ch2, 910),
+        (transient, 5),
+        (floor, 1005),
+        (ch32, 1010),
+        (duplicate, 275),
+    ];
+    let mut observed: Vec<([u8; 32], usize)> = Vec::new();
+    for bytes in captured_reports("ch2_ch32_meters.pcap", 0x82) {
+        let report: Report = bytes.try_into().unwrap();
+        if let Incoming::Status { meters, .. } = decode_report(&report).unwrap() {
+            let values = meters.inputs.map(|level| level.raw());
+            if let Some((last, count)) = observed.last_mut()
+                && *last == values
+            {
+                *count += 1;
+            } else {
+                observed.push((values, 1));
+            }
+        }
+    }
+    assert_eq!(observed, expected);
+    assert_eq!(observed.iter().map(|(_, count)| count).sum::<usize>(), 3943);
+}
