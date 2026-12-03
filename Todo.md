@@ -4,6 +4,9 @@
 
 ## UX
  * what is the preview checkbox for ?
+ * in mixes, remove the 8 block selectors on top of faders
+ * below faders, we'll add a nagivator that shwos 32 boxes stripped with small meter and ch number and a big global overlay box depicting the current viewport. moving it scrolls the faders. the navigator is 100% width of channel mixer. and remove scrollbar.
+ * mouse scroll on channels input selector should select next/previous jumping to prev/next category if needed. (move mute to last choice)
  * shift + mute creates a fade out from current volume to -90 in 3 seconds, then mutes the track, then sets the fader back to original position
  * add a preset browser (saves/restores all console parameter), clicking it opens a dropdown with list of saved presets and at the end "create new ..."
  * add a per preamp preset browser that saves preamp state (small icon is enough, clicking it opens context menu, we need the preamp not to occupy too much space)
