@@ -1,0 +1,28 @@
+{
+  "local_time": "2026-12-03 16:18 Africa/Tunis",
+  "build": "debug",
+  "mode": "hardware-free synthetic --dry-run",
+  "display": "1000x760 isolated Xvfb/Mesa, egui/wgpu",
+  "observation_seconds": 5,
+  "paired_control_workload": {
+    "workload": "idle Monitor 1 after preview phantom, phase, link and Dim toggles",
+    "cpu_percent_one_core": 1.5999932921889197,
+    "rss_mib": 293.66015625
+  },
+  "matrix_workload": {
+    "workload": "first input group, idle after level drag and mute/solo toggles, new header meters and gain bars",
+    "cpu_percent_one_core": 2.799990152994866,
+    "rss_mib": 294.14453125
+  },
+  "previous_comparable_monitor1": {
+    "cpu_percent_one_core": 1.5999937792236172,
+    "rss_mib": 294.06640625
+  },
+  "comparison": "Monitor 1 CPU unchanged at 1.60%; RSS -0.41 MiB. Final settled Matrix first-group sample is 2.40%/294.12 MiB, a baseline with new header meters and gain bars. Previous Matrix last-group sample was 1.40%/293.76 MiB with fewer visible columns and no header meters, so its CPU workload is not identical. RSS remains essentially unchanged.",
+  "matrix_settled_workload": {
+    "workload": "first input group after the same native drag/mute/solo checks, with an additional two seconds for readback to settle",
+    "observation_seconds": 5.0000155810012075,
+    "cpu_percent_one_core": 2.399992521142726,
+    "rss_mib": 294.12109375
+  }
+}

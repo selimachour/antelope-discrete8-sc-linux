@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-03 16:18 Africa/Tunis · Matrix meters and direct level dragging
+
+- Place measured input meters above the vertical matrix connections and soften cell fills with slight transparency.
+- Add3px level indicators beside every value; drag vertically or use the wheel to change gain without altering pan/mute/solo.
+- Keep click-to-mute/right-click-to-solo behavior and protect active matrix drags from incoming readback.
+- Verify header metering through input32, drag limits/release behavior and native preview interactions.
+
+## 2026-12-03 16:18 Africa/Tunis · Touching preamp pairs and clearer switches
+
+- Join each odd/even preamp pair with a floating link badge over the shared edge; preserve all eight preamps within1000px.
+- Make Dim orange and polarity inversion distinctly purple, with stronger active fills and outlines.
+- Soften enabled48V to gray-white with dark red text, preserving readable light/dark styling.
+
 ## 2026-12-03 16:00 Africa/Tunis · Connection diagnosis clarification
 
 - Record the user's power-cycle recovery and identical symptom on Windows; withdraw the Linux-specific causal inference.

@@ -10,7 +10,7 @@ use eframe::egui::{
 };
 
 const COLUMN: f32 = 64.0;
-const HEADER: f32 = 76.0;
+const HEADER: f32 = 116.0;
 const ROW: f32 = 64.0;
 const LABELS: f32 = 112.0;
 
@@ -29,6 +29,9 @@ pub struct MatrixView<'a> {
 impl MatrixPanel {
     pub fn ui(&mut self, ui: &mut Ui, view: MatrixView<'_>) -> Vec<Command> {
         let mut commands = Vec::new();
+        for panel in view.mixers.iter_mut() {
+            panel.end_interaction();
+        }
         ui.horizontal(|ui| {
             ui.label(
                 egui::RichText::new("INPUTS → MIXES")
@@ -78,12 +81,15 @@ impl MatrixPanel {
                 }
                 for index in 0..32 {
                     let x=canvas.left()+COLUMN*(index as f32+0.5);
-                    ui.painter().vline(x,canvas.top()+57.0..=canvas.bottom()-ROW*0.5,line);
+                    ui.painter().vline(x,canvas.top()+102.0..=canvas.bottom()-ROW*0.5,line);
                     let header=egui::Rect::from_min_size(egui::pos2(x-28.0,canvas.top()),vec2(56.0,64.0));
                     let mut child=ui.new_child(egui::UiBuilder::new().id_salt(("matrix-source",index)).max_rect(header).layout(egui::Layout::top_down(egui::Align::Center)));
                     child.label(egui::RichText::new(format!("{:02}",index+1)).strong().color(view.accent));
                     let slot=MixerSlot::new(index as u8+1).expect("32 inputs");
                     commands.extend(view.routing.selector(&mut child,slot,view.connected,view.preamp_inputs));
+                    let meter_label=format!("Input {} · before mix fader/pan",index+1);
+                    let meter_rect=egui::Rect::from_min_size(egui::pos2(x-3.5,canvas.top()+64.0),vec2(7.0,38.0));
+                    ui.put(meter_rect,LevelMeter {height:38.0,width:7.0,level:view.meters.map(|meters|meters.inputs[index]),label:&meter_label});
                     if jump==Some(index) {ui.scroll_to_rect(header,Some(egui::Align::Min));}
                     for (row,mix) in Mix::ALL.into_iter().enumerate() {
                         let panel=&mut view.mixers[mix.index()];
@@ -91,15 +97,18 @@ impl MatrixPanel {
                         let any_solo=any_solos[row];
                         let rect=egui::Rect::from_center_size(egui::pos2(x,canvas.top()+HEADER+ROW*(row as f32+0.5)),vec2(52.0,32.0));
                         ui.push_id(("matrix-cell",mix.id(),index),|ui| {
-                            let response=ui.add_enabled_ui(view.connected,|ui|ui.put(rect,MatrixCell {state:&mut state,indirectly_muted:any_solo && !panel.state(slot).solo()})).inner;
-                            response.on_hover_text(format!("{} · input {}\nWheel: 1 dB · click: mute · right-click: solo\nPan is preserved. M = muted · S = solo",mix.name(),index+1));
+                            let response=ui.add_enabled_ui(view.connected,|ui|ui.put(rect,MatrixCell {state:&mut state,indirectly_muted:any_solo && !panel.state(slot).solo(),accent:view.accent})).inner;
+                            panel.set_interacting(slot,response.dragged_by(egui::PointerButton::Primary) || response.is_pointer_button_down_on());
+                            response.on_hover_text(format!("{} · input {}\nDrag up/down or wheel: level · click: mute · right-click: solo\nBar: channel level · top meter: input signal. Pan is preserved. M = muted · S = solo",mix.name(),index+1));
                         });
                         if view.connected && let Some(command)=panel.edit(slot,state) {commands.push(command);}
                     }
                 }
             });
         });
-        ui.weak("Wheel: level · Click: mute · Right-click: solo · Scroll headers or use ranges to browse inputs");
+        ui.weak(
+            "Drag / wheel: level · Click: mute · Right-click: solo · Use ranges to browse inputs",
+        );
         commands
     }
 }
@@ -107,14 +116,42 @@ impl MatrixPanel {
 struct MatrixCell<'a> {
     state: &'a mut MixerState,
     indirectly_muted: bool,
+    accent: Color32,
 }
 impl Widget for MatrixCell<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
-        let (rect, mut response) = ui.allocate_exact_size(vec2(52.0, 32.0), Sense::click());
+        let (rect, mut response) =
+            ui.allocate_exact_size(vec2(52.0, 32.0), Sense::click_and_drag());
         let before = *self.state;
         if ui.is_enabled() {
             let mut volume = i16::from(self.state.volume_db());
             wheel_level(ui, &response, &mut volume);
+            let drag = egui::PointerButton::Primary;
+            if response.drag_started_by(drag) {
+                let origin = ui
+                    .input(|input| input.pointer.press_origin())
+                    .unwrap_or(rect.center());
+                ui.data_mut(|data| {
+                    data.insert_temp(
+                        response.id.with("matrix-drag-origin"),
+                        (f32::from(volume), origin.y),
+                    );
+                });
+                response.request_focus();
+            }
+            if response.dragged_by(drag)
+                && let Some(pointer) = response.interact_pointer_pos()
+            {
+                let (start, y) = ui
+                    .data(|data| {
+                        data.get_temp::<(f32, f32)>(response.id.with("matrix-drag-origin"))
+                    })
+                    .unwrap_or((f32::from(volume), pointer.y));
+                volume = (start + (y - pointer.y) * 0.25).round().clamp(
+                    f32::from(MixerState::VOLUME_MIN),
+                    f32::from(MixerState::VOLUME_MAX),
+                ) as i16;
+            }
             *self.state = MixerState::new(volume, i16::from(self.state.pan()))
                 .expect("bounded wheel")
                 .with_mute(self.state.mute() ^ response.clicked())
@@ -159,7 +196,7 @@ impl Widget for MatrixCell<'_> {
             ui.painter().rect(
                 rect,
                 3,
-                fill,
+                fill.gamma_multiply(0.78),
                 Stroke::new(
                     if self.indirectly_muted {
                         1.5_f32
@@ -170,6 +207,34 @@ impl Widget for MatrixCell<'_> {
                 ),
                 StrokeKind::Inside,
             );
+            let track = egui::Rect::from_min_size(rect.min + vec2(4.0, 5.0), vec2(3.0, 22.0));
+            ui.painter().rect_filled(
+                track,
+                1,
+                ui.visuals().weak_text_color().gamma_multiply(0.22),
+            );
+            let fraction = f32::from(i16::from(self.state.volume_db()) - MixerState::VOLUME_MIN)
+                / f32::from(MixerState::VOLUME_MAX - MixerState::VOLUME_MIN);
+            if fraction > 0.0 {
+                let height = (track.height() * fraction).max(1.0);
+                let bar = egui::Rect::from_min_max(
+                    egui::pos2(track.left(), track.bottom() - height),
+                    track.max,
+                );
+                let silenced = self.state.mute() || self.indirectly_muted;
+                let color = if silenced {
+                    red
+                } else if self.state.solo() {
+                    yellow
+                } else {
+                    self.accent
+                };
+                ui.painter().rect_filled(
+                    bar,
+                    1,
+                    color.gamma_multiply(if silenced { 0.5 } else { 0.95 }),
+                );
+            }
             ui.painter().text(
                 rect.center() - vec2(0.0, 2.0),
                 Align2::CENTER_CENTER,
@@ -217,6 +282,7 @@ mod tests {
                         MatrixCell {
                             state,
                             indirectly_muted: false,
+                            accent: Color32::LIGHT_GREEN,
                         },
                     ));
                 });
@@ -294,6 +360,65 @@ mod tests {
     }
 
     #[test]
+    fn dragging_changes_level_without_toggling_mute_or_solo_and_respects_limits() {
+        let context = egui::Context::default();
+        let mut state = MixerState::new(-30, 17)
+            .unwrap()
+            .with_mute(true)
+            .with_solo(true);
+        let point = draw_cell(&context, &mut state, true, vec![]).rect.center();
+        draw_cell(
+            &context,
+            &mut state,
+            true,
+            vec![
+                egui::Event::PointerMoved(point),
+                egui::Event::PointerButton {
+                    pos: point,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+        );
+        for (dy, expected) in [(-40.0, -20), (-80.0, -10), (-800.0, 0), (800.0, -90)] {
+            let response = draw_cell(
+                &context,
+                &mut state,
+                true,
+                vec![egui::Event::PointerMoved(point + vec2(0.0, dy))],
+            );
+            assert!(response.dragged_by(egui::PointerButton::Primary));
+            assert_eq!(
+                state,
+                MixerState::new(expected, 17)
+                    .unwrap()
+                    .with_mute(true)
+                    .with_solo(true)
+            );
+        }
+        draw_cell(
+            &context,
+            &mut state,
+            true,
+            vec![egui::Event::PointerButton {
+                pos: point + vec2(0.0, 800.0),
+                button: egui::PointerButton::Primary,
+                pressed: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+        assert_eq!(
+            state,
+            MixerState::new(-90, 17)
+                .unwrap()
+                .with_mute(true)
+                .with_solo(true),
+            "releasing a drag must not count as mute click"
+        );
+    }
+
+    #[test]
     fn matrix_and_strips_share_state_without_default_writes_and_can_show_input32() {
         let context = egui::Context::default();
         let mut matrix = MatrixPanel::default();
@@ -318,6 +443,8 @@ mod tests {
             mixers[Mix::Monitor1.index()].state(slot),
             MixerState::new(-60, 13).unwrap()
         );
+        let mut meters = MeterSnapshot::SILENT;
+        meters.inputs[31] = d8_engine::MeterLevel::from_raw(6);
         matrix.scroll_to = Some(31);
         let mut last = None;
         for _ in 0..3 {
@@ -339,7 +466,7 @@ mod tests {
                                 mixers: &mut mixers,
                                 routing: &mut routing,
                                 preamp_inputs: &[Some(InputType::Mic); 8],
-                                meters: None,
+                                meters: Some(&meters),
                             },
                         );
                         assert!(
@@ -352,6 +479,7 @@ mod tests {
         }
         let last = last.unwrap();
         assert!(last.shapes.iter().any(|shape|matches!(&shape.shape,egui::epaint::Shape::Text(text) if text.galley.job.text=="32")),"last input must be reachable");
+        assert!(last.shapes.iter().any(|shape|matches!(&shape.shape,egui::epaint::Shape::Rect(rect) if rect.fill==Color32::from_rgb(47,191,104))),"input32 header meter should render measured level");
         assert_eq!(mixers[Mix::Monitor2.index()].state(slot), new);
         // Newer strip readback appears in the matrix through the same state array.
         let read = MixerState::new(-11, 5).unwrap().with_solo(true);

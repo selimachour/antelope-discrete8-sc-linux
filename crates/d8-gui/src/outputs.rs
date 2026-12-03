@@ -118,7 +118,9 @@ impl OutputPanel {
                             ui.weak(RichText::new(if output == Output::Monitor1 {"Bus L/R"} else {"Meter unavailable"}).size(10.0));
                             ui.add_enabled_ui(connected && control.observed.is_some(),|ui| {
                                 ui.horizontal(|ui| {
-                                    if ui.add_sized([43.0,24.0],egui::Button::new("Dim").selected(control.dim)).clicked() {
+                                    if ui.add_sized([43.0,24.0],egui::Button::new(RichText::new("Dim").strong().color(if control.dim {Color32::from_rgb(39,24,10)} else if ui.visuals().dark_mode {Color32::from_rgb(242,166,87)} else {Color32::from_rgb(151,77,19)}))
+                                        .selected(control.dim).fill(if control.dim {Color32::from_rgb(239,141,49)} else {ui.visuals().faint_bg_color.lerp_to_gamma(Color32::from_rgb(216,121,39),0.17)})
+                                        .stroke(egui::Stroke::new(if control.dim {1.5_f32} else {1.0_f32},Color32::from_rgb(224,135,49)))).clicked() {
                                         control.dim = !control.dim;control.waits[2]=Some(Instant::now()+Duration::from_secs(1));
                                         commands.push(Command::output_dim(output,control.dim));
                                     }

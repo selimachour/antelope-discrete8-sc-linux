@@ -104,6 +104,9 @@ impl MixerPanel {
             self.waits[index] = Some(now + Duration::from_secs(1));
         }
     }
+    pub fn set_interacting(&mut self, slot: MixerSlot, active: bool) {
+        self.active[usize::from(slot.number() - 1)] = active;
+    }
     pub fn end_interaction(&mut self) {
         self.active.fill(false);
     }

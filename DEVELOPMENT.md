@@ -544,3 +544,21 @@ Debug hardware-free idle Monitor1, isolated1000×760 Xvfb/Mesa,3-second warmup t
 ### Power-cycle clarification · 2026-12-03 16:00 Africa/Tunis
 
 The user reports that disconnecting **power** for a few seconds restored operation, and that the same issue occurs on Windows. Withdraw the earlier Linux/two-instance causal inference: the original trigger remains unknown, and the observations do not establish an OS-wide Linux fault or an app-specific defect. Retain transaction serialization and edit-driven readback as defensive implementation changes, with the existing automated checks. Do not present them as a confirmed remedy for this cross-platform device condition. No additional hardware testing or resets were performed after the user requested ending the investigation.
+
+
+## Paired controls and matrix feedback · 2026-12-03 16:18 Africa/Tunis
+
+Odd/even preamps now touch at a straight shared edge, with rounded outer corners and a26×26px link badge painted above their seam between the gain dials. The badge consumes no layout width. Gaps remain between the four pairs, and the existing layout regression verifies every pair touches and all eight preamps fit1000px. Link behavior, right-click unlink and independent48V/phase handling are unchanged. Dim uses orange text/borders with a stronger orange active fill; phase uses purple with a strong active fill. Enabled48V uses softer gray-white with dark red lettering instead of pure white, adapting to the light/dark palette.
+
+Each matrix input column now has a38px measured input meter between its source selector and vertical connection line. These use the same32-channel snapshot, raw-code handling and freshness policy as the strip meters. Cells have a78%-opacity fill, opaque readable text and a3px gain indicator on the left. Its height maps the stored−90…0dB level; it is not an audio-signal meter. Mute/indirect solo muting dims/tints that gain indicator while preserving its level. Top meters remain actual input readings, independent of per-mix gain/mute/solo.
+
+Primary vertical drag changes a cell by1dB per4px and clamps to the existing bounds; wheel edits retain fractional scrolling behavior. A completed drag does not count as a mute click. Primary click still toggles mute and secondary click toggles solo; every edit preserves pan and companion flags. Active matrix cells protect their draft across incoming readback, including when the pointer moves outside the box. Both matrix and strip views retain the same state/queue path.
+
+Native hardware-free preview verifies touching pairs, floating/selected links, active48V/phase/Dim, visible header meters, transparent cells, gain bars and a drag from−90 to−51dB followed by independent mute/solo toggles. Regression checks cover drag direction, bounds, release without a flag toggle, input32's measured header level, and write-free navigation/rendering. No hardware connection or new USB protocol operation was used for this work.
+
+
+### Paired-control and matrix resource check · 2026-12-03 16:18 Africa/Tunis
+
+Debug synthetic preview, private1000×760 Xvfb/Mesa through egui/wgpu,5-second samples after a3-second initial warmup and the described interactions. Monitor1 after48V/phase/link/Dim checks: **1.60% of one CPU core,293.66MiB RSS**, versus the previous comparable1.60%/294.07MiB—unchanged CPU and−0.41MiB RSS.
+
+The Matrix first input group after drag/mute/solo checks initially measured **2.80%,294.14MiB RSS**. A final run allowing two additional seconds for edit readback to settle measured **2.40%,294.12MiB RSS** over5.000seconds. This is a baseline for the new visible-meter workload. The previous Matrix last-group sample was1.40%/293.76MiB, with fewer visible columns and no header meters; additional meter/indicator painting and viewport differences make this an imperfect CPU comparison. RSS remains essentially unchanged. These are software-rendered synthetic idle checks, not an active hardware meter benchmark. Raw samples are in [analysis/ui_refinements/gui_resources.json](analysis/ui_refinements/gui_resources.json).

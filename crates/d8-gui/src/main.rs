@@ -406,7 +406,14 @@ impl ControlApp {
         let mut commands = Vec::new();
         let channel = Channel::new(index as u8 + 1).expect("eight channel strips");
         let strip = &mut self.channels[index];
+        let left = index.is_multiple_of(2);
         let card = egui::Frame::group(ui.style())
+            .corner_radius(egui::CornerRadius {
+                nw: if left { 4 } else { 0 },
+                sw: if left { 4 } else { 0 },
+                ne: if left { 0 } else { 4 },
+                se: if left { 0 } else { 4 },
+            })
             .fill(ui.visuals().faint_bg_color)
             .inner_margin(5)
             .show(ui, |ui| {
@@ -423,10 +430,16 @@ impl ControlApp {
                             self.connected && !self.syncing && strip.observed.is_some(),
                             if strip.draft_phantom {
                                 egui::Button::new(
-                                    RichText::new("48V").color(Color32::from_rgb(205, 35, 45)),
+                                    RichText::new("48V")
+                                        .strong()
+                                        .color(Color32::from_rgb(128, 24, 33)),
                                 )
-                                .fill(Color32::WHITE)
-                                .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(205, 35, 45)))
+                                .fill(if ui.visuals().dark_mode {
+                                    Color32::from_rgb(187, 183, 180)
+                                } else {
+                                    Color32::from_rgb(224, 220, 216)
+                                })
+                                .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(152, 65, 72)))
                             } else {
                                 egui::Button::new("48V")
                             },
@@ -440,7 +453,27 @@ impl ControlApp {
                     if ui
                         .add_enabled(
                             self.connected && !self.syncing && strip.observed.is_some(),
-                            egui::Button::new("Ø").selected(strip.draft_phase),
+                            egui::Button::new(RichText::new("Ø").size(16.0).strong().color(
+                                if strip.draft_phase {
+                                    Color32::WHITE
+                                } else if ui.visuals().dark_mode {
+                                    Color32::from_rgb(190, 158, 247)
+                                } else {
+                                    Color32::from_rgb(108, 60, 171)
+                                },
+                            ))
+                            .selected(strip.draft_phase)
+                            .fill(if strip.draft_phase {
+                                Color32::from_rgb(113, 64, 185)
+                            } else {
+                                ui.visuals()
+                                    .faint_bg_color
+                                    .lerp_to_gamma(Color32::from_rgb(144, 100, 211), 0.17)
+                            })
+                            .stroke(egui::Stroke::new(
+                                if strip.draft_phase { 1.5_f32 } else { 1.0_f32 },
+                                Color32::from_rgb(160, 118, 221),
+                            )),
                         )
                         .on_hover_text("Invert polarity · 180°")
                         .clicked()
@@ -629,18 +662,24 @@ impl ControlApp {
                 ui.spacing_mut().item_spacing.x = 6.0;
                 ui.columns(4, |columns| {
                     for (pair_index, column) in columns.iter_mut().enumerate() {
-                        let w=(column.available_width()-34.0)/2.0;
+                        let w=column.available_width()/2.0;
                         column.horizontal_top(|ui| {
+                            ui.spacing_mut().item_spacing.x=0.0;
                             let left=ui.allocate_ui_with_layout(egui::vec2(w,0.0),egui::Layout::top_down(egui::Align::Min),|ui|self.channel_strip(ui,pair_index*2)).inner;
-                            ui.vertical(|ui| {ui.set_width(22.0);ui.add_space(62.0);
-                                let pair=PreampPair::ALL[pair_index];
-                                let response=ui.add_enabled(self.connected && !self.syncing,egui::Button::new(RichText::new("∞").size(20.0)).min_size(egui::vec2(22.0,24.0)).selected(self.links[pair_index]==Some(true)))
-                                    .on_hover_text("Link gain and input for this pair. Initial device link status is unavailable; click to toggle, right-click to explicitly unlink.");
-                                if response.clicked() {self.set_link(pair, self.links[pair_index]!=Some(true));}
-                                response.context_menu(|ui| {if ui.button("Unlink pair").clicked() {self.set_link(pair,false);ui.close();}});
-                            });
                             let right=ui.allocate_ui_with_layout(egui::vec2(w,0.0),egui::Layout::top_down(egui::Align::Min),|ui|self.channel_strip(ui,pair_index*2+1)).inner;
                             rects.extend([left,right]);
+                            // Overlay the badge on the seam; it consumes no column space.
+                            let badge=egui::Rect::from_center_size(egui::pos2((left.right()+right.left())*0.5,left.center().y),egui::vec2(26.0,26.0));
+                            ui.painter().rect_filled(badge.translate(egui::vec2(0.0,2.0)),6,Color32::from_black_alpha(85));
+                            let linked=self.links[pair_index]==Some(true);
+                            let pair=PreampPair::ALL[pair_index];
+                            let response=ui.add_enabled_ui(self.connected && !self.syncing,|ui|ui.put(badge,
+                                egui::Button::new(RichText::new("∞").size(22.0).strong().color(if linked {self.appearance.accent} else {ui.visuals().text_color()}))
+                                    .selected(linked).corner_radius(6).fill(ui.visuals().extreme_bg_color)
+                                    .stroke(egui::Stroke::new(if linked {1.5_f32} else {1.0_f32},if linked {self.appearance.accent} else {ui.visuals().weak_text_color()}))
+                            )).inner.on_hover_text("Link gain and input for this pair. Initial device link status is unavailable; click to toggle, right-click to explicitly unlink.");
+                            if response.clicked() {self.set_link(pair,!linked);}
+                            response.context_menu(|ui| {if ui.button("Unlink pair").clicked() {self.set_link(pair,false);ui.close();}});
                         });
                     }
                 });
@@ -856,7 +895,7 @@ impl ControlApp {
             _ => None,
         };
         for mix in Mix::ALL {
-            if selected_mix != Some(mix) {
+            if self.tab != Tab::Matrix && selected_mix != Some(mix) {
                 self.mixers[mix.index()].end_interaction();
             }
         }
@@ -1241,6 +1280,12 @@ mod tests {
                     }
                     for pair in rects.windows(2) {
                         assert!(pair[0].right() <= pair[1].left());
+                    }
+                    for pair in rects.as_chunks::<2>().0 {
+                        assert!(
+                            (pair[0].right() - pair[1].left()).abs() < 1.0,
+                            "paired preamps must touch"
+                        );
                     }
                 });
             });
