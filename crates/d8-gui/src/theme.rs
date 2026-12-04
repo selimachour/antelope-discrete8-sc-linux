@@ -139,17 +139,20 @@ impl Appearance {
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Appearance");
-        ui.add_space(8.0);
+        ui.style_mut().interaction.tooltip_delay = 1.2;
         let before = self.selected;
-        egui::ComboBox::from_label("Theme")
-            .selected_text(self.selected.name())
-            .show_ui(ui, |ui| {
-                for theme in Theme::ALL {
-                    ui.selectable_value(&mut self.selected, theme, theme.name());
-                }
-            });
-        ui.label(self.selected.description());
+        ui.horizontal(|ui| {
+            ui.label("Theme");
+            egui::ComboBox::from_id_salt("app-theme")
+                .selected_text(self.selected.name())
+                .show_ui(ui, |ui| {
+                    for theme in Theme::ALL {
+                        ui.selectable_value(&mut self.selected, theme, theme.name());
+                    }
+                })
+                .response
+                .on_hover_text(self.selected.description());
+        });
         if self.selected != before {
             self.apply(ui.ctx(), true);
         }

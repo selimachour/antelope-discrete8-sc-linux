@@ -1,0 +1,508 @@
+{
+  "note": "Reference audit, not a claim that each protocol feature is completely decoded. Historical REA paths/hashes describe the original archive member bytes.",
+  "captures": [
+    {
+      "capture": "48v_on_off.pcap",
+      "archive": "Captures/48v_on_off.pcap.zip",
+      "references": [
+        "analysis/physical/48v_on_off.rea.json",
+        "analysis/physical/48v_on_off.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "adat_routing.pcap",
+      "archive": "Captures/adat_routing.pcap.zip",
+      "references": [
+        "analysis/adat/adat_routing.rea.json",
+        "analysis/adat/routing.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "adat_routing_init.pcap",
+      "archive": "Captures/adat_routing_init.pcap.zip",
+      "references": [
+        "analysis/adat/adat_routing_init.rea.json",
+        "analysis/adat/routing.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch1_fx_add_remove.pcap",
+      "archive": "Captures/ch1_fx_add_remove.pcap.zip",
+      "references": [
+        "analysis/fx/ch1_fx_add_remove.rea.json",
+        "analysis/fx/ch1_fx_add_remove.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch1_in_all.pcap",
+      "archive": "Captures/ch1_in_all.pcap.zip",
+      "references": [
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch1_in_preamps.cpap",
+      "archive": null,
+      "references": [
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch1_meters.pcap",
+      "archive": "Captures/ch1_meters.pcap.zip",
+      "references": [
+        "analysis/meters/ch1_meters.out.rea.json",
+        "analysis/meters/ch1_meters.status.rea.json",
+        "analysis/meters/analyze_ch1.py",
+        "analysis/meters/ch1_meters.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch1vol_different_mixes.pcap",
+      "archive": "Captures/ch1vol_different_mixes.pcap.zip",
+      "references": [
+        "analysis/mixer/ch1vol_different_mixes.rea.json",
+        "analysis/mixer/ch1vol_different_mixes.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch2_ch32_meters.pcap",
+      "archive": "Captures/ch2_ch32_meters.pcap.zip",
+      "references": [
+        "analysis/meters/ch2_ch32_meters.out.rea.json",
+        "analysis/meters/ch2_ch32_meters.status.rea.json",
+        "analysis/meters/analyze_channel_mapping.py",
+        "analysis/meters/ch2_ch32_meters.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch2_in_preamps.pcap",
+      "archive": "Captures/ch2_in_preamps.pcap.zip",
+      "references": [
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch32_in_preamps-duplicate.pcap",
+      "archive": "Captures/ch32_in_preamps-duplicate.pcap.zip",
+      "references": [
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch32_in_preamps.pcap",
+      "archive": "Captures/ch32_in_preamps.pcap.zip",
+      "references": [
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "ch_1_32_in_preamps.pcap",
+      "archive": "Captures/ch_1_32_in_preamps.pcap.zip",
+      "references": [
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "clearQ_1.pcap",
+      "archive": "Captures/clearQ_1.pcap.zip",
+      "references": [
+        "analysis/fx/clearq_1.out.rea.json",
+        "analysis/fx/analyze_clearq.py",
+        "analysis/fx/clearq_1.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "clearQ_2.pcap",
+      "archive": "Captures/clearQ_2.pcap.zip",
+      "references": [
+        "analysis/fx/clearq_2.out.rea.json",
+        "analysis/fx/analyze_clearq_modes.py",
+        "analysis/fx/clearq_2.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "fx_list_1.pcap",
+      "archive": "Captures/fx_list_1.pcap.zip",
+      "references": [
+        "analysis/fx/fx_lists.rea.json",
+        "analysis/fx/fx_lists.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "fx_list_2.pcap",
+      "archive": "Captures/fx_list_2.pcap.zip",
+      "references": [
+        "analysis/fx/fx_lists.rea.json",
+        "analysis/fx/fx_lists.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "fx_list_3.pcap",
+      "archive": "Captures/fx_list_3.pcap.zip",
+      "references": [
+        "analysis/fx/fx_lists.rea.json",
+        "analysis/fx/fx_lists.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "fx_list_4.pcap",
+      "archive": "Captures/fx_list_4.pcap.zip",
+      "references": [
+        "analysis/fx/fx_lists.rea.json",
+        "analysis/fx/fx_lists.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "fx_list_5.pcap",
+      "archive": "Captures/fx_list_5.pcap.zip",
+      "references": [
+        "analysis/fx/fx_lists.rea.json",
+        "analysis/fx/fx_lists.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "fx_list_6.pcap",
+      "archive": "Captures/fx_list_6.pcap.zip",
+      "references": [
+        "analysis/fx/fx_lists.rea.json",
+        "analysis/fx/fx_lists.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "in1.cpapng",
+      "archive": null,
+      "references": [
+        "analysis/startup/preamp_readback.json",
+        "analysis/startup/preamp_readback.rea.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "in2.cpapng",
+      "archive": null,
+      "references": [
+        "analysis/startup/preamp_readback.json",
+        "analysis/startup/preamp_readback.rea.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "in3.cpapng",
+      "archive": null,
+      "references": [
+        "analysis/startup/preamp_readback.json",
+        "analysis/startup/preamp_readback.rea.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "in8.cpapng",
+      "archive": null,
+      "references": [
+        "analysis/startup/preamp_readback.json",
+        "analysis/startup/preamp_readback.rea.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "main_volumes.pcap",
+      "archive": "Captures/main_volumes.pcap.zip",
+      "references": [
+        "analysis/outputs/main_volumes.json",
+        "analysis/outputs/main_volumes.out.rea.json",
+        "analysis/outputs/main_volumes.status.rea.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "mixes_meters.pcap",
+      "archive": "Captures/mixes_meters.pcap.zip",
+      "references": [],
+      "review_status": "unreviewed"
+    },
+    {
+      "capture": "mon1_mutes_solos.pcap",
+      "archive": "Captures/mon1_mutes_solos.pcap.zip",
+      "references": [
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "mon1ch01pan.cpap",
+      "archive": null,
+      "references": [
+        "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "mon1ch01volume.cpap",
+      "archive": null,
+      "references": [
+        "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "mon1ch02volume.cpap",
+      "archive": null,
+      "references": [
+        "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "mon1ch32pan.cpap",
+      "archive": null,
+      "references": [
+        "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "mon1ch32volume.cpap",
+      "archive": null,
+      "references": [
+        "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "osc1.pcap",
+      "archive": "Captures/osc1.pcap.zip",
+      "references": [
+        "analysis/oscillators/osc1.out.rea.json",
+        "analysis/oscillators/osc1.status.rea.json",
+        "analysis/oscillators/controls.json",
+        "analysis/oscillators/osc1.candidates.rea.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "osc2.pcap",
+      "archive": "Captures/osc2.pcap.zip",
+      "references": [
+        "analysis/oscillators/osc2.out.rea.json",
+        "analysis/oscillators/osc2.status.rea.json",
+        "analysis/oscillators/controls.json",
+        "analysis/oscillators/osc2.candidates.rea.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "pan_law.pcap",
+      "archive": "Captures/pan_law.pcap.zip",
+      "references": [
+        "analysis/oscillators/pan_law.out.rea.json",
+        "analysis/oscillators/pan_law.status.rea.json",
+        "analysis/oscillators/controls.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "physical_preamp_gain.pcap",
+      "archive": "Captures/physical_preamp_gain.pcap.zip",
+      "references": [
+        "analysis/physical/physical_preamp_gain.rea.json",
+        "analysis/physical/physical_preamp_gain.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp1.pcapng",
+      "archive": null,
+      "references": [
+        "analysis/startup/preamp_readback.json",
+        "analysis/startup/preamp_readback.rea.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp1_meters.pcap",
+      "archive": "Captures/preamp1_meters.pcap.zip",
+      "references": [
+        "analysis/meters/preamp1.status.rea.json",
+        "analysis/meters/preamps.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp2.pcapng",
+      "archive": null,
+      "references": [
+        "analysis/startup/preamp_readback.json",
+        "analysis/startup/preamp_readback.rea.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp2_meters.pcap",
+      "archive": "Captures/preamp2_meters.pcap.zip",
+      "references": [
+        "analysis/meters/preamp2.status.rea.json",
+        "analysis/meters/preamps.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp8.pcapng",
+      "archive": null,
+      "references": [
+        "analysis/startup/preamp_readback.json",
+        "analysis/startup/preamp_readback.rea.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp8_meters.pcap",
+      "archive": "Captures/preamp8_meters.pcap.zip",
+      "references": [
+        "analysis/meters/preamp8.status.rea.json",
+        "analysis/meters/preamps.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp_1_meters.pcap",
+      "archive": "Captures/preamp_1_meters.pcap.zip",
+      "references": [
+        "analysis/meters/calibrated_preamp1.rea.json",
+        "analysis/meters/calibrated_preamps.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp_2_meters.pcap",
+      "archive": "Captures/preamp_2_meters.pcap.zip",
+      "references": [
+        "analysis/meters/calibrated_preamp2.rea.json",
+        "analysis/meters/calibrated_preamps.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp_7_meters.pcap",
+      "archive": "Captures/preamp_7_meters.pcap.zip",
+      "references": [
+        "analysis/meters/calibrated_preamp7.rea.json",
+        "analysis/meters/calibrated_preamps.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp_link.pcap",
+      "archive": "Captures/preamp_link.pcap.zip",
+      "references": [
+        "analysis/preamp_controls/preamp_link.out.rea.json",
+        "analysis/preamp_controls/preamp_link.status.rea.json",
+        "analysis/preamp_controls/captures.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "preamp_phase_flip_48.pcap",
+      "archive": "Captures/preamp_phase_flip_48.pcap.zip",
+      "references": [
+        "analysis/preamp_controls/preamp_phase_flip_48.out.rea.json",
+        "analysis/preamp_controls/preamp_phase_flip_48.status.rea.json",
+        "analysis/preamp_controls/captures.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "reamp.pcap",
+      "archive": "Captures/reamp.pcap.zip",
+      "references": [
+        "analysis/reamp/out.rea.json",
+        "analysis/reamp/status.rea.json",
+        "analysis/reamp/analyze.py",
+        "analysis/reamp/reamp.json"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "sample_rate.pcap",
+      "archive": "Captures/sample_rate.pcap.zip",
+      "references": [
+        "analysis/preamp_controls/sample_rate.out.rea.json",
+        "analysis/preamp_controls/sample_rate.status.rea.json",
+        "analysis/preamp_controls/captures.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "settings.pcap",
+      "archive": "Captures/settings.pcap.zip",
+      "references": [
+        "analysis/settings/settings.out.rea.json",
+        "analysis/settings/settings.status.rea.json",
+        "analysis/settings/analyze_settings.py",
+        "analysis/settings/settings.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "winapp_init.pcap",
+      "archive": "Captures/winapp_init.pcap.zip",
+      "references": [
+        "analysis/startup/winapp_init.rea.json",
+        "analysis/startup/winapp_init_setup.rea.json",
+        "analysis/startup/winapp_init.json",
+        "analysis/startup/comparison.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    },
+    {
+      "capture": "winapp_init_known.pcap",
+      "archive": "Captures/winapp_init_known.pcap.zip",
+      "references": [
+        "analysis/startup/winapp_init_known.rea.json",
+        "analysis/startup/winapp_init_known.json",
+        "analysis/startup/comparison.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present"
+    }
+  ]
+}

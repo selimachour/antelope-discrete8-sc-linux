@@ -124,109 +124,282 @@ impl SharedRouting {
         preamp_inputs: &[Option<d8_engine::InputType>; 8],
     ) -> Vec<Command> {
         let selected = self.source(slot);
-        let mut choice = None;
-        let response = ui
-            .add_enabled_ui(connected && !self.blocked && self.layout.is_some(), |ui| {
-                egui::containers::menu::MenuButton::from_button(
-                    egui::Button::new("").min_size(egui::vec2(52.0, 30.0)),
-                )
-                .ui(ui, |ui| {
-                    for group in SourceGroup::ALL {
-                        if group == SourceGroup::Mute {
-                            let source = MixerSource::new(group, 1).expect("mute");
-                            if ui
-                                .selectable_label(selected == Some(source), "MUTE")
-                                .clicked()
-                            {
-                                choice = Some(source);
-                                ui.close();
-                            }
-                        } else {
-                            let response = ui
-                                .menu_button(
-                                    (
-                                        egui::Atom::custom(
-                                            ui.id().with("source-icon"),
-                                            egui::vec2(20.0, 20.0),
-                                        ),
-                                        RichText::new(group.label()).color(source_icons::color(
-                                            group,
-                                            ui.visuals().dark_mode,
-                                        )),
-                                    ),
-                                    |ui| {
-                                        egui::ScrollArea::vertical().max_height(420.0).show(
-                                            ui,
-                                            |ui| {
-                                                for channel in 1..=group.count() {
-                                                    let source = MixerSource::new(group, channel)
-                                                        .expect("bounded source group");
-                                                    let response = ui.selectable_label(
-                                                        selected == Some(source),
-                                                        (
-                                                            egui::Atom::custom(
-                                                                ui.id().with("source-icon"),
-                                                                egui::vec2(20.0, 20.0),
-                                                            ),
-                                                            RichText::new(source.label()).color(
-                                                                source_icons::color(
-                                                                    group,
-                                                                    ui.visuals().dark_mode,
-                                                                ),
-                                                            ),
-                                                        ),
-                                                    );
-                                                    source_icons::menu_icon(
-                                                        ui,
-                                                        response.rect,
-                                                        source_icons::for_source(
-                                                            source,
-                                                            preamp_inputs,
-                                                        ),
-                                                        group,
-                                                    );
-                                                    if response.clicked() {
-                                                        choice = Some(source);
-                                                        ui.close();
-                                                    }
-                                                }
-                                            },
-                                        );
-                                    },
-                                )
-                                .response;
-                            source_icons::menu_icon(
-                                ui,
-                                response.rect,
-                                source_icons::for_group(group),
-                                group,
-                            );
-                        }
-                    }
-                    if choice.is_some() {
-                        ui.close();
-                    }
-                })
-                .0
-            })
-            .inner;
-        source_icons::compact(ui, response.rect, selected, preamp_inputs);
-        response.widget_info(|| {
-            egui::WidgetInfo::labeled(
-                egui::WidgetType::Button,
-                response.enabled(),
-                selected.map_or_else(|| "Unknown source".into(), MixerSource::label),
-            )
-        });
-        response.on_hover_text(format!(
-            "Shared source for mixer slot {}. Changes affect every mix.\n{}\n{}\nOnly the tables affected by a selection are sent.",
-            slot.number(), selected.map_or_else(|| "Unknown source".into(), MixerSource::label), self.origin
-        ));
+        let choice = source_selector(
+            ui,
+            selected,
+            connected && !self.blocked && self.layout.is_some(),
+            preamp_inputs,
+            false,
+        );
         if let Some(source) = choice {
             return self.select(slot, source, connected);
         }
         Vec::new()
     }
+}
+
+pub fn source_selector(
+    ui: &mut egui::Ui,
+    selected: Option<MixerSource>,
+    enabled: bool,
+    preamp_inputs: &[Option<d8_engine::InputType>; 8],
+    labeled: bool,
+) -> Option<MixerSource> {
+    let mut choice = None;
+    let response = ui
+        .add_enabled_ui(enabled, |ui| {
+            if labeled {
+                let stroke =
+                    egui::Stroke::new(1.0_f32, ui.visuals().weak_text_color().gamma_multiply(0.5));
+                ui.visuals_mut().widgets.inactive.bg_stroke = stroke;
+            }
+            egui::containers::menu::MenuButton::from_button(
+                egui::Button::new(if labeled {
+                    selected.map_or_else(|| "Unknown".into(), MixerSource::label)
+                } else {
+                    String::new()
+                })
+                .min_size(egui::vec2(
+                    if labeled {
+                        140.0
+                    } else {
+                        crate::layout::MixerLayout::current(ui.ctx())
+                            .metrics()
+                            .source_width
+                    },
+                    30.0,
+                )),
+            )
+            .ui(ui, |ui| {
+                for group in source_order() {
+                    if group == SourceGroup::Mute {
+                        let source = MixerSource::new(group, 1).expect("mute");
+                        if ui
+                            .selectable_label(selected == Some(source), "MUTE")
+                            .clicked()
+                        {
+                            choice = Some(source);
+                            ui.close();
+                        }
+                    } else {
+                        let response = ui
+                            .menu_button(
+                                (
+                                    egui::Atom::custom(
+                                        ui.id().with("source-icon"),
+                                        egui::vec2(20.0, 20.0),
+                                    ),
+                                    RichText::new(group.label())
+                                        .color(source_icons::color(group, ui.visuals().dark_mode)),
+                                ),
+                                |ui| {
+                                    egui::ScrollArea::vertical()
+                                        .max_height(420.0)
+                                        .show(ui, |ui| {
+                                            for channel in 1..=group.count() {
+                                                let source = MixerSource::new(group, channel)
+                                                    .expect("bounded source group");
+                                                let response = ui.selectable_label(
+                                                    selected == Some(source),
+                                                    (
+                                                        egui::Atom::custom(
+                                                            ui.id().with("source-icon"),
+                                                            egui::vec2(20.0, 20.0),
+                                                        ),
+                                                        RichText::new(source.label()).color(
+                                                            source_icons::color(
+                                                                group,
+                                                                ui.visuals().dark_mode,
+                                                            ),
+                                                        ),
+                                                    ),
+                                                );
+                                                source_icons::menu_icon(
+                                                    ui,
+                                                    response.rect,
+                                                    source_icons::for_source(source, preamp_inputs),
+                                                    group,
+                                                );
+                                                if response.clicked() {
+                                                    choice = Some(source);
+                                                    ui.close();
+                                                }
+                                            }
+                                        });
+                                },
+                            )
+                            .response;
+                        source_icons::menu_icon(
+                            ui,
+                            response.rect,
+                            source_icons::for_group(group),
+                            group,
+                        );
+                    }
+                }
+                if choice.is_some() {
+                    ui.close();
+                }
+            })
+            .0
+        })
+        .inner;
+    if response.contains_pointer() {
+        for (wheel, category) in take_wheel(ui) {
+            if response.enabled() && wheel != 0.0 {
+                let steps = ui.data_mut(|data| {
+                    let remainder =
+                        data.get_temp_mut_or(response.id.with(("source-wheel", category)), 0.0_f32);
+                    *remainder -= wheel;
+                    let steps = remainder.trunc() as i32;
+                    *remainder -= steps as f32;
+                    steps
+                });
+                if steps != 0
+                    && let Some(selected) = choice.or(selected)
+                {
+                    choice = Some(if category {
+                        step_category(selected, steps)
+                    } else {
+                        step_source(selected, steps)
+                    });
+                }
+            }
+        }
+    }
+    if !labeled {
+        source_icons::compact(ui, response.rect, selected, preamp_inputs);
+    }
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(
+            egui::WidgetType::Button,
+            response.enabled(),
+            selected.map_or_else(|| "Unknown source".into(), MixerSource::label),
+        )
+    });
+    response.on_hover_text(format!(
+        "{}\nWheel: cycle sources · Ctrl+wheel: previous/next category",
+        selected.map_or_else(|| "Unknown source".into(), MixerSource::label)
+    ));
+    choice
+}
+
+// Clear every smoothed axis even on frames without a new raw wheel event.
+// Otherwise egui's residual scroll can reach an enclosing narrow scroll area.
+pub fn suppress_source_scroll_tail(context: &egui::Context) {
+    if context.input(|input| {
+        input
+            .raw
+            .events
+            .iter()
+            .any(|event| matches!(event, egui::Event::MouseWheel { .. }))
+    }) {
+        // A new gesture elsewhere must keep its own normal scrolling/momentum.
+        // A selector under the pointer will re-arm capture when it renders.
+        context.data_mut(|data| data.remove::<f64>(egui::Id::new("source-wheel-tail")));
+        return;
+    }
+    let until = context
+        .data(|data| data.get_temp::<f64>(egui::Id::new("source-wheel-tail")))
+        .unwrap_or(0.0);
+    context.input_mut(|input| {
+        if input.time <= until
+            && !input
+                .raw
+                .events
+                .iter()
+                .any(|event| matches!(event, egui::Event::MouseWheel { .. }))
+        {
+            input.raw_scroll_delta = egui::Vec2::ZERO;
+            input.smooth_scroll_delta = egui::Vec2::ZERO;
+        }
+    });
+}
+
+pub fn take_wheel(ui: &mut egui::Ui) -> Vec<(f32, bool)> {
+    let (time, has_wheel) = ui.input(|input| {
+        (
+            input.time,
+            input
+                .raw
+                .events
+                .iter()
+                .any(|event| matches!(event, egui::Event::MouseWheel { .. })),
+        )
+    });
+    if has_wheel {
+        ui.ctx()
+            .data_mut(|data| data.insert_temp(egui::Id::new("source-wheel-tail"), time + 0.5));
+    }
+    ui.input_mut(|input| {
+        let amount = input
+            .raw
+            .events
+            .iter()
+            .filter_map(|event| {
+                if let egui::Event::MouseWheel {
+                    unit,
+                    delta,
+                    modifiers,
+                } = event
+                {
+                    let axis = if delta.y != 0.0 { delta.y } else { delta.x };
+                    Some((
+                        axis * match unit {
+                            egui::MouseWheelUnit::Line => 1.0,
+                            egui::MouseWheelUnit::Point => 1.0 / 40.0,
+                            egui::MouseWheelUnit::Page => 10.0,
+                        },
+                        modifiers.ctrl,
+                    ))
+                } else {
+                    None
+                }
+            })
+            .collect();
+        input
+            .raw
+            .events
+            .retain(|event| !matches!(event, egui::Event::MouseWheel { .. }));
+        input.raw_scroll_delta = egui::Vec2::ZERO;
+        input.smooth_scroll_delta = egui::Vec2::ZERO;
+        amount
+    })
+}
+
+fn source_order() -> [SourceGroup; 7] {
+    [
+        SourceGroup::Preamp,
+        SourceGroup::EmuMic,
+        SourceGroup::ComputerPlay,
+        SourceGroup::Adat,
+        SourceGroup::Spdif,
+        SourceGroup::Oscillator,
+        SourceGroup::Mute,
+    ]
+}
+fn step_source(current: MixerSource, steps: i32) -> MixerSource {
+    let sources: Vec<_> = source_order()
+        .into_iter()
+        .flat_map(|group| {
+            (1..=group.count()).map(move |channel| MixerSource::new(group, channel).unwrap())
+        })
+        .collect();
+    let index = sources
+        .iter()
+        .position(|source| *source == current)
+        .unwrap();
+    sources[(index as i64 + i64::from(steps)).rem_euclid(sources.len() as i64) as usize]
+}
+
+fn step_category(current: MixerSource, steps: i32) -> MixerSource {
+    let groups = source_order();
+    let index = groups
+        .iter()
+        .position(|group| *group == current.group())
+        .unwrap();
+    let group = groups[(index as i64 + i64::from(steps)).rem_euclid(groups.len() as i64) as usize];
+    MixerSource::new(group, 1).expect("category first input")
 }
 
 #[cfg(test)]
@@ -250,6 +423,158 @@ mod tests {
         }
     }
 
+    #[test]
+    fn source_and_category_wheels_wrap_both_directions_and_categories_start_at_one() {
+        let source = |group, channel| MixerSource::new(group, channel).unwrap();
+        assert_eq!(
+            step_source(source(SourceGroup::Preamp, 1), -1),
+            source(SourceGroup::Mute, 1)
+        );
+        assert_eq!(
+            step_source(source(SourceGroup::Mute, 1), 1),
+            source(SourceGroup::Preamp, 1)
+        );
+        for (i, group) in source_order().into_iter().enumerate() {
+            let current = source(group, group.count());
+            assert_eq!(
+                step_category(current, 1),
+                source(source_order()[(i + 1) % 7], 1)
+            );
+            assert_eq!(
+                step_category(current, -1),
+                source(source_order()[(i + 6) % 7], 1)
+            );
+            assert_eq!(step_category(current, 7), source(group, 1));
+        }
+        let ctx = egui::Context::default();
+        let mut model = model();
+        let slot = MixerSlot::new(1).unwrap();
+        model.select(slot, source(SourceGroup::Preamp, 5), true);
+        for frame in 0..3 {
+            let events = if frame == 0 {
+                vec![]
+            } else {
+                vec![
+                    egui::Event::PointerMoved(egui::pos2(20.0, 18.0)),
+                    egui::Event::MouseWheel {
+                        unit: egui::MouseWheelUnit::Line,
+                        delta: egui::vec2(0.0, -1.0),
+                        modifiers: egui::Modifiers::CTRL,
+                    },
+                ]
+            };
+            let _ = ctx.run(
+                egui::RawInput {
+                    events,
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        model.selector(ui, slot, true, &[Some(d8_engine::InputType::Mic); 8]);
+                    });
+                },
+            );
+            if frame == 1 {
+                assert_eq!(model.source(slot), Some(source(SourceGroup::EmuMic, 1)));
+            }
+            if frame == 2 {
+                assert_eq!(
+                    model.source(slot),
+                    Some(source(SourceGroup::ComputerPlay, 1))
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn source_wheel_never_moves_a_small_parent_scroll_area_including_smoothing_frames() {
+        for connected in [true, false] {
+            let context = egui::Context::default();
+            let mut routing = model();
+            routing.synchronize(
+                d8_engine::SimulatedTransport::default().snapshot().routing,
+                true,
+            );
+            let slot = MixerSlot::new(1).unwrap();
+            let before = routing.source(slot).unwrap();
+            for frame in 0..14 {
+                let mut events = vec![egui::Event::PointerMoved(if frame > 2 {
+                    egui::pos2(100.0, 60.0)
+                } else {
+                    egui::pos2(28.0, 20.0)
+                })];
+                if frame == 2 {
+                    events.push(egui::Event::MouseWheel {
+                        unit: egui::MouseWheelUnit::Point,
+                        delta: egui::vec2(12.0, -40.0),
+                        modifiers: egui::Modifiers::NONE,
+                    });
+                }
+                let _ = context.run(
+                    egui::RawInput {
+                        screen_rect: Some(egui::Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            egui::vec2(160.0, 100.0),
+                        )),
+                        events,
+                        ..Default::default()
+                    },
+                    |context| {
+                        suppress_source_scroll_tail(context);
+                        egui::CentralPanel::default().show(context, |ui| {
+                            let scroll = egui::ScrollArea::both().max_height(70.0).show(ui, |ui| {
+                                routing.selector(
+                                    ui,
+                                    slot,
+                                    connected,
+                                    &[Some(d8_engine::InputType::Mic); 8],
+                                );
+                                ui.set_min_size(egui::vec2(600.0, 600.0));
+                            });
+                            assert_eq!(
+                                scroll.state.offset,
+                                egui::Vec2::ZERO,
+                                "source wheel escaped to parent on frame {frame}"
+                            );
+                        });
+                    },
+                );
+            }
+            assert_eq!(
+                routing.source(slot).unwrap(),
+                if connected {
+                    step_source(before, 1)
+                } else {
+                    before
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn wheel_steps_cross_categories_and_mute_is_last() {
+        let source = |group, ch| MixerSource::new(group, ch).unwrap();
+        assert_eq!(
+            step_source(source(SourceGroup::Preamp, 8), 1),
+            source(SourceGroup::EmuMic, 1)
+        );
+        assert_eq!(
+            step_source(source(SourceGroup::EmuMic, 1), -1),
+            source(SourceGroup::Preamp, 8)
+        );
+        assert_eq!(
+            step_source(source(SourceGroup::Oscillator, 2), 1),
+            source(SourceGroup::Mute, 1)
+        );
+        assert_eq!(
+            step_source(source(SourceGroup::Mute, 1), -1),
+            source(SourceGroup::Oscillator, 2)
+        );
+        assert_eq!(
+            step_source(source(SourceGroup::Mute, 1), 1),
+            source(SourceGroup::Preamp, 1)
+        );
+    }
     #[test]
     fn explicit_choices_send_only_affected_tables_and_disconnected_choices_send_nothing() {
         let mut model = model();

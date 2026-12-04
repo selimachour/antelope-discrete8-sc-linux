@@ -1,0 +1,26 @@
+{
+  "local_time": "2026-12-03 19:57 Africa/Tunis",
+  "build": "debug",
+  "mode": "synthetic --dry-run; no hardware",
+  "display": "1000x760 isolated Xvfb/Mesa egui/wgpu",
+  "warmup_seconds": 3,
+  "mixer": {
+    "workload": "idle first-channel mixer before navigation checks",
+    "observation_seconds": 5.000020034000045,
+    "cpu_percent_one_core": 2.399990383718509,
+    "rss_mib": 294.6796875
+  },
+  "matrix": {
+    "workload": "idle first input group after navigator scrolling and Ctrl+wheel pan edits; two seconds settling",
+    "observation_seconds": 5.000018019993149,
+    "cpu_percent_one_core": 2.3999913504344614,
+    "rss_mib": 295.05078125
+  },
+  "previous_matrix_pan": {
+    "mixer_cpu_percent_one_core": 1.9999917424333824,
+    "mixer_rss_mib": 294.7421875,
+    "matrix_cpu_percent_one_core": 2.399992079064781,
+    "matrix_rss_mib": 294.7734375
+  },
+  "comparison": "Matrix CPU unchanged, RSS +0.28 MiB. Mixer CPU +0.40 percentage points, RSS -0.06 MiB. Short idle preview samples are essentially stable."
+}

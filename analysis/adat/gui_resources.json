@@ -1,0 +1,25 @@
+{
+  "mixer": {
+    "local_time": "2026-12-04 00:47 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "fresh idle Monitor1; private1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.000407950999943,
+    "cpu_percent_one_core": 3.7996899825344292,
+    "rss_initial_mib": 173.59375,
+    "rss_final_mib": 173.57421875
+  },
+  "adat": {
+    "local_time": "2026-12-04 00:48 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "idle ADAT tab after navigation; private1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.000487706000058,
+    "cpu_percent_one_core": 2.5997464176146976,
+    "rss_initial_mib": 175.05078125,
+    "rss_final_mib": 175.05078125,
+    "navigation_settle_seconds": 1
+  }
+}

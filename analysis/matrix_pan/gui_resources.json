@@ -1,0 +1,28 @@
+{
+  "local_time": "2026-12-03 19:46 Africa/Tunis",
+  "build": "debug",
+  "mode": "synthetic --dry-run; no hardware",
+  "display": "1000x760 isolated Xvfb/Mesa egui/wgpu",
+  "warmup_seconds": 3,
+  "mixer": {
+    "workload": "idle first-channel mixer before entering matrix",
+    "observation_seconds": 5.000020644001779,
+    "cpu_percent_one_core": 1.9999917424333824,
+    "rss_mib": 294.7421875
+  },
+  "matrix": {
+    "workload": "idle first input group after full-right, full-left and partial-right Shift+wheel pan edits; two seconds settling",
+    "observation_seconds": 5.000016502002836,
+    "cpu_percent_one_core": 2.399992079064781,
+    "rss_mib": 294.7734375
+  },
+  "previous_tab_icons_mixer": {
+    "cpu_percent_one_core": 2.1999917733511247,
+    "rss_mib": 294.92578125
+  },
+  "previous_settled_first_group_matrix": {
+    "cpu_percent_one_core": 2.399992521142726,
+    "rss_mib": 294.12109375
+  },
+  "comparison": "Matrix CPU unchanged at 2.40%, RSS +0.65 MiB. Latest mixer CPU -0.20 percentage points, RSS -0.18 MiB. Short synthetic idle observations are essentially stable."
+}

@@ -1,0 +1,16 @@
+{
+  "local_time": "2026-12-03 21:27 Africa/Tunis",
+  "build": "debug",
+  "mode": "synthetic --dry-run; no hardware",
+  "display": "1000x760 isolated Xvfb/Mesa egui/wgpu",
+  "warmup_seconds": 3,
+  "workload": "idle first-group mixer after wheel to last channels and back; two seconds settling",
+  "observation_seconds": 5.000020878003852,
+  "cpu_percent_one_core": 2.5999891434833295,
+  "rss_mib": 295.15234375,
+  "previous_first_group_mixer": {
+    "cpu_percent_one_core": 2.399990383718509,
+    "rss_mib": 294.6796875
+  },
+  "comparison": "CPU +0.20 percentage points, RSS +0.47 MiB, essentially stable over short idle samples. Live OS theme colors changed between sessions."
+}

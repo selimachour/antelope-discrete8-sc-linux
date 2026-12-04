@@ -505,6 +505,7 @@ dependencies = [
  "clap",
  "d8-engine",
  "eframe",
+ "serde_json",
  "wgpu",
 ]
 

@@ -203,6 +203,9 @@ fn commands(action: &Action) -> d8_engine::Result<Plan> {
 
 fn command_json(command: Command, preview: bool) -> Value {
     let mut result = match command.kind() {
+        CommandKind::Device(setting) => {
+            json!({"parameter":"device_setting","value":format!("{setting:?}")})
+        }
         CommandKind::SampleRate(rate) => json!({"parameter":"sample_rate_hz","value":rate.hz()}),
         CommandKind::PreampLink { pair, enabled } => {
             json!({"parameter":"preamp_link","first":pair.first().number(),"value":enabled})
@@ -266,7 +269,7 @@ fn snapshot_json(snapshot: &DeviceSnapshot) -> Value {
         let state=snapshot.outputs[output.index()];
         (output.slug().into(),json!({"level_db":state.level.map(|level|level.db()),"mute":state.muted,"dim":state.dimmed,"raw_level":state.raw_level,"raw_dim_flags":state.raw_dim_flags}))
     }).collect();
-    json!({"source":"device_readback","sample_rate_hz":snapshot.sample_rate.map(|r|r.hz()),"outputs":outputs,"preamps":preamps,"monitor1":mixes["monitor1"],"mixes":mixes,"routing":routing})
+    json!({"source":"device_readback","sample_rate_hz":snapshot.sample_rate.map(|r|r.hz()),"outputs":outputs,"preamps":preamps,"monitor1":mixes["monitor1"],"mixes":mixes,"routing":routing,"adat_routing":{"bank":6,"entries":snapshot.adat_routing.entries()}})
 }
 
 fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error::Error>> {

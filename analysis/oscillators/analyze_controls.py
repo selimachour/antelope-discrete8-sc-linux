@@ -6,10 +6,13 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from capture_archive import read_capture_bytes
 
 
 def read_capture(path):
-    data = path.read_bytes()
+    data = read_capture_bytes(path)
     assert data[:4] == bytes.fromhex("d4c3b2a1")
     assert struct.unpack_from("<I", data, 20)[0] == 249
     position, frame, origin = 24, 0, None

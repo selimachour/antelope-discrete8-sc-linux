@@ -67,7 +67,7 @@ impl MatrixPanel {
                 let levels = output_levels(output, view.meters);
                 for (side, level) in levels.into_iter().enumerate() {
                     let rect=egui::Rect::from_min_size(egui::pos2(labels.right()-16.0+side as f32*7.0,y-21.0),vec2(5.0,42.0));
-                    ui.put(rect,LevelMeter {height:42.0,width:5.0,level,label:if side==0 {"Output bus · L · mirrors main output meter"} else {"Output bus · R · mirrors main output meter"}});
+                    ui.put(rect,LevelMeter {height:42.0,width:5.0,clip_target:(output == Output::Monitor1).then_some(32+side),level,label:if side==0 {"Output bus · L · mirrors main output meter"} else {"Output bus · R · mirrors main output meter"}});
                 }
             }
             egui::ScrollArea::horizontal().animated(false).id_salt("matrix-input-columns").auto_shrink([false,true]).show(ui,|ui| {
@@ -89,7 +89,7 @@ impl MatrixPanel {
                     commands.extend(view.routing.selector(&mut child,slot,view.connected,view.preamp_inputs));
                     let meter_label=format!("Input {} · before mix fader/pan",index+1);
                     let meter_rect=egui::Rect::from_min_size(egui::pos2(x-3.5,canvas.top()+64.0),vec2(7.0,38.0));
-                    ui.put(meter_rect,LevelMeter {height:38.0,width:7.0,level:view.meters.map(|meters|meters.inputs[index]),label:&meter_label});
+                    ui.put(meter_rect,LevelMeter {height:38.0,width:7.0,clip_target:Some(index),level:view.meters.map(|meters|meters.inputs[index]),label:&meter_label});
                     if jump==Some(index) {ui.scroll_to_rect(header,Some(egui::Align::Min));}
                     for (row,mix) in Mix::ALL.into_iter().enumerate() {
                         let panel=&mut view.mixers[mix.index()];
@@ -99,17 +99,86 @@ impl MatrixPanel {
                         ui.push_id(("matrix-cell",mix.id(),index),|ui| {
                             let response=ui.add_enabled_ui(view.connected,|ui|ui.put(rect,MatrixCell {state:&mut state,indirectly_muted:any_solo && !panel.state(slot).solo(),accent:view.accent})).inner;
                             panel.set_interacting(slot,response.dragged_by(egui::PointerButton::Primary) || response.is_pointer_button_down_on());
-                            response.on_hover_text(format!("{} · input {}\nDrag up/down or wheel: level · click: mute · right-click: solo\nBar: channel level · top meter: input signal. Pan is preserved. M = muted · S = solo",mix.name(),index+1));
+                            response.on_hover_text(format!("{} · input {}\nDrag up/down or wheel: level · Ctrl+wheel: pan · click: mute · right-click: solo\nLeft bar: volume · yellow bar below: pan · top meter: input signal. M = muted · S = solo\nPan: {:+} (−30 left · 0 center · +30 right)",mix.name(),index+1,state.pan()));
                         });
                         if view.connected && let Some(command)=panel.edit(slot,state) {commands.push(command);}
                     }
                 }
             });
         });
-        ui.weak(
-            "Drag / wheel: level · Click: mute · Right-click: solo · Use ranges to browse inputs",
-        );
+        ui.weak("Drag / wheel: level · Ctrl+wheel: pan · Click: mute · Right-click: solo");
         commands
+    }
+}
+
+// A center-out indicator: neutral has no rail or bar.
+fn pan_bar(rect: egui::Rect, pan: i8) -> Option<egui::Rect> {
+    if pan == 0 {
+        return None;
+    }
+    let center = rect.center().x;
+    let extent = ((rect.width() * 0.5 - 4.0) * f32::from(pan).abs()
+        / f32::from(if pan < 0 {
+            -MixerState::PAN_MIN
+        } else {
+            MixerState::PAN_MAX
+        }))
+    .max(2.0);
+    let end = center + extent * f32::from(pan).signum();
+    Some(egui::Rect::from_min_max(
+        egui::pos2(center.min(end), rect.bottom() + 3.0),
+        egui::pos2(center.max(end), rect.bottom() + 6.0),
+    ))
+}
+
+fn wheel_pan(ui: &mut Ui, response: &Response, pan: &mut i16) {
+    if !response.hovered() {
+        return;
+    }
+    let wheel = ui.input_mut(|input| {
+        let mut amount = 0.0;
+        let mut captured = false;
+        input.raw.events.retain(|event| {
+            if let egui::Event::MouseWheel {
+                unit,
+                delta,
+                modifiers,
+            } = event
+                && modifiers.ctrl
+                && *delta != egui::Vec2::ZERO
+            {
+                // Accept native horizontal wheel events as well as vertical ones.
+                let delta = if delta.y != 0.0 { delta.y } else { delta.x };
+                amount += delta
+                    * match unit {
+                        egui::MouseWheelUnit::Line => 1.0,
+                        egui::MouseWheelUnit::Point => 1.0 / 40.0,
+                        egui::MouseWheelUnit::Page => 10.0,
+                    };
+                captured = true;
+                return false;
+            }
+            true
+        });
+        if captured || input.modifiers.ctrl {
+            input.raw_scroll_delta = egui::Vec2::ZERO;
+            input.smooth_scroll_delta = egui::Vec2::ZERO;
+        }
+        amount
+    });
+    if wheel != 0.0 {
+        let value = ui.data_mut(|data| {
+            let value = data.get_temp_mut_or(response.id.with("matrix-pan-wheel"), f32::from(*pan));
+            if value.round() as i16 != *pan {
+                *value = f32::from(*pan);
+            }
+            *value = (*value + wheel).clamp(
+                f32::from(MixerState::PAN_MIN),
+                f32::from(MixerState::PAN_MAX),
+            );
+            *value
+        });
+        *pan = value.round() as i16;
     }
 }
 
@@ -125,6 +194,8 @@ impl Widget for MatrixCell<'_> {
         let before = *self.state;
         if ui.is_enabled() {
             let mut volume = i16::from(self.state.volume_db());
+            let mut pan = i16::from(self.state.pan());
+            wheel_pan(ui, &response, &mut pan);
             wheel_level(ui, &response, &mut volume);
             let drag = egui::PointerButton::Primary;
             if response.drag_started_by(drag) {
@@ -152,7 +223,7 @@ impl Widget for MatrixCell<'_> {
                     f32::from(MixerState::VOLUME_MAX),
                 ) as i16;
             }
-            *self.state = MixerState::new(volume, i16::from(self.state.pan()))
+            *self.state = MixerState::new(volume, pan)
                 .expect("bounded wheel")
                 .with_mute(self.state.mute() ^ response.clicked())
                 .with_solo(self.state.solo() ^ response.secondary_clicked());
@@ -168,8 +239,9 @@ impl Widget for MatrixCell<'_> {
                 egui::WidgetType::Button,
                 ui.is_enabled(),
                 format!(
-                    "{} dB, mute {}, solo {}",
+                    "{} dB, pan {}, mute {}, solo {}",
                     self.state.volume_db(),
+                    self.state.pan(),
                     self.state.mute(),
                     self.state.solo()
                 ),
@@ -235,12 +307,19 @@ impl Widget for MatrixCell<'_> {
                     color.gamma_multiply(if silenced { 0.5 } else { 0.95 }),
                 );
             }
+            if let Some(bar) = pan_bar(rect, self.state.pan()) {
+                ui.painter().rect_filled(bar, 1, yellow);
+            }
             ui.painter().text(
                 rect.center() - vec2(0.0, 2.0),
                 Align2::CENTER_CENTER,
                 format!("{}", self.state.volume_db()),
                 FontId::monospace(13.0),
-                ui.visuals().text_color(),
+                if self.state.volume_db() == -90 {
+                    ui.visuals().weak_text_color()
+                } else {
+                    ui.visuals().text_color()
+                },
             );
             let flags = match (self.state.mute(), self.state.solo()) {
                 (true, true) => "M S",
@@ -290,6 +369,159 @@ mod tests {
         );
         response.unwrap()
     }
+    #[test]
+    fn shift_wheel_retains_existing_one_db_volume_step() {
+        let ctx = egui::Context::default();
+        let mut state = MixerState::new(-20, 3).unwrap();
+        let point = draw_cell(&ctx, &mut state, true, vec![]).rect.center();
+        draw_cell(
+            &ctx,
+            &mut state,
+            true,
+            vec![
+                egui::Event::PointerMoved(point),
+                egui::Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Line,
+                    delta: vec2(0.0, 1.0),
+                    modifiers: egui::Modifiers::SHIFT,
+                },
+            ],
+        );
+        assert_eq!(state, MixerState::new(-19, 3).unwrap());
+    }
+
+    #[test]
+    fn ctrl_wheel_changes_only_pan_handles_horizontal_events_and_limits() {
+        let context = egui::Context::default();
+        let mut state = MixerState::new(-25, 0)
+            .unwrap()
+            .with_mute(true)
+            .with_solo(true);
+        let point = draw_cell(&context, &mut state, true, vec![]).rect.center();
+        draw_cell(
+            &context,
+            &mut state,
+            true,
+            vec![egui::Event::PointerMoved(point)],
+        );
+        for (delta, unit, expected) in [
+            (vec2(0.0, 1.0), egui::MouseWheelUnit::Line, 1),
+            (vec2(0.0, 40.0), egui::MouseWheelUnit::Point, 2),
+            (vec2(-5.0, 0.0), egui::MouseWheelUnit::Line, -3),
+            (vec2(0.0, 10.0), egui::MouseWheelUnit::Page, 30),
+            (vec2(0.0, -100.0), egui::MouseWheelUnit::Line, -30),
+            (vec2(0.0, 30.0), egui::MouseWheelUnit::Line, 0),
+        ] {
+            draw_cell(
+                &context,
+                &mut state,
+                true,
+                vec![egui::Event::MouseWheel {
+                    unit,
+                    delta,
+                    modifiers: egui::Modifiers::CTRL,
+                }],
+            );
+            assert_eq!(
+                state,
+                MixerState::new(-25, expected)
+                    .unwrap()
+                    .with_mute(true)
+                    .with_solo(true)
+            );
+            context.input(|input| {
+                assert!(
+                    !input
+                        .raw
+                        .events
+                        .iter()
+                        .any(|event| matches!(event, egui::Event::MouseWheel { .. }))
+                );
+                assert_eq!(input.raw_scroll_delta, egui::Vec2::ZERO);
+                assert_eq!(input.smooth_scroll_delta, egui::Vec2::ZERO);
+            });
+        }
+        // Fractional touchpad motion accumulates independently from volume.
+        for _ in 0..4 {
+            draw_cell(
+                &context,
+                &mut state,
+                true,
+                vec![egui::Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: vec2(0.0, 10.0),
+                    modifiers: egui::Modifiers::CTRL,
+                }],
+            );
+        }
+        assert_eq!(state.pan(), 1);
+        draw_cell(
+            &context,
+            &mut state,
+            false,
+            vec![egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Line,
+                delta: vec2(0.0, 10.0),
+                modifiers: egui::Modifiers::CTRL,
+            }],
+        );
+        assert_eq!(state.pan(), 1);
+        assert_eq!(state.volume_db(), -25);
+    }
+
+    #[test]
+    fn minimum_volume_text_is_dimmed_without_altering_the_cell_state() {
+        let ctx = egui::Context::default();
+        for volume in [-90, -89] {
+            let mut state = MixerState::new(volume, 0).unwrap();
+            let before = state;
+            let output = ctx.run(egui::RawInput::default(), |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    ui.add(MatrixCell {
+                        state: &mut state,
+                        indirectly_muted: false,
+                        accent: Color32::YELLOW,
+                    });
+                });
+            });
+            let color = output
+                .shapes
+                .iter()
+                .find_map(|s| match &s.shape {
+                    egui::epaint::Shape::Text(t) if t.galley.job.text == volume.to_string() => {
+                        Some(t.galley.job.sections[0].format.color)
+                    }
+                    _ => None,
+                })
+                .unwrap();
+            assert_eq!(
+                color,
+                if volume == -90 {
+                    ctx.style().visuals.weak_text_color()
+                } else {
+                    ctx.style().visuals.text_color()
+                }
+            );
+            assert_eq!(state, before);
+        }
+    }
+    #[test]
+    fn pan_indicator_is_absent_at_center_and_extends_from_center_to_each_side() {
+        let rect = egui::Rect::from_min_size(egui::pos2(10.0, 20.0), vec2(52.0, 32.0));
+        assert!(pan_bar(rect, 0).is_none());
+        let left = pan_bar(rect, -30).unwrap();
+        let right = pan_bar(rect, 30).unwrap();
+        assert_eq!(left.right(), rect.center().x);
+        assert_eq!(left.left(), rect.left() + 4.0);
+        assert_eq!(right.left(), rect.center().x);
+        assert_eq!(right.right(), rect.right() - 4.0);
+        assert_eq!(pan_bar(rect, -1).unwrap().width(), 2.0);
+        assert_eq!(pan_bar(rect, 1).unwrap().width(), 2.0);
+        assert_eq!(left.height(), 3.0);
+        assert_eq!(left.top(), rect.bottom() + 3.0);
+        assert!((pan_bar(rect, 15).unwrap().width() - right.width() * 15.0 / 30.0).abs() < 0.001);
+    }
+
     #[test]
     fn wheel_and_primary_secondary_clicks_preserve_pan_and_companion_values() {
         let context = egui::Context::default();

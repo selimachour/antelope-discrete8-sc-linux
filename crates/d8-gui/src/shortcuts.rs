@@ -30,6 +30,12 @@ pub fn window(context: &egui::Context, open: &mut bool, accent: Color32) {
                         ("Arrow keys", "Adjust the focused dial or fader"),
                         ("Enter / Space", "Activate a focused button"),
                         ("Drag / wheel", "Adjust a dial or fader"),
+                        (
+                            "Ctrl+wheel (matrix)",
+                            "Adjust pan; regular wheel adjusts volume",
+                        ),
+                        ("Ctrl+wheel (input)", "Jump to a category’s first input"),
+                        ("Wheel over navigator", "Scroll the mixer left / right"),
                         ("Ctrl-click M", "Clear every mute in the current mix"),
                         ("Ctrl-click S", "Clear every solo in the current mix"),
                         ("Double-click pan", "Center pan"),

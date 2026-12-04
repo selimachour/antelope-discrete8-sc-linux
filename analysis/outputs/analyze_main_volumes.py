@@ -5,6 +5,9 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from capture_archive import read_capture_bytes
 
 
 # IDs are observed independently for each command family, not positional enums.
@@ -18,7 +21,7 @@ STATE_OFFSETS = [28, 29, 30, 32, 69]
 
 
 def analyze(path):
-    data = path.read_bytes()
+    data = read_capture_bytes(path)
     assert data[:4] == bytes.fromhex("d4c3b2a1"), "classic LE pcap required"
     assert struct.unpack_from("<I", data, 20)[0] == 249, "USBPcap required"
     position, ordinal, first_us = 24, 0, None

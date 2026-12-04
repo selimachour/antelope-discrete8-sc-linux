@@ -8,11 +8,15 @@ pub struct VolumeFader<'a> {
 
 impl Widget for VolumeFader<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
-        let (rect, mut response) =
-            ui.allocate_exact_size(vec2(38.0, self.height), Sense::click_and_drag());
+        let sizes = crate::layout::MixerLayout::current(ui.ctx()).metrics();
+        let (rect, mut response) = ui.allocate_exact_size(
+            vec2(sizes.fader_width, self.height),
+            Sense::click_and_drag(),
+        );
         let before = *self.value;
-        let top = rect.top() + 15.0;
-        let bottom = rect.bottom() - 15.0;
+        let top = rect.top() + sizes.cap_height * 0.5;
+        let bottom = rect.bottom() - sizes.cap_height * 0.5;
+        let vertical = sizes.cap_height / 30.0;
         let position = |value: i16| {
             egui::remap(
                 f32::from(value),
@@ -30,7 +34,7 @@ impl Widget for VolumeFader<'_> {
         };
         let cap = egui::Rect::from_center_size(
             egui::pos2(rect.center().x, position(*self.value)),
-            vec2(26.0, 30.0),
+            vec2(sizes.cap_width, sizes.cap_height),
         );
         if ui.is_enabled() {
             if response.drag_started() || response.clicked() {
@@ -111,7 +115,7 @@ impl Widget for VolumeFader<'_> {
             }
             let cap = egui::Rect::from_center_size(
                 egui::pos2(x, position(*self.value)),
-                vec2(26.0, 30.0),
+                vec2(sizes.cap_width, sizes.cap_height),
             );
             painter.rect_filled(
                 cap.translate(vec2(1.5, 2.0)),
@@ -137,32 +141,42 @@ impl Widget for VolumeFader<'_> {
                 StrokeKind::Inside,
             );
             painter.rect_filled(
-                egui::Rect::from_min_max(cap.min + vec2(2.0, 2.0), cap.max - vec2(2.0, 16.0)),
+                egui::Rect::from_min_max(
+                    cap.min + vec2(2.0, 2.0),
+                    cap.max - vec2(2.0, 16.0 * vertical),
+                ),
                 2,
                 Color32::from_rgb(199, 205, 212),
             );
             painter.rect_filled(
-                egui::Rect::from_min_max(cap.min + vec2(2.0, 17.0), cap.max - vec2(2.0, 2.0)),
+                egui::Rect::from_min_max(
+                    cap.min + vec2(2.0, 17.0 * vertical),
+                    cap.max - vec2(2.0, 2.0),
+                ),
                 2,
                 Color32::from_rgb(132, 141, 153),
             );
+            let grip = sizes.cap_width / 26.0;
             for dy in [-9.0, -6.0, 6.0, 9.0] {
                 painter.line_segment(
-                    [cap.center() + vec2(-9.0, dy), cap.center() + vec2(9.0, dy)],
+                    [
+                        cap.center() + vec2(-9.0 * grip, dy * vertical),
+                        cap.center() + vec2(9.0 * grip, dy * vertical),
+                    ],
                     Stroke::new(1.0_f32, Color32::from_rgb(98, 107, 119)),
                 );
             }
             painter.line_segment(
                 [
-                    cap.center() + vec2(-11.0, 0.0),
-                    cap.center() + vec2(11.0, 0.0),
+                    cap.center() + vec2(-11.0 * grip, 0.0),
+                    cap.center() + vec2(11.0 * grip, 0.0),
                 ],
                 Stroke::new(3.0_f32, Color32::from_rgb(37, 43, 52)),
             );
             painter.line_segment(
                 [
-                    cap.center() + vec2(-10.0, 1.5),
-                    cap.center() + vec2(10.0, 1.5),
+                    cap.center() + vec2(-10.0 * grip, 1.5),
+                    cap.center() + vec2(10.0 * grip, 1.5),
                 ],
                 Stroke::new(1.0_f32, Color32::from_rgb(224, 228, 234)),
             );

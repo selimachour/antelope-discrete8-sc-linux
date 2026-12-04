@@ -1,0 +1,24 @@
+{
+  "local_time": "2026-12-03 19:25 Africa/Tunis",
+  "build": "debug",
+  "mode": "synthetic --dry-run; no hardware",
+  "display": "1000x760 isolated Xvfb/Mesa egui/wgpu",
+  "warmup_seconds": 3,
+  "settings": {
+    "workload": "idle settings grid after opening tab",
+    "observation_seconds": 5.000034181997762,
+    "cpu_percent_one_core": 1.9999863272943674,
+    "rss_mib": 294.6171875
+  },
+  "mixer": {
+    "workload": "idle first-channel mix after returning from settings and waiting two seconds",
+    "observation_seconds": 5.000027335001505,
+    "cpu_percent_one_core": 2.599985785876926,
+    "rss_mib": 294.625
+  },
+  "previous_compact_controls_mixer": {
+    "cpu_percent_one_core": 1.9999912068372463,
+    "rss_mib": 294.8046875
+  },
+  "comparison": "Mixer +0.60 CPU percentage points; RSS -0.18 MiB. Short synthetic idle samples do not measure live USB clipping-counter cost."
+}

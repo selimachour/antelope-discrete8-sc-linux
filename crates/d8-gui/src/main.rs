@@ -1,5 +1,7 @@
+mod adat;
 mod gain_dial;
 mod input_icons;
+mod layout;
 mod log;
 mod matrix;
 mod meter;
@@ -8,9 +10,12 @@ mod outputs;
 mod pan_dial;
 mod peer_sync;
 mod pending;
+mod preferences;
 mod routing;
+mod settings;
 mod shortcuts;
 mod source_icons;
+mod tab_icons;
 mod theme;
 mod volume_fader;
 mod worker;
@@ -125,6 +130,7 @@ enum Tab {
     Headphones1,
     Headphones2,
     Matrix,
+    Adat,
     Log,
     Todo,
     Changelog,
@@ -141,6 +147,7 @@ struct ControlApp {
     rate_wait: Option<Instant>,
     mixers: [mixer::MixerPanel; 4],
     routing: routing::SharedRouting,
+    adat: adat::AdatPanel,
     outputs: outputs::OutputPanel,
     matrix: matrix::MatrixPanel,
     tab: Tab,
@@ -156,6 +163,7 @@ struct ControlApp {
     session: String,
     error: Option<String>,
     appearance: theme::Appearance,
+    settings: settings::SettingsPanel,
     debug: bool,
     shortcuts: bool,
 }
@@ -176,6 +184,7 @@ impl ControlApp {
                 mixer::MixerPanel::new(Mix::from_id(index as u8).expect("four mixes"))
             }),
             routing: routing::SharedRouting::new(options.routing),
+            adat: adat::AdatPanel::default(),
             outputs: outputs::OutputPanel::default(),
             matrix: matrix::MatrixPanel::default(),
             tab: Tab::default(),
@@ -191,6 +200,7 @@ impl ControlApp {
             session: "Disconnected".into(),
             error: None,
             appearance: theme::Appearance::default(),
+            settings: settings::SettingsPanel::default(),
             debug: false,
             shortcuts: false,
         };
@@ -274,8 +284,11 @@ impl ControlApp {
         for mix in Mix::ALL {
             self.mixers[mix.index()].synchronize(snapshot.mixes[mix.index()]);
         }
+        self.settings.synchronize(snapshot.settings);
         self.outputs.synchronize(snapshot.outputs);
+        self.meter_feed.set_routing(snapshot.routing);
         self.routing.synchronize(snapshot.routing, self.preview);
+        self.adat.synchronize(snapshot.adat_routing);
         self.connected = true;
         self.syncing = false;
         self.busy = false;
@@ -308,12 +321,15 @@ impl ControlApp {
                     }
                 }
                 Ok(Event::Status {
+                    settings,
                     sample_rate,
                     preamps: values,
                     outputs,
                 }) => {
                     if self.connected && !self.syncing {
                         let now = Instant::now();
+                        self.settings
+                            .observe(settings, &self.pending, self.in_flight);
                         if !self.pending.contains(CommandKey::SampleRate)
                             && self.in_flight != Some(CommandKey::SampleRate)
                             && (sample_rate == self.sample_rate
@@ -359,6 +375,7 @@ impl ControlApp {
                     self.in_flight = None;
                     self.next_write = Instant::now() + Duration::from_millis(20);
                     if let CommandKind::Routing { table } = command.kind()
+                        && table.bank() != 6
                         && !self.routing.written(table, self.preview)
                     {
                         for bank in 8..=12 {
@@ -402,7 +419,12 @@ impl ControlApp {
         }
     }
 
-    fn channel_strip(&mut self, ui: &mut egui::Ui, index: usize) -> egui::Rect {
+    fn channel_strip(
+        &mut self,
+        ui: &mut egui::Ui,
+        index: usize,
+        meters: Option<&d8_engine::MeterSnapshot>,
+    ) -> egui::Rect {
         let mut commands = Vec::new();
         let channel = Channel::new(index as u8 + 1).expect("eight channel strips");
         let strip = &mut self.channels[index];
@@ -425,76 +447,94 @@ impl ControlApp {
                             .size(18.0)
                             .color(self.appearance.accent),
                     );
-                    let response = ui
-                        .add_enabled(
-                            self.connected && !self.syncing && strip.observed.is_some(),
-                            if strip.draft_phantom {
-                                egui::Button::new(
-                                    RichText::new("48V")
-                                        .strong()
-                                        .color(Color32::from_rgb(128, 24, 33)),
-                                )
-                                .fill(if ui.visuals().dark_mode {
-                                    Color32::from_rgb(187, 183, 180)
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let response = ui
+                            .add_enabled(
+                                self.connected && !self.syncing && strip.observed.is_some(),
+                                if strip.draft_phantom {
+                                    egui::Button::new(
+                                        RichText::new("48V")
+                                            .strong()
+                                            .color(Color32::from_rgb(128, 24, 33)),
+                                    )
+                                    .fill(if ui.visuals().dark_mode {
+                                        Color32::from_rgb(187, 183, 180)
+                                    } else {
+                                        Color32::from_rgb(224, 220, 216)
+                                    })
+                                    .stroke(egui::Stroke::new(
+                                        1.0_f32,
+                                        Color32::from_rgb(152, 65, 72),
+                                    ))
                                 } else {
-                                    Color32::from_rgb(224, 220, 216)
-                                })
-                                .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(152, 65, 72)))
-                            } else {
-                                egui::Button::new("48V")
-                            },
-                        )
-                        .on_hover_text("48V phantom power");
-                    if response.clicked() {
-                        strip.draft_phantom = !strip.draft_phantom;
-                        strip.phantom_wait = Some(Instant::now() + Duration::from_secs(1));
-                        commands.push(Command::phantom(channel, strip.draft_phantom));
-                    }
-                    if ui
-                        .add_enabled(
-                            self.connected && !self.syncing && strip.observed.is_some(),
-                            egui::Button::new(RichText::new("Ø").size(16.0).strong().color(
-                                if strip.draft_phase {
-                                    Color32::WHITE
-                                } else if ui.visuals().dark_mode {
-                                    Color32::from_rgb(190, 158, 247)
-                                } else {
-                                    Color32::from_rgb(108, 60, 171)
+                                    egui::Button::new(
+                                        RichText::new("48V").color(ui.visuals().weak_text_color()),
+                                    )
                                 },
-                            ))
-                            .selected(strip.draft_phase)
-                            .fill(if strip.draft_phase {
-                                Color32::from_rgb(113, 64, 185)
-                            } else {
-                                ui.visuals()
-                                    .faint_bg_color
-                                    .lerp_to_gamma(Color32::from_rgb(144, 100, 211), 0.17)
-                            })
-                            .stroke(egui::Stroke::new(
-                                if strip.draft_phase { 1.5_f32 } else { 1.0_f32 },
-                                Color32::from_rgb(160, 118, 221),
-                            )),
-                        )
-                        .on_hover_text("Invert polarity · 180°")
-                        .clicked()
-                    {
-                        strip.draft_phase = !strip.draft_phase;
-                        strip.phase_wait = Some(Instant::now() + Duration::from_secs(1));
-                        commands.push(Command::phase(channel, strip.draft_phase));
-                    }
+                            )
+                            .on_hover_text("48V phantom power");
+                        if response.clicked() {
+                            strip.draft_phantom = !strip.draft_phantom;
+                            strip.phantom_wait = Some(Instant::now() + Duration::from_secs(1));
+                            commands.push(Command::phantom(channel, strip.draft_phantom));
+                        }
+                        if ui
+                            .add_enabled(
+                                self.connected && !self.syncing && strip.observed.is_some(),
+                                egui::Button::new(RichText::new("Ø").size(16.0).strong().color(
+                                    if strip.draft_phase {
+                                        Color32::WHITE
+                                    } else {
+                                        ui.visuals().weak_text_color()
+                                    },
+                                ))
+                                .selected(strip.draft_phase)
+                                .fill(if strip.draft_phase {
+                                    Color32::from_rgb(113, 64, 185)
+                                } else {
+                                    ui.visuals()
+                                        .faint_bg_color
+                                        .lerp_to_gamma(Color32::from_rgb(144, 100, 211), 0.04)
+                                })
+                                .stroke(egui::Stroke::new(
+                                    if strip.draft_phase { 1.5_f32 } else { 1.0_f32 },
+                                    if strip.draft_phase {
+                                        Color32::from_rgb(160, 118, 221)
+                                    } else {
+                                        ui.visuals().weak_text_color().gamma_multiply(0.45)
+                                    },
+                                )),
+                            )
+                            .on_hover_text("Invert polarity · 180°")
+                            .clicked()
+                        {
+                            strip.draft_phase = !strip.draft_phase;
+                            strip.phase_wait = Some(Instant::now() + Duration::from_secs(1));
+                            commands.push(Command::phase(channel, strip.draft_phase));
+                        }
+                    });
                 });
                 ui.add_space(4.0);
                 let before = strip.draft_gain;
                 let gain = ui
-                    .vertical_centered(|ui| {
-                        ui.add_enabled(
+                    .horizontal(|ui| {
+                        ui.add_space(((ui.available_width() - 95.0) * 0.5).max(0.0));
+                        let dial = ui.add_enabled(
                             self.connected && !self.syncing && strip.gain_known,
                             gain_dial::GainDial {
                                 value: &mut strip.draft_gain,
                                 known: strip.gain_known,
                                 accent: self.appearance.accent,
                             },
-                        )
+                        );
+                        ui.add(meter::LevelMeter {
+                            height: 86.0,
+                            width: 6.0,
+                            level: meters.map(|snapshot| snapshot.preamps[index]),
+                            clip_target: Some(meter::PREAMP_CLIP_START + index),
+                            label: &format!("Preamp {}", index + 1),
+                        });
+                        dial
                     })
                     .inner;
                 if gain.changed() && before != strip.draft_gain {
@@ -509,6 +549,10 @@ impl ControlApp {
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 1.0;
+                    let count = if index < 2 { 3.0 } else { 2.0 };
+                    ui.add_space(
+                        ((ui.available_width() - (count * 30.0 + count - 1.0)) * 0.5).max(0.0),
+                    );
                     for kind in [InputType::Mic, InputType::Line, InputType::Instrument] {
                         if kind == InputType::Instrument && index >= 2 {
                             continue;
@@ -618,35 +662,15 @@ impl ControlApp {
             Err(error) => self.error = Some(error.to_string()),
         }
     }
-    fn device_settings(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.label("Sample rate");
-            ui.add_enabled_ui(self.connected && !self.syncing, |ui| {
-                egui::ComboBox::from_id_salt("sample-rate")
-                    .selected_text(
-                        self.sample_rate
-                            .map_or("Unknown".into(), |r| format!("{} Hz", r.hz())),
-                    )
-                    .show_ui(ui, |ui| {
-                        for rate in SampleRate::ALL {
-                            if ui
-                                .selectable_label(
-                                    self.sample_rate == Some(rate),
-                                    format!("{} Hz", rate.hz()),
-                                )
-                                .clicked()
-                            {
-                                self.sample_rate = Some(rate);
-                                self.rate_wait = Some(Instant::now() + Duration::from_secs(1));
-                                self.pending.push(Command::sample_rate(rate));
-                            }
-                        }
-                    });
-            });
-        });
-    }
 
     fn preamps(&mut self, ui: &mut egui::Ui) -> Vec<egui::Rect> {
+        let meters = if self.connected && !self.syncing {
+            self.meter_feed
+                .reading(Instant::now())
+                .map(|(snapshot, _)| snapshot)
+        } else {
+            None
+        };
         let mut rects = Vec::new();
         ui.label(
             RichText::new("PREAMPS")
@@ -665,8 +689,8 @@ impl ControlApp {
                         let w=column.available_width()/2.0;
                         column.horizontal_top(|ui| {
                             ui.spacing_mut().item_spacing.x=0.0;
-                            let left=ui.allocate_ui_with_layout(egui::vec2(w,0.0),egui::Layout::top_down(egui::Align::Min),|ui|self.channel_strip(ui,pair_index*2)).inner;
-                            let right=ui.allocate_ui_with_layout(egui::vec2(w,0.0),egui::Layout::top_down(egui::Align::Min),|ui|self.channel_strip(ui,pair_index*2+1)).inner;
+                            let left=ui.allocate_ui_with_layout(egui::vec2(w,0.0),egui::Layout::top_down(egui::Align::Min),|ui|self.channel_strip(ui,pair_index*2,meters.as_ref())).inner;
+                            let right=ui.allocate_ui_with_layout(egui::vec2(w,0.0),egui::Layout::top_down(egui::Align::Min),|ui|self.channel_strip(ui,pair_index*2+1,meters.as_ref())).inner;
                             rects.extend([left,right]);
                             // Overlay the badge on the seam; it consumes no column space.
                             let badge=egui::Rect::from_center_size(egui::pos2((left.right()+right.left())*0.5,left.center().y),egui::vec2(26.0,26.0));
@@ -714,6 +738,7 @@ impl ControlApp {
                 "Matrix",
                 self.appearance.accent,
             );
+            tab_button(ui, &mut self.tab, Tab::Adat, "ADAT", self.appearance.accent);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if self.debug {
                     tab_button(ui, &mut self.tab, Tab::Log, "Log", self.appearance.accent);
@@ -751,8 +776,10 @@ fn tab_button(ui: &mut egui::Ui, current: &mut Tab, tab: Tab, label: &str, accen
             ui.visuals().text_color()
         },
     );
+    let icon = tab_icons::for_tab(tab);
+    let icon_width = if icon.is_some() { 22.0 } else { 0.0 };
     let (rect, response) = ui.allocate_exact_size(
-        egui::vec2((text.size().x + 28.0).max(80.0), 32.0),
+        egui::vec2((text.size().x + icon_width + 28.0).max(80.0), 32.0),
         egui::Sense::click(),
     );
     response.widget_info(|| {
@@ -804,14 +831,61 @@ fn tab_button(ui: &mut egui::Ui, current: &mut Tab, tab: Tab, label: &str, accen
             egui::Stroke::new(3.0_f32, fill),
         );
     }
+    let content_left = rect.center().x - (text.size().x + icon_width) / 2.0;
+    if let Some(icon) = icon {
+        tab_icons::paint(
+            ui.painter(),
+            icon,
+            egui::pos2(content_left + 8.0, rect.center().y),
+            if active {
+                accent
+            } else {
+                ui.visuals().text_color()
+            },
+        );
+    }
     ui.painter().galley(
-        rect.center() - text.size() / 2.0,
+        egui::pos2(
+            content_left + icon_width,
+            rect.center().y - text.size().y / 2.0,
+        ),
         text,
         ui.visuals().text_color(),
     );
     if response.clicked() {
         *current = tab;
     }
+}
+
+fn sample_rate_control(
+    ui: &mut egui::Ui,
+    connected: bool,
+    sample_rate: &mut Option<SampleRate>,
+    rate_wait: &mut Option<Instant>,
+    pending: &mut PendingCommands,
+) {
+    ui.horizontal(|ui| {
+        ui.label("Sample rate");
+        ui.add_enabled_ui(connected, |ui| {
+            egui::ComboBox::from_id_salt("sample-rate")
+                .selected_text(sample_rate.map_or("Unknown".into(), |r| format!("{} Hz", r.hz())))
+                .show_ui(ui, |ui| {
+                    for rate in SampleRate::ALL {
+                        if ui
+                            .selectable_label(
+                                *sample_rate == Some(rate),
+                                format!("{} Hz", rate.hz()),
+                            )
+                            .clicked()
+                        {
+                            *sample_rate = Some(rate);
+                            *rate_wait = Some(Instant::now() + Duration::from_secs(1));
+                            pending.push(Command::sample_rate(rate));
+                        }
+                    }
+                });
+        });
+    });
 }
 
 const TODO: &str = include_str!("../../../Todo.md");
@@ -844,6 +918,12 @@ impl eframe::App for ControlApp {
 }
 
 impl ControlApp {
+    fn clipping_control(&mut self, ui: &mut egui::Ui) {
+        let clips = self.meter_feed.clips();
+        let count = clips.into_iter().fold(0_u64, u64::saturating_add);
+        if count > 0 && ui.add(egui::Button::new(RichText::new(format!("Clipping {count}")).color(Color32::WHITE)).fill(Color32::from_rgb(180, 30, 38)))
+                .on_hover_text("Received clip readings across physical preamps (raw 0), inputs and mapped output meters (0 dBFS), counted before display throttling. Click to reset every clip latch and count.").clicked() { self.meter_feed.reset_clips(None); }
+    }
     fn connection_controls(&mut self, ui: &mut egui::Ui) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.button("?").on_hover_text("Keyboard shortcuts").clicked() {
@@ -887,6 +967,7 @@ impl ControlApp {
     }
 
     fn ui(&mut self, context: &egui::Context) {
+        routing::suppress_source_scroll_tail(context);
         let selected_mix = match self.tab {
             Tab::Monitor1 => Some(Mix::Monitor1),
             Tab::Monitor2 => Some(Mix::Monitor2),
@@ -900,6 +981,16 @@ impl ControlApp {
             }
         }
         self.poll_events();
+        self.meter_feed.install(context);
+        self.settings.install_display_preferences(context);
+        source_icons::install_oscillator_state(
+            context,
+            if self.connected && !self.syncing {
+                self.settings.oscillator_raw()
+            } else {
+                None
+            },
+        );
         let reading = if self.connected && !self.syncing {
             self.meter_feed.reading(Instant::now())
         } else {
@@ -926,7 +1017,12 @@ impl ControlApp {
         }
         egui::TopBottomPanel::top("header").show(context, |ui| {
             ui.add_space(4.0);
-            let wide = ui.available_width() >= 740.0;
+            let wide = ui.available_width()
+                >= if self.meter_feed.clips().iter().any(|n| *n > 0) {
+                    880.0
+                } else {
+                    740.0
+                };
             ui.horizontal(|ui| {
                 ui.heading(
                     RichText::new("Discrete 8 Synergy Core")
@@ -949,6 +1045,7 @@ impl ControlApp {
                     "{}\nConnection reads current state without changing settings.",
                     self.session
                 ));
+                self.clipping_control(ui);
                 if wide {
                     self.connection_controls(ui);
                 }
@@ -987,9 +1084,9 @@ impl ControlApp {
                     .id_salt("main-tabs-scroll")
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width().max(if self.debug {
-                            900.0
+                            1000.0
                         } else {
-                            640.0
+                            740.0
                         }));
                         self.tabs(ui);
                     });
@@ -1054,17 +1151,46 @@ impl ControlApp {
                                 self.pending.push(command);
                             }
                         }
+                        Tab::Adat => {
+                            let inputs = self.channels.each_ref().map(|strip| strip.draft_input);
+                            for command in
+                                self.adat.ui(ui, self.connected && !self.syncing, &inputs)
+                            {
+                                self.pending.push(command);
+                            }
+                        }
                         Tab::Log => self.log.ui(ui),
                         Tab::Todo => document_tab(ui, "Todo", TODO),
                         Tab::Changelog => document_tab(ui, "Changelog", CHANGELOG),
                         Tab::Settings => {
-                            self.device_settings(ui);
-                            ui.separator();
-                            self.appearance.ui(ui);
+                            let connected = self.connected && !self.syncing;
+                            let mut sample_commands = PendingCommands::default();
+                            let commands =
+                                self.settings.ui(ui, connected, &mut self.appearance, |ui| {
+                                    sample_rate_control(
+                                        ui,
+                                        connected,
+                                        &mut self.sample_rate,
+                                        &mut self.rate_wait,
+                                        &mut sample_commands,
+                                    )
+                                });
+                            for command in commands {
+                                self.pending.push(command);
+                            }
+                            while let Some(command) = sample_commands.pop() {
+                                self.pending.push(command);
+                            }
                         }
                     }
                 });
         });
+        if self.connected
+            && !self.syncing
+            && let Some(layout) = self.routing.preview_layout()
+        {
+            self.meter_feed.set_routing(layout);
+        }
         shortcuts::window(context, &mut self.shortcuts, self.appearance.accent);
         self.flush_pending(context);
     }
@@ -1117,7 +1243,7 @@ mod tests {
                 _ => panic!("unexpected startup event"),
             }
         }
-        assert_eq!(queries, 9);
+        assert_eq!(queries, 10);
         assert!(app.connected && !app.syncing);
         app
     }
@@ -1132,6 +1258,148 @@ mod tests {
         }
     }
 
+    #[test]
+    fn oscillator_source_edits_clear_counts_in_every_view_without_setting_writes() {
+        let ctx = egui::Context::default();
+        let mut app = preview(&ctx);
+        let mut layout = app.routing.preview_layout().unwrap();
+        layout
+            .set(
+                d8_engine::MixerSlot::new(1).unwrap(),
+                "preamp:1".parse().unwrap(),
+            )
+            .unwrap();
+        app.routing.synchronize(layout, true);
+        app.meter_feed.set_routing(layout);
+        let mut signal = d8_engine::MeterSnapshot::SILENT;
+        signal.inputs[0] = d8_engine::MeterLevel::from_raw(0);
+        signal.inputs[31] = d8_engine::MeterLevel::from_raw(0);
+        app.meter_feed.publish(signal, Instant::now());
+        assert_eq!(app.meter_feed.clips()[0], 1);
+        layout
+            .set(
+                d8_engine::MixerSlot::new(1).unwrap(),
+                "oscillator:1".parse().unwrap(),
+            )
+            .unwrap();
+        app.routing.synchronize(layout, true);
+        app.tab = Tab::Settings;
+        let _ = ctx.run(screen(), |ctx| app.ui(ctx));
+        assert_eq!(app.meter_feed.clips()[0], 0);
+        assert_eq!(app.meter_feed.clips()[31], 1);
+        app.meter_feed.publish(signal, Instant::now());
+        assert_eq!(app.meter_feed.clips()[0], 0);
+        assert_eq!(app.meter_feed.clips()[31], 2);
+        assert!(app.pending.is_empty());
+    }
+    #[test]
+    fn physical_preamp_meters_render_without_mixer_assignments_and_expire() {
+        let ctx = egui::Context::default();
+        let mut app = preview(&ctx);
+        app.tab = Tab::Settings;
+        let mut reading = d8_engine::MeterSnapshot::SILENT;
+        reading.preamps[0] = d8_engine::MeterLevel::from_raw(6);
+        reading.preamps[7] = d8_engine::MeterLevel::from_raw(0);
+        app.meter_feed.publish(reading, Instant::now());
+        let _ = ctx.run(screen(), |ctx| app.ui(ctx));
+        let output = ctx.run(screen(), |ctx| app.ui(ctx));
+        let dials: Vec<_> = output
+            .shapes
+            .iter()
+            .filter_map(|shape| match &shape.shape {
+                egui::epaint::Shape::Circle(c) if c.radius == 30.0 && c.center.y < 220.0 => {
+                    Some(c.center)
+                }
+                _ => None,
+            })
+            .collect();
+        let meter_tops: Vec<_> = output
+            .shapes
+            .iter()
+            .filter_map(|shape| match &shape.shape {
+                egui::epaint::Shape::Rect(r)
+                    if r.rect.width() == 6.0 && r.rect.height() == 5.0 && r.rect.top() < 220.0 =>
+                {
+                    Some(r.rect)
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(dials.len(), 8);
+        assert_eq!(meter_tops.len(), 8);
+        for (dial, meter) in dials.iter().zip(meter_tops) {
+            assert!(
+                meter.left() > dial.x + 30.0,
+                "meter must sit right of its gain dial"
+            );
+            assert!((meter.top() - (dial.y - 43.0)).abs() < 1.0);
+        }
+        assert!(output.shapes.iter().any(|shape|matches!(&shape.shape,egui::epaint::Shape::Rect(r) if r.fill==Color32::from_rgb(47,191,104) && r.rect.top()<220.0)));
+        assert!(output.shapes.iter().any(|shape|matches!(&shape.shape,egui::epaint::Shape::Rect(r) if r.fill==Color32::from_rgb(255,35,45) && r.rect.top()<220.0)));
+        assert_eq!(app.meter_feed.clips()[meter::PREAMP_CLIP_START + 7], 1);
+        app.meter_feed.publish(
+            d8_engine::MeterSnapshot::SILENT,
+            Instant::now() - Duration::from_secs(1),
+        );
+        let output = ctx.run(screen(), |ctx| app.ui(ctx));
+        assert!(!output.shapes.iter().any(|shape|matches!(&shape.shape,egui::epaint::Shape::Rect(r) if r.fill==Color32::from_rgb(47,191,104))));
+        assert_eq!(app.meter_feed.clips()[meter::PREAMP_CLIP_START + 7], 1);
+        assert!(app.pending.is_empty());
+    }
+    #[test]
+    fn header_clipping_button_counts_hidden_inputs_and_resets_every_latch_without_writes() {
+        let context = egui::Context::default();
+        let mut app = preview(&context);
+        let mut signal = d8_engine::MeterSnapshot::SILENT;
+        signal.inputs[0] = d8_engine::MeterLevel::from_raw(0);
+        signal.inputs[31] = d8_engine::MeterLevel::from_raw(0);
+        signal.preamps[7] = d8_engine::MeterLevel::from_raw(0);
+        app.meter_feed.publish(signal, Instant::now());
+        let mut target = egui::Pos2::ZERO;
+        for frame in 0..3 {
+            let events = if frame == 0 {
+                vec![]
+            } else {
+                vec![
+                    egui::Event::PointerMoved(target),
+                    egui::Event::PointerButton {
+                        pos: target,
+                        button: egui::PointerButton::Primary,
+                        pressed: frame == 1,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ]
+            };
+            let output = context.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(1000.0, 760.0),
+                    )),
+                    events,
+                    ..Default::default()
+                },
+                |ctx| app.ui(ctx),
+            );
+            if frame == 0 {
+                target = output
+                    .shapes
+                    .iter()
+                    .find_map(|shape| {
+                        if let egui::epaint::Shape::Text(text) = &shape.shape
+                            && text.galley.job.text == "Clipping 3"
+                        {
+                            Some(text.pos + text.galley.rect.size() / 2.0)
+                        } else {
+                            None
+                        }
+                    })
+                    .expect("title bar must show the received clip count");
+            }
+        }
+        assert_eq!(app.meter_feed.clips(), [0; meter::CLIP_COUNT]);
+        assert!(app.pending.is_empty());
+    }
     #[test]
     fn live_meter_rendering_is_shared_read_only_and_expires_without_a_disconnect() {
         use d8_engine::{MeterLevel, MeterSnapshot};
@@ -1196,6 +1464,7 @@ mod tests {
             Tab::Headphones1,
             Tab::Headphones2,
             Tab::Matrix,
+            Tab::Adat,
             Tab::Monitor1,
         ] {
             app.tab = tab;

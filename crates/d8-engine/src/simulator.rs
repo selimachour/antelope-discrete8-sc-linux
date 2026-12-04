@@ -24,6 +24,7 @@ impl Default for SimulatedTransport {
 impl SimulatedTransport {
     pub fn new(routing: RoutingLayout) -> Self {
         let state = DeviceSnapshot {
+            settings: crate::DeviceSettings::PREVIEW,
             sample_rate: crate::SampleRate::from_code(2),
             meters: crate::MeterSnapshot::SILENT,
             preamps: [PreampState {
@@ -35,6 +36,7 @@ impl SimulatedTransport {
             outputs: Output::ALL.map(|output| OutputState::from_raw(output, 96, 0)),
             mixes: [[MixerState::new(-90, 0).expect("initial preview level"); 32]; 4],
             routing,
+            adat_routing: RoutingTable::new(6, [[9, 0]; 32]).expect("synthetic ADAT bank"),
         };
         Self::from_snapshot(state)
     }
@@ -49,6 +51,10 @@ impl SimulatedTransport {
     }
     fn preamps(&self) -> Report {
         let mut r = header(0x73);
+        r[20] = self.state.settings.oscillators;
+        r[25] = self.state.settings.monitor_trim;
+        r[26] = self.state.settings.brightness;
+        r[31] = self.state.settings.line_out;
         r[18] = self.state.sample_rate.map_or(255, |r| r.code());
         for (i, p) in self.state.preamps.iter().enumerate() {
             r[33 + i] = p.raw_gain as u8;
@@ -60,6 +66,10 @@ impl SimulatedTransport {
         r[69] = self.state.outputs[0].raw_dim_flags;
         // Zero-filled reports would falsely imply full-scale signal.
         r[200..240].fill(96);
+        for (index, level) in self.state.meters.preamps.iter().enumerate() {
+            r[116 + index] = level.raw();
+            r[192 + index] = level.raw();
+        }
         for (index, level) in self.state.meters.inputs.iter().enumerate() {
             r[208 + index] = level.raw();
         }
@@ -96,9 +106,13 @@ impl Transport for SimulatedTransport {
                         reply[18 + 2 * i..20 + 2 * i].copy_from_slice(&wire[20..22]);
                     }
                 }
-                (3, 8..=12) => {
+                (3, 6 | 8..=12) => {
                     reply[16] = report[12];
-                    let table = &self.state.routing.tables()[usize::from(report[12] - 8)];
+                    let table = if report[12] == 6 {
+                        &self.state.adat_routing
+                    } else {
+                        &self.state.routing.tables()[usize::from(report[12] - 8)]
+                    };
                     for (i, pair) in table.entries().iter().enumerate() {
                         reply[17 + 2 * i..19 + 2 * i].copy_from_slice(pair);
                     }
@@ -113,6 +127,23 @@ impl Transport for SimulatedTransport {
             self.incoming.push_back(reply);
         } else if report[0] == 0x70 {
             match report[16] {
+                0x0a => {
+                    self.state.settings.oscillators = report[17];
+                    self.incoming.push_back(self.preamps());
+                }
+                0x0e => {
+                    self.state.settings.brightness = report[17];
+                    self.incoming.push_back(self.preamps());
+                }
+                0xcb => {
+                    self.state.settings.monitor_trim = report[20] * 4 + 1;
+                    self.incoming.push_back(self.preamps());
+                }
+                0x47 if report[17] == 3 => {
+                    self.state.settings.line_out =
+                        (self.state.settings.line_out & 0x80) | report[18];
+                    self.incoming.push_back(self.preamps());
+                }
                 3 => {
                     self.state.sample_rate = crate::SampleRate::from_code(report[17]);
                     self.incoming.push_back(self.preamps());
@@ -209,10 +240,14 @@ impl Transport for SimulatedTransport {
                             .with_mute(report[21] & 64 != 0)
                             .with_solo(report[21] & 128 != 0);
                 }
-                0xd3 => self
-                    .state
-                    .routing
-                    .replace(RoutingTable::from_report(report)?),
+                0xd3 => {
+                    let table = RoutingTable::from_report(report)?;
+                    if table.bank() == 6 {
+                        self.state.adat_routing = table;
+                    } else {
+                        self.state.routing.replace(table);
+                    }
+                }
                 _ => {
                     return Err(crate::Error::InvalidValue(
                         "unsupported synthetic write".into(),

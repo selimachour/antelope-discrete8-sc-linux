@@ -5,6 +5,8 @@
 
 mod control_lock;
 mod device;
+mod settings;
+pub use settings::{DeviceSetting, DeviceSettings};
 mod meter;
 pub use meter::{MeterLevel, MeterSnapshot};
 mod mixer;

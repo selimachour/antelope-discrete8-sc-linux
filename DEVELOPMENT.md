@@ -132,6 +132,10 @@ Measure a comparable idle preview after changes and record the result here. CPU 
 | 2026-12-03 14:32 Africa/Tunis | Final phase/link/rate debug build; same fresh preview/display/renderer and warmup | 5 seconds | 3.60% of one core | 168.31 MiB | Versus initial preamp/rate build: CPU+0.20 percentage points, RSS−0.70MiB. Stable short-sample resource use; no isolated regression observed. |
 
 
+| 2026-12-03 19:04 Africa/Tunis | Existing 19:03 debug binary; fresh idle `--dry-run`, 1000×760 Xvfb, Mesa software OpenGL, 3-second warmup | 5 seconds | 4.20% of one core | 172.16 MiB | The 14:32 software-OpenGL preview measured 3.60% / 168.31 MiB: +0.60 percentage points / +3.85 MiB. Intervening app changes and renderer setup may affect the comparison; the skill edit changes no app code. |
+
+| 2026-12-03 23:21 Africa/Tunis | Existing 21:27 debug binary; fresh idle hardware-free `--dry-run` Monitor 1, 1000×760 Xvfb/Mesa software OpenGL, 3-second warmup | 5 seconds | 5.80% of one core | 172.24 MiB | Versus the previous matching software-OpenGL sample (19:04): +1.60 percentage points CPU, +0.08 MiB RSS. Intervening app changes prevent attribution to this analysis-only work; newer interaction-warmed previews use a different renderer/workload. Evidence: `analysis/fx/clearq_gui_resources.json`. |
+
 Resource samples for the main-output analysis are retained in [analysis/outputs/gui_resources.json](analysis/outputs/gui_resources.json). These measurements use the existing app; the protocol analysis adds no GUI runtime behavior.
 
 Four-mix samples are retained in [analysis/mixer/four_mix_gui_resources.json](analysis/mixer/four_mix_gui_resources.json). CPU values use one logical core as 100%; measurements are short idle observations, not performance guarantees.
@@ -562,3 +566,226 @@ Native hardware-free preview verifies touching pairs, floating/selected links, a
 Debug synthetic preview, private1000×760 Xvfb/Mesa through egui/wgpu,5-second samples after a3-second initial warmup and the described interactions. Monitor1 after48V/phase/link/Dim checks: **1.60% of one CPU core,293.66MiB RSS**, versus the previous comparable1.60%/294.07MiB—unchanged CPU and−0.41MiB RSS.
 
 The Matrix first input group after drag/mute/solo checks initially measured **2.80%,294.14MiB RSS**. A final run allowing two additional seconds for edit readback to settle measured **2.40%,294.12MiB RSS** over5.000seconds. This is a baseline for the new visible-meter workload. The previous Matrix last-group sample was1.40%/293.76MiB, with fewer visible columns and no header meters; additional meter/indicator painting and viewport differences make this an imperfect CPU comparison. RSS remains essentially unchanged. These are software-rendered synthetic idle checks, not an active hardware meter benchmark. Raw samples are in [analysis/ui_refinements/gui_resources.json](analysis/ui_refinements/gui_resources.json).
+
+
+## Mixer overview navigator and source scrolling · 2026-12-03 18:56 Africa/Tunis
+
+The four mix strip views omit their range buttons and built-in scrollbars. A48px navigator spans the channel mixer width below the faders, with32 alternating striped cells, channel numbers and miniature measured input meters. Its single outlined overlay maps the actual scroll offset and viewport/content width, including partially visible strips. Dragging retains the grab position within the overlay; clicking outside centers the viewport at that point. Navigation clamps to the first/last channel and changes no device settings. Each mix retains its own offset, and ordinary scrolling updates the outline.
+
+All shared input selectors, including the Matrix headers, consume wheel events and step through the same category/input list shown in their menu: Preamp, Emu Mic, Computer Play, ADAT, SPDIF, Oscillator, then Mute. Down advances, up reverses; category boundaries are crossed and global endpoints clamp. Fractional trackpad steps accumulate. Disabled/unknown selectors do not invent a source. Existing routing writes/preservation and pending-command handling are reused; wire IDs and protocol encoding are unchanged.
+
+Tests check navigator drag/clamping and forward/backward category transitions, including Oscillator2↔Mute. Native1000×760 synthetic preview verifies a wheel change from Preamp1 to2 and navigator dragging to the view ending at32, with no hardware access. Resource samples use debug egui/wgpu on isolated Xvfb/Mesa after3-second warmup,5-second observation: fresh idle first-channel view **2.20% of one core,294.57MiB RSS**; idle after source-wheel/navigation checks at the last channels **1.80%,295.20MiB RSS**. Previous comparable first-group idle was1.60%/293.66MiB; added navigator meters/painting are consistent with the modest increase, although these short samples do not isolate renderer cost. Last-group workload differs in visible columns. Raw measurements are in [analysis/mixer_navigator/gui_resources.json](analysis/mixer_navigator/gui_resources.json).
+
+
+## Compact preamp alignment and source-wheel isolation · 2026-12-03 19:07 Africa/Tunis
+
+Preamp input icons are centered as a group, accounting for the two-icon inputs3–8 and three-icon inputs1–2. The header keeps the channel number on the left and right-aligns48V, with phase immediately before it. Inactive Dim/phase/48V lettering and borders are muted/desaturated; enabled controls retain orange/purple/red differentiation and the softened phantom fill. Pair boundaries and floating links are preserved.
+
+Source selectors consume both axes of raw/smoothed scrolling, including disabled selectors and frames without a fresh raw wheel event. A short context-level guard suppresses egui's remaining smoothing tail after leaving the selector. Any new raw wheel gesture cancels that guard; a selector under the pointer re-arms it as needed, so intentional scrolling elsewhere remains available. Existing source-category stepping and routing commands are unchanged.
+
+The regression renders enabled/disabled source selectors in a160×100 viewport with two-axis overflowing content, sends a diagonal wheel event, moves the pointer off the selector, and checks fourteen input/momentum frames without parent movement. Existing source-step/layout tests also pass. Native synthetic preview checks centered icon groups, header ordering, and active/inactive switch contrast; no hardware operations were used.
+
+
+Compact-control preview resource check (2026-12-03 19:08 Africa/Tunis): debug synthetic first-channel view, isolated1000×760 Xvfb/Mesa,3-second warmup plus5.000-second sample after preview48V/phase/Dim toggles: **2.00% of one CPU core,294.80MiB RSS**. Previous same-view sample was2.20%/294.57MiB: CPU−0.20 percentage points and+0.24MiB RSS, essentially stable. No active hardware metering was measured. Raw data: [analysis/compact_controls/gui_resources.json](analysis/compact_controls/gui_resources.json).
+
+
+## 2026-12-03 19:25 Africa/Tunis · Settings fieldsets and persistent full-scale indicators
+
+Settings now uses a two-column, two-row grid of HTML-style outlined fieldsets with legends: App (theme), Oscillators (both frequency/mute controls and shared level), Outputs (global DB25 line level and monitor trim), and Hardware (sample rate and brightness). All fields fit at the default 1000×760 viewport. Theme descriptions appear after a 1.2-second hover; live OS/Omarchy theme following is retained. Slider rails have visible contrast. Mixer scroll content now shrinks vertically and has only a two-pixel gap before the navigator.
+
+The engine adds validated oscillator, monitor-trim, brightness and Line Out level commands using the existing capture evidence in Technical sections 16/20. Periodic status retains raw bytes 20/25/26/31; the simulator and GUI observe them without replaying values. One shared oscillator draft/queue key preserves companion and unknown bits across both oscillators. Pending edits wait for matching readback or a bounded grace period. Unknown slider values remain unchanged when merely displayed. DB25 scope follows the user's hardware description; the capture independently establishes the Line Out command group, not individual analog-output calibration.
+
+Full-scale detection is a GUI policy, **not a decoded hardware clipping flag**: each received valid status reading at raw 0 (approximately 0 dBFS) increments that logical meter's saturating counter and latches its red indicator. It counts status observations, not individual audio samples or distinct clipping episodes. A transport tap counts every incoming status, including those consumed by startup/refresh synchronization, before latest-only meter storage and 30 fps repaint throttling. Shared views do not duplicate counts. Latches survive silence, stale data and disconnect until clicked individually or reset by the red title-bar `Clipping N` button; global count sums outstanding per-meter counters. Only the mapped 32 inputs and Monitor 1 L/R participate; other output mappings and hardware clip/overrange flags remain unknown.
+
+Validation: 114 workspace tests, Clippy with warnings denied, formatting and diff whitespace checks. Golden tests compare 40 complete 320-byte setting/oscillator writes and decode 23,200 captured status reports. Synthetic tests cover range rejection, readback roundtrip, unknown bits/values, pending drafts, fieldset fit without writes, 125 received observations between draws, synchronization-time peaks, individual latch reset and header reset including hidden inputs. Native Xvfb preview checked fieldset alignment, visible controls and navigator proximity. No hardware was opened or changed.
+
+Resource check (debug build, `--dry-run`, 1000×760 isolated Xvfb/Mesa egui/wgpu, initial three-second warmup, five-second idle samples): Settings **2.00% of one CPU core / 294.62 MiB RSS**; first-channel mixer after returning from Settings **2.60% / 294.63 MiB**. Previous comparable compact-control mixer preview was **2.00% / 294.80 MiB**: mixer CPU +0.60 percentage points, RSS −0.18 MiB. The CPU difference is small in absolute terms over this short interval; this synthetic preview does not measure live USB stream cost. Evidence: `analysis/settings_gui/gui_resources.json`.
+
+
+## 2026-12-03 19:39 Africa/Tunis · Preamp and tab icon polish
+
+Preamp microphone/jack/guitar selectors now paint only their icons, retaining the 30×30 click targets, accent selection, hover text and keyboard-focus underline. Monitor tabs include vector speakers; Headphones tabs include vector headphones; Settings includes a vector gear. Icons follow active/normal theme colors and require no installed symbol fonts. Tab widths reserve icon space; small/debug layouts retain horizontal overflow scrolling.
+
+Validation: all 60 existing GUI tests pass, including eight-preamp fit and switching every mix without sending settings. GUI Clippy with warnings denied, formatting, native 1000×760 preview inspection and whitespace checks pass. No hardware access or protocol changes.
+
+Resource check: debug `--dry-run`, isolated Xvfb/Mesa egui/wgpu at 1000×760, three-second startup warmup and five-second idle observations. Settings: **1.80% of one CPU core / 294.92 MiB RSS**. First-channel mixer after returning from Settings: **2.20% / 294.93 MiB**. Previous same-workload samples were Settings **2.00% / 294.62 MiB**, mixer **2.60% / 294.63 MiB**: mixer CPU −0.40 percentage points and RSS +0.30 MiB, essentially stable for these short samples. Evidence: `analysis/tab_icons/gui_resources.json`.
+
+
+## 2026-12-03 19:46 Africa/Tunis · Matrix pan feedback and Shift+wheel
+
+Matrix numbers and their left vertical bars continue to show volume. A three-pixel yellow bar below each cell extends from its center toward left/right proportionally to the existing −30…+30 pan range; center draws no bar or track. Shift+wheel over a number edits pan by one step per line, retaining fractional touchpad movement. Both vertical wheel events and platform-converted horizontal Shift+wheel events are handled and consumed; ordinary wheel and vertical dragging still edit volume. Pan, mute, solo and volume remain in the same shared complete strip state/command path used by mix faders, with pending-write protection unchanged. Hover text includes the pan value and gesture; accessible labels include pan.
+
+Validation: all 62 GUI tests pass, with new checks for pan bounds, fractional movement, horizontal Shift+wheel, event consumption, disabled controls, preserving volume/mute/solo, and center/half/full bar geometry. Existing matrix/strip synchronization and volume/click/drag checks remain green. GUI Clippy with warnings denied, formatting and diff whitespace checks pass. Isolated native preview visibly confirms full-right, full-left, partial-right and hidden center bars while all number values remain −90 dB. No hardware access or new protocol assumptions.
+
+Resource check: debug build, synthetic `--dry-run`, 1000×760 isolated Xvfb/Mesa egui/wgpu, three-second startup warmup, five-second idle observations. First-channel mixer before entering Matrix: **2.00% of one CPU core / 294.74 MiB RSS**, versus the most recent **2.20% / 294.93 MiB** (−0.20 percentage points, −0.18 MiB). Matrix first input group after pan gestures and two seconds settling: **2.40% / 294.77 MiB**, versus the earlier settled first-group matrix sample **2.40% / 294.12 MiB** (CPU unchanged, RSS +0.65 MiB). These short synthetic samples are essentially stable and do not measure live USB stream cost. Evidence: `analysis/matrix_pan/gui_resources.json`.
+
+
+## 2026-12-03 19:57 Africa/Tunis · Revised wheel gestures and cyclic source navigation
+
+Matrix pan now uses Ctrl+wheel instead of Shift+wheel. Existing wheel and drag step sizes remain unchanged, including one-unit matrix volume/pan wheel steps; the proposed coarse/fine changes were canceled. Noncenter pan bars have at least two pixels of horizontal extent in either direction, remain three pixels tall and disappear at zero. Matrix footer, hover/accessibility text and shortcut help document the revised gesture.
+
+Channel source wheel selection wraps across the full ordered list, including Mute → Preamp 1 and the reverse. Ctrl+wheel moves to the next/previous category's first input, wrapping at both ends. Ordinary/category gesture remainders are independent and raw event order is preserved. The existing disabled-selector and smoothing-tail capture remains in effect on tiny displays. Navigator wheels use the same raw event capture to move the viewport horizontally: each line advances about one channel width, with horizontal wheels/touchpads supported and offsets clamped at the endpoints. Navigation emits no device commands and does not alter source assignments.
+
+Validation: all 66 GUI tests pass, GUI Clippy with warnings denied, formatting and diff whitespace checks pass. Checks cover Ctrl-pan while preserving volume/mute/solo, existing Shift-wheel volume steps, minimum bar width, source/category wrap in both directions and actual category selection, navigator wheel directions/limits/raw event consumption, and full-mixer navigation preserving every source with zero setting commands. Isolated native preview confirms navigation to channel 32 and back and Ctrl-wheel pan feedback without volume edits. No hardware access or new USB protocol facts.
+
+Resource check: debug `--dry-run`, 1000×760 isolated Xvfb/Mesa egui/wgpu, three-second startup warmup and five-second idle samples. Initial mixer: **2.40% of one CPU core / 294.68 MiB RSS**, versus previous **2.00% / 294.74 MiB** (+0.40 percentage points, −0.06 MiB). Matrix after navigator checks and Ctrl-pan edits, with two seconds settling: **2.40% / 295.05 MiB**, versus previous comparable **2.40% / 294.77 MiB** (CPU unchanged, RSS +0.28 MiB). Essentially stable over these short synthetic samples. Evidence: `analysis/wheel_navigation/gui_resources.json`.
+
+
+## 2026-12-03 21:27 Africa/Tunis · Navigator wheel reversal
+
+Navigator wheel deltas now move the viewport in the opposite direction on both axes. Click/drag navigation, clamping and other wheel controls retain their behavior. All three existing navigator regressions pass, including full-mixer navigation without source changes or setting writes. GUI Clippy with warnings denied, formatting and diff whitespace checks pass; native preview confirms upward wheel reaches the last channels and downward wheel returns to the first group. No hardware access.
+
+Resource check: debug `--dry-run`, 1000×760 isolated Xvfb/Mesa egui/wgpu, three-second startup warmup, navigator wheel checks followed by two seconds settling and a five-second idle first-group sample: **2.60% of one CPU core / 295.15 MiB RSS**. Previous first-group mixer preview was **2.40% / 294.68 MiB** (+0.20 percentage points CPU, +0.47 MiB RSS), essentially stable in short idle samples; the live OS theme colors also changed between sessions. Evidence: `analysis/navigator_reverse/gui_resources.json`.
+
+
+## ClearQ band protocol (2026-12-03)
+
+The first parameter-level FX capture is decoded: ClearQ effect type `01`, runtime tags `00`/`01`, and five zero-based bands. A 320-byte whole-band write uses `0=70,4=1c,16..20=d5 0a 01 tag band`, then frequency u16LE Hz at 21, Q u16LE hundredths at 23, gain i16LE hundredths of dB at 25, and mode at 27. All other bytes stay zero. Every knob write must preserve all companion band values and the instance identity.
+
+The capture verifies 543 band writes, two track 1 chain writes and four availability queries, all independently matched byte-for-byte to REA. The offline encoder/validator is `analysis/fx/analyze_clearq.py`; the ledger and complete Evidence sit alongside it. `fx_catalog.json` now has 20 ClearQ per-band field records, capture-derived type/addressing and null defaults. The panel image is `Captures/clearQ.png` (the supplied filename differs from clearQ_1.png).
+
+Observed frequency coverage is 20…800 Hz for bands 1/2,125…8000 for band 3,400…20000 for bands 4/5. Gain spans −24…+12 dB; middle-band Q spans 0.5…18 with 0.71 initialization values also observed. Mode `04` is labelled low cut and `00` low shelf on band 1; middle bands use `02`/bell. Mode `01` on band 5 remains unresolved without a labelled toggle. The notes' upper-frequency2000 Hz and repeated final band 3-Q entries differ from the wire: the maxima are20000 Hz, and Q sweeps address human bands2/3/4.
+
+No band-state readback, safe allocator/reuse, ClearQ bypass/output-meter encoding or exact EQ response mathematics is established. This is analysis/catalog work; the app is unchanged. The full standalone specification is in [Technical.md, section 23](Technical.md#23-clearq-two-instances-and-five-band-parameter-writes). Next useful captures: band 5 mode toggle, ClearQ bypass, and known-state reconnect/open behavior.
+
+
+## 2026-12-03 23:30 Africa/Tunis · ClearQ outer-band filter modes
+
+`clearQ_2.pcap` confirms eight mode switches with whole-band companion values unchanged. Band 1 alternates low cut `04` / low shelf `00`; band 5 alternates cut `03` / shelf `01`. High-cut naming interprets the notes’ “LC” in the stated high-frequency cut/shelf layout. The catalog now records these options; Technical section 23 contains the byte-level recipe and evidence. `analysis/fx/analyze_clearq_modes.py` checks every byte of all eight writes against the existing encoder and independent REA extraction. No app source or hardware settings changed. Bypass, allocation, readback and exact filter curves remain unresolved.
+
+Resource check: existing debug binary, hardware-free `--dry-run`, fresh idle Monitor 1 on private 1000×760 Xvfb/Mesa software OpenGL; three-second warmup, five-second sample: **3.60% of one core / 172.25 MiB RSS**. Previous matching sample: 5.80% / 172.24 MiB. Short idle samples do not isolate analysis-file effects; this work adds no runtime behavior. Evidence: `analysis/fx/clearq_2_gui_resources.json`.
+
+
+## 2026-12-03 23:44 Africa/Tunis · Physical preamp meter mapping
+
+Voice captures independently map preamps 1/2/8 to `73` offsets 116/117/123, mirrored at 192/193/199. The full eight-byte blocks match in all 8,005 status reports; the intervening channel addresses remain inferred. All mixer-input bytes 208…239 stay at floor, distinguishing physical preamp meters from the existing shared mixer-input meters. All three preamp levels reach zero and recover; no correlated separate clip flag is established. The only changing `83` field is byte 21, whose sporadic nonzero values occur outside the zero-level intervals and remain unknown. Voice does not provide absolute calibration or peak/RMS evidence.
+
+Technical section 24 documents the complete mapping, limits and hashes. `analysis/meters/analyze_preamps.py` regenerates the sample ledger and validates all status reports plus 15 full reports against independent REA extraction. No application implementation, hardware access or USB writes were performed.
+
+Resource check: existing debug binary, hardware-free fresh idle Monitor 1, private 1000×760 Xvfb/Mesa software OpenGL; three-second warmup and five-second observation: **4.00% of one core / 173.00 MiB RSS**. Previous matching ClearQ follow-up sample: 3.60% / 172.25 MiB (+0.40 percentage points CPU, +0.75 MiB RSS). These short samples are essentially stable and do not attribute a runtime cost to analysis files. Evidence: `analysis/meters/preamp_gui_resources.json`.
+
+
+## 2026-12-03 23:52 Africa/Tunis · Reamp output mode and sources
+
+The eight labelled writes establish opcode `21` with mode `00`=Reamp / `01`=Monitor 2 and full routing-table writes to bank `04`, entries 0/1 for left/right. Preamp group `00` uses zero-based indices; both sides can select Preamp 4. Preserve the other side and all opaque bank entries. The existing generic bank-query contract provides table acquisition; no query appears in this capture.
+
+Periodic `73[25]` changes between 0/1 with mode at the captured trim setting; bit 0 is a mode discriminator, while previously established trim bits remain separate. `73[32]` also changes from Monitor 2 attenuation 35 to Reamp value 24; fixed compensation or independent remembered levels are not established. Technical section 25 documents standalone recipes and these limitations. `analysis/reamp/analyze.py` reproduces eight complete reports, validates settled status and compares 12 independent REA packet samples. No app source or hardware changes.
+
+Resource check: existing debug binary, fresh idle hardware-free Monitor 1 preview, private 1000×760 Xvfb/Mesa software OpenGL; three-second warmup, five-second observation: **3.80% of one core / 173.65 MiB RSS**. Previous matching sample: 4.00% / 173.00 MiB (−0.20 percentage points CPU, +0.65 MiB RSS), essentially stable; analysis adds no runtime behavior. Evidence: `analysis/reamp/gui_resources.json`.
+
+
+## 2026-12-03 23:52 Africa/Tunis · Physical preamp meters implemented
+
+Each always-visible preamp now has a six-pixel-wide, 86-pixel-tall meter beside its gain dial. All eight still fit at 1000 pixels; paired cards, link badges and input selectors retain their geometry. `MeterSnapshot.preamps` decodes status bytes 116…123 independently of logical mixer inputs, and the synthetic transport emits both the primary block and its 192…199 mirror. Only the primary block enters the meter feed, avoiding duplicate counts. This implements Technical section 24; no hardware queries/subscription or writes are added.
+
+Per the requested policy, raw **0 means clipping**. Physical preamps use independent latches/counters at indices 34…41, after the 32 logical inputs and Monitor1 L/R. The title-bar count/reset now covers all 42 logical meter channels; individual meter clicks reset only their latch/counter. Counts accumulate at transport receive time, including synchronization, and survive silence/staleness/disconnect until reset. Physical-meter tooltips show raw values and explicitly mark the scale as approximate, with exact calibration and tap position unconfirmed. LED thresholds reuse the provisional negative-raw level convention; no calibrated dBFS claim or separate hardware clip bit is inferred. Missing/stale readings stay dark.
+
+Validation: **123 workspace tests pass** (13 CLI, 22 engine, 20 capture, 68 GUI), workspace Clippy with warnings denied, formatting, diff whitespace and debug build pass. Capture tests verify every physical channel byte and mirror across all 8,005 status reports, with raw-zero counts 330/50/50 for preamps 1/2/8 and all logical input meters still at floor. A deliberately disagreeing mirror confirms decoding uses only the primary block. Tests cover 125 incoming observations between renders, independent/global resets including preamps, live signal on the Settings tab with silent mixer inputs, stale display expiry retaining the clip latch, simulator roundtrip and eight-preamp fit. Native dry-run preview confirms dark preamp meters fit beside the dials without increasing top-panel height. No real interface was opened or changed.
+
+Resource check: rebuilt debug binary, `--dry-run`, fresh idle Monitor1 at 1000×760 on isolated Xvfb/Mesa egui/wgpu, three-second warmup, pointer away from controls, five-second sample: **1.80% of one CPU core / 294.33 MiB RSS**. Previous comparable rebuilt GUI sample was **2.60% / 295.15 MiB** (CPU −0.80 percentage points, RSS −0.82 MiB), essentially stable over short idle samples. The more recent analysis-only measurement used an existing binary/software OpenGL path (**4.00% / 173.00 MiB**) and is not a like-for-like comparison. These synthetic samples do not measure live USB stream cost. Evidence: `analysis/preamp_meter_ui/gui_resources.json`.
+
+
+## 2026-12-04 00:27 Africa/Tunis · Stepped preamp loopback calibration
+
+The underscore-named recordings confirm preamp 7 at byte 122/mirror 198, joining independently excited preamps 1/2/8. At settled centre-pan −32/−20/−10 source steps the dominant preamp raw values are 32/20/10, then 0 at the final step. This supports the existing approximate negative-dBFS encoding. The original bar-position notes provide nonlinear visual anchors (−60 bottom, −32 quarter, −20 half, −10 three-quarter, −1 maximum), not an exact transfer curve.
+
+Low-level command/meter discrepancies and extra pan moves in preamp 1 are preserved explicitly. Gain remains +30 dB/Mic in all tested reports; USB does not independently calibrate analog dBu. All `83` reports are constant per recording and `73` bytes 0…115 do not change, so no separate clip flag is established there. Technical section 26 documents standalone addresses, scaling, display anchors and limits. The offline verifier checks 46 full writes, all 17,182 status block mirrors, and 69 independent full packet samples. No app source or hardware commands changed.
+
+Resource check: existing debug binary, fresh idle hardware-free Monitor 1 preview, private 1000×760 Xvfb/Mesa software OpenGL, three-second warmup and five-second observation: **4.00% of one core / 173.03 MiB RSS**. Previous matching sample: 3.80% / 173.65 MiB (+0.20 percentage points CPU, −0.62 MiB RSS), essentially stable. Analysis adds no app runtime work. Evidence: `analysis/meters/calibrated_preamp_gui_resources.json`.
+
+
+## 2026-12-04 00:32 Africa/Tunis · Preamp meters below 48V
+
+Move each six-pixel physical preamp bar to the right of its gain dial, directly below the 48V row; retain the 86-pixel height and compact eight-channel layout. Physical bars now use 16 thresholds interpolated between the stepped loopback visual anchors (−60 first segment, −32 quarter, −20 half, −10 three-quarter, −1 full). Other meter scales are unchanged. Tooltips show approximate dBFS/raw readings and distinguish the raw-zero latch from a decoded hardware clip flag. The existing read-only meter stream, expiry, per-channel/global reset and gain editing remain in use. No hardware access or new USB operations.
+
+Validation: all 69 GUI tests pass with local Unix sockets enabled, including measured scale anchors, eight right-of-dial positions, compact fit, stale data and independent clip resets. The restricted sandbox initially blocked the existing socket-dependent tests; the permitted host run passed. GUI Clippy with warnings denied, formatting and debug build pass. Native 1000×760 dry-run preview visibly confirms all eight meters below 48V without widening the cards.
+
+Resource check: rebuilt debug binary, hardware-free fresh idle Monitor 1, private 1000×760 Xvfb/Mesa software OpenGL, three-second warmup and five-second observation: **4.00% of one core / 173.64 MiB RSS**. Previous matching preview: 4.00% / 173.03 MiB (CPU unchanged, RSS +0.61 MiB), essentially stable over short samples. Evidence: `analysis/preamp_meter_ui/position_resources.json`.
+
+
+## 2026-12-04 00:49 Africa/Tunis · ADAT output routing
+
+Add a compact ADAT tab with 16 source selectors in up to four columns, adapting to narrow viewports. Source groups and wheel/category behavior share the existing picker; mixer icon presentation is retained. Bank 06 writes preserve every other entry, including opaque tail entries. ADAT has its own draft/snapshot, independent of the five-bank mixer cache. Pending writes coalesce by bank, without dropping changes to different outputs.
+
+The startup capture confirms selector03/argument06, echoed bank06 and 32 pairs at reply17…80, exactly matching the final assignments. Engine startup/Refresh now requires ten queries, adding bank06 after the existing nine; rendering/navigation sends no settings. The simulator supports bank06 read/write, and CLI JSON status exposes its raw entries. No capture-derived defaults enter live state. External routing edits still require Refresh; no subscription or new background poll is added. Technical section 27 contains capture-free write/read recipes and source codes.
+
+Validation: all **128 workspace tests** pass (13 CLI, 22 engine, 21 capture, 72 GUI), workspace Clippy with warnings denied, formatting and debug build. Golden comparisons cover all 16 complete ADAT writes and startup readback; 18 independent REA samples match every byte. GUI checks cover disabled/missing table state, opaque-tail preservation, two-output edits and coalescing, write-free navigation, and visible aligned selectors at 750/450-pixel content widths. Native 1000×760 dry-run preview confirms four aligned columns of four labeled source controls. No real interface was opened or changed.
+
+Resource check: rebuilt debug binary, hardware-free `--dry-run`, private 1000×760 Xvfb/Mesa software OpenGL, three-second initial warmup and five-second idle observations. Initial Monitor 1: **3.80% of one core / 173.57 MiB RSS**, versus previous matching **4.00% / 173.64 MiB** (−0.20 percentage points, −0.07 MiB), essentially stable. New ADAT view after navigation/one-second settling: **2.60% / 175.05 MiB**, a baseline for this different workload. Raw samples: `analysis/adat/gui_resources.json`.
+
+
+## 2026-12-04 00:55 Africa/Tunis · Quiet meters, experimental pan and source feedback
+
+Physical preamps now show a one-pixel signal indication at raw 61…95, retaining the calibrated visual anchors above that range and keeping floor96/unknown/stale readings dark. Source icons add a small red square immediately beside the sine for a muted assigned OSC1/OSC2, using their existing independent 0x40/0x80 status bits and protected settings drafts. Unknown/disconnected oscillator state clears the marker. Input-source Mute fades faders and values to 8% opacity, versus 35% for muted/solo-silenced real sources. Actual meter readings and hit targets remain unchanged.
+
+Pan expands across engine/CLI/dial/Matrix to the bit-safe range −32…+31: new L31/L32/R31 are user-requested hardware experiments, not additional captured facts. +32 cannot be represented without colliding with mute bit6 and is rejected. The center remains visually centered with asymmetric endpoint normalization. Technical section 28 documents byte codes, limits, UI policies and the unverified relation to the reported opposite-speaker leakage. No real hardware commands were sent.
+
+Validation: all **132 workspace tests** pass (13 CLI, 23 engine, 21 capture, 75 GUI). New tests cover all 64 pan values combined with mute/solo flags through encode/readback, quiet-pixel visibility through raw95 but not floor/unknown/unavailable values, actual one-pixel rendering, and independent oscillator mute bits/unknown-state reset. Existing bounds and Matrix wheel/geometry regressions use the extended software range; captured golden comparisons remain unchanged. Workspace Clippy with warnings denied, formatting and debug build pass. Native 1000×760 preview confirms the red squares beside OSC1/2 icons and near-transparent no-source faders.
+
+Resource check: rebuilt debug binary, fresh idle hardware-free Monitor 1, private 1000×760 Xvfb/Mesa software OpenGL, three-second warmup, pointer moved away from controls, five-second sample: **3.80% of one core / 173.50 MiB RSS**. Previous matching ADAT-work initial mixer sample: **3.80% / 173.57 MiB** (CPU unchanged, −0.08 MiB RSS), essentially stable. Evidence: `analysis/mixer_feedback/gui_resources.json`.
+
+
+## 2026-12-04 01:04 Africa/Tunis · Ignore oscillator-input clip counts
+
+The shared MeterFeed now excludes OSC1/OSC2-assigned input slots before accumulating received full-scale observations. Assigning an oscillator immediately clears its existing count/latch, including its contribution to the global title-bar count. Routing to a different source resumes counting new observations; live levels and physical preamp/output counts are unchanged. Local routing drafts update the shared policy, so every view follows the same rule.
+
+During connection/Refresh, input peaks are deferred until routing is acquired: oscillator peaks are discarded, other peaks are retained. Reset clears deferred peaks too. The worker and snapshot application install the source policy before normal live operation. No hardware access or new USB commands.
+
+Validation: all **78 GUI tests pass**, including 125 observations between draws, clearing historical OSC1/OSC2 counts while preserving preamp/output counts, rerouting back to a preamp, deferred startup accounting/reset, and source changes while Settings is displayed without setting writes. GUI Clippy with warnings denied, formatting and rebuilt debug preview pass.
+
+Resource check: rebuilt debug binary, fresh idle hardware-free Monitor 1, private 1000×760 Xvfb/Mesa software OpenGL, three-second warmup, pointer away and five-second observation: **3.80% of one core / 173.43 MiB RSS**, versus previous matching **3.80% / 173.50 MiB** (CPU unchanged, −0.07 MiB RSS), essentially stable. Evidence: `analysis/oscillator_clips/gui_resources.json`.
+
+
+## 2026-12-04 01:11 Africa/Tunis · Saved preamp meter threshold
+
+Add Settings → App → Preamp meter threshold, with −95/−80/−65/−50 dBFS choices and −65 default. The inclusive cutoff applies to all eight physical preamp bars, including ordinary segments and the quiet pixel; it preserves the existing bar scale and raw hover readings. Mixer/output meters, clipping policy and audio/device state are unchanged. The control works disconnected and in preview without USB writes.
+
+Preferences save immediately to `$XDG_STATE_HOME/d8control/preferences.json` or `$HOME/.local/state/d8control/preferences.json`, using JSON, a temporary file and atomic rename. New sessions load the value; hardware Refresh preserves it. Unknown JSON fields survive edits, missing/invalid values fall back to −65, and read/save errors are visible without overwriting malformed files on load. Tests use temporary files and in-memory defaults, leaving real user preferences untouched.
+
+Validation: all **81 GUI tests** pass, GUI Clippy with warnings denied, formatting and rebuilt debug binary. Tests cover each threshold boundary, gating all physical-meter segments while retaining other meters, four-value persistence across new instances, unrelated-field preservation, malformed/extreme saved values and save failures. Existing Settings-fit and read-only-render checks pass. Native 1000×760 Settings preview loaded −80 from a temporary profile, then selecting −50 wrote the file immediately; persistence tests verify reloading all four values. No real hardware or user preference files were changed during verification.
+
+Resource check: rebuilt debug binary, hardware-free `--dry-run`, private 1000×760 Xvfb/Mesa software OpenGL, three-second initial warmup and five-second idle observations, pointer away. Initial mixer: **4.20% of one core / 172.88 MiB RSS**, versus previous matching **3.80% / 173.43 MiB** (+0.40 percentage points CPU, −0.56 MiB RSS), essentially stable over short samples. Settings after a threshold edit: **2.60% / 175.57 MiB**, a baseline for this workload. Evidence: `analysis/meter_threshold/gui_resources.json`.
+
+
+## 2026-12-04 01:20 Africa/Tunis · Mixer density profiles and control refinements
+
+Restore pan validation, CLI, dial and Matrix bounds to −30…+30 following the user’s Linux test. Pan readouts now use signed numeric values without L/R prefixes. Matrix minimum −90 values use weak gray text. Clicking either mapped stereo output clip meter clears its L/R pair together, preserving input/preamp latches. No hardware commands were sent during implementation.
+
+Add saved Settings → App → Mixer layout choices: Condensed, Regular (current geometry/default), Comfortable. Main sizing is centralized in `layout.rs`; shared widgets consume profile metrics for strip width/margins/gaps, M/S buttons, pan diameter, source widths, fader/thumb width and meter gap/width. Condensed narrows the channels; Comfortable enlarges controls. Resizing preserves values and approximate channel neighborhood, with navigator mapping based on actual content. Other panels retain their dimensions. Preferences save the stable layout key alongside the preamp display threshold without discarding unrelated JSON fields. Technical section 29 documents dimensions, persistence and the pan rollback.
+
+Validation: all **141 workspace tests pass** (13 CLI, 23 engine, 21 capture, 84 GUI), workspace Clippy with warnings denied, formatting and debug build. Tests verify bounded pan encode/readback/flags and rejection, saved profiles across new instances with threshold/unknown-field preservation, more visible strips in Condensed than Regular/Comfortable without commands or value changes, profile thumb widths, gray −90 cell text and either stereo clip click resetting both counters without affecting other channels. Native 1000×760 hardware-free previews inspect all three profiles and the Settings selector using temporary preferences.
+
+Resource check: rebuilt debug binary, hardware-free fresh idle Monitor 1, private 1000×760 Xvfb/Mesa software OpenGL, three-second warmup, pointer away, five-second samples. Regular: **4.00% of one core / 173.39 MiB RSS**, versus prior matching **4.20% / 172.88 MiB** (−0.20 percentage points, +0.51 MiB), essentially stable. Condensed baseline: **4.00% / 175.53 MiB**; Comfortable baseline: **3.80% / 171.00 MiB**. Visible channel counts differ, so these are distinct workloads. Settings after navigation: **3.40% / 174.84 MiB**. Raw data: `analysis/mixer_layouts/gui_resources.json`.
+
+
+## 2026-12-04 01:26 Africa/Tunis · Tighter Condensed layout and empty-source colors
+
+Reduce Condensed’s nominal strip pitch 53→43 px (about 19%): content width38, padding2, M/S18×16, pan32, fader24, thumb16×24, meter5/gap1, source selector36. Pan uses unsigned magnitudes/0, volume omits the dB suffix, and source symbols shrink to fit; signed values/accessibility and gestures remain intact. Fader geometry and hit testing share the profile’s thumb dimensions. Regular and Comfortable keep their previous sizing/readouts.
+
+Empty-source strips (shared source Mute) desaturate pan arc/needle and M/S fill/border colors using a luminance-matched gray blend, while remaining interactive. Real inputs retain their colors. No source/state/clip/audio settings or device commands change. Technical section29’s table is updated to current dimensions.
+
+Validation: all **86 GUI tests pass**, GUI Clippy with warnings denied, formatting and rebuilt debug binary. New render tests verify unsigned Condensed pan text without changing signed values and gray M/S colors without changing flags or sending commands. Existing density width/visible-count, hit/drag/wheel, preservation and saved-profile tests pass. Native 1000×760 preview shows about17 channels in Condensed versus14 previously, with legible smaller controls and muted empty-source colors. Temporary profiles avoid changes to user preferences; no hardware was opened.
+
+Resource check: rebuilt debug, hardware-free fresh idle Monitor1, private 1000×760 Xvfb/Mesa software OpenGL, 3-second warmup and 5-second observations, pointer away. Regular **4.00% of one core / 173.82 MiB RSS**, versus previous 4.00% / 173.39 MiB (same CPU, +0.43 MiB), essentially stable. Revised Condensed **4.20% / 177.81 MiB**, versus previous 4.00% / 175.53 MiB (+0.20 percentage points, +2.28 MiB). The revised view paints more visible channels, so this is a changed workload rather than an isolated same-content comparison. Evidence: `analysis/condensed_refinement/gui_resources.json`.
+
+
+## 2026-12-04 08:10 Africa/Tunis · Condensed typography and quieter navigator
+
+Replace empty-source pan/M/S desaturation with 50% widget opacity, retaining original colors and interaction. Existing empty-source faders keep their separate opacity. Condensed now uses 16×14 M/S buttons with 3px spacing and 10px labels matching PAN, 11px generic strip text, 12px source numbers and 14px headings. Add 3px before PAN in all layouts. Regular/Comfortable geometry is otherwise preserved.
+
+The navigator viewport outline is neutral/thin at rest, with no fill; only hovering the viewport rectangle or dragging colors it, using a less-saturated accent and faint fill. Existing navigation and meter behavior remain intact. Technical section29 reflects the current display policy.
+
+Validation: **87 GUI tests pass**, GUI Clippy with warnings denied, formatting and debug build. Render checks verify half-opacity empty-channel buttons while preserving flags/no setting writes; navigator checks verify accent-independent neutral idle colors and subdued hover colors. Existing density, text, navigation, saved-profile and interaction regressions remain green. Native hardware-free previews confirm readable small labels, button gaps, quieter empty channels and the neutral resting navigator. No hardware access or user preference writes.
+
+Resource check: rebuilt debug, hardware-free idle Monitor1, private 1000×760 Xvfb/Mesa software OpenGL, three-second warmup and five-second observations, pointer away. Regular **3.80% of one core / 173.50 MiB RSS**, versus previous **4.00% / 173.82 MiB** (−0.20 percentage points, −0.32 MiB). Condensed **4.40% / 178.18 MiB**, versus **4.20% / 177.81 MiB** (+0.20 percentage points, +0.37 MiB). Short idle samples remain essentially stable. Evidence: `analysis/condensed_polish/gui_resources.json`.
+
+
+## 2026-12-04 08:20 Africa/Tunis · Theme ordering, archived fixtures and capture audit
+
+Theme now places its label before the dropdown in Settings → App. Before the requested all-changes commit, all40 `.pcap` originals were archived individually and verified by CRC, exact extracted-byte comparison and SHA-256. Raw total190,750,400bytes becomes5,173,431ZIP bytes. Raw local copies are retained and ignored; the tracked fixtures are ZIPs. Rust capture tests use Python3 ZIP reading and offline Python parsers share `analysis/capture_archive.py`, preferring archives even when a raw copy exists. Runtime control has no new dependency; archived fixture testing requires Python3. FX source paths point to archives with member/digest-scope metadata. Historical evidence retains original logical names/hashes; the manifest maps these to current physical paths.
+
+The capture audit identifies `mixes_meters.pcap` as the one remaining unreviewed recording. Other supplied captures have saved analysis or golden coverage, with partial protocol unknowns retained. Next USB work: map remaining stereo mix meter pairs using that recording, then controlled discrete plateaus if needed; finish FX parameter readback/instance allocation; implement the already-decoded Reamp mode/source path. Updated Todo removes verified completed layout work and ZIP migration while preserving incomplete work.
+
+Validation: all144 workspace tests pass against ZIP-backed fixtures, workspace Clippy with warnings denied, formatting and workspace build. Re-ran ClearQ, outer-mode, voice/stepped-preamp and Reamp offline validators using archived data; all40 manifest hashes also pass via direct ZIP paths. Native Settings preview confirms Theme label ordering without hardware access.
+
+Resource check: rebuilt debug, hardware-free Settings after navigation, private1000×760 Xvfb/Mesa software OpenGL, three-second warmup and five-second sample: **2.40% of one core / 175.61 MiB RSS**, versus previous matching Settings sample **3.40% / 174.84 MiB** (−1.00 percentage point CPU,+0.77MiB RSS), essentially stable in short idle samples. Evidence: `analysis/commit_preparation/gui_resources.json`.

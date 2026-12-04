@@ -32,6 +32,7 @@ pub enum Event {
     },
     Refreshed(Box<DeviceSnapshot>),
     Status {
+        settings: d8_engine::DeviceSettings,
         sample_rate: Option<d8_engine::SampleRate>,
         preamps: [PreampState; 8],
         outputs: [OutputState; 4],
@@ -170,6 +171,32 @@ pub fn start(repaint: impl Fn() + Send + 'static) -> (Sender<Request>, Receiver<
     })
 }
 
+// Tap every actual incoming report, including reports consumed during startup/refresh.
+// Counting here cannot lose peaks when the renderer only paints at 30 fps.
+struct MeteredTransport {
+    inner: Box<dyn Transport>,
+    feed: MeterFeed,
+    live: bool,
+}
+impl Transport for MeteredTransport {
+    fn ready_to_write(&mut self) -> Result<bool> {
+        self.inner.ready_to_write()
+    }
+    fn write_report(&mut self, report: &d8_engine::Report) -> Result<()> {
+        self.inner.write_report(report)
+    }
+    fn read_report(&mut self) -> Result<Option<d8_engine::Report>> {
+        let report = self.inner.read_report()?;
+        if self.live
+            && let Some(report) = report.as_ref()
+            && let Ok(Incoming::Status { meters, .. }) = d8_engine::decode_report(report)
+        {
+            self.feed.publish(meters, Instant::now());
+        }
+        Ok(report)
+    }
+}
+
 fn start_with(
     repaint: impl Fn() + Send + 'static,
     mut open: impl FnMut(
@@ -228,12 +255,18 @@ fn start_with(
                     queued_writes.clear();
                     poll = MixerPoll::new(Instant::now());
                     worker_meters.clear();
+                    worker_meters.begin_routing_sync();
                     last_status = None;
                     preview = selected;
                     let opened = open(preview, device, layout);
                     Some(
                         match opened.and_then(|(transport, label)| {
                             target = label;
+                            let transport: Box<dyn Transport> = Box::new(MeteredTransport {
+                                inner: transport,
+                                feed: worker_meters.clone(),
+                                live: !preview,
+                            });
                             let mut connected = Engine::new(transport);
                             let snapshot = connected.synchronize(
                                 Duration::from_secs(5),
@@ -246,17 +279,21 @@ fn start_with(
                             Ok(snapshot)
                         }) {
                             Ok(snapshot) => {
+                                worker_meters.set_routing(snapshot.routing);
                                 poll.reset(Instant::now());
                                 next_usb_write = Instant::now() + WRITE_SPACING;
                                 // A synchronization snapshot may contain an old status
                                 // report. Live meters wait for the next actual USB read.
                                 if preview {
                                     worker_meters.publish(snapshot.meters, Instant::now());
+                                } else {
+                                    worker_meters.clear();
                                 }
                                 last_status = Some((
                                     snapshot.preamps,
                                     snapshot.outputs,
                                     snapshot.sample_rate,
+                                    snapshot.settings,
                                 ));
                                 last_emit = Instant::now();
                                 if !preview {
@@ -277,6 +314,7 @@ fn start_with(
                     )
                 }
                 Some(Request::Refresh) => {
+                    worker_meters.begin_routing_sync();
                     queued_writes.clear();
                     poll = MixerPoll::new(Instant::now());
                     worker_meters.clear();
@@ -299,17 +337,21 @@ fn start_with(
                                 )
                             }) {
                             Ok(snapshot) => {
+                                worker_meters.set_routing(snapshot.routing);
                                 poll.reset(Instant::now());
                                 next_usb_write = Instant::now() + WRITE_SPACING;
                                 // A synchronization snapshot may contain an old status
                                 // report. Live meters wait for the next actual USB read.
                                 if preview {
                                     worker_meters.publish(snapshot.meters, Instant::now());
+                                } else {
+                                    worker_meters.clear();
                                 }
                                 last_status = Some((
                                     snapshot.preamps,
                                     snapshot.outputs,
                                     snapshot.sample_rate,
+                                    snapshot.settings,
                                 ));
                                 Event::Refreshed(Box::new(snapshot))
                             }
@@ -388,24 +430,24 @@ fn start_with(
                     match active.receive() {
                         Ok(Some(Incoming::Status {
                             preamps: values,
+                            settings,
                             outputs,
-                            meters,
                             sample_rate,
                             ..
                         })) => {
-                            if !preview {
-                                worker_meters.publish(meters, Instant::now());
-                                if last_meter_repaint.elapsed() >= Duration::from_millis(33) {
-                                    last_meter_repaint = Instant::now();
-                                    repaint();
-                                }
+                            if !preview && last_meter_repaint.elapsed() >= Duration::from_millis(33)
+                            {
+                                last_meter_repaint = Instant::now();
+                                repaint();
                             }
-                            let changed = last_status != Some((values, outputs, sample_rate));
+                            let changed =
+                                last_status != Some((values, outputs, sample_rate, settings));
                             if changed || last_emit.elapsed() >= Duration::from_millis(100) {
-                                last_status = Some((values, outputs, sample_rate));
+                                last_status = Some((values, outputs, sample_rate, settings));
                                 last_emit = Instant::now();
                                 if events
                                     .send(Event::Status {
+                                        settings,
                                         sample_rate,
                                         preamps: values,
                                         outputs,
@@ -501,7 +543,24 @@ mod tests {
         events.recv_timeout(Duration::from_secs(2)).unwrap()
     }
     #[test]
-    fn preview_connect_reads_nine_queries_before_enabling_and_refreshes_without_settings() {
+    fn synchronization_counts_every_received_full_scale_reading_without_drawing() {
+        let mut state = SimulatedTransport::default().snapshot();
+        state.meters.inputs[31] = d8_engine::MeterLevel::from_raw(0);
+        let feed = MeterFeed::default();
+        let transport = MeteredTransport {
+            inner: Box::new(SimulatedTransport::from_snapshot(state)),
+            feed: feed.clone(),
+            live: true,
+        };
+        let mut engine = Engine::new(transport);
+        engine
+            .synchronize(Duration::from_secs(1), |_, _, _| {})
+            .unwrap();
+        assert_eq!(feed.clips()[31], 10);
+        assert_eq!(feed.clips().into_iter().sum::<u64>(), 10);
+    }
+    #[test]
+    fn preview_connect_reads_ten_queries_before_enabling_and_refreshes_without_settings() {
         let (requests, events, _meters) = start(|| {});
         requests
             .send(Request::Connect {
@@ -510,7 +569,7 @@ mod tests {
                 layout: None,
             })
             .unwrap();
-        for _ in 0..9 {
+        for _ in 0..10 {
             let Event::Report(entry) = next(&events) else {
                 panic!("startup query")
             };
@@ -549,7 +608,7 @@ mod tests {
         assert!(values[7].phantom_power());
         assert!(values[..7].iter().all(|state| !state.phantom_power()));
         requests.send(Request::Refresh).unwrap();
-        for _ in 0..9 {
+        for _ in 0..10 {
             let Event::Report(entry) = next(&events) else {
                 panic!("refresh query")
             };
@@ -608,7 +667,7 @@ mod tests {
                 layout: None,
             })
             .unwrap();
-        for _ in 0..9 {
+        for _ in 0..10 {
             assert!(matches!(next(&events), Event::Report(_)));
         }
         let Event::Connected { snapshot, .. } = next(&events) else {
@@ -647,7 +706,7 @@ mod tests {
         }
         assert_eq!(
             writes.load(Ordering::SeqCst),
-            9,
+            10,
             "meters send no USB requests/settings"
         );
         assert!(
@@ -722,7 +781,7 @@ mod tests {
             fn write_report(&mut self, report: &Report) -> Result<()> {
                 if report[0] == 0x74 {
                     self.reads += 1;
-                    if self.reads > 9 {
+                    if self.reads > 10 {
                         return Ok(());
                     }
                 }
@@ -752,7 +811,7 @@ mod tests {
                 layout: None,
             })
             .unwrap();
-        for _ in 0..9 {
+        for _ in 0..10 {
             assert!(matches!(next(&events), Event::Report(_)));
         }
         assert!(matches!(next(&events), Event::Connected { .. }));
@@ -840,7 +899,7 @@ mod tests {
                     layout: None,
                 })
                 .unwrap();
-            for _ in 0..9 {
+            for _ in 0..10 {
                 assert!(matches!(next(&session.1), Event::Report(_)));
             }
             assert!(matches!(next(&session.1), Event::Connected { .. }));
@@ -849,8 +908,8 @@ mod tests {
         thread::sleep(Duration::from_millis(130));
         assert_eq!(
             traffic.lock().unwrap().len(),
-            18,
-            "two idle sessions send only their nine startup queries"
+            20,
+            "two idle sessions send only their ten startup queries"
         );
         let change = Instant::now();
         let expected = Mix::ALL.map(|mix| {
@@ -934,7 +993,7 @@ mod tests {
                 assert!(
                     writes
                         .iter()
-                        .skip(9)
+                        .skip(10)
                         .filter(|(_, _, report)| report[0] == 0x74)
                         .all(|(_, _, report)| report[8] == 4),
                     "background reads never refresh routing"

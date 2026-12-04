@@ -1,0 +1,21 @@
+{
+  "local_time": "2026-12-03 18:56 Africa/Tunis",
+  "build": "debug",
+  "mode": "synthetic --dry-run, no hardware",
+  "display": "1000x760 Xvfb/Mesa egui/wgpu",
+  "warmup_seconds": 3,
+  "observation_seconds": 5,
+  "fresh_first_group": {
+    "cpu_percent_one_core": 2.1999925323450866,
+    "rss_mib": 294.56640625
+  },
+  "after_source_wheel_and_navigator_drag_last_group": {
+    "cpu_percent_one_core": 1.7999943642171654,
+    "rss_mib": 295.203125
+  },
+  "previous_first_group": {
+    "cpu_percent_one_core": 1.5999932921889197,
+    "rss_mib": 293.66015625
+  },
+  "comparison": "First-group CPU +0.60 percentage points and RSS +0.91 MiB; consistent with additional navigator painting but not isolated profiling. Last-group sample is a different viewport."
+}

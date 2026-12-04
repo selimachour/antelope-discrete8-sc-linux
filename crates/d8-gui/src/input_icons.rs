@@ -26,19 +26,12 @@ pub fn button(ui: &mut Ui, kind: InputType, selected: bool, accent: Color32) -> 
         } else {
             visuals.fg_stroke.color
         };
-        let fill = if selected {
-            accent.gamma_multiply(0.15)
-        } else {
-            visuals.bg_fill
-        };
-        ui.painter().rect_filled(rect, 0, fill);
-        let border = if selected || response.has_focus() {
-            Stroke::new(1.0_f32, color)
-        } else {
-            visuals.bg_stroke
-        };
-        ui.painter()
-            .rect_stroke(rect, 0, border, StrokeKind::Inside);
+        if response.has_focus() {
+            ui.painter().line_segment(
+                [rect.left_bottom(), rect.right_bottom()],
+                Stroke::new(1.0_f32, color),
+            );
+        }
         let painter = ui.painter_at(rect.shrink(2.0));
         let origin = rect.center() - vec2(12.0, 12.0);
         let point = |x: f32, y: f32| origin + vec2(x, y) * 0.75;

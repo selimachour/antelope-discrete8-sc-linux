@@ -1,0 +1,26 @@
+{
+  "mixer": {
+    "local_time": "2026-12-04 01:10 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "fresh idle Monitor1; private1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.000387625001167,
+    "cpu_percent_one_core": 4.19967442023959,
+    "rss_initial_mib": 172.91796875,
+    "rss_final_mib": 172.875,
+    "pointer": "away from controls"
+  },
+  "settings": {
+    "local_time": "2026-12-04 01:10 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "idle Settings after threshold selection; private1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.000302008998915,
+    "cpu_percent_one_core": 2.5998429648057795,
+    "rss_initial_mib": 175.57421875,
+    "rss_final_mib": 175.57421875,
+    "preferences": "temporary XDG_STATE_HOME; saved threshold -50; no user preferences changed"
+  }
+}

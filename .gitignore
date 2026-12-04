@@ -1,3 +1,7 @@
 /target/
 /routing.d8routes
 /Documentation
+
+# Uncompressed local originals; verified ZIPs are versioned.
+/Captures/*.pcap
+**/__pycache__/

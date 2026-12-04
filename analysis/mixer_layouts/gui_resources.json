@@ -1,0 +1,49 @@
+{
+  "condensed": {
+    "local_time": "2026-12-04 01:18 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "fresh idle Monitor 1; condensed layout; private 1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.000370424000721,
+    "cpu_percent_one_core": 3.9997036827520267,
+    "rss_initial_mib": 175.46484375,
+    "rss_final_mib": 175.52734375,
+    "preferences": "temporary XDG_STATE_HOME; user preferences untouched"
+  },
+  "regular": {
+    "local_time": "2026-12-04 01:18 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "fresh idle Monitor 1; regular layout; private 1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.000352129000021,
+    "cpu_percent_one_core": 3.9997183166377543,
+    "rss_initial_mib": 173.57421875,
+    "rss_final_mib": 173.38671875,
+    "preferences": "temporary XDG_STATE_HOME; user preferences untouched"
+  },
+  "comfortable": {
+    "local_time": "2026-12-04 01:18 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "fresh idle Monitor 1; comfortable layout; private 1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.00033149599949,
+    "cpu_percent_one_core": 3.799748079742498,
+    "rss_initial_mib": 171.015625,
+    "rss_final_mib": 170.99609375,
+    "preferences": "temporary XDG_STATE_HOME; user preferences untouched"
+  },
+  "settings": {
+    "local_time": "2026-12-04 01:19 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "idle Settings after navigation; private 1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.000366094000128,
+    "cpu_percent_one_core": 3.3997510743059567,
+    "rss_initial_mib": 174.8359375,
+    "rss_final_mib": 174.8359375
+  }
+}

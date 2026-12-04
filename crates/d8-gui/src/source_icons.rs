@@ -1,6 +1,21 @@
 use d8_engine::{InputType, MixerSource, SourceGroup};
 use eframe::egui::{self, Align2, Color32, FontId, Rect, Stroke, StrokeKind, Ui, vec2};
 
+pub fn install_oscillator_state(context: &egui::Context, raw: Option<u8>) {
+    context.data_mut(|data| {
+        let id = egui::Id::new("source-oscillator-state");
+        if let Some(raw) = raw {
+            data.insert_temp(id, raw);
+        } else {
+            data.remove::<u8>(id);
+        }
+    });
+}
+fn oscillator_muted(source: MixerSource, raw: Option<u8>) -> bool {
+    source.group() == SourceGroup::Oscillator
+        && raw.is_some_and(|b| b & if source.channel() == 1 { 0x40 } else { 0x80 } != 0)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Icon {
     Xlr,
@@ -69,18 +84,37 @@ pub fn compact(ui: &Ui, rect: Rect, source: Option<MixerSource>, inputs: &[Optio
     let color = color(source.group(), ui.visuals().dark_mode);
     let number = ui.painter().layout_no_wrap(
         source.channel().to_string(),
-        FontId::proportional(14.0),
+        FontId::proportional(if rect.width() < 44.0 { 12.0 } else { 14.0 }),
         color,
     );
-    let left = rect.center().x - (24.0 + number.size().x) / 2.0;
+    let icon_size = if rect.width() < 44.0 { 16.0 } else { 20.0 };
+    let advance = icon_size + 4.0;
+    let left = rect.center().x - (advance + number.size().x) / 2.0;
+    let raw = ui
+        .ctx()
+        .data(|data| data.get_temp::<u8>(egui::Id::new("source-oscillator-state")));
+    if oscillator_muted(source, raw) {
+        ui.painter().rect_filled(
+            Rect::from_min_size(
+                egui::pos2(left + icon_size - 1.0, rect.center().y - icon_size * 0.5),
+                vec2(5.0, 5.0),
+            ),
+            0,
+            Color32::from_rgb(255, 35, 45),
+        );
+    }
+
     paint(
         ui,
-        Rect::from_min_size(egui::pos2(left, rect.center().y - 10.0), vec2(20.0, 20.0)),
+        Rect::from_min_size(
+            egui::pos2(left, rect.center().y - icon_size * 0.5),
+            vec2(icon_size, icon_size),
+        ),
         for_source(source, inputs),
         color,
     );
     ui.painter().galley(
-        egui::pos2(left + 24.0, rect.center().y - number.size().y / 2.0),
+        egui::pos2(left + advance, rect.center().y - number.size().y / 2.0),
         number,
         color,
     );
@@ -206,5 +240,31 @@ fn paint(ui: &Ui, rect: Rect, icon: Icon, color: Color32) {
             );
         }
         Icon::Blank => {}
+    }
+}
+
+#[cfg(test)]
+mod oscillator_tests {
+    use super::*;
+    #[test]
+    fn mute_markers_follow_the_assigned_oscillator_without_guessing_unknown_state() {
+        let one = MixerSource::new(SourceGroup::Oscillator, 1).unwrap();
+        let two = MixerSource::new(SourceGroup::Oscillator, 2).unwrap();
+        for raw in 0..=255 {
+            assert_eq!(oscillator_muted(one, Some(raw)), raw & 0x40 != 0);
+            assert_eq!(oscillator_muted(two, Some(raw)), raw & 0x80 != 0);
+            assert!(!oscillator_muted(
+                MixerSource::new(SourceGroup::Preamp, 1).unwrap(),
+                Some(raw)
+            ));
+        }
+        assert!(!oscillator_muted(one, None));
+        let ctx = egui::Context::default();
+        install_oscillator_state(&ctx, Some(0x40));
+        install_oscillator_state(&ctx, None);
+        assert!(
+            ctx.data(|d| d.get_temp::<u8>(egui::Id::new("source-oscillator-state")))
+                .is_none()
+        );
     }
 }

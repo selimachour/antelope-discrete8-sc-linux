@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "catalog_id": "antelope_discrete8_synergy_core_fx",
   "updated_on": "2026-12-03",
   "device": {
@@ -13,17 +13,19 @@
     "control_panel_version": null
   },
   "scope": {
-    "coverage": "All FX entries visible in the supplied menu screenshots, partial control inventories from six FX panels, and capture-derived chain mappings for 40 effects (37 new insertion mappings from fx_list_1 through fx_list_6 plus the three original insertion/removal mappings). Tremolo bypass is mapped. Two new codes were captured under demo labels; full-license equivalence is unverified. No parameter wire encodings are decoded.",
+    "coverage": "All FX entries visible in the supplied menu screenshots, partial control inventories from seven FX panels, and capture-derived chain mappings for 41 effects (37 new insertion mappings from fx_list_1 through fx_list_6 plus the three original insertion/removal mappings and ClearQ). Tremolo bypass is mapped. Two new codes were captured under demo labels; full-license equivalence is unverified. ClearQ band-parameter wire fields are decoded; other FX parameter encodings remain unknown. ClearQ now has two-instance insertion and complete five-band write addressing; outer-band cut/shelf toggles are mapped; other modes, readback and allocation remain unknown.",
     "is_complete_vendor_catalog": false,
     "ownership_scope": "This user and these screenshots only.",
     "fx_usb_capture_files_found": [
-      "Captures/ch1_fx_add_remove.pcap",
-      "Captures/fx_list_1.pcap",
-      "Captures/fx_list_2.pcap",
-      "Captures/fx_list_3.pcap",
-      "Captures/fx_list_4.pcap",
-      "Captures/fx_list_5.pcap",
-      "Captures/fx_list_6.pcap"
+      "Captures/ch1_fx_add_remove.pcap.zip",
+      "Captures/fx_list_1.pcap.zip",
+      "Captures/fx_list_2.pcap.zip",
+      "Captures/fx_list_3.pcap.zip",
+      "Captures/fx_list_4.pcap.zip",
+      "Captures/fx_list_5.pcap.zip",
+      "Captures/fx_list_6.pcap.zip",
+      "Captures/clearQ_1.pcap.zip",
+      "Captures/clearQ_2.pcap.zip"
     ],
     "hardware_queried": false
   },
@@ -32,7 +34,7 @@
     "null": "Not established from the supplied evidence. Null never means zero, disabled or unsupported.",
     "ownership": "Per user instruction: grayed-out menu entries are not purchased; enabled text indicates owned. This is not an account/license-server check.",
     "observations": "Displayed values and indicator states are screenshot snapshots, not live state and not factory defaults.",
-    "ranges": "Only clearly printed numeric endpoint scales are recorded. Readouts and tick spacing do not establish minimum, maximum or step.",
+    "ranges": "Ranges cite screenshot scales, user notes or controlled capture sweeps as identified per parameter. Capture-covered endpoints do not prove arbitrary intermediate steps or universal hardware limits.",
     "parameters": "Parameters arrays are visual inventories and may contain provisional unlabelled controls. Add ranges, enum wire values, defaults, protocol mappings and captures as evidence becomes available.",
     "execution": "The interface has FPGA/DSP processing according to the user; screenshots do not identify which processor runs an individual FX.",
     "extensibility": "Append effects/parameters with stable ids; preserve source references. Extend protocol objects or add presets/constraints without treating missing data as a default.",
@@ -449,7 +451,7 @@
     {
       "id": "capture_ch1_fx_add_remove",
       "kind": "usbpcap",
-      "path": "Captures/ch1_fx_add_remove.pcap",
+      "path": "Captures/ch1_fx_add_remove.pcap.zip",
       "sha256": "ca8dfa7616222def64e1a0acb8de86dfbbc5f86fded90a376c92a2e9546e6e6e",
       "notes_path": "Captures/files.txt",
       "analysis_path": "analysis/fx/ch1_fx_add_remove.json",
@@ -469,12 +471,14 @@
         "availability_replies": 8,
         "full_320_byte_report_reconstructions_verified": 20,
         "successful_out_completions": 20
-      }
+      },
+      "archive_member": "ch1_fx_add_remove.pcap",
+      "sha256_scope": "original uncompressed capture"
     },
     {
       "id": "capture_fx_list_1",
       "kind": "usbpcap",
-      "path": "Captures/fx_list_1.pcap",
+      "path": "Captures/fx_list_1.pcap.zip",
       "sha256": "afdbb97411068f286bff4b7d8135498b526276afc4a55d2423c0b09f75105e92",
       "notes_path": "Captures/files.txt",
       "analysis_path": "analysis/fx/fx_lists.json",
@@ -505,12 +509,14 @@
         "uk_69",
         "neu_pev",
         "neu_w492"
-      ]
+      ],
+      "archive_member": "fx_list_1.pcap",
+      "sha256_scope": "original uncompressed capture"
     },
     {
       "id": "capture_fx_list_2",
       "kind": "usbpcap",
-      "path": "Captures/fx_list_2.pcap",
+      "path": "Captures/fx_list_2.pcap.zip",
       "sha256": "2b5e8d8ee5002b76490b32f5d58148a3b786b7c437ac911c207886dfc80e3396",
       "notes_path": "Captures/files.txt",
       "analysis_path": "analysis/fx/fx_lists.json",
@@ -541,12 +547,14 @@
         "mg4_plus",
         "audio_baton",
         "filtek_mk3"
-      ]
+      ],
+      "archive_member": "fx_list_2.pcap",
+      "sha256_scope": "original uncompressed capture"
     },
     {
       "id": "capture_fx_list_3",
       "kind": "usbpcap",
-      "path": "Captures/fx_list_3.pcap",
+      "path": "Captures/fx_list_3.pcap.zip",
       "sha256": "55dafa40939ab40092c2236fd32a74f080b1b812e58e966127d041a2968db358",
       "notes_path": "Captures/files.txt",
       "analysis_path": "analysis/fx/fx_lists.json",
@@ -577,12 +585,14 @@
         "gyratec_x",
         "tube_176",
         "stay_levin"
-      ]
+      ],
+      "archive_member": "fx_list_3.pcap",
+      "sha256_scope": "original uncompressed capture"
     },
     {
       "id": "capture_fx_list_4",
       "kind": "usbpcap",
-      "path": "Captures/fx_list_4.pcap",
+      "path": "Captures/fx_list_4.pcap.zip",
       "sha256": "77ba4c140e19d3eee86070ad144c826a8bb978c330abf89594823f5471e9042a",
       "notes_path": "Captures/files.txt",
       "analysis_path": "analysis/fx/fx_lists.json",
@@ -613,12 +623,14 @@
         "impresser",
         "bae10dcf",
         "opto_2a"
-      ]
+      ],
+      "archive_member": "fx_list_4.pcap",
+      "sha256_scope": "original uncompressed capture"
     },
     {
       "id": "capture_fx_list_5",
       "kind": "usbpcap",
-      "path": "Captures/fx_list_5.pcap",
+      "path": "Captures/fx_list_5.pcap.zip",
       "sha256": "63fb5c70c32d00fb37e4bfe6c9af1849cd5001bbb74d8eff4bd19ee76dea201e",
       "notes_path": "Captures/files.txt",
       "analysis_path": "analysis/fx/fx_lists.json",
@@ -644,12 +656,14 @@
         "comp_4k_strip",
         "comp_4k_bus",
         "neu_473a"
-      ]
+      ],
+      "archive_member": "fx_list_5.pcap",
+      "sha256_scope": "original uncompressed capture"
     },
     {
       "id": "capture_fx_list_6",
       "kind": "usbpcap",
-      "path": "Captures/fx_list_6.pcap",
+      "path": "Captures/fx_list_6.pcap.zip",
       "sha256": "0dd5dbcd5e0f5877688595d86a6b48ff0cc045d8694a685646c7decfc5af5445",
       "notes_path": "Captures/files.txt",
       "analysis_path": "analysis/fx/fx_lists.json",
@@ -674,7 +688,52 @@
       "effect_ids": [
         "diode609",
         "brainiac"
+      ],
+      "archive_member": "fx_list_6.pcap",
+      "sha256_scope": "original uncompressed capture"
+    },
+    {
+      "id": "capture_clearq_1",
+      "kind": "usbpcap",
+      "path": "Captures/clearQ_1.pcap.zip",
+      "sha256": "3ac576308773aee370cb7332ded1e8b119bf892a01e6fa2c4e65f041c178dfe4",
+      "notes_path": "Captures/files.txt",
+      "analysis_path": "analysis/fx/clearq_1.json",
+      "rea_evidence_path": "analysis/fx/clearq_1.out.rea.json",
+      "rea_evidence_ids": [
+        "ev_d9cb496fbcfb470fd8e9a7e8195bda11732692baea6ee3d6a1999ce07c5609bd"
+      ],
+      "coverage": {
+        "outgoing_reports": 549,
+        "parameter_writes": 543,
+        "chain_writes": 2,
+        "queries": 4,
+        "full_reports_verified": 549
+      },
+      "archive_member": "clearQ_1.pcap",
+      "sha256_scope": "original uncompressed capture"
+    },
+    {
+      "id": "panel_clearq_capture",
+      "kind": "fx_panel",
+      "path": "Captures/clearQ.png",
+      "sha256": "21c910b93c2ba9a32b0f32aaf9747ec2487e19ad360ed6ec48acd2ad8d877da0",
+      "image_size_px": {
+        "width": 1227,
+        "height": 507
+      },
+      "notes": [
+        "Two ClearQ panels on PREAMP1. Snapshot values are not factory defaults or guaranteed capture-final state."
       ]
+    },
+    {
+      "id": "capture_clearq_2",
+      "kind": "usb_capture",
+      "path": "Captures/clearQ_2.pcap.zip",
+      "sha256": "d32929d128dbcc546c86efe0f5cd9aad46c1fdf445c874367603177d171cd7ff",
+      "analysis_path": "analysis/fx/clearq_2.json",
+      "archive_member": "clearQ_2.pcap",
+      "sha256_scope": "original uncompressed capture"
     }
   ],
   "categories": [
@@ -1048,7 +1107,7 @@
             "capture_ids": []
           },
           "notes": [
-            "Scale is labelled 0–100. No percent symbol or actual adjustment step is shown. Ten-unit tick spacing is not recorded as a parameter step."
+            "Scale is labelled 0\u2013100. No percent symbol or actual adjustment step is shown. Ten-unit tick spacing is not recorded as a parameter step."
           ]
         },
         {
@@ -1476,7 +1535,7 @@
             "capture_ids": []
           },
           "notes": [
-            "50% is an observed readout. A full 0–100% range is not established by the image."
+            "50% is an observed readout. A full 0\u2013100% range is not established by the image."
           ]
         },
         {
@@ -3423,9 +3482,768 @@
           "appearance": "enabled"
         }
       },
-      "panel_source_ids": [],
-      "parameter_documentation_status": "not_yet_observed",
-      "parameters": [],
+      "panel_source_ids": [
+        "panel_clearq_capture"
+      ],
+      "parameter_documentation_status": "capture_decoded_complete_band_write_outer_mode_toggles",
+      "parameters": [
+        {
+          "id": "band_1_frequency",
+          "label": "Band 1 F",
+          "band": 1,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "Hz",
+          "range": {
+            "minimum": 20,
+            "maximum": 800,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              21,
+              22
+            ],
+            "encoding": "u16 little-endian Hz",
+            "band_index": 0,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_1_gain",
+          "label": "Band 1 G",
+          "band": 1,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "dB",
+          "range": {
+            "minimum": -24,
+            "maximum": 12,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              25,
+              26
+            ],
+            "encoding": "i16 little-endian hundredths of dB",
+            "band_index": 0,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_1_q",
+          "label": "Band 1 Q",
+          "band": 1,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              23,
+              24
+            ],
+            "encoding": "u16 little-endian hundredths of Q",
+            "band_index": 0,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": [
+            "Q is retained in the packet but no outer-band Q edit was captured; screenshot shows a zero/disabled-looking readout."
+          ]
+        },
+        {
+          "id": "band_1_mode",
+          "label": "Band 1 filter",
+          "band": 1,
+          "value_type": "enum",
+          "control": {
+            "kind": "filter_selector",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [
+            {
+              "id": "low_shelf",
+              "wire_value": 0
+            },
+            {
+              "id": "low_cut",
+              "wire_value": 4
+            }
+          ],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              27
+            ],
+            "encoding": "raw byte",
+            "band_index": 0,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1",
+              "capture_clearq_2"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_2_frequency",
+          "label": "Band 2 F",
+          "band": 2,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "Hz",
+          "range": {
+            "minimum": 20,
+            "maximum": 800,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              21,
+              22
+            ],
+            "encoding": "u16 little-endian Hz",
+            "band_index": 1,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_2_gain",
+          "label": "Band 2 G",
+          "band": 2,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "dB",
+          "range": {
+            "minimum": -24,
+            "maximum": 12,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              25,
+              26
+            ],
+            "encoding": "i16 little-endian hundredths of dB",
+            "band_index": 1,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_2_q",
+          "label": "Band 2 Q",
+          "band": 2,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": 0.5,
+            "maximum": 18,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              23,
+              24
+            ],
+            "encoding": "u16 little-endian hundredths of Q",
+            "band_index": 1,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_2_mode",
+          "label": "Band 2 filter",
+          "band": 2,
+          "value_type": "enum",
+          "control": {
+            "kind": "filter_selector",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [
+            {
+              "id": "bell",
+              "wire_value": 2
+            }
+          ],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              27
+            ],
+            "encoding": "raw byte",
+            "band_index": 1,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_3_frequency",
+          "label": "Band 3 F",
+          "band": 3,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "Hz",
+          "range": {
+            "minimum": 125,
+            "maximum": 8000,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              21,
+              22
+            ],
+            "encoding": "u16 little-endian Hz",
+            "band_index": 2,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_3_gain",
+          "label": "Band 3 G",
+          "band": 3,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "dB",
+          "range": {
+            "minimum": -24,
+            "maximum": 12,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              25,
+              26
+            ],
+            "encoding": "i16 little-endian hundredths of dB",
+            "band_index": 2,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_3_q",
+          "label": "Band 3 Q",
+          "band": 3,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": 0.5,
+            "maximum": 18,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              23,
+              24
+            ],
+            "encoding": "u16 little-endian hundredths of Q",
+            "band_index": 2,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_3_mode",
+          "label": "Band 3 filter",
+          "band": 3,
+          "value_type": "enum",
+          "control": {
+            "kind": "filter_selector",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [
+            {
+              "id": "bell",
+              "wire_value": 2
+            }
+          ],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              27
+            ],
+            "encoding": "raw byte",
+            "band_index": 2,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_4_frequency",
+          "label": "Band 4 F",
+          "band": 4,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "Hz",
+          "range": {
+            "minimum": 400,
+            "maximum": 20000,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              21,
+              22
+            ],
+            "encoding": "u16 little-endian Hz",
+            "band_index": 3,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_4_gain",
+          "label": "Band 4 G",
+          "band": 4,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "dB",
+          "range": {
+            "minimum": -24,
+            "maximum": 12,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              25,
+              26
+            ],
+            "encoding": "i16 little-endian hundredths of dB",
+            "band_index": 3,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_4_q",
+          "label": "Band 4 Q",
+          "band": 4,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": 0.5,
+            "maximum": 18,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              23,
+              24
+            ],
+            "encoding": "u16 little-endian hundredths of Q",
+            "band_index": 3,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_4_mode",
+          "label": "Band 4 filter",
+          "band": 4,
+          "value_type": "enum",
+          "control": {
+            "kind": "filter_selector",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [
+            {
+              "id": "bell",
+              "wire_value": 2
+            }
+          ],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              27
+            ],
+            "encoding": "raw byte",
+            "band_index": 3,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_5_frequency",
+          "label": "Band 5 F",
+          "band": 5,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "Hz",
+          "range": {
+            "minimum": 400,
+            "maximum": 20000,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              21,
+              22
+            ],
+            "encoding": "u16 little-endian Hz",
+            "band_index": 4,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_5_gain",
+          "label": "Band 5 G",
+          "band": 5,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": "dB",
+          "range": {
+            "minimum": -24,
+            "maximum": 12,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              25,
+              26
+            ],
+            "encoding": "i16 little-endian hundredths of dB",
+            "band_index": 4,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": []
+        },
+        {
+          "id": "band_5_q",
+          "label": "Band 5 Q",
+          "band": 5,
+          "value_type": "number",
+          "control": {
+            "kind": "rotary_knob",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              23,
+              24
+            ],
+            "encoding": "u16 little-endian hundredths of Q",
+            "band_index": 4,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1"
+            ]
+          },
+          "notes": [
+            "Q is retained in the packet but no outer-band Q edit was captured; screenshot shows a zero/disabled-looking readout."
+          ]
+        },
+        {
+          "id": "band_5_mode",
+          "label": "Band 5 filter",
+          "band": 5,
+          "value_type": "enum",
+          "control": {
+            "kind": "filter_selector",
+            "source_id": "panel_clearq_capture"
+          },
+          "unit": null,
+          "range": {
+            "minimum": null,
+            "maximum": null,
+            "step": null,
+            "scale": "captured sweep coverage; not an unrestricted interpolation guarantee",
+            "evidence": "capture_clearq_1"
+          },
+          "options": [
+            {
+              "id": "high_shelf",
+              "wire_value": 1
+            },
+            {
+              "id": "high_cut",
+              "wire_value": 3
+            }
+          ],
+          "default_value": null,
+          "observations": [],
+          "protocol": {
+            "status": "decoded_wire_field",
+            "parameter_id": null,
+            "byte_offsets": [
+              27
+            ],
+            "encoding": "raw byte",
+            "band_index": 4,
+            "command_template": "clearq_complete_band_0xd5_0x0a",
+            "capture_ids": [
+              "capture_clearq_1",
+              "capture_clearq_2"
+            ]
+          },
+          "notes": [
+            "Cut versus shelf switching confirmed; high-cut naming interprets the notes LC using the stated high-frequency outer-band layout."
+          ]
+        }
+      ],
       "indicators": [],
       "execution": {
         "processor": null,
@@ -3433,14 +4251,64 @@
         "dsp_resource_cost": null
       },
       "protocol": {
-        "status": "not_captured",
-        "effect_id": null,
-        "insert_command": null,
+        "status": "chain_and_band_parameters_partial",
+        "effect_id": 1,
+        "insert_command": {
+          "family": "d7 11 00",
+          "scope": "AFX track1",
+          "entries": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "identity": "[effect_type, instance_tag]"
+        },
         "remove_command": null,
-        "parameter_addressing": null,
-        "capture_ids": []
+        "parameter_addressing": {
+          "family": "d5 0a",
+          "effect_type_offset": 18,
+          "instance_tag_offset": 19,
+          "band_index_offset": 20,
+          "instance_tags_observed": [
+            0,
+            1
+          ],
+          "band_index_base": 0,
+          "report_length": 320,
+          "meaningful_length": 28,
+          "fields": {
+            "frequency_hz": [
+              21,
+              22
+            ],
+            "q_hundredths": [
+              23,
+              24
+            ],
+            "gain_signed_hundredths_db": [
+              25,
+              26
+            ],
+            "mode": 27
+          },
+          "complete_state_required": true,
+          "readback": null
+        },
+        "capture_ids": [
+          "capture_clearq_1",
+          "capture_clearq_2"
+        ]
       },
-      "notes": [],
+      "notes": [
+        "Band 1: low cut=4, low shelf=0; band 5: high cut=3, high shelf=1. clearQ_2 independently toggles both pairs twice; high-cut naming interprets notes LC in the high-frequency band.",
+        "Frequency sweeps reach20kHz for bands4/5, despite notes saying2000Hz. Last Q sweeps address bands2,3,4.",
+        "No general FX allocator, parameter readback, bypass or output meter mapping is established. Preserve all companion band values."
+      ],
       "presentation": {
         "description": "A parametric equalizer for frequency shaping.",
         "description_source_url": "https://en.antelopeaudio.com/products/clear-q/",
@@ -3554,7 +4422,7 @@
       },
       "notes": [],
       "presentation": {
-        "description": "Antelope Audio’s noise gate effect for controlling unwanted signal between passages.",
+        "description": "Antelope Audio\u2019s noise gate effect for controlling unwanted signal between passages.",
         "description_source_url": "https://en.antelopeaudio.com/products/power-gate/",
         "product_page_url": "https://en.antelopeaudio.com/products/power-gate/",
         "source_scope": "individual_product_page",
@@ -7296,7 +8164,7 @@
       },
       "notes": [],
       "presentation": {
-        "description": "A real-time emulation of Gyraf Audio’s dual tube microphone preamp.",
+        "description": "A real-time emulation of Gyraf Audio\u2019s dual tube microphone preamp.",
         "description_source_url": "https://en.antelopeaudio.com/products/gyratec-ix/",
         "product_page_url": "https://en.antelopeaudio.com/products/gyratec-ix/",
         "source_scope": "individual_product_page",
@@ -8943,9 +9811,9 @@
     "owned_count": 78,
     "not_owned_count": 14,
     "ownership_unknown_count": 0,
-    "effects_with_panel_screenshots": 6,
-    "visually_documented_control_count": 47,
-    "protocol_decoded_effect_count": 40,
+    "effects_with_panel_screenshots": 7,
+    "visually_documented_control_count": 67,
+    "protocol_decoded_effect_count": 41,
     "by_category": [
       {
         "category_id": "modulation",
@@ -8996,10 +9864,10 @@
         "not_owned_count": 0
       }
     ],
-    "effects_with_chain_protocol_mapping": 40,
+    "effects_with_chain_protocol_mapping": 41,
     "effects_with_bypass_capture": 1,
-    "effects_with_parameter_protocol_mapping": 0,
-    "effects_with_insertion_capture": 40,
+    "effects_with_parameter_protocol_mapping": 1,
+    "effects_with_insertion_capture": 41,
     "effects_with_removal_capture": 3,
     "effects_with_demo_label_capture": 2,
     "effects_with_presentation_images": 92,
@@ -9009,11 +9877,11 @@
     "effects_with_related_category_video": 22
   },
   "open_questions": [
-    "Chain insertion has capture evidence for 40 effect entries, with removal for the original three effects and bypass for Tremolo only. Other track addressing, allocation/reuse, remaining effect IDs, chain readback and parameter IDs/encodings need captures.",
+    "Chain insertion has capture evidence for 41 effect entries, with removal for the original three effects and bypass for Tremolo only. Other track addressing, allocation/reuse, remaining effect IDs, chain readback and parameter IDs/encodings need captures. ClearQ is the first decoded band-parameter exception; see its effect record and capture ledger for remaining limits.",
     "Most parameter ranges, units, increments and factory defaults are not visible.",
     "Unlabelled footswitch behavior and some switch polarities or mode selections require interaction or capture.",
     "Per-effect FPGA/DSP assignment, resource costs, latency, instance limits and chain constraints are unknown.",
-    "The other 86 FX do not yet have control-panel screenshots in this folder.",
+    "The other 85 FX do not yet have control-panel screenshots in this folder.",
     "Eight populated chain entries are now captured, matching the user-reported maximum. Resource-dependent limits, empty-chain removal and DELETE ALL remain unverified.",
     "The 0x15 and 0x0c query replies resemble availability counts. Their resource equations and whether a query is necessary before insertion are unverified.",
     "Instance tags survive compaction, but their scope across tracks and the correct allocator need multi-track and remove/re-add recordings.",

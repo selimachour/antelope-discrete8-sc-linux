@@ -1,0 +1,26 @@
+{
+  "local_time": "2026-12-03 19:39 Africa/Tunis",
+  "build": "debug",
+  "mode": "synthetic --dry-run; no hardware",
+  "display": "1000x760 isolated Xvfb/Mesa egui/wgpu",
+  "startup_warmup_seconds": 3,
+  "settings": {
+    "workload": "idle settings tab",
+    "observation_seconds": 5.000018846003513,
+    "cpu_percent_one_core": 1.7999932154643077,
+    "rss_mib": 294.91796875
+  },
+  "mixer": {
+    "workload": "idle first-channel mix after returning from settings and waiting two seconds",
+    "observation_seconds": 5.000018696999177,
+    "cpu_percent_one_core": 2.1999917733511247,
+    "rss_mib": 294.92578125
+  },
+  "previous_settings_gui": {
+    "settings_cpu_percent_one_core": 1.9999863272943674,
+    "settings_rss_mib": 294.6171875,
+    "mixer_cpu_percent_one_core": 2.599985785876926,
+    "mixer_rss_mib": 294.625
+  },
+  "comparison": "Mixer CPU -0.40 percentage points; RSS +0.30 MiB. Essentially stable over short preview samples."
+}

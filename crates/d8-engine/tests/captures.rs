@@ -93,7 +93,21 @@ fn captured_reports(name: &str, selected_endpoint: u8) -> Vec<Vec<u8>> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../Captures")
         .join(name);
-    let bytes = fs::read(path).expect("original capture fixture");
+    let archive = path.with_file_name(format!("{name}.zip"));
+    let bytes = if archive.exists() {
+        let output=std::process::Command::new("python3")
+            .args(["-c","import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))"])
+            .arg(&archive).arg(name).output().expect("python3 is required to read ZIP capture fixtures");
+        assert!(
+            output.status.success(),
+            "cannot read {}: {}",
+            archive.display(),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        output.stdout
+    } else {
+        fs::read(path).expect("original capture fixture")
+    };
     assert_eq!(&bytes[..4], &[0xd4, 0xc3, 0xb2, 0xa1]);
     assert_eq!(u32::from_le_bytes(bytes[20..24].try_into().unwrap()), 249);
     let mut position = 24;
@@ -669,7 +683,9 @@ fn startup_queries_and_readback_match_the_labelled_device_capture() {
     assert_eq!(states[5].volume_db(), -10);
     let mut banks = Vec::new();
     for report in &reports {
-        if let Incoming::Routing(table) = decode_report(report).unwrap() {
+        if let Incoming::Routing(table) = decode_report(report).unwrap()
+            && table.bank() >= 8
+        {
             banks.push(table);
         }
     }
@@ -810,4 +826,178 @@ fn all_32_input_meters_follow_routing_including_duplicates_and_unexplained_trans
     }
     assert_eq!(observed, expected);
     assert_eq!(observed.iter().map(|(_, count)| count).sum::<usize>(), 3943);
+}
+
+#[test]
+fn settings_and_oscillator_writes_match_complete_captured_reports() {
+    use d8_engine::{DeviceSetting as S, Incoming, decode_report};
+    let settings = captured_commands("settings.pcap");
+    let mut expected: Vec<Vec<u8>> = (14..=20)
+        .map(|v| {
+            Command::device(S::MonitorTrim(v))
+                .unwrap()
+                .report()
+                .to_vec()
+        })
+        .collect();
+    expected.extend(
+        [0, 20, 40, 70, 100].map(|v| Command::device(S::Brightness(v)).unwrap().report().to_vec()),
+    );
+    expected.extend(
+        [96, 50, 20, 0].map(|v| Command::device(S::LineLevel(v)).unwrap().report().to_vec()),
+    );
+    // Last two capture operations are Line Out mute/unmute; no new GUI mute is requested.
+    assert_eq!(&settings[..16], expected);
+    for (name, bytes) in [
+        (
+            "osc1.pcap",
+            vec![
+                0x60, 0x20, 0x60, 0x61, 0x60, 0x61, 0x60, 0x70, 0x60, 0x50, 0x40, 0x50,
+            ],
+        ),
+        (
+            "osc2.pcap",
+            vec![
+                0xd0, 0x50, 0xd0, 0xd4, 0xd0, 0xd4, 0xd0, 0xf0, 0xe0, 0xd0, 0xc0, 0xd0,
+            ],
+        ),
+    ] {
+        assert_eq!(
+            captured_commands(name),
+            bytes
+                .into_iter()
+                .map(|v| Command::device(S::Oscillators(v))
+                    .unwrap()
+                    .report()
+                    .to_vec())
+                .collect::<Vec<_>>()
+        );
+    }
+    let mut checked = 0;
+    for name in ["settings.pcap", "osc1.pcap", "osc2.pcap"] {
+        for bytes in captured_reports(name, 0x82) {
+            let report: Report = bytes.try_into().unwrap();
+            if let Incoming::Status { settings, .. } = decode_report(&report).unwrap() {
+                assert_eq!(
+                    [
+                        settings.oscillators,
+                        settings.monitor_trim,
+                        settings.brightness,
+                        settings.line_out
+                    ],
+                    [report[20], report[25], report[26], report[31]]
+                );
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, 23200);
+}
+
+#[test]
+fn physical_preamp_levels_decode_independently_from_mixer_inputs_and_mirrors() {
+    use d8_engine::{Incoming, MeterLevel, decode_report};
+    for (name, channel, expected_reports, expected_zeros) in [
+        ("preamp1_meters.pcap", 0, 2510, 330),
+        ("preamp2_meters.pcap", 1, 2584, 50),
+        ("preamp8_meters.pcap", 7, 2911, 50),
+    ] {
+        let mut reports = 0;
+        let mut zeros = 0;
+        for bytes in captured_reports(name, 0x82) {
+            let report: Report = bytes.try_into().unwrap();
+            if let Incoming::Status { meters, .. } = decode_report(&report).unwrap() {
+                reports += 1;
+                assert_eq!(meters.preamps.map(MeterLevel::raw), report[116..124]);
+                assert_eq!(meters.preamps.map(MeterLevel::raw), report[192..200]);
+                assert_eq!(meters.inputs, [MeterLevel::FLOOR; 32]);
+                if meters.preamps[channel].raw() == 0 {
+                    zeros += 1;
+                }
+            }
+        }
+        assert_eq!(reports, expected_reports);
+        assert_eq!(zeros, expected_zeros);
+    }
+    // Deliberately disagreeing mirrors prove only the physical block is decoded.
+    let mut wire = [0; 320];
+    wire[0] = 0x73;
+    wire[4..8].copy_from_slice(&320_u32.to_le_bytes());
+    wire[116..124].copy_from_slice(&[1, 2, 3, 4, 5, 6, 7, 8]);
+    wire[192..200].fill(0);
+    if let Incoming::Status { meters, .. } = decode_report(&wire).unwrap() {
+        assert_eq!(
+            meters.preamps.map(MeterLevel::raw),
+            [1, 2, 3, 4, 5, 6, 7, 8]
+        );
+    } else {
+        panic!("status");
+    }
+}
+
+#[test]
+fn adat_outputs_match_all_captured_writes_and_startup_restores_final_table() {
+    use d8_engine::{Incoming, Query, decode_report};
+    let captured = captured_commands("adat_routing.pcap");
+    assert_eq!(captured.len(), 16);
+    let first: Report = captured[0].clone().try_into().unwrap();
+    let mut table = RoutingTable::from_report(&first).unwrap();
+    let sources = [
+        "preamp:1",
+        "preamp:2",
+        "preamp:8",
+        "emu-mic:1",
+        "emu-mic:2",
+        "emu-mic:8",
+        "computer-play:1",
+        "computer-play:2",
+        "computer-play:24",
+        "adat:1",
+        "adat:2",
+        "adat:16",
+        "spdif:1",
+        "spdif:2",
+        "mute",
+        "oscillator:1",
+    ];
+    for (i, (source, bytes)) in sources.iter().zip(&captured).enumerate() {
+        table
+            .set_adat_source(i as u8 + 1, source.parse().unwrap())
+            .unwrap();
+        assert_eq!(Command::routing(table).report().as_slice(), bytes);
+        assert_eq!(
+            table.adat_source(i as u8 + 1).unwrap(),
+            source.parse().unwrap()
+        );
+    }
+    let query = Query::routing(6).unwrap();
+    assert!(
+        captured_commands("adat_routing_init.pcap")
+            .contains(&Command::query(query).report().to_vec())
+    );
+    let replies: Vec<_> = captured_reports("adat_routing_init.pcap", 0x82)
+        .into_iter()
+        .filter_map(|bytes| {
+            let report: Report = bytes.try_into().unwrap();
+            match decode_report(&report).unwrap() {
+                Incoming::Routing(t) if t.bank() == 6 => Some(t),
+                _ => None,
+            }
+        })
+        .collect();
+    assert_eq!(replies, vec![table]);
+    assert!(table.set_adat_source(0, "mute".parse().unwrap()).is_err());
+    assert!(table.set_adat_source(17, "mute".parse().unwrap()).is_err());
+    assert!(
+        RoutingTable::new(8, [[0, 0]; 32])
+            .unwrap()
+            .adat_source(1)
+            .is_err()
+    );
+    let mut engine = Engine::new(d8_engine::SimulatedTransport::default());
+    engine.send(Command::routing(table)).unwrap();
+    let snapshot = engine
+        .synchronize(std::time::Duration::from_secs(1), |_, _, _| {})
+        .unwrap();
+    assert_eq!(snapshot.adat_routing, table);
 }

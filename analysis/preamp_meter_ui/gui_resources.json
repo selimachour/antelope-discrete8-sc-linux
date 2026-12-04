@@ -1,0 +1,21 @@
+{
+  "local_time": "2026-12-03 23:52 Africa/Tunis",
+  "build": "rebuilt debug binary",
+  "mode": "synthetic --dry-run; no hardware",
+  "display": "1000x760 isolated Xvfb/Mesa egui/wgpu",
+  "workload": "fresh idle Monitor1 with eight physical preamp meters, pointer away from controls",
+  "warmup_seconds": 3,
+  "observation_seconds": 5.0000177639994945,
+  "cpu_percent_one_core": 1.799993604982902,
+  "rss_mib": 294.33203125,
+  "previous_comparable_rebuilt_gui": {
+    "cpu_percent_one_core": 2.5999891434833295,
+    "rss_mib": 295.15234375
+  },
+  "latest_analysis_only_not_comparable": {
+    "build": "existing debug binary; software OpenGL path",
+    "cpu_percent_one_core": 3.9996827555629486,
+    "rss_mib": 173.00390625
+  },
+  "comparison": "Versus comparable rebuilt GUI: CPU -0.80 percentage points; RSS -0.82 MiB. Essentially stable in short idle samples; existing-binary software OpenGL analysis run differs in renderer/build path."
+}

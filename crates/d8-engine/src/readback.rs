@@ -21,9 +21,9 @@ impl Query {
         }
     }
     pub fn routing(bank: u8) -> Result<Self> {
-        if !(8..=12).contains(&bank) {
+        if bank != 6 && !(8..=12).contains(&bank) {
             return Err(Error::InvalidValue(
-                "readback routing bank must be 08..0c".into(),
+                "readback routing bank must be 06 or 08..0c".into(),
             ));
         }
         Ok(Self {
@@ -37,7 +37,7 @@ impl Query {
     pub fn argument(self) -> u8 {
         self.argument
     }
-    pub fn startup() -> [Self; 9] {
+    pub fn startup() -> [Self; 10] {
         [
             Self::MONITOR1,
             Self::mixer(Mix::Monitor2),
@@ -63,6 +63,10 @@ impl Query {
                 selector: 3,
                 argument: 12,
             },
+            Self {
+                selector: 3,
+                argument: 6,
+            },
         ]
     }
 }
@@ -75,7 +79,16 @@ impl fmt::Display for Query {
                 Mix::from_id(self.argument).map_err(|_| fmt::Error)?
             )
         } else {
-            write!(f, "read shared routing bank {:02x}", self.argument)
+            write!(
+                f,
+                "read {} routing bank {:02x}",
+                if self.argument == 6 {
+                    "ADAT output"
+                } else {
+                    "shared"
+                },
+                self.argument
+            )
         }
     }
 }
@@ -100,17 +113,20 @@ impl PreampState {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DeviceSnapshot {
+    pub settings: crate::DeviceSettings,
     pub sample_rate: Option<SampleRate>,
     pub meters: crate::MeterSnapshot,
     pub preamps: [PreampState; 8],
     pub outputs: [OutputState; 4],
     pub mixes: [[MixerState; 32]; 4],
     pub routing: RoutingLayout,
+    pub adat_routing: RoutingTable,
 }
 
 #[derive(Debug, PartialEq)]
 pub enum Incoming {
     Status {
+        settings: crate::DeviceSettings,
         sample_rate: Option<SampleRate>,
         preamps: [PreampState; 8],
         outputs: [OutputState; 4],
@@ -142,6 +158,7 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
     }
     if report[0] == 0x73 {
         return Ok(Incoming::Status {
+            settings: crate::DeviceSettings::from_report(report),
             sample_rate: SampleRate::from_code(report[18]),
             meters: crate::MeterSnapshot::from_report(report),
             preamps: std::array::from_fn(|index| {
@@ -183,7 +200,7 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
                 states,
             })
         }
-        (3, 8..=12) => {
+        (3, 6 | 8..=12) => {
             if report[16] != argument as u8 {
                 return Err(Error::Device(
                     "routing reply bank does not match its argument".into(),
@@ -203,34 +220,40 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
 /// No partial snapshot can be converted into ready device state.
 #[derive(Default)]
 pub(crate) struct Collector {
+    settings: Option<crate::DeviceSettings>,
     preamps: Option<[PreampState; 8]>,
     sample_rate: Option<SampleRate>,
     outputs: Option<[OutputState; 4]>,
     meters: Option<crate::MeterSnapshot>,
     mixes: [Option<[MixerState; 32]>; 4],
     routing: [Option<RoutingTable>; 5],
+    adat_routing: Option<RoutingTable>,
 }
 impl Collector {
     pub fn accept(&mut self, incoming: Incoming) {
         match incoming {
             Incoming::Status {
+                settings,
                 sample_rate,
                 preamps,
                 outputs,
                 meters,
             } => {
+                self.settings = Some(settings);
                 self.sample_rate = sample_rate;
                 self.meters = Some(meters);
                 self.preamps = Some(preamps);
                 self.outputs = Some(outputs);
             }
             Incoming::Mixer { mix, states } => self.mixes[mix.index()] = Some(states),
+            Incoming::Routing(table) if table.bank() == 6 => self.adat_routing = Some(table),
             Incoming::Routing(table) => self.routing[usize::from(table.bank() - 8)] = Some(table),
             Incoming::Other => {}
         }
     }
     pub fn complete(&self) -> Option<DeviceSnapshot> {
         Some(DeviceSnapshot {
+            settings: self.settings?,
             sample_rate: self.sample_rate,
             meters: self.meters?,
             preamps: self.preamps?,
@@ -241,6 +264,7 @@ impl Collector {
                 self.mixes[2]?,
                 self.mixes[3]?,
             ],
+            adat_routing: self.adat_routing?,
             routing: RoutingLayout::new([
                 self.routing[0]?,
                 self.routing[1]?,
@@ -253,7 +277,7 @@ impl Collector {
     }
 }
 
-pub fn startup_commands() -> [Command; 9] {
+pub fn startup_commands() -> [Command; 10] {
     Query::startup().map(Command::query)
 }
 
@@ -400,7 +424,7 @@ mod tests {
     #[test]
     fn query_vectors_have_no_setting_opcode_and_match_both_response_fields() {
         let queries = startup_commands();
-        assert_eq!(queries.len(), 9);
+        assert_eq!(queries.len(), 10);
         for command in queries {
             let wire = command.report();
             assert_eq!(wire[0], 0x74);
@@ -457,7 +481,7 @@ mod tests {
         }
     }
     #[test]
-    fn startup_handles_interleaved_periodic_reports_and_sends_only_nine_queries() {
+    fn startup_handles_interleaved_periodic_reports_and_sends_only_ten_queries() {
         let mut engine = Engine::new(Interleaved {
             writes: Vec::new(),
             input: VecDeque::new(),
@@ -478,7 +502,7 @@ mod tests {
         );
         let transport = engine.into_transport();
         assert_eq!(attempts, transport.writes);
-        assert_eq!(attempts.len(), 9);
+        assert_eq!(attempts.len(), 10);
         assert!(attempts.iter().all(|r| r[0] == 0x74));
     }
     #[test]
@@ -553,6 +577,7 @@ mod tests {
         assert_eq!(observed.routing, original_routing);
         let mut collector = Collector::default();
         collector.accept(Incoming::Status {
+            settings: observed.settings,
             sample_rate: observed.sample_rate,
             preamps: observed.preamps,
             outputs: observed.outputs,
@@ -577,6 +602,11 @@ mod tests {
             mix: Mix::Headphones2,
             states: observed.mixes[Mix::Headphones2.index()],
         });
+        assert!(
+            collector.complete().is_none(),
+            "ADAT routing must be read before readiness"
+        );
+        collector.accept(Incoming::Routing(observed.adat_routing));
         assert_eq!(collector.complete(), Some(expected));
     }
 

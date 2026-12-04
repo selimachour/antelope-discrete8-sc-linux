@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 d8-engine.workspace = true
 clap.workspace = true
+serde_json.workspace = true
 eframe.workspace = true
 # eframe's wgpu integration leaves native graphics backend selection to the app.
 wgpu.workspace = true

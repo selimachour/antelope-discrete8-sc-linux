@@ -1,0 +1,15 @@
+{
+  "local_time": "2026-12-03 19:08 Africa/Tunis",
+  "build": "debug",
+  "mode": "synthetic --dry-run, no hardware",
+  "workload": "idle first-channel mixer after preview phantom/phase/Dim checks; 1000x760 isolated Xvfb/Mesa egui/wgpu",
+  "warmup_seconds": 3,
+  "observation_seconds": 5.000021983003535,
+  "cpu_percent_one_core": 1.9999912068372463,
+  "rss_mib": 294.8046875,
+  "previous_first_channel_view": {
+    "cpu_percent_one_core": 2.1999925323450866,
+    "rss_mib": 294.56640625
+  },
+  "comparison": "CPU 2.00% versus 2.20% of one core; RSS +0.24 MiB, essentially unchanged in this short sample."
+}

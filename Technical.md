@@ -1,3 +1,4 @@
+<!-- Capture storage: .pcap fixtures are now stored as .pcap.zip; see Captures/README.md and archives.json. Logical capture names and raw hashes in this document identify archive members. -->
 # Discrete 8 Synergy Core — USB command reference
 
 Last updated: 2026-12-03. Scope: USB device `23e5:a2b4`, using the recorded Windows control-panel traffic and the existing Linux controller. Thunderbolt is outside this investigation.
@@ -6,7 +7,7 @@ This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPME
 
 ## How to use this document
 
-For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–22 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
+For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–30 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
 
 ## Evidence and confidence
 
@@ -711,11 +712,11 @@ Sections 1–5, 9 and 10 are the wire specification for the **decoded subset**. 
 ### Minimum session algorithm
 
 1. Open the node and drain/read incoming reports, decoding `73` preamp fields as they arrive.
-2. Send `query(0x04, mix_id)` for all four IDs: Monitor 1=0, Monitor 2=3, Headphones 1=1, Headphones 2=2. Then send `query(0x03, bank)` for each bank `08`…`0c`, **one request at a time**, accepting only a `75` reply whose u32 selector and u32 argument exactly match the outstanding request. Process periodic reports between replies. Query order is an implementation choice; all nine request shapes are present in both startup captures. Section 15 distinguishes captured write IDs from inferred named readback association.
-3. Validate all 32 states in each of the four mixes and assemble all five raw routing tables before enabling mixer/source edits. Require a preamp report before presenting the session as synchronized. Preserve unknown input modes/gains as unknown; do not substitute a device value of zero. A malformed snapshot or missing response must not fall back to a captured profile or replay defaults.
+2. Send `query(0x04, mix_id)` for all four IDs: Monitor 1=0, Monitor 2=3, Headphones 1=1, Headphones 2=2. Then send `query(0x03, bank)` for each shared bank `08`…`0c` and ADAT output bank `06`, **one request at a time**, accepting only a `75` reply whose u32 selector and u32 argument exactly match the outstanding request. Process periodic reports between replies. Query order is an implementation choice; all ten request shapes are present in both startup captures. Section 15 distinguishes captured write IDs from inferred named readback association.
+3. Validate all 32 states in each of the four mixes and assemble all five shared raw routing tables and the separate ADAT bank 06 before enabling source edits. Require a preamp report before presenting the session as synchronized. Preserve unknown input modes/gains as unknown; do not substitute a device value of zero. A malformed snapshot or missing response must not fall back to a captured profile or replay defaults.
 4. Populate controls from the completed snapshot. Rendering/populating controls generates **no setting writes**. User edits send only the affected setting, whole mixer strip state, or routing table(s).
 5. Continue decoding `73` reports for current preamp state. While a gain/input/48V edit is queued or awaiting a matching state report, keep its requested draft separate from the last observed value; older incoming reports must not undo newer edits. Bound that wait, then reconcile to observed state if the device does not match.
-6. Unsolicited mixer/routing changes are not decoded in periodic traffic. The GUI reads affected mixes after local or peer-instance edits using selector04 (section21), applying volume/pan/mute/solo while protecting local drafts. Idle instances send no recurring mixer queries. Unannounced external writers and routing still require explicit Refresh. Refresh repeats all nine queries with controls temporarily disabled; do not combine routing banks from different refreshes.
+6. Unsolicited mixer/routing changes are not decoded in periodic traffic. The GUI reads affected mixes after local or peer-instance edits using selector04 (section21), applying volume/pan/mute/solo while protecting local drafts. Idle instances send no recurring mixer queries. Unannounced external writers and routing still require explicit Refresh. Refresh repeats all ten queries with controls temporarily disabled; do not combine routing banks from different refreshes.
 7. Disconnect/failure clears queued writes and readiness. Reconnect starts from a fresh read; never replay previous drafts. Retain every outgoing setting/startup/Refresh attempt and its exact320 bytes. For fixed background mixer queries, retain the latest exact report per mix and total attempt counts, with bounded history (section21). Simulated preview must never open/discover hardware and must label its synthetic values/reports.
 
 Timing policy is an application choice, not a device guarantee: the current implementation targets a 5-second overall synchronization deadline, 20 ms between outgoing reports, and short nonblocking read intervals. Queries may time out without any partial setting change; do not silently enable controls from an incomplete snapshot. Tests should use a fake transport/clock rather than a real interface.
@@ -1381,3 +1382,333 @@ The simulator emits the chosen rate at18, preserves phase/48V during independent
 Rust capture tests reproduce all **33 complete captured writes**:12 phase/48V,13 link/alignment and8 sample-rate reports. Every phase and rate status report is decoded against its raw flags/code; synthetic checks cover companion preservation and malformed values. GUI tests cover independent phase reconciliation, paired gain edits, unlink behavior, four-pair placement with eight nonoverlapping preamps at1000px, and controls rendering without writes. Pending commands and logs use dedicated keys for phase, pair and rate.
 
 The Evidence files `analysis/preamp_controls/{name}.{out,status}.rea.json` retain all33 OUT reports plus52 first/last status samples under the exact source digests, without truncated records. The ledger [analysis/preamp_controls/captures.json](analysis/preamp_controls/captures.json) retains metadata and payloads. Reproduce the golden comparison using `cargo test -p d8-engine --test captures phase_rate_and_link_commands_match_the_labelled_captures`. Pan/mute/mixer protocol families and unknown input flags retain their existing handling.
+
+
+### 2026-12-03 · Controller implementation of sections 16/20
+
+The GUI now implements both oscillator frequencies/mutes and shared level, Monitor Out Trim, display brightness and Line Out level using the exact report shapes above. Raw periodic bytes 20/25/26/31 are retained for GUI readback. Oscillator edits merge into one pending configuration, preserving unknown bits 1/3 and companion controls. The GUI label “Line level trim · DB25” uses the user's supplied physical scope; this clarification does not add captured analog calibration or per-output isolation evidence. No new USB exchange was performed for this implementation.
+
+GUI red clip latches use a documented **0 dBFS observation threshold** (meter raw 0), counted on every received status report before rendering, including synchronization reads. This is not evidence of a hardware clip flag or an audio-sample-accurate overload count. The known clip/overrange and other-output-meter decoding limitations remain unchanged. Captured full-report comparisons and simulated readback/reset tests validate implementation without accessing hardware.
+
+
+## 23. ClearQ: two instances and five-band parameter writes
+
+`clearQ_1.pcap` records two ClearQ inserts on AFX PREAMP1, filter selection and frequency/gain/Q sweeps. The accompanying two-panel screenshot is actually saved as `Captures/clearQ.png`; it is a layout/value snapshot, not a timestamped final capture state. The effect catalog now contains 20 ClearQ per-band field records, with explicit uncertainty for unexercised controls.
+
+### Chain identity
+
+The two captured chain writes use the existing track 1 recipe (`0=70,4=23,16..18=d7 11 00`). Entry pairs at 19 onward are first `[01,00]`, then `[01,00],[01,01]`, with unused entries zero. **ClearQ effect type is `01`, and the two runtime instance tags are `00` and `01`.** These tags address the two effects independently; neither the tag nor the effect type is the insertion slot. Track 1 is the captured scope. Safe allocation/reuse and other tracks remain unestablished; do not invent new instance tags or assume cached identities survive another writer.
+
+Four availability queries (selectors `0c`/`15`) surround insertion. The only four `75` replies are these availability responses; this recording establishes no band-parameter readback. Eight initial per-band writes appear after insertion, but do not initialize every band in both instances. They are not proof of factory defaults or a complete startup-state acquisition sequence.
+
+### Complete band message
+
+Start with 320 zero bytes. Every captured parameter write is the same **whole-band structure**, even when only one knob moved:
+
+| Offset | Encoding |
+| --- | --- |
+| 0 | `70` |
+| 4…7 | `1c 00 00 00` (28 decimal) |
+| 16…17 | `d5 0a` |
+| 18 | ClearQ effect type `01` |
+| 19 | Runtime instance tag (`00` or `01` captured) |
+| 20 | Zero-based band index 0…4 |
+| 21…22 | Frequency, unsigned 16 little-endian **Hz** |
+| 23…24 | Q, unsigned 16 little-endian, **Q × 100** |
+| 25…26 | Gain, signed 16 little-endian two's-complement, **dB × 100** |
+| 27 | Filter mode byte |
+| 28…319 | Zero in every captured message |
+
+All other header bytes are zero. No float or logarithmic frequency conversion is used in these captured wire fields. For example, 800 Hz is `20 03`, Q 0.71 is `47 00`, Q 18 is `08 07`, gain −24 dB is `a0 f6`, gain +12 dB is `b0 04`. An instance 1/band 4 packet containing 400 Hz, Q 14 and −9 dB has body `d5 0a 01 01 03 90 01 78 05 7c fc 02`.
+
+**Preserve frequency, Q, gain and mode together** for the same instance/band. Changing one field using zeros/defaults for the others would overwrite its companion settings. Retain raw Q/gain even when the UI disables a knob in the selected filter mode. A future coalescing queue key must contain effect identity, instance tag and band, replacing a complete updated band state rather than independently queuing stale knob snapshots. Reading/rendering a panel must never transmit defaults.
+
+### Ranges, scaling and modes
+
+| Human band | Observed frequency coverage | Other observations |
+| --- | --- | --- |
+| 1 | 20…800 Hz | Labelled low-cut/low-shelf toggles; gain sweep −24…+12 dB on instance 0 |
+| 2 | 20…800 Hz | Bell, gain −24…+12, Q 0.5…18 |
+| 3 | 125…8000 Hz | Bell, gain −24…+12, Q 0.5…18 |
+| 4 | 400…20000 Hz | Bell, gain −24…+12, Q 0.5…18 |
+| 5 | 400…20000 Hz | Gain −24…+12 captured; mode stays `01` |
+
+These are capture-covered bounds, not a claim that every intermediate frequency is accepted. Observed frequency steps are nonuniform. Gain sweep values are integer dB (raw multiples 100), while the wire has hundredth units; this does not establish editable 0.01 dB steps. Q sweeps use half-unit values, with initial 0.71 also observed. No outer-band Q edit is captured; its retained packet value 0.71 must not be confused with the screenshot's zero/disabled-looking Q readout.
+
+The labelled band 1 sequence maps **04=low cut**, **00=low shelf**: modes are `04`→`00`→`04`, frequency is swept while `04`, then mode `00` precedes the gain sweep. Middle bands stay `02`, matching their documented bell role. **In this first capture, band 5 stays at `01`; the follow-up below resolves its cut/shelf pair.** At that stage, do not assign high-cut versus high-shelf wire values from a glyph or symmetry alone. The screenshot shows a high-frequency rolloff but does not prove which exact captured mode/state produced it. Additional filter codes, slopes and response-curve coefficients remain unknown.
+
+The notes say bands 4/5 sweep to 2000 Hz, whereas the actual reports reach 20000 Hz. The final notes repeat “band 3 Q”; the actual three Q sweeps address zero-based bands 1, 2, 3, i.e. human bands 2, 3, 4. The ledger follows the wire addresses and preserves the original notes unchanged.
+
+### What this enables and what remains
+
+A controller can encode the captured ClearQ band states and distinguish both instances, provided it has valid current companion values and runtime identities. This is the first parameter-level FX mapping in the project. It does not yet establish a safe live preset load, general insert allocator, chain/band readback, ClearQ bypass, band enable, output gain or the FX OUT meter stream. Do not reuse the captured Tremolo bypass type or parameter addresses without ClearQ evidence. Exact audio filter mathematics/phase/latency are unmeasured; a reconstructed response graph would need separately validated coefficients or a labelled approximation.
+
+The band 5 high-cut↔high-shelf switch is now covered below. Remaining useful follow-ups are ClearQ bypass/unbypass, and opening/reconnecting with known band values to identify any parameter-state readback. No additional full frequency/gain sweep is needed to establish the fields already decoded.
+
+### Reproducible evidence
+
+The capture has 17,187,705 bytes, 84,676 complete frames and 167.136509 seconds. Its 549 outgoing reports comprise 543 band writes, two chain writes and four queries. Incoming reports comprise 20,889 `73`, 20,890 `83`, and four `75` replies. No pcap record is truncated.
+
+- SHA-256: `3ac576308773aee370cb7332ded1e8b119bf892a01e6fa2c4e65f041c178dfe4`.
+- Ledger: [analysis/fx/clearq_1.json](analysis/fx/clearq_1.json), all 543 decoded band states, field changes, ranges and complete payloads.
+- Complete independent OUT Evidence: [analysis/fx/clearq_1.out.rea.json](analysis/fx/clearq_1.out.rea.json), `ev_d9cb496fbcfb470fd8e9a7e8195bda11732692baea6ee3d6a1999ce07c5609bd`, all 549 EOF-filtered matches, same artifact digest.
+- Offline reference encoder/validator: `python3 -B analysis/fx/analyze_clearq.py --output /tmp/clearq-check.json`. It reconstructs all 549 outgoing reports, checks every byte against both the raw capture and REA, verifies both chain identities, and tests the field extrema and labelled mode sequence.
+- Structured future implementation data: [fx_catalog.json](fx_catalog.json), effect `clearq`, with null defaults and unresolved mode/readback entries retained explicitly.
+
+This investigation updates analysis/catalog/documentation only. App source and hardware state are unchanged.
+
+### ClearQ follow-up: outer-band modes (`clearQ_2.pcap`)
+
+Eight complete 320-byte writes independently confirm both toggles twice, using instance tag 0. Band index 0 holds 30 Hz, Q 0.71, gain 0 dB and changes mode `04→00→04→00` (low cut/shelf). Band index 4 holds 15000 Hz, Q 0.71, gain 0 dB and changes mode `03→01→03→01` (high cut/shelf). The notes call the band 5 cut “LC”; naming it **high cut** interprets that shorthand using the stated highcut/highshelf layout and high-frequency band. The wire sequences themselves are directly captured. Middle-band bell remains `02`. No filter slope or coefficients are established.
+
+| Mode byte | Meaning and captured scope |
+| --- | --- |
+| `00` | Low shelf, band 1 |
+| `01` | High shelf, band 5 |
+| `02` | Bell, middle bands (first capture) |
+| `03` | High cut, band 5 |
+| `04` | Low cut, band 1 |
+
+No new command format is needed: only offset 27 changes within each band; all companion bytes are retained. Do not assume these modes are accepted on arbitrary bands. This capture contains no insertion, bypass or parameter-state reply; allocation and readback remain unknown.
+
+Evidence: 1,428,815 bytes, 7,046 complete frames, 14.039228 seconds; SHA-256 `d32929d128dbcc546c86efe0f5cd9aad46c1fdf445c874367603177d171cd7ff`. Run `python3 -B analysis/fx/analyze_clearq_modes.py` to verify all eight full reports against the reference encoder and independent REA Evidence, and regenerate `analysis/fx/clearq_2.json`. Full Evidence: `analysis/fx/clearq_2.out.rea.json`. Historical first-capture ledger retains its original uncertainty; this section supersedes that mode limitation.
+
+
+## 24. Physical preamp meters (voice captures)
+
+The three voice recordings independently excite preamps 1, 2 and 8. In periodic 320-byte `73` IN reports, their raw levels are at **zero-based offsets 116, 117 and 123**, respectively. Identical copies occur at **192, 193 and 199**. Every report in all three captures has `report[116:124] == report[192:200]`. This supports an eight-byte preamp block in channel order; channels 3…7 at 118…122 (mirrored 194…198) are inferred from ordering, not individually excited by these recordings. Use one block, without double-counting its mirror.
+
+The level byte decreases as the voice grows louder and reaches zero during the user-described clipping passages. An implementation can retain the raw byte, show lower values as louder, and reuse the existing approximate negative-dB display convention provisionally. **These uncontrolled voice recordings do not independently calibrate this block to exact dBFS.** They establish neither peak/RMS nor ballistics, pre/post gain or FX position, or a hardware overrange flag. Do not treat raw zero as proof of a separately decoded clipping indicator. Existing GUI full-scale latches are an application policy.
+
+| Excited preamp | `73` reports | Raw range | Reports at zero | First…last zero, seconds from capture start |
+| --- | --- | --- | --- | --- |
+| 1 | 2510 | 0…81 | 330 | 12.805413…15.437417 |
+| 2 | 2584 | 0…78 | 50 | 13.132112…13.523619 |
+| 8 | 2911 | 0…72 | 50 | 13.091089…13.483050 |
+
+The zero counts are repeated USB observations, not distinct clipping events or audio samples. After the loud passages the level rises again, so this byte is not a permanent clip latch. All 32 mapped mixer-input bytes 208…239 remain at 96 throughout all three recordings: **physical preamp meters are separate from the shared, source-assigned mixer-input meters**. Bytes 126/127 duplicate preamps 1/2 in these captures, but their independent destination/tap meaning is not established and must not be generalized.
+
+There are **no outgoing reports or requests** in these captures: the meter stream is already running. Only IN families `73` and `83` occur. Across all 320 bytes, the only varying `73` offsets are 116,117,118,119,122,123,126,127,192,193,194,195,198,199, all consistent with the observed level copies. In `83`, only byte 21 varies: mostly zero, with isolated values 192/97/1 across the recordings. It remains zero throughout each first-to-last zero-level interval, so these changes do not establish a clipping flag. Its meaning remains unknown; this does not prove no clip mechanism exists in another message or operating mode.
+
+### Evidence and reproduction
+
+`python3 -B analysis/meters/analyze_preamps.py` regenerates `analysis/meters/preamps.json`, validates all 8,005 `73` reports, scans both report families for variable fields, and matches 15 full selected reports against independent REA evidence. The evidence samples cover start, midpoint, first/last zero and end. Each raw capture is complete, with no truncated records:
+
+| Capture | Bytes / frames / seconds | SHA-256 |
+| --- | --- | --- |
+| `preamp1_meters.pcap` | 2039033 / 10052 / 20.077444 | `ac50e1458ad7bb5165eedb75af791235ccf158dae93b064436a55ab996cdef29` |
+| `preamp2_meters.pcap` | 2098715 / 10346 / 20.675643 | `801dca27580be7647cc9c2faa5fb9ceec281b5ed05aa9562436e4368142b5106` |
+| `preamp8_meters.pcap` | 2365008 / 11657 / 23.295091 | `10123927b7109d992c7c2c0d30769588f3b325051b3f4187e9d350da37edecab` |
+
+Independent evidence files: `analysis/meters/preamp1.status.rea.json`, `preamp2.status.rea.json`, `preamp8.status.rea.json`. These are analysis results; no app source or hardware state changed. Controlled known-level signals at several amplitudes, and comparison with a visible clip indicator, would establish scaling and clip behavior more precisely.
+
+
+## 25. Monitor 2 / Reamp mode and source routing
+
+`reamp.pcap` contains the labelled sequence Reamp → Monitor 2 → Reamp, left Preamp 3 → 4, right Preamp 3 → 4, then Monitor 2. All eight outgoing reports are exactly 320 bytes. Offsets below are zero-based and constants hexadecimal. The mode is global to the second monitor output; it is separate from selecting a mixer tab.
+
+### Output mode
+
+Start with 320 zero bytes; assign `[0]=70, [4]=12, [16]=21, [17]=MODE`. **MODE `00` selects Reamp, `01` selects Monitor 2.** All remaining bytes are zero. These mode values are observed twice each. Do not reverse them using a generic boolean “Reamp enabled” convention. This command does not carry left/right source assignments.
+
+Following each mode write, periodic `73` status byte 25 changes between `00` (Reamp) and `01` (Monitor 2), with first matching reports approximately 8…11 ms after the outgoing write. Section 20 already identifies trim bits 2…4 in this byte; the new capture identifies bit 0 as a mode discriminator **at the captured trim setting**. Interpreting bit 0 independently at other trim values is a supported packed-field hypothesis, not a combined trim/mode sweep. Preserve raw status and other bits; do not treat the whole status byte as an enum once trim bits are nonzero. The write is the separate opcode above, not a raw byte-25 replacement.
+
+Status byte 32, previously mapped as Monitor 2 master attenuation/mute, also changes: `23` (35 decimal) in Monitor 2 mode versus `18` (24 decimal) in Reamp mode. This is an observed additional mode-associated state change. The capture does not establish whether the device restores separate remembered levels, applies a fixed offset, or uses other mode-dependent semantics. Do not invent an automatic 11 dB compensation rule or promise unchanged analog output levels.
+
+### Reamp source selection
+
+Source edits reuse the complete-table command from section 5: `[0]=70,[4]=53,[16..18]=d3 41 04`. **Bank `04` is used here for Reamp source routing**, distinct from the shared mixer-input banks `08`…`0c`. Its first entry (bytes 19/20) selects left; the second (21/22) selects right. Source group `00` is Preamp, with a zero-based index: Preamp 3 = `00 02`, Preamp 4 = `00 03`.
+
+| Action | Bytes 19…22: left group/index, right group/index |
+| --- | --- |
+| Left → Preamp 3 | `00 02 00 01` |
+| Left → Preamp 4 | `00 03 00 01` |
+| Right → Preamp 3 | `00 03 00 02` |
+| Right → Preamp 4 | `00 03 00 03` |
+
+The right entry starts at `00 01`, consistent with Preamp 2. Every captured write retains the other side and sends all 32 two-byte entries. Remaining entries at bytes 23…82 happen to be zero throughout, as is padding 83…319. **Preserve the complete current bank when editing; do not clear its other entries merely because this capture has zeros.** Source groups beyond Preamp, indices beyond those exercised, and the meanings of remaining bank entries are not independently established here. The final assignment duplicates Preamp 4 on both sides.
+
+There are no read queries or `75` replies in this recording. Section 10's generic routing-bank query contract covers bank `04` as part of the previously captured 0…12 range: zero-fill 320 bytes, `[0]=74,[4]=10,[8]=03,[12]=04`; require a matching `75` reply and take its 64-byte table from offsets 17…80, with bank echo `04` at 16. Use device readback to preserve the full table. The present capture independently proves writes, not a new Reamp-specific query or notification. The periodic `73` settings region changes only at bytes 25/32; it does not reveal literal left/right routing assignments.
+
+### Evidence and limits
+
+The capture is 3,263,486 bytes, 16,083 complete frames, 32.112079 seconds, SHA-256 `b38daaa77c45dc0d4dade7bfa7afc4a0cba29a9dcca5263a31cc461ea7e4d9a5`. It contains eight `70` OUT reports, 4,014 `73` and 4,014 `83` IN reports, with no truncated records.
+
+Run `python3 -B analysis/reamp/analyze.py` to reconstruct all eight full writes, check every settled mode-status report (excluding 150 ms after each write and 50 ms before the next), and compare 12 full sampled packets to independent REA Evidence. Ledger: `analysis/reamp/reamp.json`; complete outgoing Evidence: `analysis/reamp/out.rea.json`; mode-transition status samples: `analysis/reamp/status.rea.json`. Analog calibration, impedance, gain, mode-specific level restoration, and other Reamp controls are not established. This analysis changes no app code and sends no hardware commands.
+
+
+### 2026-12-03 23:52 · Physical preamp display implementation
+
+The application now decodes the eight physical preamp values from `73[116…123]` into a distinct `MeterSnapshot.preamps` array. The mirrored bytes 192…199 do not generate a second reading or clip count. Preamp meters remain active independently of mixer source selection, and simulated status emits both blocks consistently. No new exchange, subscription or physical-device test was performed.
+
+The requested display policy treats raw **0 as clipping**, counting each received zero observation and latching red until an individual/global reset. This is application behavior based on the mapped level byte, not a newly decoded hardware clip flag. Counts represent USB observations, not distinct overload episodes or audio samples. Display segments provisionally reuse the existing inverse-raw level convention; exact calibration, peak/RMS/ballistics and tap position remain unknown. Channels 3…7 continue to use the contiguous-block inference described above. Complete-capture tests verify 8,005 reports and the 330/50/50 zero observations for channels 1/2/8 without double-counting the mirror.
+
+
+## 26. Stepped preamp loopback meters and display anchors
+
+The newer underscore-named captures `preamp_1_meters.pcap`, `preamp_2_meters.pcap` and `preamp_7_meters.pcap` use an output fed back into the preamp. The third file was initially named `preamp_3_meters.pcap`; the user renamed it to 7 during analysis. Its responding byte is 122, independently confirming **preamp 7**, mirrored at 198. Combined with section 24, preamps 1/2/7/8 now have independent excitation evidence. Channels 3…6 remain inferred from contiguous ordering.
+
+### Meter scale versus bar position
+
+The raw level is **approximately positive dB attenuation below full scale**, supporting `display_dbfs ≈ -raw` for the measured region. Known settled loopback steps of −32, −20 and −10 produce dominant raw codes 32, 20 and 10 in each recording; the final step produces 0. Near full scale, raw 1 corresponds to the user's −1/maximal-bar observation. This validates the numeric scaling much better than the earlier uncontrolled voice captures, while not independently measuring analog dBu, converter reference level, peak/RMS or exact rounding.
+
+The user-observed original bar is nonlinear in dB:
+
+| Labelled level / original display observation | Interpretation |
+| --- | --- |
+| −61 / empty | Below the observed display threshold |
+| −60 / first segment | Approximate bottom visible threshold |
+| −32 / quarter | Visual anchor |
+| −20 / half | Visual anchor |
+| −10 / three quarters | Visual anchor |
+| −1 / maximum readout | Near-full-scale anchor |
+| 0 / clipping | Raw reaches zero; original display reports clipping |
+
+These descriptions are approximate positions, not pixel measurements or an exact interpolation formula. **Raw bytes do not encode a percentage of bar height.** A future GUI can use these anchors for a documented display approximation while retaining the raw readings. No source-meter clipping flag, slope between anchors, frequency response or hold behavior is decoded by the descriptions alone.
+
+### What is actually transmitted
+
+The stimulus changes are existing Monitor 1 CH1 whole-strip messages: zero-fill 320 bytes, `[0]=70,[4]=16,[16..19]=d4 04 00 01`, attenuation at 20 and pan at 21. This is a mixer-fader change in the loopback source, not a preamp-gain change or a new meter request. Across all 17,182 `73` reports, the tested preamp retains gain +30 dB and input code 00 (Mic), and the full preamp blocks 116…123 / 192…199 match exactly. The output-to-input path is not an absolute analog calibration established by USB alone.
+
+Some lower-level source steps differ from the notes, so do not derive an exact −60 threshold from these raw plateaus:
+
+| Preamp | First transmitted settled attenuation | Dominant meter raw | Near-full-scale attenuation / meter |
+| --- | --- | --- | --- |
+| 1 | 56 | 55 | 2 / 1 |
+| 2 | 59 | 58 (also 57) | 1 / 1 |
+| 7 | 60 | 59 (also 58) | 1 / 1 |
+
+The initial preamp-1 raw plateau is mostly 75/76, while preamps 2/7 start mostly at 62; no initial source-setting write establishes their starting stimulus. Preamp 1 also includes pan 2→30→2 and an extra attenuation-10/pan-30 plateau at raw 12, then attenuation 2/pan-30 at raw 4. These extra actions are retained in the ledger, not folded into the centre-pan calibration. No claim is made that the wire sequence exactly equals the shorthand notes.
+
+### Clipping and verification limits
+
+Every `83` report is byte-for-byte constant within each recording, including the final user-labelled clipping plateau. No field in the `73` header/settings region 0…115 varies in these captures (the verifier records the actual list). Consequently no separate clip flag is established in those regions. Meter raw zero is usable as the existing application-level full-scale condition, but does not distinguish true overrange from exactly full scale. Remaining `73` meter-region variations may include signal copies; absence of a flag in the tested regions is not proof that all protocol mechanisms have been ruled out.
+
+Run `python3 -B analysis/meters/analyze_calibrated_preamps.py` to regenerate `analysis/meters/calibrated_preamps.json`. It reconstructs all 46 complete writes, checks all 17,182 preamp-block copies and fixed preamp settings, validates the 32/20/10/0 plateaus in each file, and matches 69 full independent REA samples (all outgoing writes plus 23 settled-window samples). Windows exclude the first 500 ms after a command and final 200 ms before the next, and omit intervals shorter than one second. Evidence is in `analysis/meters/calibrated_preamp{1,2,7}.rea.json`. Capture hashes, frame counts, durations, actual fader/pan values and per-window raw histograms are in the ledger. This analysis changes no app source or hardware state.
+
+
+### Preamp display implementation (2026-12-04)
+
+The GUI now positions each physical preamp bar to the right of its gain dial, below 48V. A 16-segment display uses top-to-bottom thresholds −1,−3,−5,−7,−10,−12,−15,−18,−20,−23,−26,−29,−32,−41,−50,−60 dBFS, interpreted using approximately negative-raw scaling. This chosen interpolation reproduces the measured anchors: raw 60 lights one segment, 32 lights four, 20 lights eight, 10 lights twelve, and 1 lights all sixteen. Raw 61 and below-range/floor/unavailable readings are dark. Raw 0 also lights the bar and retains the existing separate full-scale clip latch/counter. These thresholds are GUI policy between observed anchors, not additional decoded hardware behavior. Mixer/output scales are unchanged.
+
+
+## 27. ADAT output sources: bank 06
+
+`adat_routing.pcap` independently exercises outputs 1…16, in order, with Preamp 1/2/8, Emu Mic 1/2/8, Computer Play 1/2/24, ADAT In 1/2/16, SPDIF In 1/2, Mute, Oscillator 1. All 16 source edits use the existing full-table shape, with a newly identified **ADAT output bank `06`**. This is output routing, separate from the shared mixer input assignments.
+
+### Standalone write and read recipes
+
+Start with a zero-filled 320-byte report. For a write set `[0]=70,[4]=53,[16..18]=d3 41 06`. Copy the full 64-byte current table into offsets 19…82. Each of the 32 entries is `[source_group, zero_based_source_index]`. ADAT OUT n, for n=1…16, occupies offsets `19+2*(n−1)` and `20+2*(n−1)`. Modify only that entry; retain the other 15 outputs **and all 16 trailing opaque entries**. Bytes 83…319 are zero padding; the unused table entries are not padding. They happen to be zero in these captures and must not be cleared on that basis.
+
+| Source | Group byte | Index |
+| --- | --- | --- |
+| Preamp 1…8 | `00` | channel−1 |
+| Emu Mic 1…8 | `0b` | channel−1 |
+| Computer Play 1…24 | `01` | channel−1 |
+| ADAT In 1…16 | `02` | channel−1 |
+| SPDIF In 1…2 | `03` | channel−1 |
+| Mute | `09` | `00` |
+| Oscillator 1…2 | `0a` | channel−1 |
+
+The capture directly exercises the listed endpoint/channel samples, including Mute and Oscillator 1. Intermediate indices use the previously decoded common group/index model; Oscillator 2 is supported by that common model rather than independently selected on an ADAT output in this capture. Duplicate sources are valid assignments, with no move/steal operation. Unknown existing entry codes remain raw and preserved until explicitly replaced.
+
+To read, zero-fill 320 bytes and set `[0]=74,[4]=10,[8]=03,[12]=06`. Accept only a `75` reply with matching u32 selector 3 and argument 6, and bank echo `06` at offset 16. Take all 32 pairs from offsets 17…80. The incoming header is `[0]=75,[4..7]=40 01 00 00`. The startup capture contains this query at frame 3423 and its reply at 3429; the entire returned table exactly equals the final outgoing table in `adat_routing.pcap`. No default-setting replay is needed to restore the panel.
+
+The final first-16 table bytes are `00 00 00 01 00 07 0b 00 0b 01 0b 07 01 00 01 01 01 17 02 00 02 01 02 0f 03 00 03 01 09 00 0a 00`. This is a reference vector, not a live default.
+
+### Implementation and limits
+
+The ADAT tab displays 16 numbered source menus, with up to four columns and fewer on narrow windows. Explicit selection sends one complete bank-06 write through the usual coalescing/logging path; later choices retain earlier queued changes. Opening the tab sends no settings. Connection and Refresh now read ten tables/mix states total: four mixer queries, five shared-source banks and bank 06. The collector requires all of them before readiness. Snapshot/preview/simulator keep ADAT separate from the shared five-bank cache. `d8ctl status --json` includes `adat_routing` with the raw bank/entries.
+
+The generic source picker is reused by the mixer and ADAT, including grouped menus and wheel/category gestures. ADAT labels name the source; mixer selectors retain their compact icons. A write receipt is not a new device read and does not overwrite newer drafts. Explicit Refresh reads external routing edits; no new unsolicited routing notification or subscription is claimed. ADAT channel availability at higher sample rates/S-MUX and physical link behavior were not measured; the UI exposes the requested 16 logical outputs. No hardware was opened or written during implementation.
+
+### Evidence and checks
+
+- `adat_routing.pcap`: 7,902,079 bytes, 38,934 complete frames, 77.786296 seconds; SHA-256 `0ad7414fdf5333a146f81493e568266a33f1d97927900e993eab14379abfbcb0`.
+- `adat_routing_init.pcap`: 6,626,833 bytes, 32,652 complete frames, 64.989215 seconds; SHA-256 `35ea638e548afedadc956fbc5827ce12d1009a5f083ce8abd079b6734d038194`.
+- Complete outgoing and bank-06 query/reply Evidence: `analysis/adat/adat_routing.rea.json`, `analysis/adat/adat_routing_init.rea.json`; hashes and payload ledger: `analysis/adat/routing.json`. No truncated pcap records. All 18 selected reports independently match raw parsing.
+- Rust golden test: `cargo test -p d8-engine --test captures adat_outputs_match_all_captured_writes_and_startup_restores_final_table`. Reconstructs all 16 exact writes and the final readback, validates channels/banks, and checks simulator synchronization. GUI tests cover opaque-tail preservation, edits on two outputs, full-table coalescing, unavailable/disabled states, read-only rendering/navigation, and 16 aligned selectors at wide/narrow sizes.
+
+
+## 28. Extended pan experiment and signal visibility policies
+
+### Pan: bit-safe experimental endpoints
+
+Historical experiment, **reverted in section 29**; the current supported range is −30…+30.
+
+The captured strip command stores `pan+32` in the low six bits of offset 21; mute is bit 6 and solo is bit 7. The original Windows sweeps exercise −30…+30 (codes 02…3e). At the user's request the engine, CLI, pan dial and Matrix temporarily permitted **−32…+31**: −32=`00`, −31=`01`, +31=`3f` before flags. These three additional positions are **experimental, not capture-verified hardware behavior**. All older captured encodings remain unchanged. +32 is rejected because its biased value `40` overlaps mute; that value cannot be added to this format as an independent pan position. −33 is rejected too.
+
+Readback still uses `(packed & 63)−32`, with flags decoded separately. Synthetic tests exercise every allowed pan with every mute/solo combination and confirm exact roundtrips and flag independence. GUI geometry keeps center at the midpoint and normalizes each side to its separate endpoint. This establishes software/bitfield consistency only: hardware acceptance, actual attenuation at the new endpoints, and whether the faint opposite-speaker signal improves remain unmeasured. The user's reported leakage at −30 does not alone establish its cause. No experimental command was sent to the real interface by this implementation.
+
+### Quiet preamp pixel
+
+The main 16-segment preamp display still uses section 26's approximate bar anchors. Raw 61…95 can paint **one green pixel** at the bar's bottom when permitted by the saved display threshold below, so all reported sub-floor values below raw 96 can be seen, including levels hidden by the Windows console's approximate −60 threshold. Raw 96 (floor), greater/unknown codes and unavailable/stale readings remain dark. This is a display policy using existing captured meter bytes; no quieter-level analog accuracy, peak/RMS behavior or new hardware data is inferred.
+
+### Muted oscillator indication and empty-channel faders
+
+Compact source selectors show a 5×5 red square beside the sine symbol when the assigned oscillator's mute bit is set: OSC1=`73[20] & 40`, OSC2=`73[20] & 80`. The UI uses the synchronized settings/draft path with pending-edit protection; unknown/disconnected state clears the indicator instead of assuming mute. The indication is shared by mixer/Matrix source icons, follows oscillator identity and adds no query or setting write.
+
+For shared inputs assigned to Mute (no source), fader and volume-value opacity is now 8%. Muted or solo-silenced strips with a real source retain 35%; normal strips retain 100%. These are visual policies: interaction targets and volume state remain intact, and actual meter readings are never faded or synthesized from source/mute/solo controls.
+
+
+### Oscillator source exclusion from clip latches
+
+Mixer input slots assigned to OSC1 or OSC2 do not accumulate or retain full-scale clip counts. The source is resolved from the shared routing layout, so the same exclusion applies across every mix and Matrix. Assigning an oscillator clears the existing slot count/latch and removes it from the global outstanding count; selecting a non-oscillator source resumes counting future observations from zero. Instantaneous meter levels remain visible. Physical preamp and mapped stereo-output counts are unchanged.
+
+The exclusion lives in the shared receive-time meter feed, rather than filtering displayed totals. Connection/Refresh temporarily buffers input full-scale observations until routing is known, then discards oscillator observations and retains other inputs' observations without losing preexisting non-oscillator counts. Reset also clears any deferred observations. The worker installs synchronized routing before enabling live meter accounting, and the GUI updates the policy after local routing-draft edits. These are application policies; no new USB field, acknowledgement, query or setting write is introduced. External routing changes still require Refresh as described above.
+
+
+### Saved preamp display threshold
+
+Settings → App → Preamp meter threshold selects **−95, −80, −65 or −50 dBFS**, globally for the eight physical preamp bars. The default is **−65 dBFS** to hide low-level noise-floor flicker. A preamp reading is displayed only when raw ≤ the threshold's positive magnitude; the boundary is inclusive. Thus −65 permits raw 0…65, with the one-pixel extension at 61…65, and hides 66…95. The cutoff gates the entire bar, including ordinary segments at the −50 setting. It does not rescale the existing bar anchors, alter gain/audio/routing, affect other meter types, change raw hover readouts or change clip counters/latches. Floor96, unknown values and stale/unavailable readings remain dark for all choices.
+
+This preference is local app state, available while disconnected and in preview, and sends no USB command. Changing it saves immediately as `preamp_meter_threshold_dbfs` (negative integer) in `$XDG_STATE_HOME/d8control/preferences.json`, falling back to `$HOME/.local/state/d8control/preferences.json`. Example: `{"preamp_meter_threshold_dbfs": -65}`. Hardware synchronization/Refresh does not reset it. Writes use a temporary file and atomic rename; unrelated JSON fields are retained. Missing/invalid saved values fall back to −65; malformed files are not overwritten just by loading, and read/save errors are displayed in Settings. Invalid magnitudes and integer-overflow cases are rejected. The approximate dBFS scale qualification remains unchanged.
+
+
+## 29. Pan rollback, Matrix floor text and saved mixer layouts
+
+The user reports that −30 is sufficient on Linux. The experimental endpoints are removed: engine validation, CLI, pan dial, Matrix wheel and readback again use **−30…+30**. The established wire packing remains `pan+32` in the low six bits, with mute/solo in bits 6/7. Values outside the supported range are rejected. No hardware state is reset or written merely by upgrading; no new pan encoding is inferred. Regular/Comfortable pan readouts show C at center and signed numbers elsewhere, without L/R prefixes. Condensed uses unsigned magnitudes, including 0 at center; the dial position and signed accessibility state retain direction.
+
+Matrix cells at exactly −90 dB use the theme's weak/gray text color for the volume value, retaining all gestures and flags. This is a visual indication of the minimum fader setting, not disabled state or new hardware mute semantics.
+
+Clicking either mapped Monitor 1 stereo clip indicator clears **both** logical L/R counts/latches (indices 32/33) atomically, including their contribution to the global total. Both output views share the feed, so both update. Input/preamp clip resets remain individual. Future full-scale observations may relatch as before. This policy requires no USB operation and does not alter signal levels.
+
+### Layout profiles and persistence
+
+Settings → App → Mixer layout selects **Condensed, Regular or Comfortable** and saves immediately in the existing preferences JSON as `mixer_layout` = `condensed`, `regular` or `comfortable`. Missing/unrecognized keys use Regular. Existing threshold and unrelated fields are retained. Connection/Refresh does not reset the preference. Layout changes preserve strip settings and issue no device commands.
+
+Main channel dimensions are centralized in `crates/d8-gui/src/layout.rs` (`MixerLayout::metrics`). The four mix strip views, source buttons, pan dials, M/S switches and volume faders use these metrics through one installed display preference. Preamp/master sizing and Matrix cell geometry are unchanged.
+
+| Dimension, pixels | Condensed | Regular | Comfortable |
+| --- | --- | --- | --- |
+| Strip content width / padding per side | 38 / 2 | 60 / 4 | 74 / 6 |
+| Between strips | 1 | 2 | 3 |
+| M/S button width × height | 16×14 | 28×22 | 34×26 |
+| Pan diameter | 32 | 52 | 60 |
+| Fader widget / thumb width | 24 / 16 | 38 / 26 | 44 / 32 |
+| Fader thumb height | 24 | 30 | 30 |
+| Meter width / gap beside fader | 5 / 1 | 8 / 3 | 10 / 4 |
+| Source button width | 36 | 52 | 64 |
+
+Regular retains the preceding geometry. Condensed fits more channels with smaller controls and a closer fader/meter pair. Comfortable enlarges controls/spacing. Fader thumb hit testing uses the same profile width as drawing; pan artwork/font scales with its hit area; navigator geometry uses actual scroll content size. Horizontal offsets are proportionally adjusted on profile changes to retain the approximate channel neighborhood. Interaction values and commands remain identical across profiles.
+
+
+### Further Condensed sizing and empty-source colors
+
+Condensed now uses a nominal strip pitch of 43 px (38 content + 2×2 padding + 1 gap), down from 53 px: about 19% narrower. M/S buttons, pan and fader/thumb are smaller as listed above. Condensed omits the volume value’s dB suffix and pan’s +/− signs, retaining signed internal values, accessibility metadata, gestures and ±30 bounds. Smaller source icons leave room for source numbers. Fader drawing and hit testing both use the profile’s thumb width/height; grip artwork scales with it. Regular/Comfortable dimensions and signed readouts remain unchanged.
+
+For shared inputs assigned to Mute (no source), the entire pan dial and M/S controls render at 50% opacity with their original colors. This reduces prominence without disabling controls or changing mute/solo/pan state. Real sources retain their category/accent colors, even when a strip is muted. Existing low-opacity empty-source faders and actual meter readings retain their separate policies. These refinements add no USB operation.
+
+
+### Condensed typography and navigator refinement
+
+Condensed M/S buttons use 16×14-pixel targets, a 3-pixel horizontal gap and 10-pixel text matching the PAN label. Generic strip text is 11 pixels, source numbers 12 and channel headings 14; the pan numeric display remains readable at its existing minimum size. Three additional pixels precede the PAN label in every layout. Empty-source pan and M/S controls now use 50% opacity rather than gray color conversion; existing fader opacity remains separately controlled.
+
+The navigator viewport overlay is transparent with a thin, neutral, low-opacity outline at rest. Hovering its rectangle or dragging applies a softened accent (55% blended toward neutral), a faint fill and one-pixel outline. Hovering outside the viewport rectangle does not color it. Navigation hit targets, click/drag/wheel mapping and live meter colors are unchanged; no device operation is added.
+
+
+## 30. Archived fixtures and capture review status
+
+All 40 `.pcap` fixtures are now stored in verified individual `.pcap.zip` archives. Raw member bytes/names/hashes are unchanged, with a manifest in `Captures/archives.json`. The Rust golden-test loader and Python offline readers prefer ZIPs directly, retaining existing logical fixture names. Python 3 is required for archived Rust capture tests; runtime device control is unaffected. FX catalog source paths now point to ZIPs and identify the raw member/digest scope. Historical REA records remain original evidence. See `Captures/README.md` for extraction when using TShark/REA.
+
+The reference audit in `analysis/capture_audit.json` finds **mixes_meters.pcap as the one unreviewed recording**. The other supplied captures have saved analysis or golden-test coverage. Partial decoding remains: ClearQ parameter writes/outer modes are mapped, but allocation across tracks/reuse, parameter readback and bypass are unresolved; Reamp mode/sources are decoded but live app control remains unfinished; other stereo-output meter pairs need mapping. The next useful analysis is the existing four-mix meter recording, followed by discrete known-level/left-center-right plateaus if it cannot settle pair mapping or scale. No new hardware commands were sent for this audit.

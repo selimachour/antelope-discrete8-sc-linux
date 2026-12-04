@@ -107,6 +107,7 @@ pub struct Command {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandKind {
+    Device(crate::DeviceSetting),
     SampleRate(SampleRate),
     PreampLink {
         pair: PreampPair,
@@ -134,6 +135,7 @@ pub enum CommandKind {
 /// Commands sharing a key replace one another in a pending-write queue.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandKey {
+    Device(usize),
     SampleRate,
     PreampLink(PreampPair),
     Phase(Channel),
@@ -149,6 +151,12 @@ pub enum CommandKey {
 }
 
 impl Command {
+    pub fn device(setting: crate::DeviceSetting) -> Result<Self> {
+        setting.validate()?;
+        Ok(Self {
+            kind: CommandKind::Device(setting),
+        })
+    }
     pub fn sample_rate(rate: SampleRate) -> Self {
         Self {
             kind: CommandKind::SampleRate(rate),
@@ -248,6 +256,7 @@ impl Command {
 
     pub fn key(self) -> CommandKey {
         match self.kind {
+            CommandKind::Device(setting) => CommandKey::Device(setting.index()),
             CommandKind::SampleRate(_) => CommandKey::SampleRate,
             CommandKind::PreampLink { pair, .. } => CommandKey::PreampLink(pair),
             CommandKind::Preamp {
@@ -281,6 +290,7 @@ impl Command {
         let mut report = [0; REPORT_LEN];
         report[0] = 0x70;
         match self.kind {
+            CommandKind::Device(setting) => setting.encode(&mut report),
             CommandKind::SampleRate(rate) => {
                 report[4] = 0x12;
                 report[16] = 3;
@@ -341,6 +351,7 @@ impl Command {
 impl fmt::Display for Command {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.kind {
+            CommandKind::Device(setting) => write!(f, "{setting:?}"),
             CommandKind::SampleRate(rate) => write!(f, "sample rate {} Hz", rate.hz()),
             CommandKind::PreampLink { pair, enabled } => write!(
                 f,
@@ -382,7 +393,12 @@ impl fmt::Display for Command {
             ),
             CommandKind::Routing { table } => write!(
                 f,
-                "shared mixer source routing (table {:02x})",
+                "{} source routing (table {:02x})",
+                if table.bank() == 6 {
+                    "ADAT output"
+                } else {
+                    "shared mixer"
+                },
                 table.bank()
             ),
         }

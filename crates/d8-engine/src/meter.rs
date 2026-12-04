@@ -24,20 +24,24 @@ impl MeterLevel {
     }
 }
 
-/// Shared logical input levels, before per-mix fader/pan, and the independently
+/// Physical preamp levels, shared logical inputs before per-mix fader/pan, and the independently
 /// mapped Monitor 1 stereo bus. Other output pairs and clip flags remain unknown.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct MeterSnapshot {
+    /// Physical preamp raw levels; negative-dB convention is provisional, not calibrated.
+    pub preamps: [MeterLevel; 8],
     pub inputs: [MeterLevel; 32],
     pub monitor1: [MeterLevel; 2],
 }
 impl MeterSnapshot {
     pub const SILENT: Self = Self {
+        preamps: [MeterLevel::FLOOR; 8],
         inputs: [MeterLevel::FLOOR; 32],
         monitor1: [MeterLevel::FLOOR; 2],
     };
     pub(crate) fn from_report(report: &Report) -> Self {
         Self {
+            preamps: std::array::from_fn(|index| MeterLevel::from_raw(report[116 + index])),
             inputs: std::array::from_fn(|index| MeterLevel::from_raw(report[208 + index])),
             monitor1: [
                 MeterLevel::from_raw(report[204]),

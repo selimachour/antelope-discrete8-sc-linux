@@ -9,8 +9,11 @@ pub struct PanDial<'a> {
 
 impl Widget for PanDial<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
+        let layout = crate::layout::MixerLayout::current(ui.ctx());
+        let size = layout.metrics().pan;
+        let scale = size / 52.0;
         let (rect, mut response) =
-            ui.allocate_exact_size(vec2(52.0, 52.0), Sense::click_and_drag());
+            ui.allocate_exact_size(vec2(size, size), Sense::click_and_drag());
         dial_input(
             ui,
             &mut response,
@@ -26,8 +29,13 @@ impl Widget for PanDial<'_> {
             let center = rect.center();
             let start = std::f32::consts::PI * 0.75;
             let sweep = std::f32::consts::PI * 1.5;
-            let fraction = f32::from(*self.value - MixerState::PAN_MIN)
-                / f32::from(MixerState::PAN_MAX - MixerState::PAN_MIN);
+            let fraction = 0.5
+                + 0.5 * f32::from(*self.value)
+                    / f32::from(if *self.value < 0 {
+                        -MixerState::PAN_MIN
+                    } else {
+                        MixerState::PAN_MAX
+                    });
             let accent = if ui.is_enabled() {
                 self.accent
             } else {
@@ -38,7 +46,7 @@ impl Widget for PanDial<'_> {
                 (0..=32)
                     .map(|i| {
                         let angle = start + sweep * (from + (to - from) * i as f32 / 32.0);
-                        center + vec2(angle.cos(), angle.sin()) * 22.0
+                        center + vec2(angle.cos(), angle.sin()) * (22.0 * scale)
                     })
                     .collect::<Vec<_>>()
             };
@@ -52,7 +60,7 @@ impl Widget for PanDial<'_> {
             ));
             ui.painter().circle(
                 center,
-                18.0,
+                18.0 * scale,
                 visuals.bg_fill,
                 Stroke::new(
                     if response.has_focus() {
@@ -66,20 +74,25 @@ impl Widget for PanDial<'_> {
             let angle = start + sweep * fraction;
             let direction = vec2(angle.cos(), angle.sin());
             ui.painter().line_segment(
-                [center + direction * 13.0, center + direction * 18.0],
+                [
+                    center + direction * (13.0 * scale),
+                    center + direction * (18.0 * scale),
+                ],
                 Stroke::new(2.0_f32, accent),
             );
             ui.painter().text(
                 center,
                 Align2::CENTER_CENTER,
-                if *self.value == 0 {
+                if layout == crate::layout::MixerLayout::Condensed {
+                    self.value.abs().to_string()
+                } else if *self.value == 0 {
                     "C".into()
                 } else if *self.value < 0 {
-                    format!("L{}", -*self.value)
+                    format!("{}", *self.value)
                 } else {
-                    format!("R{}", *self.value)
+                    format!("+{}", *self.value)
                 },
-                FontId::proportional(12.0),
+                FontId::proportional((12.0 * scale).clamp(10.0, 14.0)),
                 ui.visuals().text_color(),
             );
         }
@@ -92,6 +105,33 @@ impl Widget for PanDial<'_> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn condensed_pan_text_is_unsigned_but_keeps_the_signed_value() {
+        for layout in crate::layout::MixerLayout::ALL {
+            let ctx = egui::Context::default();
+            layout.install(&ctx);
+            for value in [-15, 0, 15] {
+                let mut pan = value;
+                let output = ctx.run(egui::RawInput::default(), |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        ui.add(PanDial {
+                            value: &mut pan,
+                            accent: Color32::YELLOW,
+                        });
+                    });
+                });
+                let expected = if layout == crate::layout::MixerLayout::Condensed {
+                    value.abs().to_string()
+                } else if value == 0 {
+                    "C".into()
+                } else {
+                    format!("{value:+}")
+                };
+                assert!(output.shapes.iter().any(|s|matches!(&s.shape,egui::epaint::Shape::Text(t) if t.galley.job.text==expected)));
+                assert_eq!(pan, value);
+            }
+        }
+    }
     #[test]
     fn double_click_centers_pan_and_disabled_pan_retains_its_value() {
         let context = egui::Context::default();

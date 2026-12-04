@@ -152,3 +152,43 @@ impl MixerState {
         self.solo
     }
 }
+
+#[cfg(test)]
+mod endpoint_tests {
+    use super::*;
+    use crate::{Command, Incoming, decode_report};
+    #[test]
+    fn pan_values_roundtrip_without_colliding_with_mute_or_solo() {
+        for pan in -30..=30 {
+            for mute in [false, true] {
+                for solo in [false, true] {
+                    let state = MixerState::new(-20, pan)
+                        .unwrap()
+                        .with_mute(mute)
+                        .with_solo(solo);
+                    let wire =
+                        Command::mixer(Mix::Monitor1, MixerSlot::new(1).unwrap(), state).report();
+                    assert_eq!(wire[21] & 63, (pan + 32) as u8);
+                    assert_eq!(wire[21] & 64 != 0, mute);
+                    assert_eq!(wire[21] & 128 != 0, solo);
+                    let mut reply = [0; 320];
+                    reply[0] = 0x75;
+                    reply[4] = 0x40;
+                    reply[5] = 1;
+                    reply[8] = 4;
+                    for i in 0..32 {
+                        reply[18 + 2 * i] = 90;
+                        reply[19 + 2 * i] = 32;
+                    }
+                    reply[18..20].copy_from_slice(&wire[20..22]);
+                    let Incoming::Mixer { states, .. } = decode_report(&reply).unwrap() else {
+                        panic!("mixer")
+                    };
+                    assert_eq!(states[0], state);
+                }
+            }
+        }
+        assert!(MixerState::new(-20, 31).is_err());
+        assert!(MixerState::new(-20, -31).is_err());
+    }
+}

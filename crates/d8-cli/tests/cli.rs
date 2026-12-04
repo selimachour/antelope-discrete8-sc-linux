@@ -394,7 +394,7 @@ fn mixer_cli_flags_write_the_complete_state_without_device_access() {
 }
 
 #[test]
-fn status_dry_run_prints_only_nine_read_queries_without_opening_device_or_saving() {
+fn status_dry_run_prints_only_ten_read_queries_without_opening_device_or_saving() {
     let path =
         std::env::temp_dir().join(format!("d8-status-preview-{}.d8routes", std::process::id()));
     assert!(!path.exists());
@@ -414,7 +414,7 @@ fn status_dry_run_prints_only_nine_read_queries_without_opening_device_or_saving
     );
     let value: Value = serde_json::from_slice(&output.stdout).unwrap();
     let commands = value["commands"].as_array().unwrap();
-    assert_eq!(commands.len(), 9);
+    assert_eq!(commands.len(), 10);
     for command in commands {
         assert_eq!(command["parameter"], "query");
         assert_eq!(&command["report_hex"].as_str().unwrap()[..2], "74");

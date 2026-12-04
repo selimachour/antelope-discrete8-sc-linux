@@ -4,16 +4,16 @@ pream8.cpapng : PREAMP 8 Gain -12 [pause] 0 [pause] 20 [pause] 40 [pause] 65
 
 in1.cpapng : MIC_INPUT [pause]  LINE_INPUT [pause]  INSTRUMENT_INPUT [pause] MIC_INPUT [pause] LINE_INPUT
 in2.cpapng : MIC_INPUT [pause]  LINE_INPUT [pause]  INSTRUMENT_INPUT [pause] MIC_INPUT [pause] LINE_INPUT
-in3.cpapng : MIC_INPUT [pause] LINE_INPUT [pause] MIC_INPUT 
+in3.cpapng : MIC_INPUT [pause] LINE_INPUT [pause] MIC_INPUT
 in8.cpapng : LINE_INPUT [pause] MIC_INPUT [pause] LINE_INPUT
 
 
 // mixer for monitor1
-mon1ch01volume.cpap : VOLUME -90 [pause] VOLUME -70 [pause] VOLUME -50 [pause] VOLUME -20 [pause] VOLUME 0 
-mon1ch02volume.cpap : VOLUME -90 [pause] VOLUME -70 [pause] VOLUME -50 [pause] VOLUME -20 [pause] VOLUME 0 
-mon1ch32volume.cpap : VOLUME -90 [pause] VOLUME -70 [pause] VOLUME -50 [pause] VOLUME -20 [pause] VOLUME 0 
-mon1ch01pan.cpap : PAN -30 [pause] PAN -15 [pause] PAN 0 [pause] PAN 15 [pause] PAN 30  
-mon1ch32pan.cpap : PAN -30 [pause] PAN -15 [pause] PAN 0 [pause] PAN 15 [pause] PAN 30 
+mon1ch01volume.cpap : VOLUME -90 [pause] VOLUME -70 [pause] VOLUME -50 [pause] VOLUME -20 [pause] VOLUME 0
+mon1ch02volume.cpap : VOLUME -90 [pause] VOLUME -70 [pause] VOLUME -50 [pause] VOLUME -20 [pause] VOLUME 0
+mon1ch32volume.cpap : VOLUME -90 [pause] VOLUME -70 [pause] VOLUME -50 [pause] VOLUME -20 [pause] VOLUME 0
+mon1ch01pan.cpap : PAN -30 [pause] PAN -15 [pause] PAN 0 [pause] PAN 15 [pause] PAN 30
+mon1ch32pan.cpap : PAN -30 [pause] PAN -15 [pause] PAN 0 [pause] PAN 15 [pause] PAN 30
 
 // mixer channels input
 ch1_in_preamps.cpap  : PREAMP 1 [pause] PREAMP 2 [pause] PREAMP 3 [pause] PREAMP 8
@@ -47,7 +47,7 @@ physical_preamp_gain.pcap : Set PREAMP 1 at -12db then gradually change to 0db [
 
 // from application
 48v_on_off.pcap: CH 1 Phantom ON [pause] CH 1 Phantom OFF [pause] CH 8 Phantom ON [pause] CH 8 Phantom OFF
- 
+
 // main mix volumes
 main_volumes.pcap : Mon1: volume -96 [pause] volume -60 [pause] volume -30 [pause] volume 0 [pause] mute on [pause] mute off [pause] dim on [pause] dim off [pause] .... same with monitor 2 then headphone 1 then headphone 2
 
@@ -69,12 +69,24 @@ settings.pcap: (see also settings. SET Monitor Out Trim to 14dBu [pause] 15dBu [
 sample_rate.pcap: set to 32 [pause] 44.1 [pause] 48 [pause] 88.2 [pause] 96 [pause] 176.4 [pause] 192 [pause] 48
 preamp_link.pcap (preamps are linkable by odd-even pairs, click on pre3link links it with 4 and assign same input and same gain) : link 1-2 [pause] unlink 1-2 [pause] link 3-4 [pause] link 5-6 [pause] link 7-8 [pause] unlink 3-4 [pause] unlink 5-6 [pause] unlink 7-8
 
-// PREAMP METERS
-preamp_meters.pcap : plug mic in 1 [pause] scream louder and louder until clipping [pause] unplug mic and plug into 2 and make some sound [pause] unplug mic and plug into 8 and make some sound
-preamp_phase_flip_48.cpap : pre1 phase 180 [pause] pre1 phase 0 [pause] pre1 phase 180 [pause] pre1 phase 0 [pause] pre8 phase 180 [pause] pre8 phase 0 [pause] pre8 phase 180 [pause] pre8 phase 0 [pause] pre8 48V ON [pause] pre8 phase 180 [pause] pre8 48V OFF [pause] pre8 phase 0
-
-
 
 // FX: Clear Q (5 band EQ, q from 0.5 to 18, lowcut/low shelf + 3 bells + highcut/highshelf)
-clearQ_1.cpap : (on preamp 1) : insert instance [pause] insert another instance [pause] FX1 band 1 low cut [pause] FX1 band 1 low shelf [pause] FX1 band 1 low cut [pause] FX1 band 1 Freq Sweep 20->800 [pause] FX1 band 1 shelf (otherwise gain grayed out) [pause] gain sweep from -24 to +12
-[pause] FX1 band 2 FREQ SWEEP 20->800 [pause] FX1 band 3 FREQ SWEEP 125->8k [pause] FX1 band 4 FREQ SWEEP 400->2000 [pause] FX1 band 5 FREQ SWEEP 400->2000 [pause] FX2 BAND 1 FREQ sweepS [pause] FX2 BAND 2 FREQ sweepS [pause] FX2 BAND 3 FREQ sweepS [pause] FX2 BAND 4 FREQ sweepS [pause] FX2 BAND 5 FREQ sweepS [pause] FX2 BAND 1 Gain sweeps [pause] FX2 BAND 2 Gain sweeps [pause] FX2 BAND 3 Gain sweeps [pause] FX2 BAND 4 Gain sweeps [pause] FX2 BAND 5 Gain sweeps [pause] FX2 BAND 2 Q sweeps [pause] FX2 BAND 3 Q sweeps [pause] FX2 BAND 3 Q sweeps [pause] 
+clearQ_1.pcap : (on preamp 1) : insert instance [pause] insert another instance [pause] FX1 band 1 low cut [pause] FX1 band 1 low shelf [pause] FX1 band 1 low cut [pause] FX1 band 1 Freq Sweep 20->800 [pause] FX1 band 1 shelf (otherwise gain grayed out) [pause] gain sweep from -24 to +12
+[pause] FX1 band 2 FREQ SWEEP 20->800 [pause] FX1 band 3 FREQ SWEEP 125->8k [pause] FX1 band 4 FREQ SWEEP 400->2000 [pause] FX1 band 5 FREQ SWEEP 400->2000 [pause] FX2 BAND 1 FREQ sweepS [pause] FX2 BAND 2 FREQ sweepS [pause] FX2 BAND 3 FREQ sweepS [pause] FX2 BAND 4 FREQ sweepS [pause] FX2 BAND 5 FREQ sweepS [pause] FX2 BAND 1 Gain sweeps [pause] FX2 BAND 2 Gain sweeps [pause] FX2 BAND 3 Gain sweeps [pause] FX2 BAND 4 Gain sweeps [pause] FX2 BAND 5 Gain sweeps [pause] FX2 BAND 2 Q sweeps [pause] FX2 BAND 3 Q sweeps [pause] FX2 BAND 3 Q sweeps [pause]
+
+
+clearQ_2.pcap : band 1 LC => band 1 shelf => band 1 LC => band 1 shelf => band 5 LC => band 5 shelf => band 5 LC => band 5 shelf
+
+// PREAMP METERS
+preamp1_meters.pcap : mic on preamp1, hummed crescendo in tremolo slowly and clipped towards the end
+preamp2_meters.pcap : count from 1 to 10 around one per second in a crescendo until clipping on 10
+preamp8_meters.pcap : count from 1 to 10 around one per second in a crescendo until clipping on 10
+
+mixes_meters.pcap : osc on one fader. start in mix 1, bring fader up gradualy, pan to left then right then back to center, then lower fader all the way. same sequence on monitor 2 then headphone 1 then headphone 2
+
+preamp_1_meters.pcap : (value in dB output feeding back into preamp + what i see in preamp meter) -61 meter is empty [pause] -60 one first bar appear [pause] -32 quarter is reached [pause] -20 at half [pause] -10 three quarters in [long pause] -1 max readout [pause] 0 clipping.
+preamp_2_meters.pcap : (value in dB output feeding back into preamp + what i see in preamp meter) -61 meter is empty [pause] -60 one first bar appear [pause] -32 quarter is reached [pause] -20 at half [pause] -10 three quarters in [pause] -1 max readout [pause] 0 clipping.
+preamp_7_meters.pcap : (value in dB output feeding back into preamp + what i see in preamp meter) -61 meter is empty [pause] -60 one first bar appear [pause] -32 quarter is reached [pause] -20 at half [pause] -10 three quarters in [pause] -1 max readout [pause] 0 clipping.
+
+adat_routing.pcap : from adat 1 to adat 16 set these sequentilay : preamp1, preamp2, preamp8,emu 1, emu 2, emu 8, computer 1, computer 2, computer 24, adat in 1, adat in 2, adat in 16, spdif 1, spdif 2, mute, oscillator 1
+adat_routing_init.pcap : started console which loaded previous adat routing from interface
