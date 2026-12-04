@@ -1,0 +1,1077 @@
+{
+  "id": "u473a",
+  "name": "u473a",
+  "source_name": "u473a",
+  "category": "dynamics",
+  "description": null,
+  "status": "reference-only",
+  "evidence": [
+    "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#plugins.by_type_id.80"
+  ],
+  "controls": [
+    {
+      "id": "drive",
+      "label": "Drive",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    },
+    {
+      "id": "basscut",
+      "label": "Basscut",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    },
+    {
+      "id": "deess",
+      "label": "Deess",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    },
+    {
+      "id": "attack",
+      "label": "Attack",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    },
+    {
+      "id": "recovery",
+      "label": "Recovery",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    },
+    {
+      "id": "ratio",
+      "label": "Ratio",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    },
+    {
+      "id": "compgain",
+      "label": "Compgain",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    },
+    {
+      "id": "expthresh",
+      "label": "Expthresh",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    },
+    {
+      "id": "exprecovery",
+      "label": "Exprecovery",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    },
+    {
+      "id": "expon",
+      "label": "Expon",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_u473a_conf.fields"
+      ]
+    }
+  ],
+  "implementations": [
+    {
+      "profile": "discrete_4_sc.json",
+      "type_id": 80,
+      "status": "readback-observed",
+      "type_id_write_status": "unconfirmed",
+      "commands": {
+        "load": null,
+        "recall": null,
+        "parameters": null
+      },
+      "control_encodings": {},
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#plugins.evidence"
+      ],
+      "notes": "Gazelle reports this type ID in model-local read-only enumeration on 2026-09-13. Control names are declared, not byte encodings or verified writes. This is reference metadata, not a contract for the local stub profile."
+    },
+    {
+      "profile": "orion_studio_sc.json",
+      "type_id": 80,
+      "status": "capture-observed; complete visible-control pass",
+      "commands": {
+        "load": null,
+        "recall": null,
+        "parameters": null
+      },
+      "control_encodings": {
+        "expon": {
+          "kind": "boolean",
+          "label": "Expander",
+          "offset": 29,
+          "width": 1,
+          "states": [
+            {
+              "raw": 0,
+              "label": "Left, indicator dark"
+            },
+            {
+              "raw": 1,
+              "label": "Right, indicator lit"
+            }
+          ],
+          "status": "capture-observed; isolated switch transition and GUI return",
+          "writable": false,
+          "device_readback_verified": false,
+          "full_parameter_body_returned": false,
+          "evidence": [
+            "captures/continuation-20261119/expon/Orion.pcapng frames 911 and 3571",
+            "captures/continuation-20261119/expon/changed.png and restored.png"
+          ],
+          "range": [
+            0,
+            1
+          ]
+        },
+        "deess": {
+          "kind": "boolean",
+          "label": "De-Ess",
+          "offset": 22,
+          "width": 1,
+          "states": [
+            {
+              "raw": 0,
+              "label": "LIN"
+            },
+            {
+              "raw": 1,
+              "label": "DE-ESS"
+            }
+          ],
+          "status": "capture-observed; isolated switch transition and GUI return",
+          "writable": false,
+          "device_readback_verified": false,
+          "full_parameter_body_returned": true,
+          "evidence": [
+            "captures/continuation-20261119/deess/Orion.pcapng frames 955 and 3573",
+            "captures/continuation-20261119/deess/changed.png and restored.png"
+          ],
+          "range": [
+            0,
+            1
+          ]
+        },
+        "basscut": {
+          "kind": "boolean",
+          "label": "Bass Cut",
+          "offset": 21,
+          "width": 1,
+          "states": [
+            {
+              "raw": 0,
+              "label": "LIN"
+            },
+            {
+              "raw": 1,
+              "label": "BASS CUT"
+            }
+          ],
+          "status": "capture-observed; isolated switch transition and GUI return",
+          "writable": false,
+          "device_readback_verified": false,
+          "full_parameter_body_returned": true,
+          "evidence": [
+            "captures/continuation-20261119/basscut/Orion.pcapng frames 1001 and 3717",
+            "captures/continuation-20261119/basscut/changed.png and restored.png"
+          ],
+          "range": [
+            0,
+            1
+          ]
+        },
+        "attack": {
+          "kind": "enum",
+          "label": "Attack",
+          "offset": 23,
+          "width": 1,
+          "states": [
+            {
+              "raw": 0,
+              "label": "0.25 ms"
+            },
+            {
+              "raw": 1,
+              "label": "2.5 ms"
+            },
+            {
+              "raw": 2,
+              "label": "25 ms"
+            }
+          ],
+          "status": "capture-observed; all three positions labelled",
+          "writable": false,
+          "device_readback_verified": false,
+          "evidence": [
+            "captures/continuation-20261119/attack-2/Orion.pcapng frame 1231, GUI points to 2.5 ms",
+            "captures/continuation-20261119/attack-4/Orion.pcapng frame 1243, full body and static GUI returned",
+            "scan-U473A-20261118T152755871Z frames 18569 and 25415 for the endpoints"
+          ],
+          "unit": "ms",
+          "enum": {
+            "0": "0.25",
+            "1": "2.5",
+            "2": "25"
+          }
+        },
+        "expthresh": {
+          "offset": 27,
+          "width": 1,
+          "kind": "enum",
+          "label": "Expander Threshold",
+          "status": "capture-observed; all positions and full-body/static return",
+          "writable": false,
+          "device_readback_verified": false,
+          "raw_label_observations": [
+            {
+              "raw": 0,
+              "printed_label": "−10 dB",
+              "frame": 1341,
+              "source": "captures/continuation-20261119/threshold-20/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-1-raw-0.png"
+            },
+            {
+              "raw": 1,
+              "printed_label": null,
+              "frame": 1287,
+              "source": "captures/continuation-20261119/threshold-1/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-0-raw-1.png",
+              "position": "Lower-right dot between −10 and −20",
+              "meaning": "Numerical meaning unverified"
+            },
+            {
+              "raw": 2,
+              "printed_label": "−20 dB",
+              "frame": 1169,
+              "source": "captures/continuation-20261119/threshold-2/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-1-raw-2.png"
+            },
+            {
+              "raw": 3,
+              "printed_label": null,
+              "frame": 1287,
+              "source": "captures/continuation-20261119/threshold-3/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-2-raw-3.png",
+              "position": "Bottom dot between −20 and −30",
+              "meaning": "Numerical meaning unverified"
+            },
+            {
+              "raw": 4,
+              "printed_label": "−30 dB",
+              "frame": 1211,
+              "source": "captures/continuation-20261119/threshold-4/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-3-raw-4.png"
+            },
+            {
+              "raw": 5,
+              "printed_label": null,
+              "frame": 1233,
+              "source": "captures/continuation-20261119/threshold-5/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-4-raw-5.png",
+              "position": "Lower-left dot after −30",
+              "meaning": "Numerical meaning unverified"
+            },
+            {
+              "raw": 6,
+              "printed_label": null,
+              "frame": 1291,
+              "source": "captures/continuation-20261119/threshold-6/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-5-raw-6.png",
+              "position": "Leftmost dot",
+              "meaning": "Numerical meaning unverified"
+            },
+            {
+              "raw": 7,
+              "printed_label": null,
+              "frame": 1277,
+              "source": "captures/continuation-20261119/threshold-7/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-6-raw-7.png",
+              "position": "Upper-left dot before −50",
+              "meaning": "Numerical meaning unverified"
+            },
+            {
+              "raw": 8,
+              "printed_label": "−50 dB",
+              "frame": 1309,
+              "source": "captures/continuation-20261119/threshold-8/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-7-raw-8.png"
+            },
+            {
+              "raw": 9,
+              "printed_label": null,
+              "frame": 1293,
+              "source": "captures/continuation-20261119/threshold-9/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-8-raw-9.png",
+              "position": "Top dot between −50 and −60",
+              "meaning": "Numerical meaning unverified"
+            },
+            {
+              "raw": 10,
+              "printed_label": "−60 dB",
+              "frame": 1353,
+              "source": "captures/continuation-20261119/threshold-10/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/threshold-from-9-raw-10.png"
+            }
+          ],
+          "return_evidence": {
+            "source": "captures/continuation-20261119/threshold-verified.json",
+            "full_parameter_body_returned": true,
+            "static_checks": {
+              "control": true
+            }
+          },
+          "notes": "Unlabelled marks have no verified numerical meaning."
+        },
+        "ratio": {
+          "offset": 25,
+          "width": 1,
+          "kind": "enum",
+          "label": "Ratio",
+          "status": "capture-observed; all positions and full-body/static return",
+          "writable": false,
+          "device_readback_verified": false,
+          "raw_label_observations": [
+            {
+              "raw": 0,
+              "printed_label": "1:1",
+              "frame": 1285,
+              "source": "captures/continuation-20261119/ratio-10/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/ratio-from-1-raw-0.png"
+            },
+            {
+              "raw": 1,
+              "printed_label": "1,5:1",
+              "frame": 1365,
+              "source": "captures/continuation-20261119/ratio-1/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/ratio-from-0-raw-1.png"
+            },
+            {
+              "raw": 2,
+              "printed_label": "2:1",
+              "frame": 1403,
+              "source": "captures/continuation-20261119/ratio-2/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/ratio-from-1-raw-2.png"
+            },
+            {
+              "raw": 3,
+              "printed_label": "3:1",
+              "frame": 1385,
+              "source": "captures/continuation-20261119/ratio-3/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/ratio-from-2-raw-3.png"
+            },
+            {
+              "raw": 4,
+              "printed_label": "5:1",
+              "frame": 1369,
+              "source": "captures/continuation-20261119/ratio-4/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/ratio-from-3-raw-4.png"
+            },
+            {
+              "raw": 5,
+              "printed_label": "LIM",
+              "frame": 1345,
+              "source": "captures/continuation-20261119/ratio-5/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/ratio-from-4-raw-5.png"
+            }
+          ],
+          "return_evidence": {
+            "source": "captures/continuation-20261119/ratio-verified.json",
+            "full_parameter_body_returned": true,
+            "static_checks": {
+              "ratio_face_and_pointer": true,
+              "full_native_bounds": false
+            }
+          },
+          "enum": {
+            "0": "1:1",
+            "1": "1,5:1",
+            "2": "2:1",
+            "3": "3:1",
+            "4": "5:1",
+            "5": "LIM"
+          },
+          "notes": "Original failure preserved. Raw re-decode verifies full body. Five changed pixels are in the overlapping Attack corner, outside the Ratio face and pointer. New read-only view confirms the unchanged Ratio face. The cause of the corner difference remains unknown."
+        },
+        "recovery": {
+          "offset": 24,
+          "width": 1,
+          "kind": "enum",
+          "label": "Compressor Recovery",
+          "status": "capture-observed; all positions and full-body/static return",
+          "writable": false,
+          "device_readback_verified": false,
+          "raw_label_observations": [
+            {
+              "raw": 0,
+              "printed_label": ".1",
+              "frame": 1355,
+              "source": "captures/continuation-20261119/recovery-14/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/recovery-from-1-raw-0.png"
+            },
+            {
+              "raw": 1,
+              "printed_label": ".2",
+              "frame": 1239,
+              "source": "captures/continuation-20261119/recovery-1/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/recovery-from-0-raw-1.png"
+            },
+            {
+              "raw": 2,
+              "printed_label": ".5",
+              "frame": 1345,
+              "source": "captures/continuation-20261119/recovery-2/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/recovery-from-1-raw-2.png"
+            },
+            {
+              "raw": 3,
+              "printed_label": "1",
+              "frame": 1257,
+              "source": "captures/continuation-20261119/recovery-3/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/recovery-from-2-raw-3.png"
+            },
+            {
+              "raw": 4,
+              "printed_label": "2",
+              "frame": 1632,
+              "source": "captures/continuation-20261119/recovery-4/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/recovery-from-3-raw-4.png"
+            },
+            {
+              "raw": 5,
+              "printed_label": "5",
+              "frame": 1309,
+              "source": "captures/continuation-20261119/recovery-5/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/recovery-from-4-raw-5.png"
+            },
+            {
+              "raw": 6,
+              "printed_label": "10S",
+              "frame": 1315,
+              "source": "captures/continuation-20261119/recovery-6/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/recovery-from-5-raw-6.png"
+            },
+            {
+              "raw": 7,
+              "printed_label": "AUTO",
+              "frame": 1301,
+              "source": "captures/continuation-20261119/recovery-7/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/recovery-from-6-raw-7.png"
+            }
+          ],
+          "return_evidence": {
+            "source": "captures/continuation-20261119/recovery-verified.json",
+            "full_parameter_body_returned": true,
+            "static_checks": {
+              "control": true
+            }
+          },
+          "enum": {
+            "0": ".1",
+            "1": ".2",
+            "2": ".5",
+            "3": "1",
+            "4": "2",
+            "5": "5",
+            "6": "10S",
+            "7": "AUTO"
+          }
+        },
+        "exprecovery": {
+          "offset": 28,
+          "width": 1,
+          "kind": "enum",
+          "label": "Expander Recovery",
+          "status": "capture-observed; all positions and full-body/static return",
+          "writable": false,
+          "device_readback_verified": false,
+          "raw_label_observations": [
+            {
+              "raw": 0,
+              "printed_label": ".03",
+              "frame": 1335,
+              "source": "captures/continuation-20261119/exprecovery-12/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/exprecovery-from-1-raw-0.png"
+            },
+            {
+              "raw": 1,
+              "printed_label": ".1",
+              "frame": 1285,
+              "source": "captures/continuation-20261119/exprecovery-1/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/exprecovery-from-0-raw-1.png"
+            },
+            {
+              "raw": 2,
+              "printed_label": ".2",
+              "frame": 1313,
+              "source": "captures/continuation-20261119/exprecovery-2/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/exprecovery-from-1-raw-2.png"
+            },
+            {
+              "raw": 3,
+              "printed_label": ".5",
+              "frame": 1331,
+              "source": "captures/continuation-20261119/exprecovery-3/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/exprecovery-from-2-raw-3.png"
+            },
+            {
+              "raw": 4,
+              "printed_label": "1",
+              "frame": 1369,
+              "source": "captures/continuation-20261119/exprecovery-4/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/exprecovery-from-3-raw-4.png"
+            },
+            {
+              "raw": 5,
+              "printed_label": "2",
+              "frame": 1379,
+              "source": "captures/continuation-20261119/exprecovery-5/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/exprecovery-from-4-raw-5.png"
+            },
+            {
+              "raw": 6,
+              "printed_label": "5S",
+              "frame": 1385,
+              "source": "captures/continuation-20261119/exprecovery-6/Orion.pcapng",
+              "screenshot": "captures/continuation-20261119/exprecovery-from-5-raw-6.png"
+            }
+          ],
+          "return_evidence": {
+            "source": "captures/continuation-20261119/exprecovery-verified.json",
+            "full_parameter_body_returned": true,
+            "static_checks": {
+              "control": true
+            }
+          },
+          "enum": {
+            "0": ".03",
+            "1": ".1",
+            "2": ".2",
+            "3": ".5",
+            "4": "1",
+            "5": "2",
+            "6": "5S"
+          }
+        }
+      },
+      "evidence": [
+        "captures/continuation-20261118/runtime/load-neu473a/Orion.pcapng frame 1007; captures/continuation-20261118/runtime/neu473a-inventory.json",
+        "captures/continuation-20261118/runtime/remove-neu473a/Orion.pcapng frame 949: all eight AFX 2 slots empty",
+        "captures/continuation-20261119/load-neu473a/Orion.pcapng frame 983: only type 80 instance 0 in AFX 2 slot 0",
+        "captures/continuation-20261119/remove-neu473a/Orion.pcapng frame 971: all AFX 2 slots empty"
+      ],
+      "notes": "Orion-only GUI and USB observations. Physical interpolation, audible behavior, signal telemetry, and independent readback remain unverified.",
+      "type_id_write_status": "GUI assignment observed; runtime writer disabled",
+      "gui_observation": {
+        "panel_class": "U473A",
+        "source": "captures/continuation-20261118/runtime/neu473a-inventory.json",
+        "printed_scales": {
+          "source": "captures/continuation-20261118/runtime/neu473a-panel.png",
+          "status": "GUI legends only; intermediate raw-to-label associations require position-specific evidence",
+          "attack": [
+            ".25",
+            "2.5",
+            "25"
+          ],
+          "expthresh": [
+            "-10",
+            "-20",
+            "-30",
+            "-50",
+            "-60"
+          ],
+          "recovery": [
+            ".1",
+            ".2",
+            ".5",
+            "1",
+            "2",
+            "5",
+            "10S",
+            "AUTO"
+          ],
+          "exprecovery": [
+            ".03",
+            ".1",
+            ".2",
+            ".5",
+            "1",
+            "2",
+            "5S"
+          ],
+          "ratio": [
+            "1:1",
+            "1,5:1",
+            "2:1",
+            "3:1",
+            "5:1",
+            "LIM"
+          ]
+        },
+        "editable_controls": [
+          {
+            "control": "drive",
+            "ui_class": "U473ADrivePot",
+            "label": "Output Gain"
+          },
+          {
+            "control": "attack",
+            "ui_class": "U473AAttackPot",
+            "label": "Attack"
+          },
+          {
+            "control": "compgain",
+            "ui_class": "U473ACompgainPot",
+            "label": "Compr Gain"
+          },
+          {
+            "control": "expthresh",
+            "ui_class": "U473AExpThresholdPot",
+            "label": "Threshold"
+          },
+          {
+            "control": "recovery",
+            "ui_class": "U473ARecoveryPot",
+            "label": "Recovery"
+          },
+          {
+            "control": "exprecovery",
+            "ui_class": "U473AExpRecoveryPot",
+            "label": "Recovery (expander)"
+          },
+          {
+            "control": "ratio",
+            "ui_class": "U473ARatioPot",
+            "label": "Ratio"
+          },
+          {
+            "control": "expon",
+            "ui_class": "U473AButtonExpon",
+            "label": "Expander"
+          },
+          {
+            "control": "deess",
+            "ui_class": "U473AButtonDeesss",
+            "label": "De-Ess"
+          },
+          {
+            "control": "basscut",
+            "ui_class": "U473AButtonBasscut",
+            "label": "Bass Cut"
+          },
+          {
+            "control": "processing",
+            "ui_class": "U473ABypassSwitch",
+            "label": "Bypass"
+          }
+        ]
+      },
+      "display_observations": {
+        "status": "GUI-observed; signal telemetry unverified",
+        "source": "captures/continuation-20261118/runtime/neu473a-inventory.json",
+        "displays": [
+          {
+            "ui_class": "U473APeakMeter",
+            "native_instance_count": 1,
+            "kind_hint": "meter",
+            "status": "GUI-observed; no telemetry contract"
+          },
+          {
+            "ui_class": "U473AGainReductionLedPeakMeter",
+            "native_instance_count": 1,
+            "kind_hint": "gain reduction meter",
+            "status": "GUI-observed; no telemetry contract"
+          },
+          {
+            "ui_class": "U473ABypassLed",
+            "native_instance_count": 1,
+            "kind_hint": "bypass or on indicator",
+            "status": "GUI-observed; no telemetry contract"
+          },
+          {
+            "ui_class": "U473AGreenLed",
+            "native_instance_count": 1,
+            "kind_hint": "indicator",
+            "status": "GUI-observed; no telemetry contract"
+          },
+          {
+            "ui_class": "U473ARedLed",
+            "native_instance_count": 1,
+            "kind_hint": "peak or limiter indicator",
+            "status": "GUI-observed; no telemetry contract"
+          }
+        ],
+        "device_telemetry_readback_verified": false,
+        "runtime_reader_enabled": false,
+        "meter_scale_and_signal_meaning_verified": false
+      },
+      "parameter_observation": {
+        "opcode": "0x1e",
+        "subcmd": "0x0c",
+        "capture_sha256": "23f661f890e5d021afa66154840150e1e2a82731c189c7326951618dfebb22a4",
+        "endpoint_candidates": [
+          {
+            "control": "drive",
+            "offset": 20,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 3967,
+            "displayed_label": "−6 dB"
+          },
+          {
+            "control": "drive",
+            "offset": 20,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 10567,
+            "displayed_label": "+4 dB"
+          },
+          {
+            "control": "attack",
+            "offset": 23,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 18569,
+            "displayed_label": "0.25 ms"
+          },
+          {
+            "control": "attack",
+            "offset": 23,
+            "gesture": "maximum",
+            "raw": 2,
+            "frame": 25415,
+            "displayed_label": "25 ms"
+          },
+          {
+            "control": "compgain",
+            "offset": 26,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 33923,
+            "displayed_label": "0 dB"
+          },
+          {
+            "control": "compgain",
+            "offset": 26,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 40419,
+            "displayed_label": "15 dB"
+          },
+          {
+            "control": "expthresh",
+            "offset": 27,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 49483,
+            "displayed_label": "−10 dB"
+          },
+          {
+            "control": "expthresh",
+            "offset": 27,
+            "gesture": "maximum",
+            "raw": 10,
+            "frame": 56685,
+            "displayed_label": "−60 dB"
+          }
+        ],
+        "unlabelled_wire_samples": [
+          {
+            "control": "attack",
+            "offset": 23,
+            "samples": [
+              {
+                "raw": 1,
+                "frame": 17005,
+                "action": 3,
+                "phase": "priming"
+              }
+            ]
+          },
+          {
+            "control": "expthresh",
+            "offset": 27,
+            "samples": [
+              {
+                "raw": 2,
+                "frame": 47761,
+                "action": 7,
+                "phase": "priming"
+              },
+              {
+                "raw": 3,
+                "frame": 56585,
+                "action": 8,
+                "phase": "maximum"
+              },
+              {
+                "raw": 4,
+                "frame": 47811,
+                "action": 7,
+                "phase": "priming"
+              },
+              {
+                "raw": 7,
+                "frame": 49379,
+                "action": 7,
+                "phase": "minimum"
+              },
+              {
+                "raw": 9,
+                "frame": 47863,
+                "action": 7,
+                "phase": "priming"
+              }
+            ]
+          }
+        ],
+        "param_id": "0xd5",
+        "type_id_offset": 18,
+        "instance_index_offset": 19,
+        "status": "paired GUI endpoints and isolated captured bytes; intermediate positions and untested controls pending",
+        "writable": false,
+        "device_readback_verified": false,
+        "evidence": [
+          "scan-U473A-20261118T152755871Z: eight accepted phases, zero drops. Raw re-decode compares the two final blocks per control and verifies phase-local reports. Attack, Compr Gain and expander Threshold minimum phases repeated their already-stable bodies; the strict single-phase summary remains review_required.",
+          "Offline re-decode of the same capture includes the pre-window priming reports. Intermediate samples are transient whole-block OUT observations with single-byte changes and no simultaneous pointer image."
+        ]
+      },
+      "processing_observation": {
+        "status": "capture-observed; panel Bypass, ON lamp and rack BP round trip",
+        "opcode": "0x14",
+        "param_id": "0x98",
+        "instance_index_offset": 17,
+        "type_id_offset": 18,
+        "state_offset": 19,
+        "writable": false,
+        "device_readback_verified": false,
+        "states": [
+          {
+            "raw": 0,
+            "instance": 0,
+            "frame": 919,
+            "source": "captures/continuation-20261119/processing/Orion.pcapng",
+            "on_lamp": "dark",
+            "rack_bp": "active"
+          },
+          {
+            "raw": 1,
+            "instance": 0,
+            "frame": 3563,
+            "source": "captures/continuation-20261119/processing/Orion.pcapng",
+            "on_lamp": "lit",
+            "rack_bp": "normal"
+          }
+        ],
+        "visual_restoration": {
+          "U473ABypassSwitch": {
+            "changed": true,
+            "returned": true
+          },
+          "U473ABypassLed": {
+            "changed": true,
+            "returned": true
+          },
+          "AfxStyledManualSlotBypass": {
+            "changed": true,
+            "returned": true
+          }
+        }
+      }
+    },
+    {
+      "profile": "zen_go_sc.json",
+      "type_id": 80,
+      "status": "readback-verified",
+      "commands": {
+        "load": null,
+        "recall": null,
+        "parameters": {
+          "frame": "afx_inserts.parameters.write",
+          "writable": true,
+          "block_length": 10,
+          "read_stride": 11,
+          "read_offset": 1,
+          "status": "confirmed",
+          "fields": [
+            {
+              "key": "output_gain",
+              "label": "Output Gain",
+              "offset": 0,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "bass_cut",
+              "label": "Bass Cut",
+              "offset": 1,
+              "type": "u8",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "key": "de_ess",
+              "label": "De-ess",
+              "offset": 2,
+              "type": "u8",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "key": "attack",
+              "label": "Attack",
+              "offset": 3,
+              "type": "u8",
+              "min": 0,
+              "max": 2
+            },
+            {
+              "key": "compr_recovery",
+              "label": "Compr Recovery",
+              "offset": 4,
+              "type": "u8",
+              "min": 0,
+              "max": 7
+            },
+            {
+              "key": "ratio",
+              "label": "Ratio",
+              "offset": 5,
+              "type": "u8",
+              "min": 0,
+              "max": 5
+            },
+            {
+              "key": "compr_gain",
+              "label": "Compr Gain",
+              "offset": 6,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "green_threshold",
+              "label": "Green Threshold",
+              "offset": 7,
+              "type": "u8",
+              "min": 0,
+              "max": 10
+            },
+            {
+              "key": "green_recovery",
+              "label": "Green Recovery",
+              "offset": 8,
+              "type": "u8",
+              "min": 0,
+              "max": 6
+            },
+            {
+              "key": "expander",
+              "label": "Expander",
+              "offset": 9,
+              "type": "u8",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "notes": "NEU-473A. Each listed control was wheeled to both ends in the vendor panel and moved only its own byte; min/max are the raw limits seen. Raw units: no physical unit is claimed. Switches and selectors were clicked instead (2026-11-21); each changed only its own byte and min/max are the values seen; names and value meanings were read from the per-state pictures. \"Green\" = the two green knobs of the left section, whose function label is not on the panel picture. De-ess and Bass Cut: 0 = LIN. Unmapped bytes are written back unchanged. Read layout on this device: loaded alone into an empty rack through this project's server, the cat 0x07 reply was one flag byte then the block and nothing else (one instance per reply)",
+          "evidence": "unattended run 2026-11-20 (owner's unit, fw 05.04, vendor panel under Wine, usbmon): neu_473a_probe.pcapng (sha256 16cefd0fc581eb32d381d9f659e3f0b6d3416b29acddc80787a772be3452eb80), neu_473a_sweep.pcapng (sha256 429c01ebdcdbebb7457e04bba811e8169c501be9a0805e2b326890443a669e75); click run 2026-11-21 (same unit and setup): zen_click/neu_473a_p*.pcapng (4 files, sha256 over them in name order 6d5fe423561d0f5ea5654f6eab2b1fbf086617ae78ecf362e4c5e2dcc064fd92)"
+        }
+      },
+      "control_encodings": {},
+      "evidence": [],
+      "notes": "This project's runtime contract for this device: commands.parameters is the parameter block antelope.protocol.afx_parameter_effect() serves for this profile; its own status, notes and evidence record the device trials. The frame, state query, bypass and loads are device-wide, in the device profile's afx_inserts."
+    }
+  ]
+}

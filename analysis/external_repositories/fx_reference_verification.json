@@ -1,0 +1,9 @@
+{
+  "verified_files": 114,
+  "fx_profiles": 80,
+  "source_bytes": 2890031,
+  "licenses_present": true,
+  "byte_identical_to_pinned_git_blobs": true,
+  "network_access": false,
+  "hardware_access": false
+}

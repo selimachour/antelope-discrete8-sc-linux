@@ -1,0 +1,354 @@
+{
+  "reviewed_at": "2026-12-04T10:14:57.822181+00:00",
+  "purpose": "Documentation and passive local-capture comparison only; upstream code was read, not executed or copied into the app.",
+  "repositories": [
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "default_branch": "main",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "commit_date": "2026-11-27T04:21:59Z",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      }
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "default_branch": "main",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "commit_date": "2026-11-23T18:31:53Z",
+      "license": {
+        "key": "gpl-3.0",
+        "name": "GNU General Public License v3.0",
+        "spdx_id": "GPL-3.0",
+        "url": "https://api.github.com/licenses/gpl-3.0",
+        "node_id": "MDc6TGljZW5zZTk="
+      }
+    }
+  ],
+  "files": [
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "README.md",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/README.md",
+      "bytes": 11778,
+      "sha256": "0fc9ec9e2f0b34ccb6b0f2649069f4e8b7a112b8c294ff7041e08c297da253ba"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/LICENSE",
+      "bytes": 1085,
+      "sha256": "5b096fe66adcba4fecd4f533d2be5c0f682b89da6c9daffeddf6edea574307fa"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "devices/discrete4/report_format.json",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/devices/discrete4/report_format.json",
+      "bytes": 49999,
+      "sha256": "e200b8aa5ad42a60776ac6925d72b8490a831382922301475ffb78aaf8ea366d"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "devices/discrete4/routing_groups.json",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/devices/discrete4/routing_groups.json",
+      "bytes": 20891,
+      "sha256": "baa7db10a5cd72b1c049748d8511fc0a36cc7edc50203c77d2b406d31984880b"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "devices/discrete4/routing_map_1.9.22.json",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/devices/discrete4/routing_map_1.9.22.json",
+      "bytes": 40250,
+      "sha256": "5394adf86c5d2a65821bc386baac4474a0f3bb37f1a35b656cca8947f4e02a72"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "devices/discrete4/link_reverb_map_1.9.22.json",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/devices/discrete4/link_reverb_map_1.9.22.json",
+      "bytes": 114960,
+      "sha256": "c4d0f45449b8b8b6c3a9d6e37fc1d3513167e567b0f25321c11149a5b3420516"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "devices/discrete4/live_control_metadata.json",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/devices/discrete4/live_control_metadata.json",
+      "bytes": 35330,
+      "sha256": "155fb185f8a950c62c7fde0cb83560c2ed381af9ee30feaa10c0b1b80bbafb82"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-proto/src/framing.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-proto/src/framing.rs",
+      "bytes": 9717,
+      "sha256": "7ac9b46c038c2c4a432368e6ac80faa5b1852badbba5fc2336fd25a33dd2e731"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-proto/src/commands.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-proto/src/commands.rs",
+      "bytes": 4436,
+      "sha256": "616c53e8790d7dd35cdf3bf4ac989ed0d9e7fca80053f6ef3492a501fc8eedb7"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-proto/src/codec.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-proto/src/codec.rs",
+      "bytes": 26788,
+      "sha256": "a8c4a6bbc3e99af2f089c1f9a60b81dfd83ed961fa6523af3ee24910c66e1358"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-proto/src/get_response.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-proto/src/get_response.rs",
+      "bytes": 6422,
+      "sha256": "9cd9396810c9bdd0593c66ca0d4edd1c745fc28b5d269765b10897e0377348af"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-proto/src/addressing.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-proto/src/addressing.rs",
+      "bytes": 4453,
+      "sha256": "427502a50c49f4f8da2057e7666b73e1e0d5be35cb51b4672a37134b4e79e476"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-device/src/query.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-device/src/query.rs",
+      "bytes": 19685,
+      "sha256": "c5edb6039d39d48120f41a412ed8c0c13a09f32f4f50b62d18e095ff4ffcca0d"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-device/src/hid.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-device/src/hid.rs",
+      "bytes": 22437,
+      "sha256": "00c9be824a1505368e4c076afbe7ddbdc45b67c4f24b035369a2c615aec05be7"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-device/src/afx_meters.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-device/src/afx_meters.rs",
+      "bytes": 3535,
+      "sha256": "feb2d894c683e813955fc8c5b511a9ee026b3086e0f85d1252c2728b69b14de0"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-device/src/feature_mask.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-device/src/feature_mask.rs",
+      "bytes": 6591,
+      "sha256": "f20fb693c6931c2c4ac7a9e6c026f6b6598c33064ba5e837efb5a0ecf08b77d9"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-device/src/afx_config/indexed.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-device/src/afx_config/indexed.rs",
+      "bytes": 12930,
+      "sha256": "e243c4bfa73fbd796a2e42f5f19f12b62338288d7251cbadd549e22fbfb52917"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-schema/src/model.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-schema/src/model.rs",
+      "bytes": 9434,
+      "sha256": "cedb1b2bedc2f73e52a51b13d36d14a55ef17296855cdb82a66dfe098d371ac2"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-schema/src/bitpack.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-schema/src/bitpack.rs",
+      "bytes": 11689,
+      "sha256": "dfc1798295ae8495d5b3108a40f75d455058d77bc37bcda63c8f0bf6cad719b4"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-ui/src/link_reverb_map.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-ui/src/link_reverb_map.rs",
+      "bytes": 8493,
+      "sha256": "67eaf3feb1647456fc389fc7d5718ebfcfea08295b08934a374b67020e2205f9"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-ui/src/stock_control.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-ui/src/stock_control.rs",
+      "bytes": 51050,
+      "sha256": "2547bdbe1304d2b1e267d05d9b91ca36d6028201a7bcfa32793084c9e8fe36d4"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-ui/src/metering.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-ui/src/metering.rs",
+      "bytes": 5676,
+      "sha256": "da7939299aec745b28b160dffbdf97411087754d3abf3f0b0b953f98bfc7d612"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-ui/ui/assets/reverb-catalog.js",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-ui/ui/assets/reverb-catalog.js",
+      "bytes": 15233,
+      "sha256": "c1ccba58f502e2ebb670747dd03694813f44b67a6b8e980629500c47651315dd"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-ui/ui/assets/reverb-controls.js",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-ui/ui/assets/reverb-controls.js",
+      "bytes": 8470,
+      "sha256": "5d707f97e69da1dae564bf1c7ba0002ce082d339c542a9a3ca7d86cec3798115"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "PROTOCOL.md",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/PROTOCOL.md",
+      "bytes": 186350,
+      "sha256": "83f2c87409c71c0c6de7faabbc68f8afc840665808eb02e35a2eb6749aec6329"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "profiles/LICENSE",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/LICENSE",
+      "bytes": 1599,
+      "sha256": "9d27106a48637a3cf15d131513235c92021795b40892b521ec6bbbf27185c7cb"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "profiles/discrete_8_pro_sc.json",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/discrete_8_pro_sc.json",
+      "bytes": 14226,
+      "sha256": "0e989ce5dc22f76f902548edb32a69d982d9f04d2260e870ed5152f313ed95a1"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "profiles/discrete_4_sc.json",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/discrete_4_sc.json",
+      "bytes": 4743,
+      "sha256": "4e0582861c7ff611765c5c93ec8fac5f3dbd548b356f8e6312e407df5d0f0173"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "profiles/discrete_4_pro_sc.json",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/discrete_4_pro_sc.json",
+      "bytes": 6780,
+      "sha256": "202dc2445ede5c1e77039541b89234420e83149ff42a1af4f8526e259ee138b5"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "profiles/orion_studio_sc.json",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/orion_studio_sc.json",
+      "bytes": 241815,
+      "sha256": "17e84f4b9749923d430851aa6fcd0421c0bf4e01efa49b061d8e16e318f2fc70"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "profiles/afx/eq.json",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/afx/eq.json",
+      "bytes": 16045,
+      "sha256": "3e0f678285b95c0eeb3c1b36a252f92a8ae909ddc41e567234f7f0fe7b48920f"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "profiles/afx_effects.json",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/afx_effects.json",
+      "bytes": 4018,
+      "sha256": "66b603f263dad4b9c6a159725e842e733a4ba7d4d2ffcf12e71f74fe0c19ab00"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "antelope/protocol.py",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/antelope/protocol.py",
+      "bytes": 174843,
+      "sha256": "54825ae3abfdc0f71e0b4dfa564184b1a5e4530778969e59960f795c7f2022e0"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "antelope/afx.py",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/antelope/afx.py",
+      "bytes": 11781,
+      "sha256": "1733ed561f6cbbd6896e5072ddc515ed04fbeec117c940cc0b9840ccad81b11b"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "docs/orion-afx-eq.md",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/docs/orion-afx-eq.md",
+      "bytes": 48413,
+      "sha256": "7bc2afc8a45cb457752f6f0324a66f8ca6dc5a01be1ea6ad5b7858609b71e680"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "docs/orion-startup.md",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/docs/orion-startup.md",
+      "bytes": 8137,
+      "sha256": "661825821b82121ad647a7b452bd9fe665a2a32e1aa5e4a87ba87167b9130ef6"
+    },
+    {
+      "repository": "diafebus/Antelope-Ctl",
+      "commit": "4b5a76e627f2240188e4294869cc7af717a971bf",
+      "path": "docs/profile-schema.md",
+      "url": "https://raw.githubusercontent.com/diafebus/Antelope-Ctl/4b5a76e627f2240188e4294869cc7af717a971bf/docs/profile-schema.md",
+      "bytes": 49315,
+      "sha256": "682f5e9dafdbf7964d4f16ced7c34dd960c5acfb1f1676f024c2bb05fd1782e6"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-ui/src/main.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-ui/src/main.rs",
+      "bytes": 153610,
+      "sha256": "34dabcf785a809c7663ce1a7c0548703a1d07c12549227f9e89cd72a1549a355"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-ui/src/daemon_lifecycle.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-ui/src/daemon_lifecycle.rs",
+      "bytes": 278337,
+      "sha256": "dc9cd45a1ac3720ae78b50e3fae043ee13a5bb6cdff98189c3639d3220dc1580"
+    },
+    {
+      "repository": "bayanisms/AntelopeControl",
+      "commit": "06ae61c3bb6db0dca9e90f560487cf0a2c00a02d",
+      "path": "crates/ac-schema/src/lib.rs",
+      "url": "https://raw.githubusercontent.com/bayanisms/AntelopeControl/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-schema/src/lib.rs",
+      "bytes": 614,
+      "sha256": "5aa4d773b6e4ec056fadc1e87e34e4e7a637093c95b245bb993e1d2ee687d08e"
+    }
+  ]
+}

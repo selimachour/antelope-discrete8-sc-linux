@@ -1,0 +1,969 @@
+{
+  "id": "ssl_pink",
+  "name": "ssl_pink",
+  "source_name": "ssl_pink",
+  "category": "eq",
+  "description": null,
+  "status": "reference-only",
+  "evidence": [
+    "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#plugins.by_type_id.16"
+  ],
+  "controls": [
+    {
+      "id": "lf_cut",
+      "label": "Lf Cut",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "hf_cut",
+      "label": "Hf Cut",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "hf_gain",
+      "label": "Hf Gain",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "hf_freq",
+      "label": "Hf Freq",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "hf_bell",
+      "label": "Hf Bell",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "hmf_gain",
+      "label": "Hmf Gain",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "hmf_freq",
+      "label": "Hmf Freq",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "hmf_qual",
+      "label": "Hmf Qual",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "lmf_gain",
+      "label": "Lmf Gain",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "lmf_freq",
+      "label": "Lmf Freq",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "lmf_qual",
+      "label": "Lmf Qual",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "lf_bell",
+      "label": "Lf Bell",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "lf_gain",
+      "label": "Lf Gain",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "lf_freq",
+      "label": "Lf Freq",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    },
+    {
+      "id": "level",
+      "label": "Level",
+      "description": null,
+      "kind": null,
+      "unit": null,
+      "range": null,
+      "step": null,
+      "default": null,
+      "enum": null,
+      "status": "declared",
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#params.set_ssl_pink_conf.fields"
+      ]
+    }
+  ],
+  "implementations": [
+    {
+      "profile": "discrete_4_sc.json",
+      "type_id": 16,
+      "status": "readback-observed",
+      "type_id_write_status": "unconfirmed",
+      "commands": {
+        "load": null,
+        "recall": null,
+        "parameters": null
+      },
+      "control_encodings": {},
+      "evidence": [
+        "https://github.com/Gazelle-ctl/gazelle-device-profiles/blob/a9c87be8b427c23ef5eb5d89c38170a4c65892f8/profiles/antelope/discrete_4_synergy_core.json#plugins.evidence"
+      ],
+      "notes": "Gazelle reports this type ID in model-local read-only enumeration on 2026-09-13. Control names are declared, not byte encodings or verified writes. This is reference metadata, not a contract for the local stub profile."
+    },
+    {
+      "profile": "orion_studio_sc.json",
+      "type_id": 16,
+      "status": "capture-observed",
+      "commands": {
+        "load": null,
+        "recall": null,
+        "parameters": null
+      },
+      "control_encodings": {
+        "lf_cut": {
+          "offset": 20,
+          "width": 1,
+          "kind": "continuous",
+          "label": "Low Cut",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame4239: directed lf_cut minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame11503: directed lf_cut maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "hf_cut": {
+          "offset": 21,
+          "width": 1,
+          "kind": "continuous",
+          "label": "High Cut",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame19001: directed hf_cut minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame25915: directed hf_cut maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "hf_gain": {
+          "offset": 22,
+          "width": 1,
+          "kind": "continuous",
+          "label": "HF Gain",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame34229: directed hf_gain minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame41993: directed hf_gain maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "hf_freq": {
+          "offset": 23,
+          "width": 1,
+          "kind": "continuous",
+          "label": "HF Frequency",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame50003: directed hf_freq minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame57363: directed hf_freq maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "hmf_gain": {
+          "offset": 25,
+          "width": 1,
+          "kind": "continuous",
+          "label": "HMF Gain",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame66125: directed hmf_gain minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame74255: directed hmf_gain maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "hmf_freq": {
+          "offset": 26,
+          "width": 1,
+          "kind": "continuous",
+          "label": "HMF Frequency",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame82745: directed hmf_freq minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame90524: directed hmf_freq maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "hmf_qual": {
+          "offset": 27,
+          "width": 1,
+          "kind": "continuous",
+          "label": "HMF Quality",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame99829: directed hmf_qual minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame108515: directed hmf_qual maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "lmf_gain": {
+          "offset": 28,
+          "width": 1,
+          "kind": "continuous",
+          "label": "LMF Gain",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame117463: directed lmf_gain minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame126487: directed lmf_gain maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "lmf_freq": {
+          "offset": 29,
+          "width": 1,
+          "kind": "continuous",
+          "label": "LMF Frequency",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame135657: directed lmf_freq minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame144279: directed lmf_freq maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "lmf_qual": {
+          "offset": 30,
+          "width": 1,
+          "kind": "continuous",
+          "label": "LMF Quality",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame154349: directed lmf_qual minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame163827: directed lmf_qual maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "lf_gain": {
+          "offset": 32,
+          "width": 1,
+          "kind": "continuous",
+          "label": "LF Gain",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame173595: directed lf_gain minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame183439: directed lf_gain maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "lf_freq": {
+          "offset": 33,
+          "width": 1,
+          "kind": "continuous",
+          "label": "LF Frequency",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame193387: directed lf_freq minimum raw0; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame202879: directed lf_freq maximum raw100; other fields preserved"
+          ],
+          "range": [
+            0,
+            100
+          ],
+          "notes": "Raw endpoint candidates only; physical units/intermediate laws remain unverified."
+        },
+        "level": {
+          "offset": 34,
+          "width": 1,
+          "kind": "continuous",
+          "label": "Output",
+          "status": "capture-observed; endpoint candidates only; runtime contract unverified",
+          "writable": false,
+          "evidence": [
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame213647: directed level minimum raw232; other fields preserved",
+            "captures/scan-SslPink-20261027T021124243Z/SslPink-channel2.pcapng frame223711: directed level maximum raw12; other fields preserved"
+          ],
+          "raw_endpoints": [
+            232,
+            12
+          ],
+          "signed_endpoint_candidates": [
+            -24,
+            12
+          ],
+          "notes": "Unsigned wire endpoints retained. Signed interpretation, physical units and intermediate scaling remain unverified."
+        },
+        "lf_bell": {
+          "offset": 31,
+          "width": 1,
+          "kind": "enum",
+          "label": "LMF ÷3",
+          "observed_raw_order": [
+            0,
+            1
+          ],
+          "options": {
+            "0": "LED Dark",
+            "1": "LED Lit"
+          },
+          "wire_enum": {
+            "0": "LED Dark",
+            "1": "LED Lit"
+          },
+          "status": "capture-observed; isolated GUI/LED round trip; runtime contract unverified",
+          "writable": false,
+          "notes": "Compatibility ID retained. Literal printed label and reviewed LED state only; frequency law, audio behavior and enabled polarity are unverified.",
+          "evidence": [
+            "captures/unattended-20261027T015403Z-veq4k-pink-modes/lf_bell-first/Orion.pcapng frame706: byte31 raw1, LED Lit; matching observed.png",
+            "captures/unattended-20261027T015403Z-veq4k-pink-modes/lf_bell-return/Orion.pcapng frame630: byte31 raw0, LED Dark; matching observed.png"
+          ]
+        },
+        "hf_bell": {
+          "offset": 24,
+          "width": 1,
+          "kind": "enum",
+          "label": "HMF ×3",
+          "observed_raw_order": [
+            0,
+            1
+          ],
+          "options": {
+            "0": "LED Dark",
+            "1": "LED Lit"
+          },
+          "wire_enum": {
+            "0": "LED Dark",
+            "1": "LED Lit"
+          },
+          "status": "capture-observed; isolated GUI/LED round trip; runtime contract unverified",
+          "writable": false,
+          "notes": "Compatibility ID retained. Literal printed label and reviewed LED state only; frequency law, audio behavior and enabled polarity are unverified.",
+          "evidence": [
+            "captures/unattended-20261027T015403Z-veq4k-pink-modes/hf_bell-first/Orion.pcapng frame731: byte24 raw1, LED Lit; matching observed.png",
+            "captures/unattended-20261027T015403Z-veq4k-pink-modes/hf_bell-return/Orion.pcapng frame707: byte24 raw0, LED Dark; matching observed.png"
+          ]
+        }
+      },
+      "evidence": [
+        "unattended-20261027T015403Z-load-veq4k-pink/Orion.pcapng frame2217: labelled VEQ-4K PINK vendor load, AFX2/channel1slot0 type16/instance0, sevenempty; SHA256 40c59d2aec7b2a72ae65deeccc533b3222eefb2d35096f0451ca08e3b31d461c"
+      ],
+      "notes": "Orion VEQ-4K PINK: thirteen rotary endpoint candidate pairs, two independently reviewed mode/LED round trips and separate processing round trip captured. Mode round trips returned the full captured parameter body and checked static panel images. Processing returned its checked static baseline. Endpoint scans intentionally finish at maxima. Compatibility IDs lf_bell/hf_bell retained; actual labels/LED states are in model-local encodings and do not prove bell/audio semantics. Output signed interpretation, physical/intermediate scaling, independent readback, processing polarity, audible/stereo behavior and runtime contracts remain unverified. Meter/LED display inventory remains separate from signal telemetry.",
+      "type_id_write_status": "vendor-load-observed; runtime contract unconfirmed",
+      "display_observations": {
+        "status": "capture-observed native GUI inventory; signal telemetry unverified",
+        "source": "unattended-20261027T015403Z-load-veq4k-pink/raw-ui.json",
+        "displays": [
+          {
+            "ui_class": "AfxLed",
+            "native_instance_count": 3,
+            "kind_hint": "indicator",
+            "status": "GUI-observed; native class is not a telemetry contract"
+          },
+          {
+            "ui_class": "SslPeakMeter",
+            "native_instance_count": 1,
+            "kind_hint": "meter",
+            "status": "GUI-observed; native class is not a telemetry contract"
+          }
+        ],
+        "device_telemetry_readback_verified": false,
+        "runtime_reader_enabled": false,
+        "meter_scale_and_signal_meaning_verified": false,
+        "notes": "Record display presence separately from editable-control coverage. Class names are GUI evidence, not protocol offsets, scales or independent meter counts; overlapping parent/child widgets can share one display. Processing/mode LED correlations, where captured, remain in their separate control observations."
+      },
+      "parameter_observation": {
+        "opcode": "0x23",
+        "param_id": "0xd5",
+        "subcmd": "0x11",
+        "type_id_offset": 18,
+        "instance_index_offset": 19,
+        "status": "capture-observed; all visible editable controls covered; scaling and runtime contract unverified",
+        "writable": false,
+        "device_readback_verified": false,
+        "evidence": [
+          "scan-SslPink-20261027T020747657Z/SslPink-channel2.pcapng: stopped initial Low Cut priming before accepted endpoints; nine OUT frames2519..2933 change onlybyte20 raw8/20/34/46/58/70/82/94/100, other payload fields preserved.",
+          "scan-SslPink-20261027T021124243Z: twenty-six accepted endpoint phases, every phase changes only its measured one-byte field; scaling and runtime contract unverified."
+        ],
+        "endpoint_candidates": [
+          {
+            "control": "lf_cut",
+            "offset": 20,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 4239
+          },
+          {
+            "control": "lf_cut",
+            "offset": 20,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 11503
+          },
+          {
+            "control": "hf_cut",
+            "offset": 21,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 19001
+          },
+          {
+            "control": "hf_cut",
+            "offset": 21,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 25915
+          },
+          {
+            "control": "hf_gain",
+            "offset": 22,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 34229
+          },
+          {
+            "control": "hf_gain",
+            "offset": 22,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 41993
+          },
+          {
+            "control": "hf_freq",
+            "offset": 23,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 50003
+          },
+          {
+            "control": "hf_freq",
+            "offset": 23,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 57363
+          },
+          {
+            "control": "hmf_gain",
+            "offset": 25,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 66125
+          },
+          {
+            "control": "hmf_gain",
+            "offset": 25,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 74255
+          },
+          {
+            "control": "hmf_freq",
+            "offset": 26,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 82745
+          },
+          {
+            "control": "hmf_freq",
+            "offset": 26,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 90524
+          },
+          {
+            "control": "hmf_qual",
+            "offset": 27,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 99829
+          },
+          {
+            "control": "hmf_qual",
+            "offset": 27,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 108515
+          },
+          {
+            "control": "lmf_gain",
+            "offset": 28,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 117463
+          },
+          {
+            "control": "lmf_gain",
+            "offset": 28,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 126487
+          },
+          {
+            "control": "lmf_freq",
+            "offset": 29,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 135657
+          },
+          {
+            "control": "lmf_freq",
+            "offset": 29,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 144279
+          },
+          {
+            "control": "lmf_qual",
+            "offset": 30,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 154349
+          },
+          {
+            "control": "lmf_qual",
+            "offset": 30,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 163827
+          },
+          {
+            "control": "lf_gain",
+            "offset": 32,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 173595
+          },
+          {
+            "control": "lf_gain",
+            "offset": 32,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 183439
+          },
+          {
+            "control": "lf_freq",
+            "offset": 33,
+            "gesture": "minimum",
+            "raw": 0,
+            "frame": 193387
+          },
+          {
+            "control": "lf_freq",
+            "offset": 33,
+            "gesture": "maximum",
+            "raw": 100,
+            "frame": 202879
+          },
+          {
+            "control": "level",
+            "offset": 34,
+            "gesture": "minimum",
+            "raw": 232,
+            "frame": 213647
+          },
+          {
+            "control": "level",
+            "offset": 34,
+            "gesture": "maximum",
+            "raw": 12,
+            "frame": 223711
+          }
+        ],
+        "capture_sha256": "1cc7423e3ea969062e7d1c7c42b2944d7536fa89f62b96f00608188526b810ec",
+        "mode_roundtrips": {
+          "source": "captures/unattended-20261027T015403Z-veq4k-pink-modes",
+          "status": "completed; two isolated one-byte mode/LED pairs; full parameter body/static panel returned",
+          "fields": {
+            "lf_bell": 31,
+            "hf_bell": 24
+          },
+          "starting_parameter_payload_hex": "64646464006464646464640064640c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "restored_parameter_payload_hex": "64646464006464646464640064640c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "device_readback_verified": false
+        }
+      },
+      "bypass_observation": {
+        "status": "capture-observed",
+        "opcode": "0x14",
+        "selector": "0x98",
+        "instance_offset": 17,
+        "type_offset": 18,
+        "state_offset": 19,
+        "observed_instance": 0,
+        "observed_values": [
+          0,
+          1
+        ],
+        "visual_restoration": "exact RGB two static panel segments; animated peak meter excluded",
+        "polarity": "not independently verified",
+        "device_readback_verified": false,
+        "runtime_writable": false,
+        "evidence": [
+          "captures/unattended-20261027T015403Z-veq4k-pink-processing/first/Orion.pcapng frame2865 tuple@17..19=001000",
+          "captures/unattended-20261027T015403Z-veq4k-pink-processing/return/Orion.pcapng frame645 tuple@17..19=001001"
+        ]
+      }
+    },
+    {
+      "profile": "discrete_4_a270.json",
+      "type_id": 16,
+      "status": "readback-verified",
+      "commands": {
+        "load": null,
+        "recall": null,
+        "parameters": {
+          "frame": "afx_inserts.parameters.write",
+          "writable": true,
+          "block_length": 15,
+          "read_stride": 16,
+          "read_offset": 1,
+          "read_layout": "per instance: one flag byte, the block the write frame carries, then padding up to read_stride (measured with this project's own cat 0x07 read; instance 0 held the block the vendor panel last wrote)",
+          "status": "confirmed",
+          "fields": [
+            {
+              "key": "high_pass",
+              "label": "High-pass",
+              "offset": 0,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "hf_gain",
+              "label": "HF Gain",
+              "offset": 2,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "hf_freq",
+              "label": "HF Freq",
+              "offset": 3,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "hmf_gain",
+              "label": "HMF Gain",
+              "offset": 5,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "hmf_freq",
+              "label": "HMF Freq",
+              "offset": 6,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "hmf_q",
+              "label": "HMF Q",
+              "offset": 7,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "lmf_gain",
+              "label": "LMF Gain",
+              "offset": 8,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "lmf_freq",
+              "label": "LMF Freq",
+              "offset": 9,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "lmf_q",
+              "label": "LMF Q",
+              "offset": 10,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "lf_gain",
+              "label": "LF Gain",
+              "offset": 12,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "lf_freq",
+              "label": "LF Freq",
+              "offset": 13,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "key": "output",
+              "label": "Output",
+              "offset": 14,
+              "type": "i8",
+              "min": -24,
+              "max": 12
+            },
+            {
+              "key": "hmf_x3",
+              "label": "HMF x3",
+              "offset": 4,
+              "type": "u8",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "key": "lmf_3",
+              "label": "LMF /3",
+              "offset": 11,
+              "type": "u8",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "key": "low_pass",
+              "label": "Low-pass",
+              "offset": 1,
+              "type": "u8",
+              "min": 0,
+              "max": 100
+            }
+          ],
+          "notes": "VEQ-4K Pink. Each listed control was wheeled to both ends in the vendor panel and moved only its own bytes; min/max are the raw limits seen. Raw units: no physical unit is claimed. Bytes of the block not listed here (switches, menus, stacked rings the wheel did not reach) are unmapped and are written back unchanged. Fields appended after Output (HMF x3, LMF /3, Low-pass): ported from the Zen Go, not captured on this device. They were mapped from vendor-panel captures on the owner's Zen Go (same effect type and block); the value meanings below are copied from the Zen Go note: The names are the prints on the two buttons of the Pink model. Low-pass = the lower FILTERS knob (0 = OUT). Discrete 4 live trial 2026-11-22: loaded alone into the channel 3 rack through this project, every control moved by one step and put back, each write confirmed by readback.",
+          "evidence": "unattended run 2026-11-17 (owner's unit, vendor panel 1.9.22 under Wine, usbmon): veq_4k_pink_sweep.pcapng (sha256 8a10f34a8d5e7760fca52cae11684bfc5109cc579d8486dcf98ac3c22a991bba)"
+        }
+      },
+      "control_encodings": {},
+      "evidence": [],
+      "notes": "This project's runtime contract for this device: commands.parameters is the parameter block antelope.protocol.afx_parameter_effect() serves for this profile; its own status, notes and evidence record the device trials. The frame, state query, bypass and loads are device-wide, in the device profile's afx_inserts."
+    },
+    {
+      "profile": "zen_go_sc.json",
+      "type_id": 16,
+      "status": "readback-verified",
+      "commands": {
+        "load": null,
+        "recall": null,
+        "parameters": {
+          "frame": "afx_inserts.parameters.write",
+          "writable": true,
+          "block_length": 15,
+          "read_stride": 16,
+          "read_offset": 1,
+          "status": "confirmed",
+          "fields_from": "discrete_4_a270.json",
+          "notes": "Same effect, type id and parameter block as on the Discrete 4 (its discrete_4_a270.json implementation holds the control evidence). On this device: loaded alone into an empty rack through this project's server, the cat 0x07 reply was one flag byte then the block and nothing else (one instance per reply) Added from the Zen Go click run of 2026-11-21 (not captured on the Discrete 4): HMF x3, LMF /3. Each was clicked in the vendor panel and changed only its own byte; min/max are the values seen. The names are the prints on the two buttons of the Pink model. Value meanings were read from the per-state pictures. Added from the second panel run of 2026-11-21 on the Zen Go: Low-pass. Each was moved over its whole range in the vendor panel (wheel, drag or menu), changed only its own bytes and was put back. Low-pass = the lower FILTERS knob (0 = OUT).",
+          "evidence": "click run 2026-11-21 (same unit and setup): zen_click/veq_4k_pink_p*.pcapng (4 files, sha256 over them in name order 50056f333884d5b369a3e0e33a9ca355c785577e3de7fd3597c60cc84fdebd34); second panel run 2026-11-21 (same unit and setup): zen_click2/veq_4k_pink_*.pcapng (3 files, sha256 over them in name order d5585294de97cb0193c3d5c6dcd6ad47e0bb11efae54e06ae34e92630f83c970)"
+        }
+      },
+      "control_encodings": {},
+      "evidence": [],
+      "notes": "This project's runtime contract for this device: commands.parameters is the parameter block antelope.protocol.afx_parameter_effect() serves for this profile; its own status, notes and evidence record the device trials. The frame, state query, bypass and loads are device-wide, in the device profile's afx_inserts."
+    }
+  ]
+}

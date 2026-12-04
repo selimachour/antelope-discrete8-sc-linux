@@ -1,0 +1,2266 @@
+{
+  "format_version": 1,
+  "note": "Upstream profiles have varying completeness. Controls, ranges, type IDs and readback can be model-specific; none are automatically validated for D8 USB23e5:a2b4.",
+  "profiles": [
+    {
+      "id": "altec_436c",
+      "name": "ALT-436C",
+      "category": "compressor",
+      "upstream_status": "reference-only",
+      "control_count": 5,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 35,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 35,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 35,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 35,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/altec_436c.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "antares_autotune",
+      "name": "antares_autotune",
+      "category": "pitch",
+      "upstream_status": "reference-only",
+      "control_count": 26,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 52,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/antares_autotune.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "antelope_tremolo",
+      "name": "antelope_tremolo",
+      "category": "modulation",
+      "upstream_status": "reference-only",
+      "control_count": 5,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 53,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 53,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/antelope_tremolo.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "api_550",
+      "name": "api_550",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 10,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 8,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 8,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 8,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/api_550.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "api_550b",
+      "name": "api_550b",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 11,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 28,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 28,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 28,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/api_550b.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "atuner",
+      "name": "atuner",
+      "category": "pitch",
+      "upstream_status": "reference-only",
+      "control_count": 0,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 72,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 72,
+          "status": "capture-observed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/atuner.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "audiobaton",
+      "name": "audiobaton",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 10,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 69,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 69,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 69,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/audiobaton.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "autowah",
+      "name": "autowah",
+      "category": "modulation",
+      "upstream_status": "reference-only",
+      "control_count": 6,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 56,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/autowah.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "ba6a",
+      "name": "BA-6A",
+      "category": "compressor",
+      "upstream_status": "reference-only",
+      "control_count": 4,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 38,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 38,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 38,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/ba6a.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "ba_31",
+      "name": "ba_31",
+      "category": "preamp",
+      "upstream_status": "reference-only",
+      "control_count": 2,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 48,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 48,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 48,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 48,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/ba_31.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "bae_10dcf",
+      "name": "bae_10dcf",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 10,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 50,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 50,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 50,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/bae_10dcf.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "bbd_126",
+      "name": "BBD-126",
+      "category": "modulation",
+      "upstream_status": "reference-only",
+      "control_count": 9,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 88,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/bbd_126.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "bbdchorus",
+      "name": "BBD-Chorus",
+      "category": "chorus",
+      "upstream_status": "reference-only",
+      "control_count": 8,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 78,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 78,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 78,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/bbdchorus.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "brainiac",
+      "name": "Brainiac",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 9,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 85,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 85,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/brainiac.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "compressor",
+      "name": "compressor",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 0,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 2,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 2,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 2,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/compressor.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "deesser",
+      "name": "Master De-Esser",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 10,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 27,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 27,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 27,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 27,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/deesser.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "diode609",
+      "name": "diode609",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 12,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 82,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 82,
+          "status": "capture-observed; paired endpoints, five switches, Power and four fully witnessed rotary position sets"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 82,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/diode609.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "distortion",
+      "name": "distortion",
+      "category": "saturation",
+      "upstream_status": "reference-only",
+      "control_count": 3,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 57,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/distortion.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "drum_all_nite",
+      "name": "Drum-All-Nite",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 9,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 83,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 83,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/drum_all_nite.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "eq",
+      "name": "eq",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 5,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 1,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 1,
+          "status": "write-captured; read layout not round-tripped"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 1,
+          "status": "write-captured; read layout not round-tripped"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/eq.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "filtek",
+      "name": "filtek",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 12,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 71,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 71,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/filtek.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "gate_keeper",
+      "name": "Gate Keeper",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 9,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 86,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 86,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/gate_keeper.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "guitar_amp",
+      "name": "guitar_amp",
+      "category": "amp",
+      "upstream_status": "reference-only",
+      "control_count": 16,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 3,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 3,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 3,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/guitar_amp.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "guitar_cab",
+      "name": "guitar_cab",
+      "category": "amp",
+      "upstream_status": "reference-only",
+      "control_count": 22,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 4,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/guitar_cab.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "gyratec_xiv",
+      "name": "gyratec_xiv",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 21,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 77,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 77,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/gyratec_xiv.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "gyratex_ix",
+      "name": "gyratex_ix",
+      "category": "preamp",
+      "upstream_status": "reference-only",
+      "control_count": 4,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 43,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 43,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 43,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 43,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/gyratex_ix.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "gyratex_x",
+      "name": "gyratex_x",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 7,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 30,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 30,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 30,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/gyratex_x.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "harrison_32c",
+      "name": "harrison_32c",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 15,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 26,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 26,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 26,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/harrison_32c.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "helios_69",
+      "name": "helios_69",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 7,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 12,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 12,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 12,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/helios_69.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "impresser",
+      "name": "impresser",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 10,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 42,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 42,
+          "status": "capture-observed; partial visible controls; OPTO indicator discrepancy unresolved"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 42,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 42,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/impresser.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "instinct",
+      "name": "Instinct",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 26,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 75,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 75,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 75,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/instinct.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "lang",
+      "name": "lang",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 10,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 14,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 14,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 14,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/lang.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "liverpool",
+      "name": "liverpool",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 6,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 31,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 31,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 31,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 31,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/liverpool.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "marblewhite",
+      "name": "marblewhite",
+      "category": "other",
+      "upstream_status": "reference-only",
+      "control_count": 4,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 67,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 67,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/marblewhite.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "memory_brigade",
+      "name": "Memory Cat Brigade",
+      "category": "delay",
+      "upstream_status": "reference-only",
+      "control_count": 8,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 73,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 73,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 73,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/memory_brigade.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "mg4",
+      "name": "mg4",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 8,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 68,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 68,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 68,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/mg4.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "multiband",
+      "name": "MultiBand",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 40,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 79,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/multiband.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "mvchorus",
+      "name": "mvchorus",
+      "category": "modulation",
+      "upstream_status": "reference-only",
+      "control_count": 5,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 55,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/mvchorus.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "neumann_pev",
+      "name": "neumann_pev",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 5,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 13,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 13,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 13,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 13,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/neumann_pev.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "neumann_w492",
+      "name": "neumann_w492",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 14,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 15,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 15,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 15,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 15,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/neumann_w492.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "neumann_w495",
+      "name": "neumann_w495",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 8,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 20,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 20,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 20,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 20,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/neumann_w495.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "neve_1023",
+      "name": "neve_1023",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 9,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 24,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 24,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 24,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 24,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/neve_1023.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "neve_1073",
+      "name": "neve_1073",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 8,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 7,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 7,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 7,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/neve_1073.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "neve_1073_mp",
+      "name": "neve_1073_mp",
+      "category": "preamp",
+      "upstream_status": "reference-only",
+      "control_count": 3,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 45,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 45,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 45,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/neve_1073_mp.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "neve_1084",
+      "name": "neve_1084",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 11,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 25,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 25,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 25,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/neve_1084.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "opto2a",
+      "name": "opto2a",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 4,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 59,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 59,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/opto2a.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "pitch_shifter",
+      "name": "pitch_shifter",
+      "category": "pitch",
+      "upstream_status": "reference-only",
+      "control_count": 3,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 58,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/pitch_shifter.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "powerex",
+      "name": "powerex",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 6,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 51,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 51,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 51,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 51,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/powerex.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "powergate",
+      "name": "powergate",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 6,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 39,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 39,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 39,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 39,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/powergate.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "pultec_eqp",
+      "name": "pultec_eqp",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 8,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 6,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 6,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 6,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 6,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/pultec_eqp.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "pultec_hlf",
+      "name": "pultec_hlf",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 2,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 11,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 11,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 11,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 11,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/pultec_hlf.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "pultec_meq",
+      "name": "pultec_meq",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 6,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 5,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 5,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 5,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 5,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/pultec_meq.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "rd_47",
+      "name": "rd_47",
+      "category": "preamp",
+      "upstream_status": "reference-only",
+      "control_count": 2,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 47,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 47,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 47,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/rd_47.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "reel_to_reel",
+      "name": "reel_to_reel",
+      "category": "saturation",
+      "upstream_status": "reference-only",
+      "control_count": 10,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 46,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 46,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 46,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/reel_to_reel.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "space_flanger",
+      "name": "space_flanger",
+      "category": "modulation",
+      "upstream_status": "reference-only",
+      "control_count": 7,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 54,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 54,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/space_flanger.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "ssl4kbus",
+      "name": "ssl4kbus",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 10,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 63,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 63,
+          "status": "capture-observed; visible controls captured; runtime contract unverified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 63,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/ssl4kbus.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "ssl4kstrip",
+      "name": "ssl4kstrip",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 14,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 64,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 64,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/ssl4kstrip.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "ssl_black",
+      "name": "ssl_black",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 15,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 18,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 18,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 18,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/ssl_black.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "ssl_brown",
+      "name": "ssl_brown",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 15,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 19,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 19,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 19,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 19,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/ssl_brown.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "ssl_orange",
+      "name": "ssl_orange",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 15,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 17,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 17,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 17,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 17,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/ssl_orange.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "ssl_pink",
+      "name": "ssl_pink",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 15,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 16,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 16,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 16,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 16,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/ssl_pink.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "staylevin",
+      "name": "staylevin",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 4,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 34,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 34,
+          "status": "capture-observed; visible controls captured; intermediate timing semantics and runtime contract unverified"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 34,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 34,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/staylevin.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "summit_100a",
+      "name": "summit_100a",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 4,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 36,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 36,
+          "status": "capture-observed; visible control pass complete; centered timing meanings and runtime contract unverified"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 36,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 36,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/summit_100a.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "telefunken_v76",
+      "name": "telefunken_v76",
+      "category": "preamp",
+      "upstream_status": "reference-only",
+      "control_count": 4,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 44,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 44,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 44,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 44,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/telefunken_v76.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "tube_176",
+      "name": "tube_176",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 5,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 32,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 32,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 32,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/tube_176.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "tubechild670",
+      "name": "tubechild670",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 4,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 41,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 41,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 41,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/tubechild670.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "turboensembler",
+      "name": "V12 Chorus",
+      "category": "chorus",
+      "upstream_status": "reference-only",
+      "control_count": 12,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 70,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 70,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 70,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/turboensembler.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "u473a",
+      "name": "u473a",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 10,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 80,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 80,
+          "status": "capture-observed; complete visible-control pass"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 80,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/u473a.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "uad_1176",
+      "name": "uad_1176",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 5,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 9,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 9,
+          "status": "capture-observed; visible controls captured; runtime contract unverified"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 9,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 9,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/uad_1176.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "uad_1178",
+      "name": "uad_1178",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 5,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 37,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 37,
+          "status": "capture-observed; visible controls captured; runtime contract unverified"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 37,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 37,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/uad_1178.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "vca160",
+      "name": "VCA160",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 3,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 33,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 33,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 33,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 33,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/vca160.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "veq56",
+      "name": "veq56",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 11,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 74,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 74,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/veq56.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "veq_432c",
+      "name": "VEQ-432C",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 13,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 66,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 66,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/veq_432c.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "veq_stu_089",
+      "name": "VEQ-STU 089",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 7,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 21,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 21,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 21,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 21,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/veq_stu_089.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "veq_stu_169",
+      "name": "VEQ-STU 169",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 6,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 22,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 22,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 22,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 22,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/veq_stu_169.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "veq_stu_900",
+      "name": "VEQ-STU 900",
+      "category": "eq",
+      "upstream_status": "reference-only",
+      "control_count": 15,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 23,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 23,
+          "status": "capture-observed"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 23,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 23,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/veq_stu_900.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "vibrato",
+      "name": "vibrato",
+      "category": "modulation",
+      "upstream_status": "reference-only",
+      "control_count": 9,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 65,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 65,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/vibrato.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "vp_440",
+      "name": "VP-440",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 15,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 87,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/vp_440.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "vp_610",
+      "name": "VP-610",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 14,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 84,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": null,
+          "status": "unconfirmed"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/vp_610.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    },
+    {
+      "id": "x903",
+      "name": "X903",
+      "category": "dynamics",
+      "upstream_status": "reference-only",
+      "control_count": 3,
+      "implementations": [
+        {
+          "profile": "discrete_4_sc.json",
+          "type_id": 29,
+          "status": "readback-observed"
+        },
+        {
+          "profile": "orion_studio_sc.json",
+          "type_id": 29,
+          "status": "capture-observed; visible controls captured; runtime contract unverified"
+        },
+        {
+          "profile": "discrete_4_a270.json",
+          "type_id": 29,
+          "status": "readback-verified"
+        },
+        {
+          "profile": "zen_go_sc.json",
+          "type_id": 29,
+          "status": "readback-verified"
+        }
+      ],
+      "path": "upstream/Antelope-Ctl/profiles/afx/x903.json",
+      "local_validation": "Reference snapshot; D8 validation remains separately documented in Technical.md and fx_catalog.json."
+    }
+  ]
+}

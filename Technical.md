@@ -4,20 +4,20 @@
 
 # Discrete 8 Synergy Core — USB command reference
 
-Last updated: 2026-12-03. Scope: USB device `23e5:a2b4`, using the recorded Windows control-panel traffic and the existing Linux controller. Thunderbolt is outside this investigation.
+Last updated: 2026-12-04. Scope: USB device `23e5:a2b4`, using the recorded Windows control-panel traffic and the existing Linux controller. Thunderbolt is outside this investigation.
 
 This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPMENT.md) describes the Rust application, and [DEVELOPMENT.md](DEVELOPMENT.md#original-readme-historical-capture-and-setup-notes) preserves the original capture and Linux-access notes. For a concise introduction, see [TLDR.md](TLDR.md).
 
 ## How to use this document
 
-For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–32 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
+For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections1–5,9,10 and12–34 contain detailed local byte layouts/evidence; section35 compares sibling sources and explicitly labels external candidates. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
 
 ## Evidence and confidence
 
 - **Observed:** bytes, packet lengths, endpoint addresses, frame numbers and successful USB transfer completions in saved captures.
 - **Derived:** control meanings established by matching those bytes to the actions in `Captures/files.txt`, plus the author's clarification that channel-1 pan used the same sequence as channel-32 pan.
 - **Inferred:** generalization to uncaptured channels or intermediate values, possible header-field meanings, and proposed application architecture.
-- **Unknown:** other mix identities/addresses, remaining report fields and hardware behavior not established by these recordings.
+- **Unknown:** remaining report fields, unverified hardware behavior, and sibling-only mappings not independently established on this device.
 
 No new commands were sent to hardware during this analysis or implementation. The original README records that preamp-1 gain control was previously tested successfully from Linux. Monitor 1 mixer commands and shared mixer input-source routing are implemented in the Rust engine, CLI and GUI. Source routing is verified against all 57 source messages in the six routing recordings; preamp/input and mixer messages add another 68 golden comparisons (including 12 mute/solo writes). Four additional 48V writes are verified in section 13 and implemented in the engine, CLI and GUI. Live mixer operation has not yet been tested against hardware during this development session.
 
@@ -46,7 +46,7 @@ The existing working Python transport writes the captured 320-byte payload uncha
 | 8–15 | Zero | Zero |
 | 16 onward | Command-specific fields below | Command-specific fields below |
 
-**Header-length hypothesis:** bytes 4–7 plausibly contain a little-endian meaningful-message length. `0x13 = 19` ends immediately after the preamp value at offset 18; `0x16 = 22` ends after the mixer pan at offset 21. Incoming reports contain `40 01 00 00` here, which is 320 in little-endian. This fits all three cases, but is still an interpretation. The USB report itself is always 320 bytes in these recordings.
+**Setting-message length:** bytes4–7 contain the little-endian logical SET length before zero-padding: `0x13 = 19` ends after the preamp value at18; `0x16 = 22` ends after mixer pan at21. Section35 independently reconstructs all2,783 captured SET reports using the sibling implementation’s generic payload-ID/size encoding. This establishes the length rule across our observed SET corpus. Incoming replies contain `40 01 00 00` (320); their length metadata must not be assumed to equal the request’s16. USB payloads remain320 bytes.
 
 ## 2. Preamp gain
 
@@ -120,7 +120,7 @@ All 37 captured Monitor 1 strip commands have this layout:
 | 21 | Bits 0–5: pan + 32; bit 6: mute; bit 7: solo | Derived |
 | All other bytes | Zero | Observed across all 37 commands |
 
-The exact fixed command prefix at offsets 16–18 is `d4 04 00`. Reading offsets 16–17 as a little-endian identifier gives `0x04d4`, but the recordings do not prove that these are an independent 16-bit command ID. Preserve the full observed prefix until more command families and mixes are captured.
+The exact Monitor1 prefix at16–18 is `d4 04 00`. The generic envelope in section35 now explains `d4` as payload ID20 plus extended-size bits, `04` as a four-byte body length, and `00` as the mix selector. They are not an independent16-bit command ID. Other mix IDs are given in section15.
 
 **Do not assign byte 18 as a mix number yet.** It could be part of an address, selector or reserved field. Other tabs might change it, the `d4 04` bytes, or another part of the message. Monitor 1 alone cannot determine the addressing rule for Monitor 2, headphones or other mixes.
 
@@ -1785,7 +1785,7 @@ The selector's assignment to sends and pair order are inferred from the32-pair s
 
 ### Parameter block: partial mapping only
 
-All427 writes use `0=70,4=1d`, `16..19=da 0b 00 01`, followed by the9-byte state at20..28; other bytes zero. They are **whole-block replacements**. Named moves in the saved notes align with these field runs:
+All427 writes use `0=70,4=1d` and share `16..19=da 0b 00 01` in this recording, with varying state at20..28; other bytes zero. They are **whole-block replacements**. Section35 explains `0b` as the body length and supplies a sibling-derived Room Size candidate at19: its constant01 in this recording must not be generalized into an unconditional protocol constant. Named moves in the saved notes align with these field runs:
 
 | Offset | Observed meaning | Captured range |
 | --- | --- | --- |
@@ -1801,11 +1801,11 @@ All427 writes use `0=70,4=1d`, `16..19=da 0b 00 01`, followed by the9-byte state
 
 First block16..28 is `da 0b 00 01 01 01 64 01 01 01 01 02 01`; last is `da 0b 00 01 64 96 64 64 96 01 01 02 01`. The on/off sequence is1/0/1/0/1, then Color, Predelay, Early, Late. Last setting write is frame29357 at56.992674seconds; capture continues to93.538496seconds. **Richness, Reverb Time, Room Size and Reverb Level movements described in the notes have no corresponding writes in this recording.** Do not label the constant fields by guessing. Exact unit/scale conversions beyond the observed UI integer ranges remain unverified.
 
-No parameter readback is established. Selector0a has an unidentified startup blob; periodic73 setting bytes16..115 and complete83 reports are constant during the parameter recording. Do not replay the first block as a default, change just an isolated field while filling unknown companions, or enable live writes from these data. The tab reserves the8 parameter names and On/Off control as unavailable until the missing writes and a matching known-state startup/readback are captured.
+No D8 known-state/differential parameter readback is established. Section35 now identifies a sibling-guided candidate for selector0a’s startup blob; periodic73 setting bytes16..115 and complete83 reports are constant during the parameter recording. Do not replay the first block as a default, change just an isolated field while filling unknown companions, or enable live writes from these data. The tab reserves the8 parameter names and On/Off control as unavailable until the missing writes and a matching known-state startup/readback are captured.
 
 ### Returns: commands and readback unknown
 
-The return recording contains7339 periodic73 and7338 periodic83 reports, **no nonempty endpoint01 reports**, and no changing status settings or83 bytes matching the documented moves. Other recorded endpoint payloads are USB control/enumeration traffic, not an established AuraVerb write path. Thus no level/mute opcode, level encoding, target ID or readback can safely be assigned. Selector17's startup payload is not enough to establish return semantics. The4 return placeholders remain unavailable. Possible disconnected/offline UI editing is an inference, not a proven cause.
+The return recording contains7339 periodic73 and7338 periodic83 reports, **no nonempty endpoint01 reports**, and no changing status settings or83 bytes matching the documented moves. Other recorded endpoint payloads are USB control/enumeration traffic, not an established AuraVerb write path. Thus no level/mute opcode, level encoding, target ID or readback can safely be assigned. Selector17's startup payload is not enough to establish return semantics. The4 return placeholders remain unavailable. Section35 adds candidate SET/GET layouts from the Discrete4 source, without promoting them to captured D8 commands. Possible disconnected/offline UI editing is an inference, not a proven cause.
 
 Next capture: connected, audibly responding Richness/Time/Size/Level moves and all4 return level/mute changes; follow with initialization at recorded, unchanged values for all8 parameters, On/Off,4 return levels/mutes and a few nonfloor sends. Keep the source recordings and note pauses/values. This is required to finish live parameter/return controls without overwriting unknown state.
 
@@ -1827,3 +1827,128 @@ Original total257,494,463 bytes becomes257,475,423 bytes: only19,040 bytes remov
 The shared Python parser emits `frame` in historical original ordinals, `capture_frame` in cleaned ordinals and `time_us` relative to the original origin. Metadata `sha256`/`bytes`/`frames` describe the actual bytes read and include explicit original identity and frame/time reference fields. Independent old REA comparisons check original identity from the verified lineage and still compare each retained payload against its original frame. Existing historical ledgers/Evidence are preserved. Fresh raw imports take precedence over older same-named archives and are not silently assigned their provenance.
 
 Reproduce archive checks with `python3 analysis/verify_capture_archives.py`; supplying `--originals BACKUP.zip` additionally compares each cleaned capture against the exact filtered original records. `analysis/clean_captures.py` audits without changes by default; `--apply` first creates/verifies an original ZIP backup outside the project, and `--delete-raw` additionally removes verified raw inputs. Existing differing archives cause a review error. Source inventories,57 independent identity checks, original REA identity Evidence and validation summaries are in `analysis/capture_cleanup/`. Runtime app/USB behavior is unaffected.
+
+
+## 35. Sibling project comparison — 2026-12-04 11:17 Africa/Tunis
+
+This review reads external source and compares it passively with our stored Discrete8 recordings. **It adds no runtime commands, queries, GUI controls or hardware tests.** External implementation/schema claims are labelled separately from local capture validation. Matching packet structure alone does not establish parameter scaling, audible behavior, persistent state or complete device compatibility.
+
+### Sources and model scope
+
+- **[bayanisms/AntelopeControl](https://github.com/bayanisms/AntelopeControl/blob/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/README.md)**, commit `06ae61c3bb6db0dca9e90f560487cf0a2c00a02d` (2026-11-27). Rust protocol/device layers with a Tauri UI; targets original Discrete4 USB `23e5:a270`. Its [framing code](https://github.com/bayanisms/AntelopeControl/blob/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-proto/src/framing.rs), [report schema](https://github.com/bayanisms/AntelopeControl/blob/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/devices/discrete4/report_format.json), [link/reverb identities](https://github.com/bayanisms/AntelopeControl/blob/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/devices/discrete4/link_reverb_map_1.9.22.json) and [reverb display metadata](https://github.com/bayanisms/AntelopeControl/blob/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-ui/ui/assets/reverb-catalog.js) are especially useful. The repository distinguishes vendor-panel static/schema evidence from saved-device and live checks; those distinctions matter.
+- **[diafebus/Antelope-Ctl protocol](https://github.com/diafebus/Antelope-Ctl/blob/4b5a76e627f2240188e4294869cc7af717a971bf/PROTOCOL.md)**, commit `4b5a76e627f2240188e4294869cc7af717a971bf` (2026-11-23). Primary model is Orion Studio SC `23e5:a221`; its [profile](https://github.com/diafebus/Antelope-Ctl/blob/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/orion_studio_sc.json) and [protocol implementation](https://github.com/diafebus/Antelope-Ctl/blob/4b5a76e627f2240188e4294869cc7af717a971bf/antelope/protocol.py) contain the machine-readable contracts. The separate [Discrete8 Pro profile](https://github.com/diafebus/Antelope-Ctl/blob/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/discrete_8_pro_sc.json) targets `23e5:a2b5`, **not our `23e5:a2b4`**; it reports very different passive-read behavior. Its Discrete4 SC stub also names another PID (`a2be`). Similar product names are insufficient to select a contract.
+
+`analysis/external_repositories/sources.json` records40 retrieved source/reference files with repository commit, URL, byte size and SHA-256. Findings below cite the relevant reviewed sections. Sources were read without executing them. AntelopeControl reports MIT licensing; Antelope-Ctl’s engine/docs use GPL-3.0-or-later, while its `profiles/LICENSE` separately permits profile reuse under MIT. We record wire facts/comparisons and links, without importing upstream runtime code into our app. Local observations and reproduction are in `comparison.json` and `compare_captures.py`.
+
+### A. General SET framing — independently checked on our device’s captures
+
+AntelopeControl explains the command prefix as a six-bit payload ID plus a size discriminator. The four header words at0/4/8/12 are little-endian u32. SET word0 is70; word1 is logical packet length; words2/3 are extra selectors (zero throughout our captured SET corpus). At16:
+
+```text
+payload_id = report[16] & 0x3f
+size_mode  = report[16] >> 6
+
+body length N = 1..3:
+    report[16] = payload_id | ((N - 1) << 6)
+    body begins at17
+    logical length = 17 + N
+
+body length N >= 4:
+    report[16] = payload_id | 0xc0
+    report[17] = N
+    body begins at18
+    logical length = 18 + N
+
+Pad the complete logical SET to320 bytes with zeros.
+```
+
+An independently expressed offline serializer reproduces **every byte of all2,783 captured SET reports across all57 recordings**, covering23 distinct observed size/prefix shapes. No zero-body SET was observed; do not extrapolate one from this check. The top two bits describe serialized byte count, not a count of semantic controls or a transaction number.
+
+| Our observed operation | Low-six-bit payload ID | Encoded prefix | Body bytes |
+| --- | ---: | --- | ---: |
+| Gain / input / phantom / phase | 10 / 0f / 11 / 12 (hex) | 50 / 4f / 51 / 52 | 2 |
+| Brightness / sample rate / oscillator | 0e / 03 / 0a | unchanged ID | 1 |
+| Mixer strip | 14 | d4 04 | 4 |
+| Routing table | 13 | d3 41 | 65 |
+| AFX chain | 17 | d7 11 | 17 |
+| AFX parameters | 15 | d5 plus variable count | 7,10,16 observed |
+| AuraVerb configuration | 1a | da 0b | 11 |
+| AuraVerb send | 29 | e9 04 | 4 |
+| Stereo link / AFX processing flag | 22 / 18 | a2 / 98 | 3 |
+
+All IDs/counts in this table are hexadecimal except the body-byte counts. This resolves why length22 occurs for both d4 mixer and e9 send operations, and why d5 parameter blocks can have different lengths. **Length at4 alone is not an operation ID.** The byte following an extended ID is a byte count, not an arbitrary effect subtype: e.g. d5 0a describes a ten-byte body, da 0b an eleven-byte body, d3 41 a65-byte body. Body fields still need their own capture-derived meanings. Reproduce with `python3 analysis/external_repositories/compare_captures.py --output /tmp/sibling-comparison.json`.
+
+### B. High-value GET candidates already present in our startup recordings
+
+All selectors below are hexadecimal; index0 means the u32 at12 is zero. Their requests/replies already occur in our saved D8 startup data. This review sends nothing new.
+
+| Selector/index | Sibling interpretation | D8 observation / remaining limit |
+| --- | --- | --- |
+| 0a/0 | AuraVerb configuration | First11 payload bytes fit the D4 config schema. Names beyond locally swept fields remain cross-device candidates. |
+| 17/0 | Four packed reverb returns | D8 bytes16..19 are02 60 00 60 in all three startup recordings. Candidate attenuation=raw&7f, mute=raw&80. Named bus order and control transitions remain unvalidated. |
+| 18/0 | 33 send level/pan records | Supports our implemented offset18: skip the first pair at16/17, then32 input sends. Record0’s D8 role remains unknown. |
+| 0b/0 | Preamp pair-link flags | Four leading D8 bytes are00 in all three startup recordings; four pairs are plausible. No positive-link readback reference yet. |
+| 12/0 | D4 pan-law enum | D8 returns03 in the two original startup files and02 in AuraVerb_init. A useful readback lead, not a differential D8 verification. Orion labels this selector unknown/empty. |
+| 15/0 | Remaining-featured-instance counters | D8 table begins `(00,00),(01,10),(02,10)`; resource interpretation is supported by the ClearQ transition below. |
+| 0c/0 | AFX available-instance counters | Present in our FX insertion captures. Do not assume the table is a maximum budget or a list of free instance IDs. |
+| 19/strip | Loaded AFX type/instance slots | D8 startup walks0..39; preserve its observed bounds. D4 and Orion have different strip/slot counts. |
+
+The Discrete4 response schema includes fields whose meaning is only a static vendor-consumer inference. Our queries prove existence and byte layout; they do not independently prove every borrowed label. Historical original frame numbers and cleaned ordinals are both stored in the comparison ledger.
+
+### C. AuraVerb: candidate config/returns now have specific layouts
+
+The D4 config GET consumes bytes16..26 as `selector, room_size, color, predelay, density, early_ref_gain, late_ref_delay, richness, reverb_time, reverb_level, on`. Its SET has the same fields at18..28. Therefore candidate write/read offsets are:
+
+| Field | SET offset | GET offset | Local validation |
+| --- | ---: | ---: | --- |
+| Selector | 18 | 16 | Always0 in our config writes/readback prefix |
+| Room Size | 19 | 17 | Constant01 in our writes; sibling-derived label |
+| Color | 20 | 18 | Write sweep locally captured |
+| Predelay | 21 | 19 | Write sweep locally captured |
+| Density / wet constant | 22 | 20 | Always100 locally; no extra UI control justified |
+| Early Reflection Gain | 23 | 21 | Write sweep locally captured |
+| Late Reflection Delay | 24 | 22 | Write sweep locally captured |
+| Richness | 25 | 23 | Sibling-derived label; no local sweep |
+| Reverb Time | 26 | 24 | Sibling-derived label; no local sweep |
+| Reverb Level | 27 | 25 | Sibling-derived label; no local sweep |
+| Enabled | 28 | 26 | Write toggles locally captured |
+
+D8’s startup candidate is room81/color100/predelay0/density100/early11/late13/richness24/time66/level50/on1; AuraVerb_init differs at predelay11. These are **candidate decoded saved states**, not asserted factory defaults. The trailing bytes contain repeated-looking records, but the D4 schema consumes only the leading config. Orion interprets a longer tail as four reverb blocks; that does **not** override the owner’s D8 observation of one shared reverb. Tail ownership/independence remains opaque here.
+
+D4 display metadata agrees with our captured predelay/late-delay ranges0..150, rather than Orion’s stated0..100. Its other candidate ranges are0..100 except Reverb Level1..100. The D4 Reverb Level display is nonlinear: raw1→−28dB,25→0dB,100→+12dB, consistent with `20*log10(raw/25)` plus stock rounding. Treat that as a display/scaling lead requiring a D8 reference; do not encode displayed−28…+12 directly into an unsigned wire byte.
+
+D4’s return SET has payload ID28 (hex), two-byte body `(selector, level7|mute1)`: candidate320-byte frame `0=70,4=13,16=68,17=return_index,18=packed`. **68 is hexadecimal**: ID28 plus size-mode1; it is not the extended e8 form. This command has no local D8 capture. D4 labels its returns Monitor/HP1 and HP2/3/4, unlike our Monitor1/2 and Headphones1/2, so its output labels/order must not be copied. Its UI range stops at90 while saved raw states include96; the correct D8 floor needs the replacement capture.
+
+D4 sends declare packed pan/mute/solo bits in their schema; our419 send writes have the high bits clear and our GUI exposes no send M/S. Preserve the distinction between a schema field and a verified D8 control. The existing runtime remains limited to the captured send shape; no new config/return writes are enabled by these notes. Replacement captures and a known-state startup are still useful to validate all8 controls, return mapping/scaling and read-modify-write preservation.
+
+### D. FX allocation, ClearQ readback and meters
+
+The D4 project distinguishes loaded slot identity, capability/feature masks and resource counts. Its schema uses `(type_id, signed count)` records for selector15, while selector0c holds available counts; neither table directly names a free runtime tag. Our `clearQ_1` capture now has a concrete local cross-check: type01’s two tables each move16→15 between the first pair of replies (original frames1219/1237) and the next pair (4519/4527), after the first chain assignment at3575. This supports resource bookkeeping, not a complete allocation/release algorithm. Existing type01 tags00/01 remain separate from insertion slot order.
+
+For allocation work, acquire fresh complete chains within D8’s captured0..39 bounds, separate occupied `(type,instance)` identities from resource limits, preserve unrelated chain entries, and verify after insertion/removal. Do not choose a tag by interpreting a count as the next index or infer the device-wide pool from two instances. AFX geometry is model-dependent: D4’s reviewed schema has36 strip records with4 slots; our D8 startup uses40 strip records and its chain SET can carry8 pairs; Orion has64 outer records with8 slots. Not every stored record necessarily corresponds to a visible physical strip.
+
+The D4 schema’s `set_eq_conf` body matches our ClearQ type/instance/band/frequency-u16/Q-u16/gain-i16/shape encoding. Its `get_eq_configs` suggests selector07, argument1 and8 records of36 bytes each: five7-byte bands plus enabled1, without a per-band selector in the read image. The Orion repository’s imported [ClearQ references](https://github.com/diafebus/Antelope-Ctl/blob/4b5a76e627f2240188e4294869cc7af717a971bf/profiles/afx/eq.json) also describe a captured plain argument0 on one D4 profile and a flagged argument80000001 on Zen Go. **Those request forms are not interchangeable or settled for D8**; our ClearQ captures contain no selector07 request. Capture ClearQ load/startup with both instances at distinct known values before adding its reader.
+
+We do independently have a parameterized effect GET shape in D8’s two original startup captures: selector07, argument80000007, logical request length17, followed by one raw body byte (01 then02). Responses echo the full32-bit argument and carry320 at word4. That corroborates the *existence* of indexed-effect GETs, without identifying ClearQ’s request or the effect type solely by another model’s catalog. Any future generic Query representation would need u32 selectors/arguments plus optional body, rather than truncating to the current typed u8 startup subset.
+
+D4’s [AFX meter decoder](https://github.com/bayanisms/AntelopeControl/blob/06ae61c3bb6db0dca9e90f560487cf0a2c00a02d/crates/ac-device/src/afx_meters.rs) interprets83 payload as topology-dependent peak/gain-reduction records for loaded effects, retaining unknown tails and refusing uncertain topology. This is a promising explanation of our still-opaque83 traffic, not a fixed D8 channel/clip map. Meter offsets and footprints cannot be transplanted; our existing73 input/preamp/bus mappings remain based on local captures.
+
+### E. Differences that prevent unsafe assumptions
+
+- **Pan law:** D8’s captured enum is1=−6,3=−4.5,2=−3,0=0dB. Orion’s document states0=−6,1=−3,2=−4.5,3=0dB. Keep our mapping; even a shared SET payload ID24 does not make its enum universal.
+- **Mixer layout:** Orion writes a five-byte body (d4 05) including a send byte, and reads33 three-byte slots. D8/D4 use d4 04 and two-byte level/pan-flags slots; D8 sends have a separate e9 path. Do not append Orion’s send to our mixer writes.
+- **Header lengths:** D4’s offline stock/RPC decoder matches a reply length word16 to its request. Our physical HID replies carry320; never copy that offline equality into our HID decoder. Match the complete selector/index and the correct report family/header contract.
+- **Transport/report ID:** sibling hidapi/Pro paths discuss a leading00 API report-number byte. Our working direct hidraw path uses320 captured bytes. USB wire format and host API framing are different layers; no transport change is justified here.
+- **Query bounds:** Orion reports a device fault after an out-of-range mixer index5. This is external hardware evidence, not a crash reproduced on D8, but reinforces using our captured per-model bounds and avoiding blind sweeps. Silence alone does not diagnose a crashed D8. No hardware query was issued during this review.
+- **State ownership:** keep startup snapshots, pending drafts, unrelated fields and resource identities together. Shared family schemas are leads; they do not authorize replaying sibling defaults, borrowing channel counts, assuming licenses, or changing unknown fields.
+
+Additional research leads: Orion describes clock-source SET payload04 with state byte19, and host audio-stream locks affecting clock/rate changes; our startup captures only show raw19=0, so neither enum nor lock behavior is established on D8. It also documents host-side link mirroring: a stored link flag does not guarantee firmware copies subsequent gain/phantom/phase edits. Keep our explicit companion-write behavior and test physical-panel changes separately. Feature/assignment masks and FX resource tables are distinct; sibling mask bits must not be used to invent D8 capabilities or infer purchased FX from remaining counts.
+
+Priority: validate AuraVerb config/returns against the pending replacement recordings; confirm preamp-link and pan-law GETs with known states; capture a ClearQ-specific GET with distinct instance values; then correlate83 meters while changing a single known loaded effect. No app implementation changes or automated probes are part of this documentation review.
+
+
+### F. Offline FX reference snapshot
+
+The [local FX reference folder](references/antelope-fx/README.md) now stores114 byte-identical files from the same pinned revisions, including80 per-effect JSON profiles, the related Orion FX/protocol documents, model profiles, Discrete4 command/display/meter schemas and relevant framing/readback source. `references/antelope-fx/index.json` makes effect names, categories, control counts, upstream status and implementation models searchable offline. `manifest.json` records source URLs/commits, SHA-256, Git blob SHA-1, sizes and licenses; original licenses/notices are included. This broader reference collection is not a claim that all80 effects have been reviewed or validated on D8.
+
+Verify without network/device access using `python3 analysis/external_repositories/verify_fx_references.py`. Keep upstream files unchanged and add our annotations separately. The reference files are not loaded into the app or merged into `fx_catalog.json`; local captured D8 findings remain the implementation contract. Selecting and validating one FX map at a time remains necessary.

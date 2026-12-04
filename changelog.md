@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-04 19:20 Africa/Tunis · Plan remaining VirtualBox captures
+
+- Prioritize ClearQ readback, bypass, allocation/reuse and track identity with named step-by-step recordings and known values.
+- Specify AuraVerb, link/settings and controlled meter follow-ups while retaining unrelated application backlog.
+- Verify114 local reference files and80 FX profile index entries; complete the explicitly approved resource-preview retry after the earlier review failure.
+
+## 2026-12-04 11:44 Africa/Tunis · Save offline FX references
+
+- Save80 upstream FX profiles and related protocol/schema references locally, pinned to the reviewed commits with original licenses/notices.
+- Add a searchable index and verify all114 files against their Git blob hashes and SHA-256 manifest.
+- Keep reference data separate from the app and locally validated D8 parameter mappings.
+
+## 2026-12-04 11:17 Africa/Tunis · Compare sibling Antelope implementations
+
+- Review pinned Discrete4 source and Orion protocol/profile revisions; document useful readback/FX leads and model-specific differences.
+- Independently reconstruct all2,783 captured D8 setting reports with the generic payload-ID/byte-count envelope.
+- Record candidate AuraVerb config/return, link/pan-law, FX-counter and indexed-GET layouts without changing the app or sending hardware commands.
+
 ## 2026-12-04 09:57 Africa/Tunis · Clean capture traffic and keep ZIPs only
 
 - Audit57 recordings; remove336 proven foreign-device startup packets while preserving all retained USB records and timestamps byte-for-byte.
