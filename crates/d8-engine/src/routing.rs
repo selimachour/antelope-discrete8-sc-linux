@@ -158,12 +158,29 @@ pub struct RoutingTable {
 
 impl RoutingTable {
     pub fn new(bank: u8, entries: [[u8; 2]; 32]) -> Result<Self> {
-        if bank != 6 && !(0x08..=0x0c).contains(&bank) {
+        if bank != 4 && bank != 6 && !(0x08..=0x0c).contains(&bank) {
             return Err(Error::InvalidValue(
-                "routing bank must be 06 or 08..0c".into(),
+                "routing bank must be 04, 06 or 08..0c".into(),
             ));
         }
         Ok(Self { bank, entries })
+    }
+    pub fn reamp_source(&self, channel: u8) -> Result<MixerSource> {
+        if self.bank != 4 || !(1..=2).contains(&channel) {
+            return Err(Error::InvalidValue(
+                "Reamp feed must be 1..2 in bank 04".into(),
+            ));
+        }
+        MixerSource::from_wire(self.entries[usize::from(channel - 1)])
+    }
+    pub fn set_reamp_source(&mut self, channel: u8, source: MixerSource) -> Result<()> {
+        if self.bank != 4 || !(1..=2).contains(&channel) {
+            return Err(Error::InvalidValue(
+                "Reamp feed must be 1..2 in bank 04".into(),
+            ));
+        }
+        self.entries[usize::from(channel - 1)] = source.wire();
+        Ok(())
     }
     pub fn adat_source(&self, channel: u8) -> Result<MixerSource> {
         if self.bank != 6 || !(1..=16).contains(&channel) {

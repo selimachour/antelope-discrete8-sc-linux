@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-04 09:57 Africa/Tunis · Clean capture traffic and keep ZIPs only
+
+- Audit57 recordings; remove336 proven foreign-device startup packets while preserving all retained USB records and timestamps byte-for-byte.
+- Keep57 verified ZIPs, including legacy capture suffixes; remove57 raw copies after backing up originals outside the project.
+- Preserve original-to-cleaned hash/frame/time provenance and verify151 tests, all archive fixtures and the protocol validators.
+
+## 2026-12-04 09:44 Africa/Tunis · Remove outgoing Log feature
+
+- Remove the Log tab, report history, polling records and copy/export UI, including all worker logging events and allocations.
+- Keep command receipts, errors, queued writes and readback; Debug now exposes only Todo/Changelog. Compact short tabs to keep the remaining labels visible together.
+- Update diagnostics documentation; pass151 tests and native dry-run/resource checks. Leave AuraVerb parameter/return capture work open.
+
+## 2026-12-04 09:25 Africa/Tunis · AuraVerb sends and protocol findings
+
+- Add32 automatic AuraVerb send level/pan controls with shared input selection, startup/Refresh readback and CLI support.
+- Document419 send writes, partial parameter mapping and missing parameter/return traffic; leave unverified controls unavailable.
+- Archive the4 captures unchanged, update protocol/audit/Todo, and verify153 tests plus native dry-run layout/resources.
+
+## 2026-12-04 08:42 Africa/Tunis · Live Monitor 2/Reamp controls
+
+- Replace preview-only Reamp with live mode selection and independent L/R feed selectors.
+- Load bank04 on connection/Refresh; preserve complete routing tables and protect mode drafts from stale status.
+- Add CLI mode commands and validate all 8 captured writes, 149 workspace tests and native hardware-free interaction.
+
+## 2026-12-04 08:32 Africa/Tunis · Four stereo mix-bus meters
+
+- Decode the continuous four-mix capture using isolated phases and steady holds; no replacement recording needed.
+- Add Monitor2 and Headphones1/2 live stereo meters to outputs/Matrix, with independent pair clip resets and shared counters.
+- Verify 146 workspace tests and 845 independent packet samples; retain master/Dim and ballistics uncertainties.
+
 ## 2026-12-04 08:20 Africa/Tunis · Theme ordering and capture archive migration
 
 - Place the Theme label before its dropdown.

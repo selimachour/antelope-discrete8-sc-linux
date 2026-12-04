@@ -13,7 +13,7 @@ def analyze():
     assert len(outgoing) == len(expected)
     evidence = json.loads(Path('analysis/fx/clearq_2.out.rea.json').read_text())
     result = evidence['normalized_result']
-    assert result['artifact']['sha256'] == metadata['sha256']
+    assert result['artifact']['sha256'] == metadata.get("original_sha256", metadata["sha256"])
     assert not result['output_window']['has_more'] and len(result['packets']) == 8
     rows = []
     for r, (band, frequency, mode), p in zip(outgoing, expected, result['packets']):

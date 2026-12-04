@@ -35,7 +35,7 @@ def analyze():
     ids = []
     for name,count in [('out',8),('status',4)]:
         e = json.loads(Path(f'analysis/reamp/{name}.rea.json').read_text());n=e['normalized_result']
-        assert n['artifact']['sha256'] == meta['sha256'] and not n['output_window']['has_more']
+        assert n['artifact']['sha256'] == meta.get("original_sha256", meta["sha256"]) and not n['output_window']['has_more']
         assert len(n['packets']) == count
         for p in n['packets']:
             assert (p.get('usbhid.data') or p.get('usb.capdata'))[0].replace(':','') == lookup[int(p['frame.number'][0])]

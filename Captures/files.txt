@@ -90,3 +90,16 @@ preamp_7_meters.pcap : (value in dB output feeding back into preamp + what i see
 
 adat_routing.pcap : from adat 1 to adat 16 set these sequentilay : preamp1, preamp2, preamp8,emu 1, emu 2, emu 8, computer 1, computer 2, computer 24, adat in 1, adat in 2, adat in 16, spdif 1, spdif 2, mute, oscillator 1
 adat_routing_init.pcap : started console which loaded previous adat routing from interface
+
+
+// integrated AuraVerb (one reverb that feeds from all 32 ins and can be sent to the 4 mixes and has 8 parameters and an on/off)
+
+
+AuraVerb_sends.pcap: (can't set values directly, i drag fader/knob so sometimes from -90 to -60 i might've gone 1db more than backed down. there's a 1 pause between every move) send1 v-96 > ramp to v-60 > ramp to v-30 > ramp to v0 > same sequence on send 2 then send 32. Then send 1 PAN set to -30 then ramp to 0, then ramp to 30. then same with Send 32 PAN.
+
+// Pipe means arund 5 second pause
+AuraVerb_params.pcap: Reverb On | Off | On | Off | On | Color 0 | Color ramp to 100 | Predelay 0 | ramp to 150 | Early Reflection 0 | ramp to 100 | Late reflection 0 | ramp to 150 | Richness 0 | ramp to 100 | Reveb Time 0 | ramp to 100 | Room Size 0 | Ramp to 100 | Reveb Level -28 | ramp to +12
+
+AuraVerb_returns.pcap: Rev to Mon 1 set to Min | Set to Max | Headphone1 Min | Max | Headphone 2 Min | Max | Monitor 2 Min | Max | Monitor 1 Mute | Unmute | Headphone 1 Mute | Unmute | Headphone 2 Mute | Unmute | Monitor 2 | Mute | Unmute
+
+AuraVerb_init.pcap (usb dump during interface initialisation, weired thing is that after unplugging interface, i changed some AuraVerb parameters but when i plugged again it looked like it reset all the values. i didn't find same conf)

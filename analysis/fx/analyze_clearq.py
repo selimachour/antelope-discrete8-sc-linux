@@ -71,7 +71,7 @@ def analyze(path, evidence_path):
         if not modes or modes[-1]!=r['mode']:modes.append(r['mode'])
     assert modes==[4,0,4,0]
     evidence=json.loads(evidence_path.read_text());n=evidence['normalized_result']
-    assert n['artifact']['sha256']==metadata['sha256'] and not n['output_window']['has_more']
+    assert n['artifact']['sha256']== metadata.get("original_sha256", metadata["sha256"]) and not n['output_window']['has_more']
     lookup={r['frame']:r['payload'].hex() for r in outgoing}
     assert len(n['packets'])==549
     for p in n['packets']:

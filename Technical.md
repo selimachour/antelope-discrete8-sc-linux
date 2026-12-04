@@ -1,4 +1,7 @@
 <!-- Capture storage: .pcap fixtures are now stored as .pcap.zip; see Captures/README.md and archives.json. Logical capture names and raw hashes in this document identify archive members. -->
+
+> Capture storage update: current ZIP members have only the proven foreign-device prefix removed. Historical hashes and frame numbers below refer to original recordings. Section34 and `Captures/archives.json` map them to cleaned archives; all retained Antelope packet bytes and absolute timestamps are unchanged.
+
 # Discrete 8 Synergy Core — USB command reference
 
 Last updated: 2026-12-03. Scope: USB device `23e5:a2b4`, using the recorded Windows control-panel traffic and the existing Linux controller. Thunderbolt is outside this investigation.
@@ -7,7 +10,7 @@ This is the technical reference for command encoding. [DEVELOPMENT.md](DEVELOPME
 
 ## How to use this document
 
-For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–30 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
+For a new implementation, start with **section 11: Standalone implementation contract**. It provides discovery, framing, startup/readback sequencing, write recipes, routing rules and capture-free test vectors. Sections 1–5, 9, 10 and 12–32 contain the detailed byte layouts. Capture references are optional audit evidence; no capture is needed to implement the specified subset. Unknown features are explicitly marked and must not be guessed.
 
 ## Evidence and confidence
 
@@ -381,7 +384,7 @@ This is a bounded negative result, not proof that mixer state is absent: another
 
 ## 7. Engine and mix tabs
 
-The UI has Preamps, Monitor 1 and Log tabs. Monitor 1 has 32 compact strips with source, M/S, volume and pan controls. Additional mixes can be added once their addresses are decoded; source routing remains shared.
+The UI keeps preamps visible above tabs for the four mixes, Matrix, ADAT, AuraVerb and Settings. Debug reveals Todo and Changelog. Each mix has32 compact strips with shared source selection, M/S, volume and pan controls.
 
 Implemented behavior, rather than additional protocol discoveries:
 
@@ -392,11 +395,9 @@ Implemented behavior, rather than additional protocol discoveries:
 5. The CLI takes complete state: `d8ctl --dry-run mixer monitor1 32 -20 15 --mute --solo`. Omitting either flag writes that flag as false; it does not preserve an unknown hardware value.
 6. Successful OS writes are labelled written, not confirmed. Preview uses a transport without hardware access.
 
-### Outgoing report log
+### GUI diagnostics
 
-The Log tab records every transport write attempt issued by this GUI: preamp gain/input, complete mixer state, and every routing table. The engine observer receives the exact report passed to the transport and its returned result. Each record retains the full 320 bytes including zero padding, command, wall-clock timestamp, elapsed time, target and outcome. Successful hardware writes, failed attempts and previews are distinct; previews are not USB transmissions. Queued edits replaced by coalescing never reach the transport and are not presented as sent.
-
-All entries remain for the lifetime of the GUI, including across disconnect/reconnect. Rows are virtualized for scrolling; selecting a row shows its complete hex dump, with Copy report and Copy all actions. This is a log of this process's outgoing traffic, not a system USB sniffer: external CLI/vendor writes and incoming device reports are outside its scope. A short/failed OS write remains a failed attempt, not a claim that no bytes reached the device.
+The outgoing Log tab and all associated history, per-mix polling records, timestamps and copy/export UI have been removed. The GUI worker emits connection/readback/status, successful command receipts, sync warnings and errors only; it does not allocate or retain outgoing-report log entries. Removing logging does not remove command coalescing, write spacing, peer synchronization or device readback. CLI dry-run/JSON command output and engine transport observer APIs remain independent tools.
 
 ## 8. Remaining captures needed
 
@@ -712,11 +713,11 @@ Sections 1–5, 9 and 10 are the wire specification for the **decoded subset**. 
 ### Minimum session algorithm
 
 1. Open the node and drain/read incoming reports, decoding `73` preamp fields as they arrive.
-2. Send `query(0x04, mix_id)` for all four IDs: Monitor 1=0, Monitor 2=3, Headphones 1=1, Headphones 2=2. Then send `query(0x03, bank)` for each shared bank `08`…`0c` and ADAT output bank `06`, **one request at a time**, accepting only a `75` reply whose u32 selector and u32 argument exactly match the outstanding request. Process periodic reports between replies. Query order is an implementation choice; all ten request shapes are present in both startup captures. Section 15 distinguishes captured write IDs from inferred named readback association.
-3. Validate all 32 states in each of the four mixes and assemble all five shared raw routing tables and the separate ADAT bank 06 before enabling source edits. Require a preamp report before presenting the session as synchronized. Preserve unknown input modes/gains as unknown; do not substitute a device value of zero. A malformed snapshot or missing response must not fall back to a captured profile or replay defaults.
+2. Send `query(0x04, mix_id)` for all four IDs: Monitor 1=0, Monitor 2=3, Headphones 1=1, Headphones 2=2. Also send `query(0x18, 0)` for AuraVerb sends (section33). Then send `query(0x03, bank)` for each shared bank `08`…`0c` and output banks `06` (ADAT) and `04` (Reamp), **one request at a time**, accepting only a `75` reply whose u32 selector and u32 argument exactly match the outstanding request. Process periodic reports between replies. Query order is an implementation choice; all twelve request shapes (including AuraVerb sends, selector18/argument0; section33) are present in both startup captures. Section 15 distinguishes captured write IDs from inferred named readback association.
+3. Validate all 32 states in each of the four mixes and assemble all five shared raw routing tables and the separate ADAT bank 06 and Reamp bank 04 before enabling source edits. Require a preamp report before presenting the session as synchronized. Preserve unknown input modes/gains as unknown; do not substitute a device value of zero. A malformed snapshot or missing response must not fall back to a captured profile or replay defaults.
 4. Populate controls from the completed snapshot. Rendering/populating controls generates **no setting writes**. User edits send only the affected setting, whole mixer strip state, or routing table(s).
 5. Continue decoding `73` reports for current preamp state. While a gain/input/48V edit is queued or awaiting a matching state report, keep its requested draft separate from the last observed value; older incoming reports must not undo newer edits. Bound that wait, then reconcile to observed state if the device does not match.
-6. Unsolicited mixer/routing changes are not decoded in periodic traffic. The GUI reads affected mixes after local or peer-instance edits using selector04 (section21), applying volume/pan/mute/solo while protecting local drafts. Idle instances send no recurring mixer queries. Unannounced external writers and routing still require explicit Refresh. Refresh repeats all ten queries with controls temporarily disabled; do not combine routing banks from different refreshes.
+6. Unsolicited mixer/routing changes are not decoded in periodic traffic. The GUI reads affected mixes after local or peer-instance edits using selector04 (section21), applying volume/pan/mute/solo while protecting local drafts. Idle instances send no recurring mixer queries. Unannounced external writers and routing still require explicit Refresh. Refresh repeats all twelve queries with controls temporarily disabled; do not combine routing banks from different refreshes.
 7. Disconnect/failure clears queued writes and readiness. Reconnect starts from a fresh read; never replay previous drafts. Retain every outgoing setting/startup/Refresh attempt and its exact320 bytes. For fixed background mixer queries, retain the latest exact report per mix and total attempt counts, with bounded history (section21). Simulated preview must never open/discover hardware and must label its synthetic values/reports.
 
 Timing policy is an application choice, not a device guarantee: the current implementation targets a 5-second overall synchronization deadline, 20 ms between outgoing reports, and short nonblocking read intervals. Queries may time out without any partial setting change; do not silently enable controls from an incomplete snapshot. Tests should use a fake transport/clock rather than a real interface.
@@ -1711,4 +1712,118 @@ The navigator viewport overlay is transparent with a thin, neutral, low-opacity 
 
 All 40 `.pcap` fixtures are now stored in verified individual `.pcap.zip` archives. Raw member bytes/names/hashes are unchanged, with a manifest in `Captures/archives.json`. The Rust golden-test loader and Python offline readers prefer ZIPs directly, retaining existing logical fixture names. Python 3 is required for archived Rust capture tests; runtime device control is unaffected. FX catalog source paths now point to ZIPs and identify the raw member/digest scope. Historical REA records remain original evidence. See `Captures/README.md` for extraction when using TShark/REA.
 
-The reference audit in `analysis/capture_audit.json` finds **mixes_meters.pcap as the one unreviewed recording**. The other supplied captures have saved analysis or golden-test coverage. Partial decoding remains: ClearQ parameter writes/outer modes are mapped, but allocation across tracks/reuse, parameter readback and bypass are unresolved; Reamp mode/sources are decoded but live app control remains unfinished; other stereo-output meter pairs need mapping. The next useful analysis is the existing four-mix meter recording, followed by discrete known-level/left-center-right plateaus if it cannot settle pair mapping or scale. No new hardware commands were sent for this audit.
+The original reference audit identified **mixes_meters.pcap** as unreviewed; section31 now completes that analysis and the audit is updated. The other supplied captures have saved analysis or golden-test coverage. Partial decoding remains: ClearQ parameter writes/outer modes are mapped, but allocation across tracks/reuse, parameter readback and bypass are unresolved; Reamp mode/sources are decoded but live app control remains unfinished; other stereo-output meter pairs need mapping. The next useful analysis is the existing four-mix meter recording, followed by discrete known-level/left-center-right plateaus if it cannot settle pair mapping or scale. No new hardware commands were sent for this audit.
+
+
+## 31. Four stereo mix-bus meters (`mixes_meters.pcap`)
+
+Continuous fader/pan motion is sufficient here: four isolated phases plus22 held settings establish the meter identities without a replacement capture. The recording actually moves **CH4**, with mix IDs in chronological order 0,3,1,2 (Monitor1,Monitor2,Headphones1,Headphones2). All825 outgoing reports are complete existing `d4 04 mix 04 attenuation packed_pan` strip writes. Each phase varies only its named pair while all other bus pairs remain at96. No new subscription or read command is needed; all levels are in periodic320-byte `73` reports.
+
+| Named bus | L byte | R byte | Outgoing writes |
+| --- | --- | --- | --- |
+| Monitor1 | 204 | 205 |196|
+| Monitor2 | 206 | 207 |210|
+| Headphones1 | 200 | 201 |210|
+| Headphones2 | 202 | 203 |209|
+
+Offsets are zero-based. Retain each raw byte; reuse the established approximate `dBFS = -raw` display for0…95, with96 as floor and larger values unknown. The assigned input meter at211 (CH4) stays at7. Oscillator status byte20 is90hex (OSC1 unmuted, shared−6 setting), so the one-dB difference from that source setting is retained rather than inventing a new calibration. At zero fader/center, each tested bus reads10/10; hard left/right reads7/96 or96/7 in Monitor2/Headphones1/Headphones2. These differences are consistent with center loss of about3dB, not a newly isolated pan-law selection.
+
+Monitor1 only reaches pan−25 on its leftward move, giving7/24, then reaches+30 (96/7). Headphones2 returns to+1 (10/9), not exact zero; other small+1 holds also give10/9. Final fader attenuation is83 for Monitor1 and90 for the other mixes; all final bus pairs reach96/96. These discrepancies from the shorthand notes are preserved in the ledger.
+
+Master status attenuation stays47/50/49/35 for Monitor1/Headphones1/Headphones2/Monitor2, with Dim flags0. The much louder bus readings are consistent with a tap ahead of master attenuation; no master/Dim move was recorded, so **exact pre/post-master/Dim placement and physical output calibration remain unverified**. The bars are labelled mix buses, not physical post-master readings. Intermediate left/right updates include transient mixed values; the analysis uses stable windows beginning250ms after a held command and ending100ms before the next, only when the hold exceeds500ms. Exact peak/RMS, ballistics and clip/overrange flags remain unknown.
+
+### Implementation
+
+`MeterSnapshot` now retains all four named L/R pairs and offers `output(Output)`. The simulator emits the same layout. Main output controls and Matrix share the mapping and stale-data policy. Full-scale observation counters include all eight bus channels: input indices0…31, buses32…39 in Output::ALL order (Monitor1,Monitor2,Headphones1,Headphones2), preamps40…47. Clicking either side of a bus clears only that pair; global reset clears all48. Oscillator-input exclusions continue to apply to input slots; bus observations retain their own counting policy. Rendering/readback adds no outgoing writes or new queries.
+
+### Evidence and reproducibility
+
+Capture SHA-256 `4bc3e1288a15496061e50937c3c12cf89ee57c107c802678a9329c2b0089e3ea`; original7,544,350bytes,37,171 complete frames,71.025877seconds. There are825 OUT writes,8,878 `73` and8,877 `83` reports, no truncated records. Original bytes are stored in `Captures/mixes_meters.pcap.zip`.
+
+Run `python3 -B analysis/meters/analyze_mixes.py` to regenerate `analysis/meters/mixes_meters.json`. It validates all825 whole reports, four phases,22 steady holds /2,471 held status reports, and845 full independent REA samples (every write plus20 selected status packets). Evidence: `analysis/meters/mixes_meters.rea.json`, `ev_20db133bc6831f47cf92662385404799876030c2523f0fe720ba00fedf0159b3`. The Rust golden test `all_four_mix_meter_pairs_match_isolated_phases_and_stable_pan_holds` independently checks all decoded bus fields, stable-window values and isolation against the archived fixture. No hardware was opened or written. All currently supplied recordings now have analysis/golden-test coverage; unresolved features remain documented rather than treated as complete.
+
+
+## 32. Live Monitor 2 / Reamp output selection
+
+Section25's captured mode/source protocol is now implemented in the engine, GUI and simulator. The GUI replaces the preview-only checkbox with a Monitor2/Reamp dropdown. Monitor2 shows the existing mix output level/mute/Dim and bus meters. Reamp hides those normal-mix controls and shows separate L/R source menus. Switching modes sends only the explicit mode command; it does not initialize or replay feed/level settings. Sources remain in the loaded bank04 across mode changes. Feed edits preserve the other side and every opaque table entry.
+
+`Monitor2Mode::{Monitor2,Reamp}` has captured codes1/0. `DeviceSetting::Monitor2Mode` is a separate queue key (Device4), encoded as zero-filled320 bytes with `0=70,4=12,16=21,17=code`. Periodic `73[25]` bit0 updates mode independently of trim bits. The GUI protects queued/in-flight mode drafts and a bounded settling period from stale status, then reconciles to observed mode. It does not force an output-level compensation or overwrite trim. Firmware's additional mode-associated master-level changes remain actual readback, not guessed software defaults. Combined mode+trim semantics outside captured raw25 values0/1 remain a packed-field inference, with synthetic unknown-bit preservation tested.
+
+Connection/Refresh now reads **11** queries: four mixes, five shared mixer banks08…0c, ADAT06 and Reamp04. Reamp routing is a separate required snapshot field. Query04 uses the already captured selector03/bank04 shape described in section25. Startup acquisition/rendering sends no setting writes. The full32-entry reply initializes both source selectors, including unknown raw entries without substituting defaults. Explicit Refresh reads external feed edits; periodic mode status does not establish unsolicited routing readback.
+
+The source picker offers the shared known source groups. Reamp Preamp3/4 selections are directly capture-verified; other groups/channels reuse the common group/index routing model and are inferred for this bank, rather than newly measured. The synthetic device models mode-bit updates and table04 read/write while preserving unknown bits. It does not invent analog mode calibration or independent stored master levels.
+
+CLI: `d8ctl monitor2-mode reamp` / `d8ctl monitor2-mode monitor2`, with ordinary `--dry-run` support. JSON status includes `monitor2_mode` and `reamp_routing` (bank04 plus all32 raw pairs). Invalid mode arguments fail before device access.
+
+Golden tests compare all8 original `reamp.pcap` writes, decode the five observed mode plateaus, and validate simulator mode/trim/feed roundtrips. GUI checks protect pending modes, preserve opaque routing tails and coalesced edits to both sides, keep rendering in either mode write-free, and reject feed writes in normal mode. Native hardware-free interaction verifies the dropdown exposes L/R selectors and returns to the normal control layout by construction; real hardware was not opened or written during validation.
+
+
+## 33. Integrated AuraVerb: sends implemented, parameters and returns incomplete
+
+AuraVerb is one shared reverb fed by the 32 internal mixer input slots; its returns feed the four named mixes. Send sources follow the same global input routing as the mix tabs. There are no per-send mute/solo controls. This is distinct from allocating an insert FX instance.
+
+### Evidence and scope
+
+Four USBPcap249 recordings are archived unchanged. `analysis/auraverb/analysis.json` includes raw SHA-256, sizes, frame/report totals, field runs and limitations; `analysis/auraverb/*.rea.json` retains independent TShark Evidence. Reproduce offline with `python3 analysis/auraverb/analyze.py` (ZIP-aware). All offsets below are zero-based **320-byte HID payload offsets**, not USBPcap offsets. No real device was opened during implementation.
+
+| Recording | Frames | Setting writes | Raw SHA-256 |
+| --- | ---: | ---: | --- |
+| AuraVerb_sends.pcap | 63430 | 419 | `8b8123177696b642f72514585318da388ececca26f029c262f5bc88eb91af206` |
+| AuraVerb_params.pcap | 47630 | 427 | `43fa6c4ad5405a7b1918ffb8cd1f5c50666f6ec359188e152481ad2114818244` |
+| AuraVerb_returns.pcap | 29366 | 0 | `2b5c1922d63b5446ce2d62390df23c12a62d7509f9db433f4f2e7e43126e1b30` |
+| AuraVerb_init.pcap | 7946 | 0 (75 read queries) | `57b0b2e0a8f48871cfec93daff68a830749bd03418b76057616ca099aff80369` |
+
+### Send writes and state acquisition
+
+Start with 320 zero bytes. Set `0=70`, `4=16` (hexadecimal22 meaningful bytes), `16..18=e9 04 00`, `19=slot` (1..32), `20=-level_db` (0..96), `21=pan+32` (2..62 for pan−30..30). All other bytes remain zero. Both level and pan must be supplied from the current pair; editing either preserves its companion. There are no mute/solo bits. Attenuation96 displays −∞; codes0..95 display their negative integer value. Every attenuation code0..96 and every pan code2..62 occurs. Slots1/2/32 are directly written; the remaining slot numbers are an ordering inference. Golden tests reproduce all419 entire reports, including padding.
+
+Example: send32 at −20 dB/pan+15 gives `0=70,4=16,16..21=e9 04 00 20 14 2f`. Send32 at −∞/full right gives `e9 04 00 20 60 3e` at16..21. Editing a send does not write mixer levels, routing, returns or parameters.
+
+Read with zero-filled320 bytes: `0=74,4=10,8=18`, argumentu32 at12=0. Match a `75` reply with header `4..7=40 01 00 00`, selectoru32 at8=24 decimal and argumentu32 at12=0. The captured query/reply are frames1387/1393. Bytes16/17 are `00 20` and remain opaque. The **32 pairs start at18**, as in normal mixer replies: slot n has attenuation at`16+2*n` and pan-plus32 at`17+2*n`. Do not start at17 or swap the pair. In the recorded reply all attenuations are96; slots1..8 have pan32 (center), slots9..32 alternate2/62 (left/right). Bytes82..319 are zero. Decode each pair using the same ranges as send writes; reject invalid complete blocks rather than inventing state.
+
+The selector's assignment to sends and pair order are inferred from the32-pair shape, known attenuation/pan ranges, normal mixer alignment and startup query location. A known nonfloor send startup reference is still desirable; the screenshot was not recorded as a synchronized reference. The implementation uses this readback on connection/Refresh, never applies initial defaults, and adds one query to the preceding11 for **12 total**. Unsolicited send updates/subscription/confirmation are not established. Manual Refresh obtains external changes. Queue by `AuraSend(slot)` separately from mix strips/routing, preserving the complete latest pair.
+
+### Parameter block: partial mapping only
+
+All427 writes use `0=70,4=1d`, `16..19=da 0b 00 01`, followed by the9-byte state at20..28; other bytes zero. They are **whole-block replacements**. Named moves in the saved notes align with these field runs:
+
+| Offset | Observed meaning | Captured range |
+| --- | --- | --- |
+| 20 | Color | 0..100 |
+| 21 | Predelay | 0..150 |
+| 22 | Unassigned, constant | 100 |
+| 23 | Early Reflection Gain | 0..100 |
+| 24 | Late Reflection Delay | 0..150 |
+| 25 | Unassigned, constant | 1 |
+| 26 | Unassigned, constant | 1 |
+| 27 | Unassigned, constant | 2 |
+| 28 | Reverb enabled | 0/1 |
+
+First block16..28 is `da 0b 00 01 01 01 64 01 01 01 01 02 01`; last is `da 0b 00 01 64 96 64 64 96 01 01 02 01`. The on/off sequence is1/0/1/0/1, then Color, Predelay, Early, Late. Last setting write is frame29357 at56.992674seconds; capture continues to93.538496seconds. **Richness, Reverb Time, Room Size and Reverb Level movements described in the notes have no corresponding writes in this recording.** Do not label the constant fields by guessing. Exact unit/scale conversions beyond the observed UI integer ranges remain unverified.
+
+No parameter readback is established. Selector0a has an unidentified startup blob; periodic73 setting bytes16..115 and complete83 reports are constant during the parameter recording. Do not replay the first block as a default, change just an isolated field while filling unknown companions, or enable live writes from these data. The tab reserves the8 parameter names and On/Off control as unavailable until the missing writes and a matching known-state startup/readback are captured.
+
+### Returns: commands and readback unknown
+
+The return recording contains7339 periodic73 and7338 periodic83 reports, **no nonempty endpoint01 reports**, and no changing status settings or83 bytes matching the documented moves. Other recorded endpoint payloads are USB control/enumeration traffic, not an established AuraVerb write path. Thus no level/mute opcode, level encoding, target ID or readback can safely be assigned. Selector17's startup payload is not enough to establish return semantics. The4 return placeholders remain unavailable. Possible disconnected/offline UI editing is an inference, not a proven cause.
+
+Next capture: connected, audibly responding Richness/Time/Size/Level moves and all4 return level/mute changes; follow with initialization at recorded, unchanged values for all8 parameters, On/Off,4 return levels/mutes and a few nonfloor sends. Keep the source recordings and note pauses/values. This is required to finish live parameter/return controls without overwriting unknown state.
+
+### Application and CLI
+
+The AuraVerb tab uses the saved strip density and the existing pan/fader widgets, with send range−96..0 and pan−30..30, shared source menus and horizontal scrolling across all32 slots. No M/S buttons. Inputs assigned Mute retain the established visual fading. Parameters and returns show unavailable rather than guessed values. Writes enter the ordinary coalescing queue; the GUI does not retain outgoing-report history. CLI: `d8ctl aura-send SLOT LEVEL_DB PAN`, e.g. `d8ctl --dry-run --json aura-send 32 -20 15`. The engine has no GUI dependency. Status JSON includes `auraverb_sends`. A successful USB send is still not a device acknowledgement.
+
+
+## 34. Capture cleanup and reproducible provenance
+
+All57 source files were audited as classic little-endian USBPcap249, including historical .cpap/.pcapng/.cpapng suffixes. In56 captures, original frames1…6 are the only records for bus1/device1 and its sole descriptor identity is80ee:0021; bus1/device2 has sole identity23e5:a2b4. Full-record parsing and independent TShark descriptor checks agree. These336 foreign-device records can be removed without discarding interface traffic. The remaining `preamp1.pcapng` has no such prefix or descriptor and is retained unchanged; no identity is assumed for cleanup there.
+
+The cleanup copies the24-byte PCAP global header and every retained record byte-for-byte, including absolute timestamps, USB headers, empty requests/completions and full payloads, in original order. No repeated interface status/meter reports, unknown fields or report padding are treated as noise. It is deliberately not a general filter for all non-target addresses, and it does not discard data based on a guessed opcode or device address learned in another capture.
+
+Original total257,494,463 bytes becomes257,475,423 bytes: only19,040 bytes removed. Individually compressed originals would total6,984,968 bytes with the same ZIP/Deflate settings; cleaned archives total6,980,281 bytes (4,687 bytes saved). Removing all57 raw working copies is the substantial folder reduction. All57 ZIPs have a single member under the old basename, CRC checks, cleaned-member SHA-256 and archive SHA-256. All raw working copies were removed after an original backup and full verification; previous Git history is unchanged.
+
+`Captures/archives.json` explicitly retains original SHA-256/bytes/frame count alongside cleaned identity, removed frames, retained-record-stream SHA-256, device descriptor identities, original time origin and timing shift. Original record hashes are provenance, not a claim that cleaned bytes still have the original file digest. Cleaned frame ordinal + `frame_number_offset` gives the original ordinal (6 in56 captures,0 in the unchanged capture). Absolute timestamps are unchanged. Relative time has shifted only for the three initialization captures: add their stored `time_origin_shift_us` to a cleaned Wireshark relative time to compare with historical Evidence.
+
+The shared Python parser emits `frame` in historical original ordinals, `capture_frame` in cleaned ordinals and `time_us` relative to the original origin. Metadata `sha256`/`bytes`/`frames` describe the actual bytes read and include explicit original identity and frame/time reference fields. Independent old REA comparisons check original identity from the verified lineage and still compare each retained payload against its original frame. Existing historical ledgers/Evidence are preserved. Fresh raw imports take precedence over older same-named archives and are not silently assigned their provenance.
+
+Reproduce archive checks with `python3 analysis/verify_capture_archives.py`; supplying `--originals BACKUP.zip` additionally compares each cleaned capture against the exact filtered original records. `analysis/clean_captures.py` audits without changes by default; `--apply` first creates/verifies an original ZIP backup outside the project, and `--delete-raw` additionally removes verified raw inputs. Existing differing archives cause a review error. Source inventories,57 independent identity checks, original REA identity Evidence and validation summaries are in `analysis/capture_cleanup/`. Runtime app/USB behavior is unaffected.

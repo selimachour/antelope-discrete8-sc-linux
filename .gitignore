@@ -2,6 +2,9 @@
 /routing.d8routes
 /Documentation
 
-# Uncompressed local originals; verified ZIPs are versioned.
+# Raw capture imports; only verified cleaned ZIPs are versioned.
 /Captures/*.pcap
+/Captures/*.pcapng
+/Captures/*.cpap
+/Captures/*.cpapng
 **/__pycache__/

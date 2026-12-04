@@ -1,0 +1,371 @@
+{
+  "path": "Captures/mixes_meters.pcap",
+  "sha256": "4bc3e1288a15496061e50937c3c12cf89ee57c107c802678a9329c2b0089e3ea",
+  "bytes": 7544350,
+  "frames": 37171,
+  "duration_us": 71025877,
+  "truncated_records": 0,
+  "status_reports": 8878,
+  "outgoing_reports": 825,
+  "phases": [
+    {
+      "mix_id": 0,
+      "left_offset": 204,
+      "right_offset": 205,
+      "outgoing_reports": 196,
+      "first_us": 2735829,
+      "last_us": 18284071,
+      "isolated_first_index": 404,
+      "isolated_last_index": 2259
+    },
+    {
+      "mix_id": 3,
+      "left_offset": 206,
+      "right_offset": 207,
+      "outgoing_reports": 210,
+      "first_us": 22831656,
+      "last_us": 38155655,
+      "isolated_first_index": 2916,
+      "isolated_last_index": 4743
+    },
+    {
+      "mix_id": 1,
+      "left_offset": 200,
+      "right_offset": 201,
+      "outgoing_reports": 210,
+      "first_us": 41584141,
+      "last_us": 54051830,
+      "isolated_first_index": 5260,
+      "isolated_last_index": 6730
+    },
+    {
+      "mix_id": 2,
+      "left_offset": 202,
+      "right_offset": 203,
+      "outgoing_reports": 209,
+      "first_us": 56963802,
+      "last_us": 68619407,
+      "isolated_first_index": 7182,
+      "isolated_last_index": 8551
+    }
+  ],
+  "holds": [
+    {
+      "mix_id": 0,
+      "pair_offset": 204,
+      "write_frame": 3409,
+      "attenuation": 0,
+      "pan": 0,
+      "first_status_index": 859,
+      "last_status_index": 1051,
+      "reports_checked": 193,
+      "raw_lr": [
+        10,
+        10
+      ]
+    },
+    {
+      "mix_id": 0,
+      "pair_offset": 204,
+      "write_frame": 5153,
+      "attenuation": 0,
+      "pan": -25,
+      "first_status_index": 1282,
+      "last_status_index": 1312,
+      "reports_checked": 31,
+      "raw_lr": [
+        7,
+        24
+      ]
+    },
+    {
+      "mix_id": 0,
+      "pair_offset": 204,
+      "write_frame": 6755,
+      "attenuation": 0,
+      "pan": 30,
+      "first_status_index": 1655,
+      "last_status_index": 1683,
+      "reports_checked": 29,
+      "raw_lr": [
+        96,
+        7
+      ]
+    },
+    {
+      "mix_id": 0,
+      "pair_offset": 204,
+      "write_frame": 7929,
+      "attenuation": 0,
+      "pan": 1,
+      "first_status_index": 1934,
+      "last_status_index": 1970,
+      "reports_checked": 37,
+      "raw_lr": [
+        10,
+        9
+      ]
+    },
+    {
+      "mix_id": 0,
+      "pair_offset": 204,
+      "write_frame": 8253,
+      "attenuation": 0,
+      "pan": 0,
+      "first_status_index": 2015,
+      "last_status_index": 2087,
+      "reports_checked": 73,
+      "raw_lr": [
+        10,
+        10
+      ]
+    },
+    {
+      "mix_id": 0,
+      "pair_offset": 204,
+      "write_frame": 9541,
+      "attenuation": 83,
+      "pan": 0,
+      "first_status_index": 2316,
+      "last_status_index": 2521,
+      "reports_checked": 206,
+      "raw_lr": [
+        96,
+        96
+      ]
+    },
+    {
+      "mix_id": 3,
+      "pair_offset": 206,
+      "write_frame": 13315,
+      "attenuation": 0,
+      "pan": 0,
+      "first_status_index": 3237,
+      "last_status_index": 3359,
+      "reports_checked": 123,
+      "raw_lr": [
+        10,
+        10
+      ]
+    },
+    {
+      "mix_id": 3,
+      "pair_offset": 206,
+      "write_frame": 14997,
+      "attenuation": 0,
+      "pan": -30,
+      "first_status_index": 3643,
+      "last_status_index": 3678,
+      "reports_checked": 36,
+      "raw_lr": [
+        7,
+        96
+      ]
+    },
+    {
+      "mix_id": 3,
+      "pair_offset": 206,
+      "write_frame": 16743,
+      "attenuation": 0,
+      "pan": 30,
+      "first_status_index": 4049,
+      "last_status_index": 4098,
+      "reports_checked": 50,
+      "raw_lr": [
+        96,
+        7
+      ]
+    },
+    {
+      "mix_id": 3,
+      "pair_offset": 206,
+      "write_frame": 18423,
+      "attenuation": 0,
+      "pan": 0,
+      "first_status_index": 4454,
+      "last_status_index": 4575,
+      "reports_checked": 122,
+      "raw_lr": [
+        10,
+        10
+      ]
+    },
+    {
+      "mix_id": 3,
+      "pair_offset": 206,
+      "write_frame": 19897,
+      "attenuation": 90,
+      "pan": 0,
+      "first_status_index": 4800,
+      "last_status_index": 5005,
+      "reports_checked": 206,
+      "raw_lr": [
+        96,
+        96
+      ]
+    },
+    {
+      "mix_id": 1,
+      "pair_offset": 200,
+      "write_frame": 22507,
+      "attenuation": 0,
+      "pan": 0,
+      "first_status_index": 5430,
+      "last_status_index": 5538,
+      "reports_checked": 109,
+      "raw_lr": [
+        10,
+        10
+      ]
+    },
+    {
+      "mix_id": 1,
+      "pair_offset": 200,
+      "write_frame": 23683,
+      "attenuation": 0,
+      "pan": -30,
+      "first_status_index": 5709,
+      "last_status_index": 5811,
+      "reports_checked": 103,
+      "raw_lr": [
+        7,
+        96
+      ]
+    },
+    {
+      "mix_id": 1,
+      "pair_offset": 200,
+      "write_frame": 25159,
+      "attenuation": 0,
+      "pan": 30,
+      "first_status_index": 6048,
+      "last_status_index": 6170,
+      "reports_checked": 123,
+      "raw_lr": [
+        96,
+        7
+      ]
+    },
+    {
+      "mix_id": 1,
+      "pair_offset": 200,
+      "write_frame": 26541,
+      "attenuation": 0,
+      "pan": 1,
+      "first_status_index": 6379,
+      "last_status_index": 6483,
+      "reports_checked": 105,
+      "raw_lr": [
+        10,
+        9
+      ]
+    },
+    {
+      "mix_id": 1,
+      "pair_offset": 200,
+      "write_frame": 27137,
+      "attenuation": 0,
+      "pan": 0,
+      "first_status_index": 6527,
+      "last_status_index": 6624,
+      "reports_checked": 98,
+      "raw_lr": [
+        10,
+        10
+      ]
+    },
+    {
+      "mix_id": 1,
+      "pair_offset": 200,
+      "write_frame": 28265,
+      "attenuation": 90,
+      "pan": 0,
+      "first_status_index": 6787,
+      "last_status_index": 6992,
+      "reports_checked": 206,
+      "raw_lr": [
+        96,
+        96
+      ]
+    },
+    {
+      "mix_id": 2,
+      "pair_offset": 202,
+      "write_frame": 30559,
+      "attenuation": 0,
+      "pan": 0,
+      "first_status_index": 7338,
+      "last_status_index": 7410,
+      "reports_checked": 73,
+      "raw_lr": [
+        10,
+        10
+      ]
+    },
+    {
+      "mix_id": 2,
+      "pair_offset": 202,
+      "write_frame": 31687,
+      "attenuation": 0,
+      "pan": -30,
+      "first_status_index": 7605,
+      "last_status_index": 7717,
+      "reports_checked": 113,
+      "raw_lr": [
+        7,
+        96
+      ]
+    },
+    {
+      "mix_id": 2,
+      "pair_offset": 202,
+      "write_frame": 33287,
+      "attenuation": 0,
+      "pan": 30,
+      "first_status_index": 7975,
+      "last_status_index": 8090,
+      "reports_checked": 116,
+      "raw_lr": [
+        96,
+        7
+      ]
+    },
+    {
+      "mix_id": 2,
+      "pair_offset": 202,
+      "write_frame": 34477,
+      "attenuation": 0,
+      "pan": 1,
+      "first_status_index": 8258,
+      "last_status_index": 8370,
+      "reports_checked": 113,
+      "raw_lr": [
+        10,
+        9
+      ]
+    },
+    {
+      "mix_id": 2,
+      "pair_offset": 202,
+      "write_frame": 35967,
+      "attenuation": 90,
+      "pan": 1,
+      "first_status_index": 8608,
+      "last_status_index": 8813,
+      "reports_checked": 206,
+      "raw_lr": [
+        96,
+        96
+      ]
+    }
+  ],
+  "stable_reports_checked": 2471,
+  "independent_evidence_id": "ev_20db133bc6831f47cf92662385404799876030c2523f0fe720ba00fedf0159b3",
+  "notes": [
+    "Fader is CH4; Monitor1 leftward pan reaches -25, not -30.",
+    "Headphones2 returns to +1, not exact center.",
+    "Raw input211 remains7; bus center10 and hard side7, consistent with existing approximate negative-dB scale and center loss.",
+    "Master/Dim not moved: physical post-master tap and exact ballistics remain unmeasured."
+  ],
+  "hardware_access": false
+}

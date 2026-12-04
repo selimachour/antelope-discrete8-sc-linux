@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from capture_archive import read_capture_bytes
+from capture_archive import read_capture_bytes, capture_provenance
 
 
 # IDs are observed independently for each command family, not positional enums.
@@ -24,7 +24,9 @@ def analyze(path):
     data = read_capture_bytes(path)
     assert data[:4] == bytes.fromhex("d4c3b2a1"), "classic LE pcap required"
     assert struct.unpack_from("<I", data, 20)[0] == 249, "USBPcap required"
-    position, ordinal, first_us = 24, 0, None
+    provenance = capture_provenance(path, data)
+    frame_offset = provenance.get("frame_number_offset", 0)
+    position, ordinal, first_us = 24, frame_offset, provenance.get("original_time_origin_us")
     reports, families, writes, states = [], {}, [], []
     preamps = None
     fixed_settings = None
@@ -115,7 +117,8 @@ def analyze(path):
         previous = expected_state
     return {
         "capture": str(path), "sha256": hashlib.sha256(data).hexdigest(),
-        "bytes": len(data), "frames": ordinal, "duration_us": timestamp - first_us,
+        "bytes": len(data), "frames": ordinal-frame_offset, "duration_us": timestamp - first_us,
+        **provenance,
         "truncated_records": 0, "out_reports": len(writes), "in_families": families,
         "checked_preamp_reports": families.get("73", 0),
         "state_offsets": STATE_OFFSETS, "state_segments": states, "actions": ledger,

@@ -9,12 +9,12 @@ A small, independent Linux control application for the **Antelope Audio Discrete
 - **Preamps:** read and adjust gain, input type, polarity and 48V phantom power for eight channels; link odd/even input/gain pairs. Instrument mode is limited to channels 1 and 2.
 - **Four mixers:** Monitor 1, Monitor 2 and Headphones 1/2 each have 32 strips with volume, pan, mute and solo; input-source assignments are shared across mixes.
 - **ADAT outputs:** a dedicated tab with 16 source selectors; load assignments from the interface on connection/Refresh and apply changes immediately.
-- **Main outputs:** four large level knobs with Mute/Dim buttons, populated from device readback. Reamp is preview-only while its live protocol is unknown.
+- **Main outputs:** four large level knobs with Mute/Dim buttons, populated from device readback. Monitor 2 can switch live between its normal mix and Reamp, with independent L/R feed selectors.
 - **Two front ends:** a compact graphical controller (`d8control`) and a command-line tool (`d8ctl`) share the same Rust device engine.
 - **Mixer layouts:** choose saved Condensed, Regular or Comfortable sizing in Settings → App.
 - **Safe preview:** explore the GUI with simulated state, without opening the audio interface.
 
-Some behavior is inferred from captures rather than verified on every channel or with every value. In particular, the FX rack is not yet controlled by the app; live Reamp switching, real metering, sample rate and clock controls remain work in progress. The visible meters are dark placeholders. The device's audio streaming is handled separately by the standard `snd-usb-audio` driver.
+Some behavior is inferred from captures rather than verified on every channel or with every value. In particular, the FX rack is not yet controlled by the app; clock controls remain work in progress. Live meters show physical preamps, mixer inputs and all four stereo mix buses; the physical post-master/Dim tap is not calibrated. The device's audio streaming is handled separately by the standard `snd-usb-audio` driver.
 
 Sample rate is selectable in Settings (32–192 kHz across the seven captured choices). Pair-link status is session-based until device readback is decoded.
 
@@ -59,3 +59,9 @@ Reload the rules with `sudo udevadm control --reload-rules`, then replug the dev
 This project is an independent investigation, not an official Antelope Audio product. It currently covers USB control only; Thunderbolt control is outside the documented scope.
 
 Capture fixtures are stored as verified ZIPs; `cargo test` uses Python 3 to read them without extraction. See [Captures/README.md](Captures/README.md) for archive details and capture coverage.
+
+Switch Monitor 2 output mode from the CLI with `d8ctl monitor2-mode reamp` or `d8ctl monitor2-mode monitor2`. Connection/Refresh reads the saved L/R Reamp feeds from the interface.
+
+AuraVerb: the tab currently supports32 shared-source sends (−96..0dB, pan−30..30), loaded on connection/Refresh. CLI example: `d8ctl --dry-run aura-send 32 -20 15`. Parameters and returns remain unavailable pending missing USB writes and parameter readback; see Technical section33.
+
+Capture storage is ZIP-only, including legacy capture suffixes. Only336 proven foreign-device startup records were removed; all interface packet records remain intact. See [Captures/README.md](Captures/README.md) for verification, extraction and historical frame/hash mapping.

@@ -1,8 +1,8 @@
 mod adat;
+mod auraverb;
 mod gain_dial;
 mod input_icons;
 mod layout;
-mod log;
 mod matrix;
 mod meter;
 mod mixer;
@@ -131,7 +131,7 @@ enum Tab {
     Headphones2,
     Matrix,
     Adat,
-    Log,
+    AuraVerb,
     Todo,
     Changelog,
     Settings,
@@ -148,10 +148,10 @@ struct ControlApp {
     mixers: [mixer::MixerPanel; 4],
     routing: routing::SharedRouting,
     adat: adat::AdatPanel,
+    auraverb: auraverb::AuraPanel,
     outputs: outputs::OutputPanel,
     matrix: matrix::MatrixPanel,
     tab: Tab,
-    log: log::LogPanel,
     preview: bool,
     device: Option<PathBuf>,
     connected: bool,
@@ -185,10 +185,10 @@ impl ControlApp {
             }),
             routing: routing::SharedRouting::new(options.routing),
             adat: adat::AdatPanel::default(),
+            auraverb: auraverb::AuraPanel::default(),
             outputs: outputs::OutputPanel::default(),
             matrix: matrix::MatrixPanel::default(),
             tab: Tab::default(),
-            log: log::LogPanel::default(),
             preview: options.dry_run,
             device: options.device,
             connected: false,
@@ -274,6 +274,7 @@ impl ControlApp {
     }
 
     fn apply_snapshot(&mut self, snapshot: DeviceSnapshot) {
+        self.auraverb.synchronize(snapshot.aura_sends);
         self.sample_rate = snapshot.sample_rate;
         self.rate_wait = None;
         self.pending.clear();
@@ -286,6 +287,8 @@ impl ControlApp {
         }
         self.settings.synchronize(snapshot.settings);
         self.outputs.synchronize(snapshot.outputs);
+        self.outputs
+            .synchronize_reamp(snapshot.settings.monitor2_mode(), snapshot.reamp_routing);
         self.meter_feed.set_routing(snapshot.routing);
         self.routing.synchronize(snapshot.routing, self.preview);
         self.adat.synchronize(snapshot.adat_routing);
@@ -297,8 +300,6 @@ impl ControlApp {
     fn poll_events(&mut self) {
         loop {
             match self.events.try_recv() {
-                Ok(Event::Report(entry)) => self.log.push(*entry),
-                Ok(Event::PollReport(entry)) => self.log.push_poll(*entry),
                 Ok(Event::SyncWarning(warning)) => {
                     for panel in &mut self.mixers {
                         panel.readback_paused();
@@ -338,6 +339,11 @@ impl ControlApp {
                             self.sample_rate = sample_rate;
                             self.rate_wait = None;
                         }
+                        self.outputs.observe_mode(
+                            settings.monitor2_mode(),
+                            &self.pending,
+                            self.in_flight,
+                        );
                         self.outputs.observe(outputs, &self.pending, self.in_flight);
                         for (index, (strip, state)) in
                             self.channels.iter_mut().zip(values).enumerate()
@@ -376,6 +382,7 @@ impl ControlApp {
                     self.next_write = Instant::now() + Duration::from_millis(20);
                     if let CommandKind::Routing { table } = command.kind()
                         && table.bank() != 6
+                        && table.bank() != 4
                         && !self.routing.written(table, self.preview)
                     {
                         for bank in 8..=12 {
@@ -712,7 +719,7 @@ impl ControlApp {
     }
 
     fn tabs(&mut self, ui: &mut egui::Ui) {
-        if !self.debug && matches!(self.tab, Tab::Log | Tab::Todo | Tab::Changelog) {
+        if !self.debug && matches!(self.tab, Tab::Todo | Tab::Changelog) {
             self.tab = Tab::Monitor1;
         }
         let baseline = ui.cursor().top() + 32.0;
@@ -739,10 +746,14 @@ impl ControlApp {
                 self.appearance.accent,
             );
             tab_button(ui, &mut self.tab, Tab::Adat, "ADAT", self.appearance.accent);
+            tab_button(
+                ui,
+                &mut self.tab,
+                Tab::AuraVerb,
+                "AuraVerb",
+                self.appearance.accent,
+            );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if self.debug {
-                    tab_button(ui, &mut self.tab, Tab::Log, "Log", self.appearance.accent);
-                }
                 tab_button(
                     ui,
                     &mut self.tab,
@@ -779,7 +790,7 @@ fn tab_button(ui: &mut egui::Ui, current: &mut Tab, tab: Tab, label: &str, accen
     let icon = tab_icons::for_tab(tab);
     let icon_width = if icon.is_some() { 22.0 } else { 0.0 };
     let (rect, response) = ui.allocate_exact_size(
-        egui::vec2((text.size().x + icon_width + 28.0).max(80.0), 32.0),
+        egui::vec2((text.size().x + icon_width + 28.0).max(60.0), 32.0),
         egui::Sense::click(),
     );
     response.widget_info(|| {
@@ -930,7 +941,7 @@ impl ControlApp {
                 self.shortcuts = !self.shortcuts;
             }
             ui.checkbox(&mut self.debug, "Debug")
-                .on_hover_text("Show Log, Todo and Changelog tabs");
+                .on_hover_text("Show Todo and Changelog tabs");
             if self.connected {
                 if ui
                     .add_enabled(!self.busy, egui::Button::new("Disconnect"))
@@ -1098,7 +1109,7 @@ impl ControlApp {
                 for command in self.outputs.ui(
                     ui,
                     self.connected && !self.syncing,
-                    self.preview,
+                    &self.channels.each_ref().map(|s| s.draft_input),
                     self.appearance.accent,
                     meters.as_ref(),
                 ) {
@@ -1159,7 +1170,18 @@ impl ControlApp {
                                 self.pending.push(command);
                             }
                         }
-                        Tab::Log => self.log.ui(ui),
+                        Tab::AuraVerb => {
+                            let inputs = self.channels.each_ref().map(|strip| strip.draft_input);
+                            for command in self.auraverb.ui(
+                                ui,
+                                self.connected && !self.syncing,
+                                self.appearance.accent,
+                                &mut self.routing,
+                                &inputs,
+                            ) {
+                                self.pending.push(command);
+                            }
+                        }
                         Tab::Todo => document_tab(ui, "Todo", TODO),
                         Tab::Changelog => document_tab(ui, "Changelog", CHANGELOG),
                         Tab::Settings => {
@@ -1228,22 +1250,12 @@ mod tests {
             },
         );
         assert!(app.busy && app.syncing, "startup must request connection");
-        let mut queries = 0;
-        loop {
-            match app.events.recv_timeout(Duration::from_secs(2)).unwrap() {
-                Event::Report(entry) => {
-                    assert_eq!(entry.report[0], 0x74, "startup sends queries only");
-                    queries += 1;
-                    app.log.push(*entry);
-                }
-                Event::Connected { snapshot, .. } => {
-                    app.apply_snapshot(*snapshot);
-                    break;
-                }
-                _ => panic!("unexpected startup event"),
-            }
-        }
-        assert_eq!(queries, 10);
+        let Event::Connected { snapshot, .. } =
+            app.events.recv_timeout(Duration::from_secs(2)).unwrap()
+        else {
+            panic!("unexpected startup event");
+        };
+        app.apply_snapshot(*snapshot);
         assert!(app.connected && !app.syncing);
         app
     }
@@ -1465,6 +1477,7 @@ mod tests {
             Tab::Headphones2,
             Tab::Matrix,
             Tab::Adat,
+            Tab::AuraVerb,
             Tab::Monitor1,
         ] {
             app.tab = tab;
@@ -1569,11 +1582,11 @@ mod tests {
     fn hiding_debug_returns_from_debug_tabs_and_theme_changes_queue_no_commands() {
         let context = egui::Context::default();
         let mut app = preview(&context);
-        for tab in [Tab::Log, Tab::Todo, Tab::Changelog] {
+        for tab in [Tab::Todo, Tab::Changelog] {
             app.tab = tab;
             app.debug = true;
             let _ = context.run(screen(), |ctx| app.ui(ctx));
-            assert!(matches!(app.tab, Tab::Log | Tab::Todo | Tab::Changelog));
+            assert!(matches!(app.tab, Tab::Todo | Tab::Changelog));
             app.debug = false;
             let _ = context.run(screen(), |ctx| app.ui(ctx));
             assert!(app.tab == Tab::Monitor1);

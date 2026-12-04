@@ -107,6 +107,10 @@ pub struct Command {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandKind {
+    AuraSend {
+        slot: MixerSlot,
+        state: crate::AuraSend,
+    },
     Device(crate::DeviceSetting),
     SampleRate(SampleRate),
     PreampLink {
@@ -135,6 +139,7 @@ pub enum CommandKind {
 /// Commands sharing a key replace one another in a pending-write queue.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandKey {
+    AuraSend(MixerSlot),
     Device(usize),
     SampleRate,
     PreampLink(PreampPair),
@@ -151,6 +156,11 @@ pub enum CommandKey {
 }
 
 impl Command {
+    pub fn aura_send(slot: MixerSlot, state: crate::AuraSend) -> Self {
+        Self {
+            kind: CommandKind::AuraSend { slot, state },
+        }
+    }
     pub fn device(setting: crate::DeviceSetting) -> Result<Self> {
         setting.validate()?;
         Ok(Self {
@@ -256,6 +266,7 @@ impl Command {
 
     pub fn key(self) -> CommandKey {
         match self.kind {
+            CommandKind::AuraSend { slot, .. } => CommandKey::AuraSend(slot),
             CommandKind::Device(setting) => CommandKey::Device(setting.index()),
             CommandKind::SampleRate(_) => CommandKey::SampleRate,
             CommandKind::PreampLink { pair, .. } => CommandKey::PreampLink(pair),
@@ -290,6 +301,17 @@ impl Command {
         let mut report = [0; REPORT_LEN];
         report[0] = 0x70;
         match self.kind {
+            CommandKind::AuraSend { slot, state } => {
+                report[4] = 0x16;
+                report[16..22].copy_from_slice(&[
+                    0xe9,
+                    4,
+                    0,
+                    slot.number(),
+                    (-state.level_db()) as u8,
+                    (state.pan() + 32) as u8,
+                ]);
+            }
             CommandKind::Device(setting) => setting.encode(&mut report),
             CommandKind::SampleRate(rate) => {
                 report[4] = 0x12;
@@ -351,6 +373,13 @@ impl Command {
 impl fmt::Display for Command {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.kind {
+            CommandKind::AuraSend { slot, state } => write!(
+                f,
+                "AuraVerb send {}: level {} dB, pan {:+}",
+                slot.number(),
+                state.level_db(),
+                state.pan()
+            ),
             CommandKind::Device(setting) => write!(f, "{setting:?}"),
             CommandKind::SampleRate(rate) => write!(f, "sample rate {} Hz", rate.hz()),
             CommandKind::PreampLink { pair, enabled } => write!(
@@ -394,7 +423,9 @@ impl fmt::Display for Command {
             CommandKind::Routing { table } => write!(
                 f,
                 "{} source routing (table {:02x})",
-                if table.bank() == 6 {
+                if table.bank() == 4 {
+                    "Reamp"
+                } else if table.bank() == 6 {
                     "ADAT output"
                 } else {
                     "shared mixer"

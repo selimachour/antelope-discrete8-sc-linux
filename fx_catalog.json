@@ -473,7 +473,10 @@
         "successful_out_completions": 20
       },
       "archive_member": "ch1_fx_add_remove.pcap",
-      "sha256_scope": "original uncompressed capture"
+      "sha256_scope": "original uncompressed capture before foreign-device prefix cleanup",
+      "cleaned_member_sha256": "b4b952bf11a29dfb7b9f72d7c8db395206ec5bc5ff24d86a15915d15a90c1fc0",
+      "frame_number_offset": 6,
+      "time_origin_shift_us": 0
     },
     {
       "id": "capture_fx_list_1",
@@ -511,7 +514,10 @@
         "neu_w492"
       ],
       "archive_member": "fx_list_1.pcap",
-      "sha256_scope": "original uncompressed capture"
+      "sha256_scope": "original uncompressed capture before foreign-device prefix cleanup",
+      "cleaned_member_sha256": "d8d9b07173560a19e150072db68fc391652dd9a9aac7fac56fbbc776e29c1a72",
+      "frame_number_offset": 6,
+      "time_origin_shift_us": 0
     },
     {
       "id": "capture_fx_list_2",
@@ -549,7 +555,10 @@
         "filtek_mk3"
       ],
       "archive_member": "fx_list_2.pcap",
-      "sha256_scope": "original uncompressed capture"
+      "sha256_scope": "original uncompressed capture before foreign-device prefix cleanup",
+      "cleaned_member_sha256": "68f594e3e9193d8f8d5199aab2989098043ea43a4908e9630584b721ed415d43",
+      "frame_number_offset": 6,
+      "time_origin_shift_us": 0
     },
     {
       "id": "capture_fx_list_3",
@@ -587,7 +596,10 @@
         "stay_levin"
       ],
       "archive_member": "fx_list_3.pcap",
-      "sha256_scope": "original uncompressed capture"
+      "sha256_scope": "original uncompressed capture before foreign-device prefix cleanup",
+      "cleaned_member_sha256": "eb7c288469c6adb20c4f6149d93a95a37798c4406ac59309349407217402ea91",
+      "frame_number_offset": 6,
+      "time_origin_shift_us": 0
     },
     {
       "id": "capture_fx_list_4",
@@ -625,7 +637,10 @@
         "opto_2a"
       ],
       "archive_member": "fx_list_4.pcap",
-      "sha256_scope": "original uncompressed capture"
+      "sha256_scope": "original uncompressed capture before foreign-device prefix cleanup",
+      "cleaned_member_sha256": "b6f0688fd3e340b27977657c7d057fe4d7a5035d6dc49ad587f1c577c491a2af",
+      "frame_number_offset": 6,
+      "time_origin_shift_us": 0
     },
     {
       "id": "capture_fx_list_5",
@@ -658,7 +673,10 @@
         "neu_473a"
       ],
       "archive_member": "fx_list_5.pcap",
-      "sha256_scope": "original uncompressed capture"
+      "sha256_scope": "original uncompressed capture before foreign-device prefix cleanup",
+      "cleaned_member_sha256": "9a3f98b6fbdf22711f3487732aa14a1b10a9c69662622ca889c141ad4b607a52",
+      "frame_number_offset": 6,
+      "time_origin_shift_us": 0
     },
     {
       "id": "capture_fx_list_6",
@@ -690,7 +708,10 @@
         "brainiac"
       ],
       "archive_member": "fx_list_6.pcap",
-      "sha256_scope": "original uncompressed capture"
+      "sha256_scope": "original uncompressed capture before foreign-device prefix cleanup",
+      "cleaned_member_sha256": "4ebf645de2667742682b26c545f69ddbd5ecdc0a64c6455ca112094b8f443e37",
+      "frame_number_offset": 6,
+      "time_origin_shift_us": 0
     },
     {
       "id": "capture_clearq_1",
@@ -711,7 +732,10 @@
         "full_reports_verified": 549
       },
       "archive_member": "clearQ_1.pcap",
-      "sha256_scope": "original uncompressed capture"
+      "sha256_scope": "original uncompressed capture before foreign-device prefix cleanup",
+      "cleaned_member_sha256": "8b89a228714bfbacf663adf9ebed7c606f19ed39d8b356f89638348ccec6e2fe",
+      "frame_number_offset": 6,
+      "time_origin_shift_us": 0
     },
     {
       "id": "panel_clearq_capture",
@@ -733,7 +757,10 @@
       "sha256": "d32929d128dbcc546c86efe0f5cd9aad46c1fdf445c874367603177d171cd7ff",
       "analysis_path": "analysis/fx/clearq_2.json",
       "archive_member": "clearQ_2.pcap",
-      "sha256_scope": "original uncompressed capture"
+      "sha256_scope": "original uncompressed capture before foreign-device prefix cleanup",
+      "cleaned_member_sha256": "0198a4e54610353171ce03ca5814d269b8a95de755787ff7b271c15c147fb6e6",
+      "frame_number_offset": 6,
+      "time_origin_shift_us": 0
     }
   ],
   "categories": [
@@ -1107,7 +1134,7 @@
             "capture_ids": []
           },
           "notes": [
-            "Scale is labelled 0\u2013100. No percent symbol or actual adjustment step is shown. Ten-unit tick spacing is not recorded as a parameter step."
+            "Scale is labelled 0–100. No percent symbol or actual adjustment step is shown. Ten-unit tick spacing is not recorded as a parameter step."
           ]
         },
         {
@@ -1535,7 +1562,7 @@
             "capture_ids": []
           },
           "notes": [
-            "50% is an observed readout. A full 0\u2013100% range is not established by the image."
+            "50% is an observed readout. A full 0–100% range is not established by the image."
           ]
         },
         {
@@ -4422,7 +4449,7 @@
       },
       "notes": [],
       "presentation": {
-        "description": "Antelope Audio\u2019s noise gate effect for controlling unwanted signal between passages.",
+        "description": "Antelope Audio’s noise gate effect for controlling unwanted signal between passages.",
         "description_source_url": "https://en.antelopeaudio.com/products/power-gate/",
         "product_page_url": "https://en.antelopeaudio.com/products/power-gate/",
         "source_scope": "individual_product_page",
@@ -8164,7 +8191,7 @@
       },
       "notes": [],
       "presentation": {
-        "description": "A real-time emulation of Gyraf Audio\u2019s dual tube microphone preamp.",
+        "description": "A real-time emulation of Gyraf Audio’s dual tube microphone preamp.",
         "description_source_url": "https://en.antelopeaudio.com/products/gyratec-ix/",
         "product_page_url": "https://en.antelopeaudio.com/products/gyratec-ix/",
         "source_scope": "individual_product_page",

@@ -1,0 +1,2484 @@
+[
+  {
+    "name": "48v_on_off.pcap",
+    "bytes": 2220066,
+    "frames": 10943,
+    "sha256": "4db736afea3880d10c40a2755931e31b946e7481551fd98580c4ede09cf92f0b",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 10937,
+        "bytes": 2219702,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 10943
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "AuraVerb_init.pcap",
+    "bytes": 1605766,
+    "frames": 7946,
+    "sha256": "57b0b2e0a8f48871cfec93daff68a830749bd03418b76057616ca099aff80369",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 7940,
+        "bytes": 1605402,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 7946
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "AuraVerb_params.pcap",
+    "bytes": 9667687,
+    "frames": 47630,
+    "sha256": "43fa6c4ad5405a7b1918ffb8cd1f5c50666f6ec359188e152481ad2114818244",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 47624,
+        "bytes": 9667323,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 47630
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "AuraVerb_returns.pcap",
+    "bytes": 5959775,
+    "frames": 29366,
+    "sha256": "2b5c1922d63b5446ce2d62390df23c12a62d7509f9db433f4f2e7e43126e1b30",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 29360,
+        "bytes": 5959411,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 29366
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "AuraVerb_sends.pcap",
+    "bytes": 12874767,
+    "frames": 63430,
+    "sha256": "8b8123177696b642f72514585318da388ececca26f029c262f5bc88eb91af206",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 63424,
+        "bytes": 12874403,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 63430
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "adat_routing.pcap",
+    "bytes": 7902079,
+    "frames": 38934,
+    "sha256": "0ad7414fdf5333a146f81493e568266a33f1d97927900e993eab14379abfbcb0",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 38928,
+        "bytes": 7901715,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 38934
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "adat_routing_init.pcap",
+    "bytes": 6626833,
+    "frames": 32652,
+    "sha256": "35ea638e548afedadc956fbc5827ce12d1009a5f083ce8abd079b6734d038194",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 32646,
+        "bytes": 6626469,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 32652
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch1_fx_add_remove.pcap",
+    "bytes": 6403533,
+    "frames": 31552,
+    "sha256": "ca8dfa7616222def64e1a0acb8de86dfbbc5f86fded90a376c92a2e9546e6e6e",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 31546,
+        "bytes": 6403169,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 31552
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch1_in_all.pcap",
+    "bytes": 6956911,
+    "frames": 34278,
+    "sha256": "0adf7dfcdc46d7537dcdc7119d104822e6ffa8f0b254131ec7820c69c3bb5161",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 34272,
+        "bytes": 6956547,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 34278
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch1_in_preamps.cpap",
+    "bytes": 1413387,
+    "frames": 6970,
+    "sha256": "d7db393c3a10357b073bec0e6be33ddeda4111881fc4ff095e064f574e5d2099",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 6964,
+        "bytes": 1413023,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 6970
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch1_meters.pcap",
+    "bytes": 6066959,
+    "frames": 29894,
+    "sha256": "c4c3120945a55be41aa5be634e1321b7ef960c9c8455c64d71688a8f6c881a95",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 29888,
+        "bytes": 6066595,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 29894
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch1vol_different_mixes.pcap",
+    "bytes": 2117797,
+    "frames": 10440,
+    "sha256": "4e84b4a0a1fc6b345acefe393cfdd9170bd23d1381d27f6c5d1b027df4c65a33",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 10434,
+        "bytes": 2117433,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 10440
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch2_ch32_meters.pcap",
+    "bytes": 3205471,
+    "frames": 15798,
+    "sha256": "a7d45ee5deeb78cc630f9e24db894e4b05565b7b8a7315089a72af2d3f6968e3",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 15792,
+        "bytes": 3205107,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 15798
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch2_in_preamps.pcap",
+    "bytes": 1869325,
+    "frames": 9216,
+    "sha256": "da89c04821078de1cf5a12c8502b0c5fdbd740849a18c57e2ee1ea528e8d245f",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 9210,
+        "bytes": 1868961,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 9216
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch32_in_preamps-duplicate.pcap",
+    "bytes": 1607049,
+    "frames": 7924,
+    "sha256": "fb5df5edff69ab202321906afc0ebc4d8e3fb17806b96e00f4ac062fa1fc0c52",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 7918,
+        "bytes": 1606685,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 7924
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch32_in_preamps.pcap",
+    "bytes": 2166517,
+    "frames": 10680,
+    "sha256": "1b9486a5f930c0d06853c93907e2e034b454e85e576b3d2a2ff3e205046fd424",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 10674,
+        "bytes": 2166153,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 10680
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "ch_1_32_in_preamps.pcap",
+    "bytes": 2092625,
+    "frames": 10316,
+    "sha256": "e843ab76c65214a8d041ba62a2df1a334c9a20229dee70820b1be6d97d9f56b4",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 10310,
+        "bytes": 2092261,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 10316
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "clearQ_1.pcap",
+    "bytes": 17187705,
+    "frames": 84676,
+    "sha256": "3ac576308773aee370cb7332ded1e8b119bf892a01e6fa2c4e65f041c178dfe4",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 84670,
+        "bytes": 17187341,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 84676
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "clearQ_2.pcap",
+    "bytes": 1428815,
+    "frames": 7046,
+    "sha256": "d32929d128dbcc546c86efe0f5cd9aad46c1fdf445c874367603177d171cd7ff",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 7040,
+        "bytes": 1428451,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 7046
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "fx_list_1.pcap",
+    "bytes": 4578563,
+    "frames": 22562,
+    "sha256": "afdbb97411068f286bff4b7d8135498b526276afc4a55d2423c0b09f75105e92",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 22556,
+        "bytes": 4578199,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 22562
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "fx_list_2.pcap",
+    "bytes": 6513516,
+    "frames": 32093,
+    "sha256": "2b5e8d8ee5002b76490b32f5d58148a3b786b7c437ac911c207886dfc80e3396",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 32087,
+        "bytes": 6513152,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 32093
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "fx_list_3.pcap",
+    "bytes": 4008945,
+    "frames": 19756,
+    "sha256": "55dafa40939ab40092c2236fd32a74f080b1b812e58e966127d041a2968db358",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 19750,
+        "bytes": 4008581,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 19756
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "fx_list_4.pcap",
+    "bytes": 4233057,
+    "frames": 20860,
+    "sha256": "77ba4c140e19d3eee86070ad144c826a8bb978c330abf89594823f5471e9042a",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 20854,
+        "bytes": 4232693,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 20860
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "fx_list_5.pcap",
+    "bytes": 3840412,
+    "frames": 18925,
+    "sha256": "63fb5c70c32d00fb37e4bfe6c9af1849cd5001bbb74d8eff4bd19ee76dea201e",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 18919,
+        "bytes": 3840048,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 18925
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "fx_list_6.pcap",
+    "bytes": 2522130,
+    "frames": 12431,
+    "sha256": "0dd5dbcd5e0f5877688595d86a6b48ff0cc045d8694a685646c7decfc5af5445",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 12425,
+        "bytes": 2521766,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 12431
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "in1.cpapng",
+    "bytes": 2720664,
+    "frames": 13409,
+    "sha256": "aa331801b0cbd43559fe6861c66a288a86403fad0afed49acb95cdc429072b7c",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 13403,
+        "bytes": 2720300,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 13409
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "in2.cpapng",
+    "bytes": 2704467,
+    "frames": 13330,
+    "sha256": "804100cd6adb29db059a9a1bec36039531a0166b05b1d0cd20b9a2e1b0f683ba",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 13324,
+        "bytes": 2704103,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 13330
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "in3.cpapng",
+    "bytes": 1897296,
+    "frames": 9353,
+    "sha256": "312141e08dc4064da2338357221bf6a47f3441920cefff7fad15e41fac3c3cb3",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 9347,
+        "bytes": 1896932,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 9353
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "in8.cpapng",
+    "bytes": 1873385,
+    "frames": 9236,
+    "sha256": "79971e0fb33c7ad6c62210fb0b49b36e32783599c3e6e2251139a9c8bedd78d1",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 9230,
+        "bytes": 1873021,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 9236
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "main_volumes.pcap",
+    "bytes": 10995393,
+    "frames": 54172,
+    "sha256": "a47a086cda7acd8be94ff150212f3589063a6b74f2b4b5208b04105cf7b8d2e3",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 54166,
+        "bytes": 10995029,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 54172
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "mixes_meters.pcap",
+    "bytes": 7544350,
+    "frames": 37171,
+    "sha256": "4bc3e1288a15496061e50937c3c12cf89ee57c107c802678a9329c2b0089e3ea",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 37165,
+        "bytes": 7543986,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 37171
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "mon1_mutes_solos.pcap",
+    "bytes": 3669123,
+    "frames": 18082,
+    "sha256": "ba9bd71f7da16b4c4f012962d39e131768ab990c12c38050632be1ad28a126a9",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 18076,
+        "bytes": 3668759,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 18082
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "mon1ch01pan.cpap",
+    "bytes": 2179103,
+    "frames": 10742,
+    "sha256": "52fa5df782a880f95cc67e5cd28f8918341ed95b13410ea3935bb427be5e645c",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 10736,
+        "bytes": 2178739,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 10742
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "mon1ch01volume.cpap",
+    "bytes": 2516489,
+    "frames": 12404,
+    "sha256": "c767b3215e6aa2f0970fa388c7dadefb57bd87b4a18d7b3aa77b8aec44754e5d",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 12398,
+        "bytes": 2516125,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 12404
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "mon1ch02volume.cpap",
+    "bytes": 2427575,
+    "frames": 11966,
+    "sha256": "2dae76980c8f6e4b9aebc72c151e6641fb70bf5d007244bb38c252a36eeb0965",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 11960,
+        "bytes": 2427211,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 11966
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "mon1ch32pan.cpap",
+    "bytes": 2298061,
+    "frames": 11328,
+    "sha256": "f31764f019418a6722b5881fa343eb04b6d768a51a4b4d4f7ff1e93aeb94cd50",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 11322,
+        "bytes": 2297697,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 11328
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "mon1ch32volume.cpap",
+    "bytes": 3114527,
+    "frames": 15350,
+    "sha256": "c2409e2488ebefe04f1f5b9ad2e7e28a24192163e9414ce94b0ea00fa24823c9",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 15344,
+        "bytes": 3114163,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 15350
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "osc1.pcap",
+    "bytes": 4829471,
+    "frames": 23798,
+    "sha256": "cae3f11b1e1c7095acb4a319f32bc2cf33babfc8c4799e44ee99d989a0885b0a",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 23792,
+        "bytes": 4829107,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 23798
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "osc2.pcap",
+    "bytes": 5349963,
+    "frames": 26362,
+    "sha256": "6ca24413f438614d8cc76a9df82b03522606d4616b71842806741062a37a45eb",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 26356,
+        "bytes": 5349599,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 26362
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "pan_law.pcap",
+    "bytes": 2289941,
+    "frames": 11288,
+    "sha256": "7e0c3c460cdc5d2198ed1bdd86707bee344107cf0284f6ac71d3eabaf6476fed",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 11282,
+        "bytes": 2289577,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 11288
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "physical_preamp_gain.pcap",
+    "bytes": 5073883,
+    "frames": 25002,
+    "sha256": "a4a825dda06adff5402644fe8059be11c2c36db5d4acfede8ed6531d27c384ce",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 24996,
+        "bytes": 5073519,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 25002
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp1.pcapng",
+    "bytes": 7888155,
+    "frames": 38857,
+    "sha256": "0f01918d6c75f07b9a7e29767a44a30ec013b1ed9447e1128db079c78289b2e7",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 38857,
+        "bytes": 7888131,
+        "descriptors": [],
+        "first": 1,
+        "last": 38857
+      }
+    ],
+    "identities": []
+  },
+  {
+    "name": "preamp1_meters.pcap",
+    "bytes": 2039033,
+    "frames": 10052,
+    "sha256": "ac50e1458ad7bb5165eedb75af791235ccf158dae93b064436a55ab996cdef29",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 10046,
+        "bytes": 2038669,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 10052
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp2.pcapng",
+    "bytes": 2853426,
+    "frames": 14063,
+    "sha256": "a4974df910ee40a3c002a0ab006362e7194e519e50a375a9ea15bfc7b47bddfe",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 14057,
+        "bytes": 2853062,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 14063
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp2_meters.pcap",
+    "bytes": 2098715,
+    "frames": 10346,
+    "sha256": "801dca27580be7647cc9c2faa5fb9ceec281b5ed05aa9562436e4368142b5106",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 10340,
+        "bytes": 2098351,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 10346
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp8.pcapng",
+    "bytes": 2749533,
+    "frames": 13552,
+    "sha256": "4ef66d2ba35c7f263a1badec6c1d61b7043831c31d52c382265716dac2c4dabb",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 13546,
+        "bytes": 2749169,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 13552
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp8_meters.pcap",
+    "bytes": 2365008,
+    "frames": 11657,
+    "sha256": "10123927b7109d992c7c2c0d30769588f3b325051b3f4187e9d350da37edecab",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 11651,
+        "bytes": 2364644,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 11657
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp_1_meters.pcap",
+    "bytes": 4752737,
+    "frames": 23420,
+    "sha256": "96203dd6fe3a2eb3c2cf6ad6503ab392ab4cdd8dfb3f914a4868289ee3ff59bc",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 23414,
+        "bytes": 4752373,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 23420
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp_2_meters.pcap",
+    "bytes": 5100230,
+    "frames": 25131,
+    "sha256": "6eb7f8739a20cbb669a5f3ae6695fdffd63857bd07db1497e104f1103433dada",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 25125,
+        "bytes": 5099866,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 25131
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp_7_meters.pcap",
+    "bytes": 4120595,
+    "frames": 20306,
+    "sha256": "66be07085b159093d03d496ee571b2de72e1af45707428fdace0eab11e044f98",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 20300,
+        "bytes": 4120231,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 20306
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp_link.pcap",
+    "bytes": 3739767,
+    "frames": 18430,
+    "sha256": "ab36d11c0eb3ec0ef1b53061e904cb9578890d714309d45d1c549d7948ebac4f",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 18424,
+        "bytes": 3739403,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 18430
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "preamp_phase_flip_48.pcap",
+    "bytes": 5626812,
+    "frames": 27725,
+    "sha256": "2e14f0bb25fbf257f209df991866c3cef72e3a9feec0cef3b7ac9d62b03b518a",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 27719,
+        "bytes": 5626448,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 27725
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "reamp.pcap",
+    "bytes": 3263486,
+    "frames": 16083,
+    "sha256": "b38daaa77c45dc0d4dade7bfa7afc4a0cba29a9dcca5263a31cc461ea7e4d9a5",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 16077,
+        "bytes": 3263122,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 16083
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "sample_rate.pcap",
+    "bytes": 3921249,
+    "frames": 19324,
+    "sha256": "80d21c268d362738db6b497a3a6cf4124ae58fcb5e26a3ecea1053c4468377de",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 19318,
+        "bytes": 3920885,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 19324
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "settings.pcap",
+    "bytes": 8678351,
+    "frames": 42758,
+    "sha256": "1e11ed1ecedf77bdffb9d08768e8c8f42d6ceda3146013e1fc2bca8effe26dd1",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 42752,
+        "bytes": 8677987,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 42758
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "winapp_init.pcap",
+    "bytes": 2266691,
+    "frames": 11201,
+    "sha256": "d5b407478b398a2906ae12216d0cc73167042f7f4c4d9ac1277596d0d4ca8fa2",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 11195,
+        "bytes": 2266327,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 11201
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  },
+  {
+    "name": "winapp_init_known.pcap",
+    "bytes": 9477294,
+    "frames": 46722,
+    "sha256": "8656fe3daf120fc1b33897fd68fcbb3e259da1fc96e69de2cc879e7c8cc764a2",
+    "groups": [
+      {
+        "bus": 1,
+        "device": 1,
+        "frames": 6,
+        "bytes": 340,
+        "descriptors": [
+          "80ee:0021"
+        ],
+        "first": 1,
+        "last": 6
+      },
+      {
+        "bus": 1,
+        "device": 2,
+        "frames": 46716,
+        "bytes": 9476930,
+        "descriptors": [
+          "23e5:a2b4"
+        ],
+        "first": 7,
+        "last": 46722
+      }
+    ],
+    "identities": [
+      [
+        2,
+        1,
+        1,
+        "80ee:0021"
+      ],
+      [
+        8,
+        1,
+        2,
+        "23e5:a2b4"
+      ]
+    ]
+  }
+]

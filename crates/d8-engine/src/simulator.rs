@@ -24,6 +24,7 @@ impl Default for SimulatedTransport {
 impl SimulatedTransport {
     pub fn new(routing: RoutingLayout) -> Self {
         let state = DeviceSnapshot {
+            aura_sends: [crate::AuraSend::new(-96, 0).expect("synthetic sends"); 32],
             settings: crate::DeviceSettings::PREVIEW,
             sample_rate: crate::SampleRate::from_code(2),
             meters: crate::MeterSnapshot::SILENT,
@@ -36,6 +37,7 @@ impl SimulatedTransport {
             outputs: Output::ALL.map(|output| OutputState::from_raw(output, 96, 0)),
             mixes: [[MixerState::new(-90, 0).expect("initial preview level"); 32]; 4],
             routing,
+            reamp_routing: RoutingTable::new(4, [[0, 0]; 32]).expect("synthetic Reamp bank"),
             adat_routing: RoutingTable::new(6, [[9, 0]; 32]).expect("synthetic ADAT bank"),
         };
         Self::from_snapshot(state)
@@ -73,8 +75,15 @@ impl SimulatedTransport {
         for (index, level) in self.state.meters.inputs.iter().enumerate() {
             r[208 + index] = level.raw();
         }
-        for (index, level) in self.state.meters.monitor1.iter().enumerate() {
-            r[204 + index] = level.raw();
+        for (output, offset) in [
+            (crate::Output::Monitor1, 204),
+            (crate::Output::Monitor2, 206),
+            (crate::Output::Headphones1, 200),
+            (crate::Output::Headphones2, 202),
+        ] {
+            for (side, level) in self.state.meters.output(output).iter().enumerate() {
+                r[offset + side] = level.raw();
+            }
         }
         r
     }
@@ -94,6 +103,13 @@ impl Transport for SimulatedTransport {
             let mut reply = header(0x75);
             reply[8..16].copy_from_slice(&report[8..16]);
             match (report[8], report[12]) {
+                (0x18, 0) => {
+                    reply[17] = 32;
+                    for (index, state) in self.state.aura_sends.iter().enumerate() {
+                        reply[18 + 2 * index] = (-state.level_db()) as u8;
+                        reply[19 + 2 * index] = (state.pan() + 32) as u8;
+                    }
+                }
                 (4, 0..=3) => {
                     reply[17] = 32;
                     for (i, state) in self.state.mixes[usize::from(report[12])].iter().enumerate() {
@@ -106,9 +122,11 @@ impl Transport for SimulatedTransport {
                         reply[18 + 2 * i..20 + 2 * i].copy_from_slice(&wire[20..22]);
                     }
                 }
-                (3, 6 | 8..=12) => {
+                (3, 4 | 6 | 8..=12) => {
                     reply[16] = report[12];
-                    let table = if report[12] == 6 {
+                    let table = if report[12] == 4 {
+                        &self.state.reamp_routing
+                    } else if report[12] == 6 {
                         &self.state.adat_routing
                     } else {
                         &self.state.routing.tables()[usize::from(report[12] - 8)]
@@ -127,6 +145,15 @@ impl Transport for SimulatedTransport {
             self.incoming.push_back(reply);
         } else if report[0] == 0x70 {
             match report[16] {
+                0xe9 if report[17..19] == [4, 0] && (1..=32).contains(&report[19]) => {
+                    self.state.aura_sends[usize::from(report[19] - 1)] =
+                        crate::AuraSend::new(-i16::from(report[20]), i16::from(report[21]) - 32)?;
+                }
+                0x21 => {
+                    self.state.settings.monitor_trim =
+                        (self.state.settings.monitor_trim & !1) | (report[17] & 1);
+                    self.incoming.push_back(self.preamps());
+                }
                 0x0a => {
                     self.state.settings.oscillators = report[17];
                     self.incoming.push_back(self.preamps());
@@ -136,7 +163,8 @@ impl Transport for SimulatedTransport {
                     self.incoming.push_back(self.preamps());
                 }
                 0xcb => {
-                    self.state.settings.monitor_trim = report[20] * 4 + 1;
+                    self.state.settings.monitor_trim =
+                        (self.state.settings.monitor_trim & !0x1c) | (report[20] * 4);
                     self.incoming.push_back(self.preamps());
                 }
                 0x47 if report[17] == 3 => {
@@ -242,7 +270,9 @@ impl Transport for SimulatedTransport {
                 }
                 0xd3 => {
                     let table = RoutingTable::from_report(report)?;
-                    if table.bank() == 6 {
+                    if table.bank() == 4 {
+                        self.state.reamp_routing = table;
+                    } else if table.bank() == 6 {
                         self.state.adat_routing = table;
                     } else {
                         self.state.routing.replace(table);

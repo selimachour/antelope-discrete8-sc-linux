@@ -9,6 +9,37 @@ fn run(args: &[&str]) -> Output {
 }
 
 #[test]
+fn auraverb_send_cli_validates_and_encodes_complete_pair_without_hardware() {
+    let output = run(&[
+        "--dry-run",
+        "--json",
+        "--device",
+        "/does/not/exist",
+        "aura-send",
+        "32",
+        "-96",
+        "30",
+    ]);
+    assert!(output.status.success());
+    let result: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let hex = result["commands"][0]["report_hex"].as_str().unwrap();
+    assert_eq!(&hex[32..44], "e9040020603e");
+    assert_eq!(result["commands"][0]["device_confirmed"], false);
+    for values in [["0", "-30", "0"], ["1", "-97", "0"], ["32", "-20", "31"]] {
+        let output = run(&[
+            "--device",
+            "/does/not/exist",
+            "aura-send",
+            values[0],
+            values[1],
+            values[2],
+        ]);
+        assert!(!output.status.success());
+        assert!(!String::from_utf8_lossy(&output.stderr).contains("cannot open"));
+    }
+}
+
+#[test]
 fn phantom_cli_encodes_only_explicit_boolean_sets_without_device_access() {
     for (channel, power, byte) in [("1", "on", "00"), ("8", "off", "07"), ("all", "on", "00")] {
         let output = run(&[
@@ -394,7 +425,7 @@ fn mixer_cli_flags_write_the_complete_state_without_device_access() {
 }
 
 #[test]
-fn status_dry_run_prints_only_ten_read_queries_without_opening_device_or_saving() {
+fn status_dry_run_prints_only_twelve_read_queries_without_opening_device_or_saving() {
     let path =
         std::env::temp_dir().join(format!("d8-status-preview-{}.d8routes", std::process::id()));
     assert!(!path.exists());
@@ -414,7 +445,7 @@ fn status_dry_run_prints_only_ten_read_queries_without_opening_device_or_saving(
     );
     let value: Value = serde_json::from_slice(&output.stdout).unwrap();
     let commands = value["commands"].as_array().unwrap();
-    assert_eq!(commands.len(), 10);
+    assert_eq!(commands.len(), 12);
     for command in commands {
         assert_eq!(command["parameter"], "query");
         assert_eq!(&command["report_hex"].as_str().unwrap()[..2], "74");
@@ -424,5 +455,35 @@ fn status_dry_run_prints_only_ten_read_queries_without_opening_device_or_saving(
     assert!(
         value.get("state").is_none(),
         "dry-run must not invent observed device state"
+    );
+}
+
+#[test]
+fn monitor2_mode_cli_encodes_both_modes_and_rejects_unknown_before_device_access() {
+    for (mode, body) in [("reamp", "2100"), ("monitor2", "2101")] {
+        let output = run(&[
+            "--dry-run",
+            "--json",
+            "--device",
+            "/does/not/exist",
+            "monitor2-mode",
+            mode,
+        ]);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let result: Value = serde_json::from_slice(&output.stdout).unwrap();
+        let commands = result["commands"].as_array().unwrap();
+        assert_eq!(commands.len(), 1);
+        let hex = commands[0]["report_hex"].as_str().unwrap();
+        assert_eq!(&hex[32..36], body);
+        assert_eq!(hex.len(), 640);
+    }
+    assert!(
+        !run(&["--device", "/does/not/exist", "monitor2-mode", "invalid"])
+            .status
+            .success()
     );
 }

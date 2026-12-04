@@ -10,6 +10,10 @@ pub struct Query {
     argument: u8,
 }
 impl Query {
+    pub const AURA_SENDS: Self = Self {
+        selector: 0x18,
+        argument: 0,
+    };
     pub const MONITOR1: Self = Self {
         selector: 4,
         argument: 0,
@@ -21,9 +25,9 @@ impl Query {
         }
     }
     pub fn routing(bank: u8) -> Result<Self> {
-        if bank != 6 && !(8..=12).contains(&bank) {
+        if bank != 4 && bank != 6 && !(8..=12).contains(&bank) {
             return Err(Error::InvalidValue(
-                "readback routing bank must be 06 or 08..0c".into(),
+                "readback routing bank must be 04, 06 or 08..0c".into(),
             ));
         }
         Ok(Self {
@@ -37,7 +41,7 @@ impl Query {
     pub fn argument(self) -> u8 {
         self.argument
     }
-    pub fn startup() -> [Self; 10] {
+    pub fn startup() -> [Self; 12] {
         [
             Self::MONITOR1,
             Self::mixer(Mix::Monitor2),
@@ -67,12 +71,19 @@ impl Query {
                 selector: 3,
                 argument: 6,
             },
+            Self {
+                selector: 3,
+                argument: 4,
+            },
+            Self::AURA_SENDS,
         ]
     }
 }
 impl fmt::Display for Query {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if self.selector == 4 {
+        if *self == Self::AURA_SENDS {
+            f.write_str("read AuraVerb sends")
+        } else if self.selector == 4 {
             write!(
                 f,
                 "read {}",
@@ -82,7 +93,9 @@ impl fmt::Display for Query {
             write!(
                 f,
                 "read {} routing bank {:02x}",
-                if self.argument == 6 {
+                if self.argument == 4 {
+                    "Reamp"
+                } else if self.argument == 6 {
                     "ADAT output"
                 } else {
                     "shared"
@@ -113,6 +126,7 @@ impl PreampState {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DeviceSnapshot {
+    pub aura_sends: [crate::AuraSend; 32],
     pub settings: crate::DeviceSettings,
     pub sample_rate: Option<SampleRate>,
     pub meters: crate::MeterSnapshot,
@@ -121,10 +135,12 @@ pub struct DeviceSnapshot {
     pub mixes: [[MixerState; 32]; 4],
     pub routing: RoutingLayout,
     pub adat_routing: RoutingTable,
+    pub reamp_routing: RoutingTable,
 }
 
 #[derive(Debug, PartialEq)]
 pub enum Incoming {
+    AuraSends([crate::AuraSend; 32]),
     Status {
         settings: crate::DeviceSettings,
         sample_rate: Option<SampleRate>,
@@ -142,6 +158,7 @@ pub enum Incoming {
 impl Incoming {
     pub fn answers(&self, query: Query) -> bool {
         match self {
+            Self::AuraSends(_) => query == Query::AURA_SENDS,
             Self::Mixer { mix, .. } => query == Query::mixer(*mix),
             Self::Routing(table) => query.selector == 3 && query.argument == table.bank(),
             _ => false,
@@ -186,6 +203,16 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
     let selector = u32::from_le_bytes(report[8..12].try_into().expect("four bytes"));
     let argument = u32::from_le_bytes(report[12..16].try_into().expect("four bytes"));
     match (selector, argument) {
+        (0x18, 0) => {
+            let mut states = [crate::AuraSend::new(-96, 0)?; 32];
+            for (index, state) in states.iter_mut().enumerate() {
+                *state = crate::AuraSend::new(
+                    -i16::from(report[18 + 2 * index]),
+                    i16::from(report[19 + 2 * index]) - 32,
+                )?;
+            }
+            Ok(Incoming::AuraSends(states))
+        }
         (4, 0..=3) => {
             let mut states = [MixerState::new(-90, 0)?; 32];
             for (index, state) in states.iter_mut().enumerate() {
@@ -200,7 +227,7 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
                 states,
             })
         }
-        (3, 6 | 8..=12) => {
+        (3, 4 | 6 | 8..=12) => {
             if report[16] != argument as u8 {
                 return Err(Error::Device(
                     "routing reply bank does not match its argument".into(),
@@ -220,6 +247,7 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
 /// No partial snapshot can be converted into ready device state.
 #[derive(Default)]
 pub(crate) struct Collector {
+    aura_sends: Option<[crate::AuraSend; 32]>,
     settings: Option<crate::DeviceSettings>,
     preamps: Option<[PreampState; 8]>,
     sample_rate: Option<SampleRate>,
@@ -228,10 +256,12 @@ pub(crate) struct Collector {
     mixes: [Option<[MixerState; 32]>; 4],
     routing: [Option<RoutingTable>; 5],
     adat_routing: Option<RoutingTable>,
+    reamp_routing: Option<RoutingTable>,
 }
 impl Collector {
     pub fn accept(&mut self, incoming: Incoming) {
         match incoming {
+            Incoming::AuraSends(states) => self.aura_sends = Some(states),
             Incoming::Status {
                 settings,
                 sample_rate,
@@ -246,6 +276,7 @@ impl Collector {
                 self.outputs = Some(outputs);
             }
             Incoming::Mixer { mix, states } => self.mixes[mix.index()] = Some(states),
+            Incoming::Routing(table) if table.bank() == 4 => self.reamp_routing = Some(table),
             Incoming::Routing(table) if table.bank() == 6 => self.adat_routing = Some(table),
             Incoming::Routing(table) => self.routing[usize::from(table.bank() - 8)] = Some(table),
             Incoming::Other => {}
@@ -253,6 +284,7 @@ impl Collector {
     }
     pub fn complete(&self) -> Option<DeviceSnapshot> {
         Some(DeviceSnapshot {
+            aura_sends: self.aura_sends?,
             settings: self.settings?,
             sample_rate: self.sample_rate,
             meters: self.meters?,
@@ -265,6 +297,7 @@ impl Collector {
                 self.mixes[3]?,
             ],
             adat_routing: self.adat_routing?,
+            reamp_routing: self.reamp_routing?,
             routing: RoutingLayout::new([
                 self.routing[0]?,
                 self.routing[1]?,
@@ -277,7 +310,7 @@ impl Collector {
     }
 }
 
-pub fn startup_commands() -> [Command; 10] {
+pub fn startup_commands() -> [Command; 12] {
     Query::startup().map(Command::query)
 }
 
@@ -424,7 +457,7 @@ mod tests {
     #[test]
     fn query_vectors_have_no_setting_opcode_and_match_both_response_fields() {
         let queries = startup_commands();
-        assert_eq!(queries.len(), 10);
+        assert_eq!(queries.len(), 12);
         for command in queries {
             let wire = command.report();
             assert_eq!(wire[0], 0x74);
@@ -468,7 +501,14 @@ mod tests {
             preamps[34] = 21;
             self.input.push_back(preamps);
             self.input.push_back(reply(0x75, 0xff, 0));
-            if report[8] == 4 {
+            if report[8] == 0x18 {
+                let mut aura = reply(0x75, 0x18, 0);
+                for index in 0..32 {
+                    aura[18 + 2 * index] = 96;
+                    aura[19 + 2 * index] = 32;
+                }
+                self.input.push_back(aura);
+            } else if report[8] == 4 {
                 let mut mixer = mixer_reply();
                 mixer[12] = report[12];
                 self.input.push_back(mixer);
@@ -481,7 +521,7 @@ mod tests {
         }
     }
     #[test]
-    fn startup_handles_interleaved_periodic_reports_and_sends_only_ten_queries() {
+    fn startup_handles_interleaved_periodic_reports_and_sends_only_twelve_queries() {
         let mut engine = Engine::new(Interleaved {
             writes: Vec::new(),
             input: VecDeque::new(),
@@ -502,7 +542,7 @@ mod tests {
         );
         let transport = engine.into_transport();
         assert_eq!(attempts, transport.writes);
-        assert_eq!(attempts.len(), 10);
+        assert_eq!(attempts.len(), 12);
         assert!(attempts.iter().all(|r| r[0] == 0x74));
     }
     #[test]
@@ -607,6 +647,12 @@ mod tests {
             "ADAT routing must be read before readiness"
         );
         collector.accept(Incoming::Routing(observed.adat_routing));
+        collector.accept(Incoming::Routing(observed.reamp_routing));
+        assert!(
+            collector.complete().is_none(),
+            "AuraVerb sends must be read before readiness"
+        );
+        collector.accept(Incoming::AuraSends(observed.aura_sends));
         assert_eq!(collector.complete(), Some(expected));
     }
 

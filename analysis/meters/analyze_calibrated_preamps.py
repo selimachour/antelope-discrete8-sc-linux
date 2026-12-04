@@ -41,7 +41,7 @@ def analyze(ch):
         candidates = [w for w in windows if w['command'] and w['command']['attenuation']==attenuation and w['command']['pan_raw']==2]
         assert candidates and candidates[0]['meter_mode'] == attenuation
     e = json.loads(Path(f'analysis/meters/calibrated_preamp{ch}.rea.json').read_text());n=e['normalized_result']
-    assert n['artifact']['sha256']==meta['sha256'] and not n['output_window']['has_more']
+    assert n['artifact']['sha256']== meta.get("original_sha256", meta["sha256"]) and not n['output_window']['has_more']
     lookup = {r['frame']:r['payload'].hex() for r in reports}
     assert len(n['packets']) == len(out)+len(windows)
     for p in n['packets']:

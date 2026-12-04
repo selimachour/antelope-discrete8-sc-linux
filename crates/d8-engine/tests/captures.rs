@@ -7,6 +7,44 @@ use d8_engine::{MixerSource, RoutingLayout, RoutingTable};
 use std::{fs, path::Path};
 
 #[test]
+fn aura_sends_match_all_captured_writes_and_startup_pairs() {
+    use d8_engine::{AuraSend, Incoming, Query, decode_report};
+    let writes = captured_commands("AuraVerb_sends.pcap");
+    assert_eq!(writes.len(), 419);
+    for bytes in writes {
+        let state = AuraSend::new(-i16::from(bytes[20]), i16::from(bytes[21]) - 32).unwrap();
+        let command = Command::aura_send(MixerSlot::new(bytes[19]).unwrap(), state);
+        assert_eq!(command.report().as_slice(), bytes);
+    }
+    assert!(
+        captured_commands("AuraVerb_init.pcap")
+            .contains(&Command::query(Query::AURA_SENDS).report().to_vec())
+    );
+    let reports = captured_reports("AuraVerb_init.pcap", 0x82);
+    let report: Report = reports
+        .into_iter()
+        .find(|r| r[0] == 0x75 && r[8] == 0x18)
+        .unwrap()
+        .try_into()
+        .unwrap();
+    let Incoming::AuraSends(states) = decode_report(&report).unwrap() else {
+        panic!("send state")
+    };
+    assert!(states.iter().all(|s| s.level_db() == -96));
+    assert!(states[..8].iter().all(|s| s.pan() == 0));
+    for (index, state) in states.iter().enumerate().skip(8) {
+        assert_eq!(state.pan(), if index % 2 == 0 { -30 } else { 30 });
+    }
+    let mut malformed = report;
+    malformed[18] = 97;
+    assert!(decode_report(&malformed).is_err());
+    malformed[18] = 96;
+    malformed[81] = 63;
+    assert!(decode_report(&malformed).is_err());
+    assert!(captured_commands("AuraVerb_returns.pcap").is_empty());
+}
+
+#[test]
 fn all_output_scalar_writes_and_status_segments_match_the_labelled_capture() {
     use d8_engine::{Incoming, Output, OutputLevel, decode_report};
     let mut expected = Vec::new();
@@ -1000,4 +1038,161 @@ fn adat_outputs_match_all_captured_writes_and_startup_restores_final_table() {
         .synchronize(std::time::Duration::from_secs(1), |_, _, _| {})
         .unwrap();
     assert_eq!(snapshot.adat_routing, table);
+}
+
+#[test]
+fn all_four_mix_meter_pairs_match_isolated_phases_and_stable_pan_holds() {
+    use d8_engine::{Incoming, Output, decode_report};
+    let writes = captured_commands("mixes_meters.pcap");
+    assert_eq!(writes.len(), 825);
+    for wire in writes {
+        let state = MixerState::new(-i16::from(wire[20]), i16::from(wire[21]) - 32).unwrap();
+        assert_eq!(
+            Command::mixer(
+                Mix::from_id(wire[18]).unwrap(),
+                MixerSlot::new(4).unwrap(),
+                state
+            )
+            .report()
+            .as_slice(),
+            wire
+        );
+    }
+    let reports: Vec<Report> = captured_reports("mixes_meters.pcap", 0x82)
+        .into_iter()
+        .filter(|b| b[0] == 0x73)
+        .map(|b| b.try_into().unwrap())
+        .collect();
+    assert_eq!(reports.len(), 8878);
+    for report in &reports {
+        let Incoming::Status { meters, .. } = decode_report(report).unwrap() else {
+            panic!("status")
+        };
+        for (output, offset) in [
+            (Output::Monitor1, 204),
+            (Output::Monitor2, 206),
+            (Output::Headphones1, 200),
+            (Output::Headphones2, 202),
+        ] {
+            assert_eq!(
+                meters.output(output).map(|m| m.raw()),
+                [report[offset], report[offset + 1]]
+            );
+        }
+    }
+    for (pair, start, end, expected) in [
+        (204, 859, 1051, [10, 10]),
+        (204, 1282, 1312, [7, 24]),
+        (204, 1655, 1683, [96, 7]),
+        (204, 1934, 1970, [10, 9]),
+        (204, 2015, 2087, [10, 10]),
+        (204, 2316, 2521, [96, 96]),
+        (206, 3237, 3359, [10, 10]),
+        (206, 3643, 3678, [7, 96]),
+        (206, 4049, 4098, [96, 7]),
+        (206, 4454, 4575, [10, 10]),
+        (206, 4800, 5005, [96, 96]),
+        (200, 5430, 5538, [10, 10]),
+        (200, 5709, 5811, [7, 96]),
+        (200, 6048, 6170, [96, 7]),
+        (200, 6379, 6483, [10, 9]),
+        (200, 6527, 6624, [10, 10]),
+        (200, 6787, 6992, [96, 96]),
+        (202, 7338, 7410, [10, 10]),
+        (202, 7605, 7717, [7, 96]),
+        (202, 7975, 8090, [96, 7]),
+        (202, 8258, 8370, [10, 9]),
+        (202, 8608, 8813, [96, 96]),
+    ] {
+        for report in &reports[start..=end] {
+            assert_eq!(&report[pair..pair + 2], &expected);
+        }
+    }
+    for (pair, start, end) in [
+        (204, 404, 2259),
+        (206, 2916, 4743),
+        (200, 5260, 6730),
+        (202, 7182, 8551),
+    ] {
+        for report in &reports[start..=end] {
+            for (offset, raw) in report.iter().enumerate().take(208).skip(200) {
+                if offset != pair && offset != pair + 1 {
+                    assert_eq!(*raw, 96);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn reamp_mode_and_sources_match_all_captured_writes_and_roundtrip_without_clobbering_trim() {
+    use d8_engine::{DeviceSetting, Incoming, Monitor2Mode, decode_report};
+    let writes = captured_commands("reamp.pcap");
+    assert_eq!(writes.len(), 8);
+    for (index, mode) in [
+        (0, Monitor2Mode::Reamp),
+        (1, Monitor2Mode::Monitor2),
+        (2, Monitor2Mode::Reamp),
+        (7, Monitor2Mode::Monitor2),
+    ] {
+        assert_eq!(
+            Command::device(DeviceSetting::Monitor2Mode(mode))
+                .unwrap()
+                .report()
+                .as_slice(),
+            writes[index]
+        );
+    }
+    let mut table = RoutingTable::from_report(&writes[3].clone().try_into().unwrap()).unwrap();
+    for (index, channel, source) in [
+        (3, 1, "preamp:3"),
+        (4, 1, "preamp:4"),
+        (5, 2, "preamp:3"),
+        (6, 2, "preamp:4"),
+    ] {
+        table
+            .set_reamp_source(channel, source.parse().unwrap())
+            .unwrap();
+        assert_eq!(Command::routing(table).report().as_slice(), writes[index]);
+    }
+    let mut modes = Vec::new();
+    for bytes in captured_reports("reamp.pcap", 0x82) {
+        let report = bytes.try_into().unwrap();
+        if let Incoming::Status { settings, .. } = decode_report(&report).unwrap() {
+            let mode = settings.monitor2_mode();
+            if modes.last() != Some(&mode) {
+                modes.push(mode);
+            }
+        }
+    }
+    assert_eq!(
+        modes,
+        vec![
+            Monitor2Mode::Monitor2,
+            Monitor2Mode::Reamp,
+            Monitor2Mode::Monitor2,
+            Monitor2Mode::Reamp,
+            Monitor2Mode::Monitor2
+        ]
+    );
+    let mut state = d8_engine::SimulatedTransport::default().snapshot();
+    state.settings.monitor_trim = 0xa9;
+    let mut engine = Engine::new(d8_engine::SimulatedTransport::from_snapshot(state));
+    engine.send(Command::routing(table)).unwrap();
+    engine
+        .send(Command::device(DeviceSetting::Monitor2Mode(Monitor2Mode::Reamp)).unwrap())
+        .unwrap();
+    let snap = engine
+        .synchronize(std::time::Duration::from_secs(1), |_, _, _| {})
+        .unwrap();
+    assert_eq!(snap.settings.monitor_trim, 0xa8);
+    assert_eq!(snap.reamp_routing, table);
+    engine
+        .send(Command::device(DeviceSetting::MonitorTrim(19)).unwrap())
+        .unwrap();
+    let snap = engine
+        .synchronize(std::time::Duration::from_secs(1), |_, _, _| {})
+        .unwrap();
+    assert_eq!(snap.settings.monitor_trim, 0xa4);
+    assert_eq!(snap.settings.monitor2_mode(), Monitor2Mode::Reamp);
 }

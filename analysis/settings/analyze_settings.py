@@ -49,7 +49,7 @@ def analyze():
     for suffix in ['out','status']:
         evidence = json.loads((Path(__file__).parent / f'settings.{suffix}.rea.json').read_text())
         n = evidence['normalized_result']
-        assert n['artifact']['sha256'] == meta['sha256'] and not n['output_window']['has_more'] and not n['diagnostics']
+        assert n['artifact']['sha256'] == meta.get("original_sha256", meta["sha256"]) and not n['output_window']['has_more'] and not n['diagnostics']
         for p in n['packets']:
             assert (p.get('usbhid.data') or p.get('usb.capdata'))[0].replace(':','') == lookup[int(p['frame.number'][0])]
         evidence_ids.append(evidence['evidence_id'])

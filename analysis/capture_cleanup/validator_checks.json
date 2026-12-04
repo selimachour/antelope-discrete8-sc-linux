@@ -1,0 +1,108 @@
+[
+  {
+    "validator": "analysis/oscillators/analyze_controls.py",
+    "arguments": [
+      "Captures",
+      "analysis/oscillators"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/outputs/analyze_main_volumes.py",
+    "arguments": [
+      "Captures/main_volumes.pcap"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/meters/analyze_ch1.py",
+    "arguments": [
+      "Captures/ch1_meters.pcap",
+      "analysis/meters"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/meters/analyze_channel_mapping.py",
+    "arguments": [
+      "Captures/ch2_ch32_meters.pcap",
+      "analysis/meters"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/settings/analyze_settings.py",
+    "arguments": [],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/fx/analyze_clearq.py",
+    "arguments": [
+      "Captures/clearQ_1.pcap",
+      "analysis/fx/clearq_1.out.rea.json"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/fx/analyze_clearq_modes.py",
+    "arguments": [],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/meters/analyze_preamps.py",
+    "arguments": [
+      "1"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/meters/analyze_preamps.py",
+    "arguments": [
+      "2"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/meters/analyze_preamps.py",
+    "arguments": [
+      "8"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/meters/analyze_calibrated_preamps.py",
+    "arguments": [
+      "1"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/meters/analyze_calibrated_preamps.py",
+    "arguments": [
+      "2"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/meters/analyze_calibrated_preamps.py",
+    "arguments": [
+      "7"
+    ],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/meters/analyze_mixes.py",
+    "arguments": [],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/reamp/analyze.py",
+    "arguments": [],
+    "result": "passed"
+  },
+  {
+    "validator": "analysis/auraverb/analyze.py",
+    "arguments": [],
+    "result": "passed"
+  }
+]

@@ -1,18 +1,14 @@
-use crate::{
-    log::{Entry, Outcome},
-    meter::MeterFeed,
-    peer_sync::PeerSync,
-};
+use crate::{meter::MeterFeed, peer_sync::PeerSync};
 use d8_engine::{
     Command, CommandKind, DeviceSnapshot, Engine, HidTransport, Incoming, Mix, MixerState,
-    OutputState, PreampState, Query, Report, Result, RoutingLayout, SimulatedTransport, Transport,
+    OutputState, PreampState, Query, Result, RoutingLayout, SimulatedTransport, Transport,
 };
 use std::{
     collections::VecDeque,
     path::PathBuf,
     sync::mpsc::{self, Receiver, RecvTimeoutError, Sender},
     thread,
-    time::{Duration, Instant, SystemTime},
+    time::{Duration, Instant},
 };
 
 pub enum Request {
@@ -42,37 +38,11 @@ pub enum Event {
         states: [MixerState; 32],
         requested: Instant,
     },
-    PollReport(Box<Entry>),
     SyncWarning(String),
     Disconnected,
     Sent(Command),
-    Report(Box<Entry>),
     Failed(String),
 }
-fn log(
-    events: &Sender<Event>,
-    command: Command,
-    report: &Report,
-    result: &Result<()>,
-    preview: bool,
-    target: &str,
-    start: Instant,
-) {
-    let outcome = match result {
-        Err(error) => Outcome::Failed(error.to_string()),
-        Ok(()) if preview => Outcome::Preview,
-        Ok(()) => Outcome::Written,
-    };
-    let _ = events.send(Event::Report(Box::new(Entry {
-        command,
-        report: *report,
-        time: SystemTime::now(),
-        elapsed: start.elapsed(),
-        target: target.into(),
-        outcome,
-    })));
-}
-
 const WRITE_SPACING: Duration = Duration::from_millis(20);
 const MIX_POLL_INTERVAL: Duration = Duration::from_millis(80);
 const MIX_POLL_TIMEOUT: Duration = Duration::from_secs(1);
@@ -213,7 +183,6 @@ fn start_with(
     let worker_meters = meter_feed.clone();
     thread::spawn(move || {
         let mut engine: Option<Engine<Box<dyn Transport>>> = None;
-        let start = Instant::now();
         let mut preview = false;
         let mut target = String::new();
         let mut last_status = None;
@@ -268,13 +237,8 @@ fn start_with(
                                 live: !preview,
                             });
                             let mut connected = Engine::new(transport);
-                            let snapshot = connected.synchronize(
-                                Duration::from_secs(5),
-                                |command, report, result| {
-                                    log(&events, command, report, result, preview, &target, start);
-                                    repaint();
-                                },
-                            )?;
+                            let snapshot =
+                                connected.synchronize(Duration::from_secs(5), |_, _, _| {})?;
                             engine = Some(connected);
                             Ok(snapshot)
                         }) {
@@ -325,16 +289,7 @@ fn start_with(
                                 d8_engine::Error::Device("Connect a session first".into())
                             })
                             .and_then(|engine| {
-                                engine.synchronize(
-                                    Duration::from_secs(5),
-                                    |command, report, result| {
-                                        log(
-                                            &events, command, report, result, preview, &target,
-                                            start,
-                                        );
-                                        repaint();
-                                    },
-                                )
+                                engine.synchronize(Duration::from_secs(5), |_, _, _| {})
                             }) {
                             Ok(snapshot) => {
                                 worker_meters.set_routing(snapshot.routing);
@@ -376,11 +331,8 @@ fn start_with(
                     let result = match engine
                         .as_mut()
                         .ok_or_else(|| d8_engine::Error::Device("Connect a session first".into()))
-                        .and_then(|engine| {
-                            engine.try_send_observed(command, |report, result| {
-                                log(&events, command, report, result, preview, &target, start)
-                            })
-                        }) {
+                        .and_then(|engine| engine.try_send_observed(command, |_, _| {}))
+                    {
                         Ok(false) => {
                             queued_writes.push_front(command);
                             None
@@ -493,21 +445,7 @@ fn start_with(
                         && Instant::now() >= next_usb_write
                         && let Some((mix, command)) = poll.begin(Instant::now())
                     {
-                        let result = active.try_send_observed(command, |report, result| {
-                            let outcome = match result {
-                                Err(error) => Outcome::Failed(error.to_string()),
-                                Ok(()) if preview => Outcome::Preview,
-                                Ok(()) => Outcome::Written,
-                            };
-                            let _ = events.send(Event::PollReport(Box::new(Entry {
-                                command,
-                                report: *report,
-                                time: SystemTime::now(),
-                                elapsed: start.elapsed(),
-                                target: target.clone(),
-                                outcome,
-                            })));
-                        });
+                        let result = active.try_send_observed(command, |_, _| {});
                         next_usb_write = Instant::now() + WRITE_SPACING;
                         if matches!(result, Ok(false)) {
                             poll.pending = None;
@@ -538,7 +476,7 @@ fn start_with(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use d8_engine::{Channel, Gain};
+    use d8_engine::{Channel, Gain, Report};
     fn next(events: &Receiver<Event>) -> Event {
         events.recv_timeout(Duration::from_secs(2)).unwrap()
     }
@@ -556,11 +494,11 @@ mod tests {
         engine
             .synchronize(Duration::from_secs(1), |_, _, _| {})
             .unwrap();
-        assert_eq!(feed.clips()[31], 10);
-        assert_eq!(feed.clips().into_iter().sum::<u64>(), 10);
+        assert_eq!(feed.clips()[31], 12);
+        assert_eq!(feed.clips().into_iter().sum::<u64>(), 12);
     }
     #[test]
-    fn preview_connect_reads_ten_queries_before_enabling_and_refreshes_without_settings() {
+    fn preview_connect_and_refresh_observe_edits_without_hardware() {
         let (requests, events, _meters) = start(|| {});
         requests
             .send(Request::Connect {
@@ -569,20 +507,9 @@ mod tests {
                 layout: None,
             })
             .unwrap();
-        for _ in 0..10 {
-            let Event::Report(entry) = next(&events) else {
-                panic!("startup query")
-            };
-            assert_eq!(entry.report[0], 0x74);
-            assert_eq!(entry.outcome, Outcome::Preview);
-        }
         assert!(matches!(next(&events), Event::Connected { .. }));
         let command = Command::gain(Channel::new(2).unwrap(), Gain::new(-12).unwrap());
         requests.send(Request::Send(command)).unwrap();
-        let Event::Report(entry) = next(&events) else {
-            panic!("write log")
-        };
-        assert_eq!(entry.report, command.report());
         assert!(matches!(next(&events),Event::Sent(sent) if sent==command));
         let Event::Status {
             preamps: values, ..
@@ -593,11 +520,6 @@ mod tests {
         assert_eq!(values[1].gain.unwrap().db(), -12);
         let phantom = Command::phantom(Channel::new(8).unwrap(), true);
         requests.send(Request::Send(phantom)).unwrap();
-        let Event::Report(entry) = next(&events) else {
-            panic!("48V write log")
-        };
-        assert_eq!(entry.report, phantom.report());
-        assert_eq!(entry.outcome, Outcome::Preview);
         assert!(matches!(next(&events), Event::Sent(sent) if sent == phantom));
         let Event::Status {
             preamps: values, ..
@@ -608,12 +530,6 @@ mod tests {
         assert!(values[7].phantom_power());
         assert!(values[..7].iter().all(|state| !state.phantom_power()));
         requests.send(Request::Refresh).unwrap();
-        for _ in 0..10 {
-            let Event::Report(entry) = next(&events) else {
-                panic!("refresh query")
-            };
-            assert_eq!(entry.report[0], 0x74);
-        }
         let Event::Refreshed(snapshot) = next(&events) else {
             panic!("snapshot")
         };
@@ -667,9 +583,6 @@ mod tests {
                 layout: None,
             })
             .unwrap();
-        for _ in 0..10 {
-            assert!(matches!(next(&events), Event::Report(_)));
-        }
         let Event::Connected { snapshot, .. } = next(&events) else {
             panic!("connected")
         };
@@ -706,7 +619,7 @@ mod tests {
         }
         assert_eq!(
             writes.load(Ordering::SeqCst),
-            10,
+            12,
             "meters send no USB requests/settings"
         );
         assert!(
@@ -781,7 +694,7 @@ mod tests {
             fn write_report(&mut self, report: &Report) -> Result<()> {
                 if report[0] == 0x74 {
                     self.reads += 1;
-                    if self.reads > 10 {
+                    if self.reads > 12 {
                         return Ok(());
                     }
                 }
@@ -811,9 +724,6 @@ mod tests {
                 layout: None,
             })
             .unwrap();
-        for _ in 0..10 {
-            assert!(matches!(next(&events), Event::Report(_)));
-        }
         assert!(matches!(next(&events), Event::Connected { .. }));
         requests
             .send(Request::Send(Command::mixer(
@@ -834,7 +744,6 @@ mod tests {
         }
         let gain = Command::gain(Channel::new(2).unwrap(), Gain::new(3).unwrap());
         requests.send(Request::Send(gain)).unwrap();
-        assert!(matches!(next(&events), Event::Report(_)));
         assert!(matches!(next(&events),Event::Sent(command) if command==gain));
         assert!(
             matches!(next(&events),Event::Status {preamps,..} if preamps[1].gain.unwrap().db()==3)
@@ -899,17 +808,14 @@ mod tests {
                     layout: None,
                 })
                 .unwrap();
-            for _ in 0..10 {
-                assert!(matches!(next(&session.1), Event::Report(_)));
-            }
             assert!(matches!(next(&session.1), Event::Connected { .. }));
             sessions.push(session);
         }
         thread::sleep(Duration::from_millis(130));
         assert_eq!(
             traffic.lock().unwrap().len(),
-            20,
-            "two idle sessions send only their ten startup queries"
+            24,
+            "two idle sessions send only their twelve startup queries"
         );
         let change = Instant::now();
         let expected = Mix::ALL.map(|mix| {
@@ -993,7 +899,7 @@ mod tests {
                 assert!(
                     writes
                         .iter()
-                        .skip(10)
+                        .skip(12)
                         .filter(|(_, _, report)| report[0] == 0x74)
                         .all(|(_, _, report)| report[8] == 4),
                     "background reads never refresh routing"
@@ -1010,7 +916,7 @@ mod tests {
         }
     }
     #[test]
-    fn no_session_cannot_send_or_log_a_transport_attempt() {
+    fn no_session_rejects_commands_without_a_transport() {
         let (requests, events, _meters) = start(|| {});
         requests
             .send(Request::Send(Command::gain(

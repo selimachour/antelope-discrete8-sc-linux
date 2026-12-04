@@ -255,7 +255,7 @@ impl MixerPanel {
                                                     ui.spacing_mut().item_spacing.x=sizes.fader_gap;
                                                     ui.scope(|ui| {
                                                         ui.multiply_opacity(opacity);
-                                                        *active |= ui.add(VolumeFader { value: &mut strip.volume_db, height: fader_height })
+                                                        *active |= ui.add(VolumeFader { value: &mut strip.volume_db, height: fader_height, minimum: MixerState::VOLUME_MIN })
                                                             .on_hover_text(format!("{} · channel {} volume", self.mix.name(), slot.number())).dragged();
                                                     });
                                                     // Shared input tap: never synthesize or fade it from per-mix controls.

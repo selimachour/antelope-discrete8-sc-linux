@@ -3,10 +3,12 @@
 //! A successful send means the OS accepted a report, not that the device confirmed
 //! its setting. Readback is obtained separately from periodic reports and queries.
 
+mod auraverb;
+pub use auraverb::AuraSend;
 mod control_lock;
 mod device;
 mod settings;
-pub use settings::{DeviceSetting, DeviceSettings};
+pub use settings::{DeviceSetting, DeviceSettings, Monitor2Mode};
 mod meter;
 pub use meter::{MeterLevel, MeterSnapshot};
 mod mixer;

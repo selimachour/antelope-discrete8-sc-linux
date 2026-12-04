@@ -68,7 +68,7 @@ def analyze(path, evidence_directory):
     for suffix in ["out", "status"]:
         evidence = json.loads((evidence_directory / f"ch2_ch32_meters.{suffix}.rea.json").read_text())
         normalized = evidence["normalized_result"]
-        assert normalized["artifact"]["sha256"] == metadata["sha256"]
+        assert normalized["artifact"]["sha256"] == metadata.get("original_sha256", metadata["sha256"])
         assert not normalized["output_window"]["has_more"] and not normalized["diagnostics"]
         for packet in normalized["packets"]:
             payload = (packet.get("usbhid.data") or packet.get("usb.capdata"))[0].replace(":", "")

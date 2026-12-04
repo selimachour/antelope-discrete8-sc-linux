@@ -1,5 +1,37 @@
 use crate::{Error, Result};
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Monitor2Mode {
+    Reamp,
+    Monitor2,
+}
+impl Monitor2Mode {
+    pub const ALL: [Self; 2] = [Self::Monitor2, Self::Reamp];
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Reamp => "Reamp",
+            Self::Monitor2 => "Monitor 2",
+        }
+    }
+    pub fn code(self) -> u8 {
+        match self {
+            Self::Reamp => 0,
+            Self::Monitor2 => 1,
+        }
+    }
+}
+
+impl std::str::FromStr for Monitor2Mode {
+    type Err = Error;
+    fn from_str(value: &str) -> Result<Self> {
+        match value.to_ascii_lowercase().as_str() {
+            "monitor2" | "monitor-2" => Ok(Self::Monitor2),
+            "reamp" => Ok(Self::Reamp),
+            _ => Err(Error::InvalidValue("mode must be monitor2 or reamp".into())),
+        }
+    }
+}
+
 /// Raw periodic settings; unknown packed bits remain available for edits.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DeviceSettings {
@@ -15,6 +47,13 @@ impl DeviceSettings {
         brightness: 70,
         line_out: 96,
     };
+    pub fn monitor2_mode(self) -> Monitor2Mode {
+        if self.monitor_trim & 1 == 0 {
+            Monitor2Mode::Reamp
+        } else {
+            Monitor2Mode::Monitor2
+        }
+    }
     pub fn from_report(r: &crate::Report) -> Self {
         Self {
             oscillators: r[20],
@@ -27,6 +66,7 @@ impl DeviceSettings {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum DeviceSetting {
     Oscillators(u8),
+    Monitor2Mode(Monitor2Mode),
     MonitorTrim(u8),
     Brightness(u8),
     LineLevel(u8),
@@ -35,6 +75,7 @@ impl DeviceSetting {
     pub fn index(self) -> usize {
         match self {
             Self::Oscillators(_) => 0,
+            Self::Monitor2Mode(_) => 4,
             Self::MonitorTrim(_) => 1,
             Self::Brightness(_) => 2,
             Self::LineLevel(_) => 3,
@@ -42,7 +83,7 @@ impl DeviceSetting {
     }
     pub(crate) fn validate(self) -> Result<()> {
         let valid = match self {
-            Self::Oscillators(_) => true,
+            Self::Oscillators(_) | Self::Monitor2Mode(_) => true,
             Self::MonitorTrim(v) => (14..=20).contains(&v),
             Self::Brightness(v) => v <= 100,
             Self::LineLevel(v) => v <= 96,
@@ -58,6 +99,10 @@ impl DeviceSetting {
     pub(crate) fn encode(self, r: &mut crate::Report) {
         r[4] = 0x12;
         match self {
+            Self::Monitor2Mode(mode) => {
+                r[16] = 0x21;
+                r[17] = mode.code();
+            }
             Self::Oscillators(v) => {
                 r[16] = 0x0a;
                 r[17] = v;

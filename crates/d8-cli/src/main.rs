@@ -59,6 +59,16 @@ impl PowerState {
 
 #[derive(Subcommand)]
 enum Action {
+    /// Set a complete AuraVerb send level/pan pair (no mute/solo).
+    AuraSend {
+        slot: u8,
+        #[arg(allow_negative_numbers = true)]
+        level_db: i16,
+        #[arg(allow_negative_numbers = true)]
+        pan: i16,
+    },
+    /// Select normal Monitor 2 or Reamp output mode.
+    Monitor2Mode { mode: d8_engine::Monitor2Mode },
     /// Set the device sample rate in Hz.
     SampleRate { hz: u32 },
     /// Invert preamp polarity on/off (independent of 48V).
@@ -133,6 +143,17 @@ struct Plan {
 fn commands(action: &Action) -> d8_engine::Result<Plan> {
     let mut accepted_layout = None;
     let commands = match action {
+        Action::AuraSend {
+            slot,
+            level_db,
+            pan,
+        } => vec![Command::aura_send(
+            MixerSlot::new(*slot)?,
+            d8_engine::AuraSend::new(*level_db, *pan)?,
+        )],
+        Action::Monitor2Mode { mode } => vec![Command::device(
+            d8_engine::DeviceSetting::Monitor2Mode(*mode),
+        )?],
         Action::SampleRate { hz } => {
             vec![Command::sample_rate(d8_engine::SampleRate::from_hz(*hz)?)]
         }
@@ -203,6 +224,9 @@ fn commands(action: &Action) -> d8_engine::Result<Plan> {
 
 fn command_json(command: Command, preview: bool) -> Value {
     let mut result = match command.kind() {
+        CommandKind::AuraSend { slot, state } => {
+            json!({"parameter":"auraverb_send","slot":slot.number(),"value":{"level_db":state.level_db(),"pan":state.pan()}})
+        }
         CommandKind::Device(setting) => {
             json!({"parameter":"device_setting","value":format!("{setting:?}")})
         }
@@ -269,7 +293,13 @@ fn snapshot_json(snapshot: &DeviceSnapshot) -> Value {
         let state=snapshot.outputs[output.index()];
         (output.slug().into(),json!({"level_db":state.level.map(|level|level.db()),"mute":state.muted,"dim":state.dimmed,"raw_level":state.raw_level,"raw_dim_flags":state.raw_dim_flags}))
     }).collect();
-    json!({"source":"device_readback","sample_rate_hz":snapshot.sample_rate.map(|r|r.hz()),"outputs":outputs,"preamps":preamps,"monitor1":mixes["monitor1"],"mixes":mixes,"routing":routing,"adat_routing":{"bank":6,"entries":snapshot.adat_routing.entries()}})
+    let aura: Vec<_> = snapshot
+        .aura_sends
+        .iter()
+        .enumerate()
+        .map(|(index, s)| json!({"slot":index+1,"level_db":s.level_db(),"pan":s.pan()}))
+        .collect();
+    json!({"auraverb_sends":aura,"source":"device_readback","sample_rate_hz":snapshot.sample_rate.map(|r|r.hz()),"outputs":outputs,"preamps":preamps,"monitor1":mixes["monitor1"],"mixes":mixes,"routing":routing,"adat_routing":{"bank":6,"entries":snapshot.adat_routing.entries()},"reamp_routing":{"bank":4,"entries":snapshot.reamp_routing.entries()},"monitor2_mode":snapshot.settings.monitor2_mode().name()})
 }
 
 fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error::Error>> {

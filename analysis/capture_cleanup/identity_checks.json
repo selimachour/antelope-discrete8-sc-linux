@@ -1,0 +1,1076 @@
+{
+  "tool": "TShark (Wireshark) 4.7.4.",
+  "scope": "first12 original records in each file; all descriptor identities independently match full custom-parser inventory",
+  "captures": [
+    {
+      "capture": "48v_on_off.pcap",
+      "original_sha256": "4db736afea3880d10c40a2755931e31b946e7481551fd98580c4ede09cf92f0b",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "AuraVerb_init.pcap",
+      "original_sha256": "57b0b2e0a8f48871cfec93daff68a830749bd03418b76057616ca099aff80369",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "AuraVerb_params.pcap",
+      "original_sha256": "43fa6c4ad5405a7b1918ffb8cd1f5c50666f6ec359188e152481ad2114818244",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "AuraVerb_returns.pcap",
+      "original_sha256": "2b5c1922d63b5446ce2d62390df23c12a62d7509f9db433f4f2e7e43126e1b30",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "AuraVerb_sends.pcap",
+      "original_sha256": "8b8123177696b642f72514585318da388ececca26f029c262f5bc88eb91af206",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "adat_routing.pcap",
+      "original_sha256": "0ad7414fdf5333a146f81493e568266a33f1d97927900e993eab14379abfbcb0",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "adat_routing_init.pcap",
+      "original_sha256": "35ea638e548afedadc956fbc5827ce12d1009a5f083ce8abd079b6734d038194",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch1_fx_add_remove.pcap",
+      "original_sha256": "ca8dfa7616222def64e1a0acb8de86dfbbc5f86fded90a376c92a2e9546e6e6e",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch1_in_all.pcap",
+      "original_sha256": "0adf7dfcdc46d7537dcdc7119d104822e6ffa8f0b254131ec7820c69c3bb5161",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch1_in_preamps.cpap",
+      "original_sha256": "d7db393c3a10357b073bec0e6be33ddeda4111881fc4ff095e064f574e5d2099",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch1_meters.pcap",
+      "original_sha256": "c4c3120945a55be41aa5be634e1321b7ef960c9c8455c64d71688a8f6c881a95",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch1vol_different_mixes.pcap",
+      "original_sha256": "4e84b4a0a1fc6b345acefe393cfdd9170bd23d1381d27f6c5d1b027df4c65a33",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch2_ch32_meters.pcap",
+      "original_sha256": "a7d45ee5deeb78cc630f9e24db894e4b05565b7b8a7315089a72af2d3f6968e3",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch2_in_preamps.pcap",
+      "original_sha256": "da89c04821078de1cf5a12c8502b0c5fdbd740849a18c57e2ee1ea528e8d245f",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch32_in_preamps-duplicate.pcap",
+      "original_sha256": "fb5df5edff69ab202321906afc0ebc4d8e3fb17806b96e00f4ac062fa1fc0c52",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch32_in_preamps.pcap",
+      "original_sha256": "1b9486a5f930c0d06853c93907e2e034b454e85e576b3d2a2ff3e205046fd424",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "ch_1_32_in_preamps.pcap",
+      "original_sha256": "e843ab76c65214a8d041ba62a2df1a334c9a20229dee70820b1be6d97d9f56b4",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "clearQ_1.pcap",
+      "original_sha256": "3ac576308773aee370cb7332ded1e8b119bf892a01e6fa2c4e65f041c178dfe4",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "clearQ_2.pcap",
+      "original_sha256": "d32929d128dbcc546c86efe0f5cd9aad46c1fdf445c874367603177d171cd7ff",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "fx_list_1.pcap",
+      "original_sha256": "afdbb97411068f286bff4b7d8135498b526276afc4a55d2423c0b09f75105e92",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "fx_list_2.pcap",
+      "original_sha256": "2b5e8d8ee5002b76490b32f5d58148a3b786b7c437ac911c207886dfc80e3396",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "fx_list_3.pcap",
+      "original_sha256": "55dafa40939ab40092c2236fd32a74f080b1b812e58e966127d041a2968db358",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "fx_list_4.pcap",
+      "original_sha256": "77ba4c140e19d3eee86070ad144c826a8bb978c330abf89594823f5471e9042a",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "fx_list_5.pcap",
+      "original_sha256": "63fb5c70c32d00fb37e4bfe6c9af1849cd5001bbb74d8eff4bd19ee76dea201e",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "fx_list_6.pcap",
+      "original_sha256": "0dd5dbcd5e0f5877688595d86a6b48ff0cc045d8694a685646c7decfc5af5445",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "in1.cpapng",
+      "original_sha256": "aa331801b0cbd43559fe6861c66a288a86403fad0afed49acb95cdc429072b7c",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "in2.cpapng",
+      "original_sha256": "804100cd6adb29db059a9a1bec36039531a0166b05b1d0cd20b9a2e1b0f683ba",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "in3.cpapng",
+      "original_sha256": "312141e08dc4064da2338357221bf6a47f3441920cefff7fad15e41fac3c3cb3",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "in8.cpapng",
+      "original_sha256": "79971e0fb33c7ad6c62210fb0b49b36e32783599c3e6e2251139a9c8bedd78d1",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "main_volumes.pcap",
+      "original_sha256": "a47a086cda7acd8be94ff150212f3589063a6b74f2b4b5208b04105cf7b8d2e3",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "mixes_meters.pcap",
+      "original_sha256": "4bc3e1288a15496061e50937c3c12cf89ee57c107c802678a9329c2b0089e3ea",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "mon1_mutes_solos.pcap",
+      "original_sha256": "ba9bd71f7da16b4c4f012962d39e131768ab990c12c38050632be1ad28a126a9",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "mon1ch01pan.cpap",
+      "original_sha256": "52fa5df782a880f95cc67e5cd28f8918341ed95b13410ea3935bb427be5e645c",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "mon1ch01volume.cpap",
+      "original_sha256": "c767b3215e6aa2f0970fa388c7dadefb57bd87b4a18d7b3aa77b8aec44754e5d",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "mon1ch02volume.cpap",
+      "original_sha256": "2dae76980c8f6e4b9aebc72c151e6641fb70bf5d007244bb38c252a36eeb0965",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "mon1ch32pan.cpap",
+      "original_sha256": "f31764f019418a6722b5881fa343eb04b6d768a51a4b4d4f7ff1e93aeb94cd50",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "mon1ch32volume.cpap",
+      "original_sha256": "c2409e2488ebefe04f1f5b9ad2e7e28a24192163e9414ce94b0ea00fa24823c9",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "osc1.pcap",
+      "original_sha256": "cae3f11b1e1c7095acb4a319f32bc2cf33babfc8c4799e44ee99d989a0885b0a",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "osc2.pcap",
+      "original_sha256": "6ca24413f438614d8cc76a9df82b03522606d4616b71842806741062a37a45eb",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "pan_law.pcap",
+      "original_sha256": "7e0c3c460cdc5d2198ed1bdd86707bee344107cf0284f6ac71d3eabaf6476fed",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "physical_preamp_gain.pcap",
+      "original_sha256": "a4a825dda06adff5402644fe8059be11c2c36db5d4acfede8ed6531d27c384ce",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp1.pcapng",
+      "original_sha256": "0f01918d6c75f07b9a7e29767a44a30ec013b1ed9447e1128db079c78289b2e7",
+      "packet_limit": 12,
+      "descriptor_records": []
+    },
+    {
+      "capture": "preamp1_meters.pcap",
+      "original_sha256": "ac50e1458ad7bb5165eedb75af791235ccf158dae93b064436a55ab996cdef29",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp2.pcapng",
+      "original_sha256": "a4974df910ee40a3c002a0ab006362e7194e519e50a375a9ea15bfc7b47bddfe",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp2_meters.pcap",
+      "original_sha256": "801dca27580be7647cc9c2faa5fb9ceec281b5ed05aa9562436e4368142b5106",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp8.pcapng",
+      "original_sha256": "4ef66d2ba35c7f263a1badec6c1d61b7043831c31d52c382265716dac2c4dabb",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp8_meters.pcap",
+      "original_sha256": "10123927b7109d992c7c2c0d30769588f3b325051b3f4187e9d350da37edecab",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp_1_meters.pcap",
+      "original_sha256": "96203dd6fe3a2eb3c2cf6ad6503ab392ab4cdd8dfb3f914a4868289ee3ff59bc",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp_2_meters.pcap",
+      "original_sha256": "6eb7f8739a20cbb669a5f3ae6695fdffd63857bd07db1497e104f1103433dada",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp_7_meters.pcap",
+      "original_sha256": "66be07085b159093d03d496ee571b2de72e1af45707428fdace0eab11e044f98",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp_link.pcap",
+      "original_sha256": "ab36d11c0eb3ec0ef1b53061e904cb9578890d714309d45d1c549d7948ebac4f",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "preamp_phase_flip_48.pcap",
+      "original_sha256": "2e14f0bb25fbf257f209df991866c3cef72e3a9feec0cef3b7ac9d62b03b518a",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "reamp.pcap",
+      "original_sha256": "b38daaa77c45dc0d4dade7bfa7afc4a0cba29a9dcca5263a31cc461ea7e4d9a5",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "sample_rate.pcap",
+      "original_sha256": "80d21c268d362738db6b497a3a6cf4124ae58fcb5e26a3ecea1053c4468377de",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "settings.pcap",
+      "original_sha256": "1e11ed1ecedf77bdffb9d08768e8c8f42d6ceda3146013e1fc2bca8effe26dd1",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "winapp_init.pcap",
+      "original_sha256": "d5b407478b398a2906ae12216d0cc73167042f7f4c4d9ac1277596d0d4ca8fa2",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    },
+    {
+      "capture": "winapp_init_known.pcap",
+      "original_sha256": "8656fe3daf120fc1b33897fd68fcbb3e259da1fc96e69de2cc879e7c8cc764a2",
+      "packet_limit": 12,
+      "descriptor_records": [
+        [
+          2,
+          1,
+          1,
+          "80ee:0021"
+        ],
+        [
+          8,
+          1,
+          2,
+          "23e5:a2b4"
+        ]
+      ]
+    }
+  ]
+}

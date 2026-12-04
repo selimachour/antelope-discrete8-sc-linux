@@ -1,0 +1,290 @@
+{
+  "captures": {
+    "sends": {
+      "path": "Captures/AuraVerb_sends.pcap",
+      "sha256": "8b8123177696b642f72514585318da388ececca26f029c262f5bc88eb91af206",
+      "bytes": 12874767,
+      "frames": 63430,
+      "duration_us": 135306308,
+      "truncated_records": 0,
+      "setting_writes": 419,
+      "report_families": {
+        "01/70": 419,
+        "82/73": 15645,
+        "82/83": 15645
+      },
+      "varying_status_setting_offsets_16_115": []
+    },
+    "params": {
+      "path": "Captures/AuraVerb_params.pcap",
+      "sha256": "43fa6c4ad5405a7b1918ffb8cd1f5c50666f6ec359188e152481ad2114818244",
+      "bytes": 9667687,
+      "frames": 47630,
+      "duration_us": 93538496,
+      "truncated_records": 0,
+      "setting_writes": 427,
+      "report_families": {
+        "01/70": 427,
+        "82/73": 11691,
+        "82/83": 11692
+      },
+      "varying_status_setting_offsets_16_115": []
+    },
+    "returns": {
+      "path": "Captures/AuraVerb_returns.pcap",
+      "sha256": "2b5c1922d63b5446ce2d62390df23c12a62d7509f9db433f4f2e7e43126e1b30",
+      "bytes": 5959775,
+      "frames": 29366,
+      "duration_us": 58711640,
+      "truncated_records": 0,
+      "setting_writes": 0,
+      "report_families": {
+        "82/73": 7339,
+        "82/83": 7338
+      },
+      "varying_status_setting_offsets_16_115": []
+    },
+    "init": {
+      "path": "Captures/AuraVerb_init.pcap",
+      "sha256": "57b0b2e0a8f48871cfec93daff68a830749bd03418b76057616ca099aff80369",
+      "bytes": 1605766,
+      "frames": 7946,
+      "duration_us": 19381445,
+      "truncated_records": 0,
+      "setting_writes": 0,
+      "report_families": {
+        "01/74": 75,
+        "82/73": 1898,
+        "82/75": 75,
+        "82/83": 1898
+      },
+      "varying_status_setting_offsets_16_115": []
+    }
+  },
+  "sends": {
+    "write_prefix_hex": "e90400",
+    "slot_offset": 19,
+    "attenuation_offset": 20,
+    "pan_plus_32_offset": 21,
+    "attenuation_range": [
+      0,
+      96
+    ],
+    "pan_range": [
+      -30,
+      30
+    ],
+    "infinite_display_code": 96,
+    "directly_written_slots": [
+      1,
+      2,
+      32
+    ],
+    "remaining_slots_inferred_from_order": true,
+    "query_selector": 24,
+    "query_argument": 0,
+    "query_frame": 1387,
+    "reply_frame": 1393,
+    "reply_pair_start": 18,
+    "reply_pair_order": [
+      "attenuation",
+      "pan_plus_32"
+    ],
+    "reply_pairs": [
+      [
+        96,
+        32
+      ],
+      [
+        96,
+        32
+      ],
+      [
+        96,
+        32
+      ],
+      [
+        96,
+        32
+      ],
+      [
+        96,
+        32
+      ],
+      [
+        96,
+        32
+      ],
+      [
+        96,
+        32
+      ],
+      [
+        96,
+        32
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ],
+      [
+        96,
+        2
+      ],
+      [
+        96,
+        62
+      ]
+    ],
+    "readback_confidence": "inferred from selector shape, byte ranges and 32-slot ordering; no known nonfloor startup send reference"
+  },
+  "parameters": {
+    "command_prefix_hex": "da0b0001",
+    "meaningful_length": 29,
+    "observed_fields": {
+      "20": "Color 0..100",
+      "21": "Predelay 0..150",
+      "23": "Early Reflection Gain 0..100",
+      "24": "Late Reflection Delay 0..150",
+      "28": "Reverb enabled 0/1"
+    },
+    "constant_unassigned_fields": {
+      "22": 100,
+      "25": 1,
+      "26": 1,
+      "27": 2
+    },
+    "first_block": "da0b0001010164010101010201",
+    "last_block": "da0b0001649664649601010201",
+    "last_write_frame": 29357,
+    "last_write_time_us": 56992674,
+    "changed_field_runs": [
+      {
+        "offset": 28,
+        "first_frame": 4081,
+        "first_time_us": 8138559
+      },
+      {
+        "offset": 20,
+        "first_frame": 12335,
+        "first_time_us": 24633365
+      },
+      {
+        "offset": 21,
+        "first_frame": 17699,
+        "first_time_us": 34961361
+      },
+      {
+        "offset": 23,
+        "first_frame": 22757,
+        "first_time_us": 44529370
+      },
+      {
+        "offset": 24,
+        "first_frame": 27125,
+        "first_time_us": 52880975
+      }
+    ],
+    "missing_actions": [
+      "Richness",
+      "Reverb Time",
+      "Room Size",
+      "Reverb Level"
+    ],
+    "readback": "not established; whole-block writes disabled"
+  },
+  "returns": {
+    "setting_writes": 0,
+    "commands_and_readback": "unknown; disabled"
+  },
+  "limitations": [
+    "Screenshot is not a known-state reference for the startup capture.",
+    "Status settings and all 83 reports are constant during params/returns.",
+    "No inferred default parameter block or return opcode is safe to send.",
+    "Send replies are requested at startup/Refresh; no automatic subscription or echo established."
+  ]
+}

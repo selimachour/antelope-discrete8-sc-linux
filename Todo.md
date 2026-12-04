@@ -9,12 +9,13 @@
  * add a per preamp preset browser that saves preamp state (small icon is enough, clicking it opens context menu, we need the preamp not to occupy too much space)
 
 ## USB Protocol Analysis
- * analyze mixes_meters.pcap for remaining stereo output meter pairs and pan/fader response
+ * finish AuraVerb parameters/returns: recapture missing Richness/Time/Size/Level and all return writes; establish known-state readback before whole-block writes (32 sends implemented)
+ * hardware-validate inferred AuraVerb selector18 send readback with known nonfloor levels/pans
  * optional locked two-instance hardware validation (file-lock/peer tests pass; final hardware scenario not rerun; user reports the cross-platform device issue clears after a power cycle)
  * optional hardware validation of inferred pan/mute/solo and named readback in monitor 2, headphones 1/2 (four-mix implementation complete)
- * implement live Monitor 2/Reamp switching and mode readback (protocol decoded in Technical section25; app remains preview-only)
+ * hardware-validate Reamp mode/feed switching, mode+trim combinations and mode-specific output-level restoration (capture-tested implementation complete)
  * verify preamp-link hardware follow and discover pair-link state readback (GUI linking and sample-rate controls implemented)
- * confirm the remaining stereo meter pairs and master/Dim tap; decode clip/overrange and ballistics (32 input meters and Monitor 1 L/R implemented)
+ * validate master/Dim meter tap; decode clip/overrange and ballistics (32 inputs, eight preamps and all four stereo buses implemented)
  * figure out surgical eq params and meters
 
 ## OCS proxy

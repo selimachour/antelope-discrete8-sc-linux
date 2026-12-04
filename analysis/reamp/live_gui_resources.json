@@ -1,0 +1,26 @@
+{
+  "normal": {
+    "local_time": "2026-12-04 08:41 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "idle Monitor1 view, Monitor2 output normal; private1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.000384670998756,
+    "cpu_percent_one_core": 4.199676901218391,
+    "rss_initial_mib": 173.57421875,
+    "rss_final_mib": 173.44140625,
+    "preferences": "temporary XDG_STATE_HOME; pointer away"
+  },
+  "reamp": {
+    "local_time": "2026-12-04 08:40 Africa/Tunis",
+    "build": "rebuilt debug binary",
+    "mode": "hardware-free --dry-run",
+    "workload": "idle Monitor1 view, Monitor2 output reamp; private1000x760 Xvfb/Mesa software OpenGL",
+    "warmup_seconds": 3,
+    "observation_seconds": 5.000362225999197,
+    "cpu_percent_one_core": 4.199695752201967,
+    "rss_initial_mib": 172.75390625,
+    "rss_final_mib": 172.73828125,
+    "preferences": "temporary XDG_STATE_HOME; pointer away"
+  }
+}

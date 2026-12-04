@@ -1,326 +1,2380 @@
 {
-  "format": "one-original-pcap-per-zip",
-  "verification": "CRC and exact original byte comparison",
+  "format": "one-cleaned-capture-per-zip",
+  "verification": "CRC, exact cleaned member bytes and every retained original packet record",
+  "policy": "Only original frames1..6 on bus1/device1 when its descriptor is exclusively80ee:0021, all its records are that prefix, and bus1/device2 is exclusively23e5:a2b4; otherwise retain everything.",
+  "frame_numbers": "Historical analysis uses original frame ordinals. Cleaned Wireshark ordinal + frame_number_offset = original ordinal.",
   "captures": [
     {
       "archive": "Captures/48v_on_off.pcap.zip",
       "member": "48v_on_off.pcap",
       "original_bytes": 2220066,
       "original_sha256": "4db736afea3880d10c40a2755931e31b946e7481551fd98580c4ede09cf92f0b",
-      "archive_bytes": 64180,
-      "archive_sha256": "86f1cc0c9687b3fb4700416acb3c54441c38763d240c61db5ace838bea8a2439"
+      "cleaned_bytes": 2219726,
+      "cleaned_sha256": "f359b17c13cfa3eeae8744b6358c79fe2501fc3bc4be98aa58a3d9f5becd07db",
+      "archive_bytes": 64096,
+      "archive_sha256": "8e72a21bd1cdae2929d78d7980e136ff853346215a72b7644d943cc3d01e4df1",
+      "original_frames": 10943,
+      "cleaned_frames": 10937,
+      "original_time_origin_us": 1796239846044036,
+      "cleaned_time_origin_us": 1796239846044036,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "bf32d343864a504cc6e99c7ee0a5edcda0da5b67f9f2d7767e92f95f2e6d016e"
+    },
+    {
+      "archive": "Captures/AuraVerb_init.pcap.zip",
+      "member": "AuraVerb_init.pcap",
+      "original_bytes": 1605766,
+      "original_sha256": "57b0b2e0a8f48871cfec93daff68a830749bd03418b76057616ca099aff80369",
+      "cleaned_bytes": 1605426,
+      "cleaned_sha256": "422c0d039770be7796ba2702a9ab8c48d0e6c5c05b158b4aac0e9b73e5eecb99",
+      "archive_bytes": 44826,
+      "archive_sha256": "eaeb08a07c8d448ef290778cd8870ba7c85b73f175a243bf2fbf480450204593",
+      "original_frames": 7946,
+      "cleaned_frames": 7940,
+      "original_time_origin_us": 1796370061550936,
+      "cleaned_time_origin_us": 1796370066575654,
+      "time_origin_shift_us": 5024718,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "fa15b99a774a853f2d916f8ac918df6bae0e0153b77de668304c9bfe257ba707"
+    },
+    {
+      "archive": "Captures/AuraVerb_params.pcap.zip",
+      "member": "AuraVerb_params.pcap",
+      "original_bytes": 9667687,
+      "original_sha256": "43fa6c4ad5405a7b1918ffb8cd1f5c50666f6ec359188e152481ad2114818244",
+      "cleaned_bytes": 9667347,
+      "cleaned_sha256": "558ca829541d806f6b8326f8fd106eda5ffd80d87f225776ff35d813bff8e5a5",
+      "archive_bytes": 249255,
+      "archive_sha256": "6a1d9547df00cc5aea58064fa8f3392e4146aa87c6005c5c40f2af721bc10dda",
+      "original_frames": 47630,
+      "cleaned_frames": 47624,
+      "original_time_origin_us": 1796371203232695,
+      "cleaned_time_origin_us": 1796371203232695,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "7687fabb4c92df5199533b37931a9f3a6181c6b8e1dd0aab473ff1fcb3808ddd"
+    },
+    {
+      "archive": "Captures/AuraVerb_returns.pcap.zip",
+      "member": "AuraVerb_returns.pcap",
+      "original_bytes": 5959775,
+      "original_sha256": "2b5c1922d63b5446ce2d62390df23c12a62d7509f9db433f4f2e7e43126e1b30",
+      "cleaned_bytes": 5959435,
+      "cleaned_sha256": "d2f4acf1394f3ad973e71a8f164267c043cb5bfcde68ef764a397c0c6f5f54f4",
+      "archive_bytes": 150702,
+      "archive_sha256": "a300137c217677e801f6effe7253a1067ff4218ae93f1db54c093316504851dd",
+      "original_frames": 29366,
+      "cleaned_frames": 29360,
+      "original_time_origin_us": 1796371338639591,
+      "cleaned_time_origin_us": 1796371338639591,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "459b56cbd7f435c8533e4d1eb5a3407be558c42dc4e6c52d2e8884af9b4195ed"
+    },
+    {
+      "archive": "Captures/AuraVerb_sends.pcap.zip",
+      "member": "AuraVerb_sends.pcap",
+      "original_bytes": 12874767,
+      "original_sha256": "8b8123177696b642f72514585318da388ececca26f029c262f5bc88eb91af206",
+      "cleaned_bytes": 12874427,
+      "cleaned_sha256": "e14d60fb703f4b5850ed0d005aa3731b256ff350cb98edd60a4006168b2b146a",
+      "archive_bytes": 333871,
+      "archive_sha256": "b3322bf7f98e93b2e041d5dfb2f6b0e9d90702eb0ac556419a75851d9d1acf1d",
+      "original_frames": 63430,
+      "cleaned_frames": 63424,
+      "original_time_origin_us": 1796370602813860,
+      "cleaned_time_origin_us": 1796370602813860,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "a9c8768d70b08be29b6cc3e0a68bf06cea91209d6c6899c9e9b1d3f14e88c515"
     },
     {
       "archive": "Captures/adat_routing.pcap.zip",
       "member": "adat_routing.pcap",
       "original_bytes": 7902079,
       "original_sha256": "0ad7414fdf5333a146f81493e568266a33f1d97927900e993eab14379abfbcb0",
-      "archive_bytes": 201850,
-      "archive_sha256": "2c3269c54c8e6538bc58690807a3269516c81ad3532748d2ed8da62a38ab2318"
+      "cleaned_bytes": 7901739,
+      "cleaned_sha256": "939d83f1e465e7a223b38aa78efc5a5acff6f80d31db71045df010a8a7b342e0",
+      "archive_bytes": 201771,
+      "archive_sha256": "34870585ca909497bdba5eb5ac81c000d64f31daedc2e7f7bec6628e76bbe6dd",
+      "original_frames": 38934,
+      "cleaned_frames": 38928,
+      "original_time_origin_us": 1796340806202403,
+      "cleaned_time_origin_us": 1796340806202403,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "bf46eb7b1b5dd5766168b84473f9fb39f28cb2718964f688ad488582567eae38"
     },
     {
       "archive": "Captures/adat_routing_init.pcap.zip",
       "member": "adat_routing_init.pcap",
       "original_bytes": 6626833,
       "original_sha256": "35ea638e548afedadc956fbc5827ce12d1009a5f083ce8abd079b6734d038194",
-      "archive_bytes": 170894,
-      "archive_sha256": "8ae50375f1ccf9cea1306b4664fae54c2c62d4b7973b6278252a7953249e3515"
+      "cleaned_bytes": 6626493,
+      "cleaned_sha256": "8feb387e2e3e85930f60313e009e6aaa17c9f24b70c0e5867ec36d95ad60efb2",
+      "archive_bytes": 170812,
+      "archive_sha256": "5d97ce435abd291b4f671abf0c4049b2a32562fb30dfdd9a7e00ea8de0a2db4a",
+      "original_frames": 32652,
+      "cleaned_frames": 32646,
+      "original_time_origin_us": 1796341085491660,
+      "cleaned_time_origin_us": 1796341085491660,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "15c5177b1e8fde177cccd5f5845469b5c5d16a19d49c0353bdf44f4df587d1a3"
     },
     {
       "archive": "Captures/ch1_fx_add_remove.pcap.zip",
       "member": "ch1_fx_add_remove.pcap",
       "original_bytes": 6403533,
       "original_sha256": "ca8dfa7616222def64e1a0acb8de86dfbbc5f86fded90a376c92a2e9546e6e6e",
-      "archive_bytes": 177327,
-      "archive_sha256": "87d066e66ba72c84c066033f5aca517150fce3a0906cb71d8d15c9219a634f86"
+      "cleaned_bytes": 6403193,
+      "cleaned_sha256": "b4b952bf11a29dfb7b9f72d7c8db395206ec5bc5ff24d86a15915d15a90c1fc0",
+      "archive_bytes": 177241,
+      "archive_sha256": "b5776e8cce1583dd51bf72dd0ad3780e2bfd96375561e72eb855ebb358cac084",
+      "original_frames": 31552,
+      "cleaned_frames": 31546,
+      "original_time_origin_us": 1796234294566209,
+      "cleaned_time_origin_us": 1796234294566209,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "d27d8dc16ed622b1bc61e956042b2bded1883e33974df03666eb4788500a37eb"
     },
     {
       "archive": "Captures/ch1_in_all.pcap.zip",
       "member": "ch1_in_all.pcap",
       "original_bytes": 6956911,
       "original_sha256": "0adf7dfcdc46d7537dcdc7119d104822e6ffa8f0b254131ec7820c69c3bb5161",
-      "archive_bytes": 199256,
-      "archive_sha256": "e47f1c0853a37894b3cbe0ba507f88a8e4d0f918603b0b4029e956a583a897c1"
+      "cleaned_bytes": 6956571,
+      "cleaned_sha256": "7355e066d7d758525da63344a0accce79f3c806e336aee44725fd36fde1b9e86",
+      "archive_bytes": 199175,
+      "archive_sha256": "9c568b08dc2b62f5839299563f84a25db5a4c6cf747f617bcf91402f81b9b3f2",
+      "original_frames": 34278,
+      "cleaned_frames": 34272,
+      "original_time_origin_us": 1796229348606740,
+      "cleaned_time_origin_us": 1796229348606740,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "10c3ff72a287cf3fc75cb12360f6cd5b1099fbb7aec86b97fcc8831246ff65e9"
+    },
+    {
+      "archive": "Captures/ch1_in_preamps.cpap.zip",
+      "member": "ch1_in_preamps.cpap",
+      "original_bytes": 1413387,
+      "original_sha256": "d7db393c3a10357b073bec0e6be33ddeda4111881fc4ff095e064f574e5d2099",
+      "cleaned_bytes": 1413047,
+      "cleaned_sha256": "71d2ecccc51bd17d41ce6dda08cded7dee9a4dad33c1239b2af3bc22649e1505",
+      "archive_bytes": 40768,
+      "archive_sha256": "a57a48699c29a26fde76e6ce16998f31ac1336991abf647f3af289da2be3b1ad",
+      "original_frames": 6970,
+      "cleaned_frames": 6964,
+      "original_time_origin_us": 1796229042286734,
+      "cleaned_time_origin_us": 1796229042286734,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "ccd00907669d4dbc0d33725d70ca7e8749d2b3f1a3254def0c6b816123303bf6"
     },
     {
       "archive": "Captures/ch1_meters.pcap.zip",
       "member": "ch1_meters.pcap",
       "original_bytes": 6066959,
       "original_sha256": "c4c3120945a55be41aa5be634e1321b7ef960c9c8455c64d71688a8f6c881a95",
-      "archive_bytes": 158159,
-      "archive_sha256": "d68a2b633e946ea99d261622c28fc83ef6cf5c34617af54d28eb5ff18c26cd03"
+      "cleaned_bytes": 6066619,
+      "cleaned_sha256": "384a455f3171a05ee407002642422a0d7bd07db8cc7f88e35c276c0f77d93463",
+      "archive_bytes": 158073,
+      "archive_sha256": "624f518d9ccbf7a4391d3636051f5487dca2daab428575835f464ccdba860d4f",
+      "original_frames": 29894,
+      "cleaned_frames": 29888,
+      "original_time_origin_us": 1796289802410609,
+      "cleaned_time_origin_us": 1796289802410609,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "a0288a9d767ea79b5687d23b3ca877855fe3426c189d94ff028738d30a4ab4c1"
     },
     {
       "archive": "Captures/ch1vol_different_mixes.pcap.zip",
       "member": "ch1vol_different_mixes.pcap",
       "original_bytes": 2117797,
       "original_sha256": "4e84b4a0a1fc6b345acefe393cfdd9170bd23d1381d27f6c5d1b027df4c65a33",
-      "archive_bytes": 55865,
-      "archive_sha256": "4828aebf839f5b791471fb90b11a6b087567c984eaf55dc79633c0a4afa9245f"
+      "cleaned_bytes": 2117457,
+      "cleaned_sha256": "fd995ad592206e0f8863701776208dd8dbd107da8599e789fd26ed3cd2c628f9",
+      "archive_bytes": 55783,
+      "archive_sha256": "7ea62c44b4ee35f83705428fa5f12eed0315235954a9fee9771d2f141701a389",
+      "original_frames": 10440,
+      "cleaned_frames": 10434,
+      "original_time_origin_us": 1796284251487889,
+      "cleaned_time_origin_us": 1796284251487889,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "927baa4cf148d85236607570b5da870aae74c158beb4f5ea1dce573afc0b01b3"
     },
     {
       "archive": "Captures/ch2_ch32_meters.pcap.zip",
       "member": "ch2_ch32_meters.pcap",
       "original_bytes": 3205471,
       "original_sha256": "a7d45ee5deeb78cc630f9e24db894e4b05565b7b8a7315089a72af2d3f6968e3",
-      "archive_bytes": 81703,
-      "archive_sha256": "430d67452c579324fa4042176b9daf970ea2116cd07a1fb97dadf1af01985132"
+      "cleaned_bytes": 3205131,
+      "cleaned_sha256": "5c634500d05f25fb9be721819819d4ceb373f839235142b47893d00e2f65df7f",
+      "archive_bytes": 81617,
+      "archive_sha256": "0f982a3b41babe5813394e960961f1db6b2971f9d0e1aabe2299d2e948e38047",
+      "original_frames": 15798,
+      "cleaned_frames": 15792,
+      "original_time_origin_us": 1796290830986548,
+      "cleaned_time_origin_us": 1796290830986548,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "e1d2006ab6da7604ccb600e6282ba151ee1befbdf11a0ad54f35e155b4daf526"
     },
     {
       "archive": "Captures/ch2_in_preamps.pcap.zip",
       "member": "ch2_in_preamps.pcap",
       "original_bytes": 1869325,
       "original_sha256": "da89c04821078de1cf5a12c8502b0c5fdbd740849a18c57e2ee1ea528e8d245f",
-      "archive_bytes": 53609,
-      "archive_sha256": "106ef58881687fb36a49249b9e180ba1369d448b14396578fb7c4be78d767344"
+      "cleaned_bytes": 1868985,
+      "cleaned_sha256": "0b1bfb3588b4f79e36681920a530d8c63421237b588b01295732121f1f3e2cd6",
+      "archive_bytes": 53528,
+      "archive_sha256": "004550ec844a9ed5e1560ebf7daa98802c6b5b2d204dd67d6949429de8dea759",
+      "original_frames": 9216,
+      "cleaned_frames": 9210,
+      "original_time_origin_us": 1796229154495883,
+      "cleaned_time_origin_us": 1796229154495883,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "b78dc3d2fd27d9b9e561ce9c1c26c5efedd63ff5e271a40604a4e41d07137524"
     },
     {
       "archive": "Captures/ch32_in_preamps-duplicate.pcap.zip",
       "member": "ch32_in_preamps-duplicate.pcap",
       "original_bytes": 1607049,
       "original_sha256": "fb5df5edff69ab202321906afc0ebc4d8e3fb17806b96e00f4ac062fa1fc0c52",
-      "archive_bytes": 47253,
-      "archive_sha256": "d2fe8c1df3dc69976948cb6ef56f74f17fd852d2beef0a180738bcd32235819a"
+      "cleaned_bytes": 1606709,
+      "cleaned_sha256": "4a189382e84cde882b0975c885097747e7ecf443a8f72ebe55d6ad715a662f36",
+      "archive_bytes": 47174,
+      "archive_sha256": "f5d470f5b85b6c3b9a71552aa984fb8dc2695eabff1053906e11a6b17ff0ef01",
+      "original_frames": 7924,
+      "cleaned_frames": 7918,
+      "original_time_origin_us": 1796230593650909,
+      "cleaned_time_origin_us": 1796230593650909,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "1cdcde9b07ad70eafbb96bc365090d1a96eddb838bfd52fa79b407eea410acea"
     },
     {
       "archive": "Captures/ch32_in_preamps.pcap.zip",
       "member": "ch32_in_preamps.pcap",
       "original_bytes": 2166517,
       "original_sha256": "1b9486a5f930c0d06853c93907e2e034b454e85e576b3d2a2ff3e205046fd424",
-      "archive_bytes": 62470,
-      "archive_sha256": "e2918f7620cb565e0ddd2d31a637563b339e27c42ae63bc9621fb0ab25939d18"
+      "cleaned_bytes": 2166177,
+      "cleaned_sha256": "ed0138c1d1274ff651a360d50099e59ab5a701b42ab7a6e96e813959613007d2",
+      "archive_bytes": 62389,
+      "archive_sha256": "1dbb2fe955f5f449aff9928ea8304a1f4ac249e6af694b51ac6b32cb1b019918",
+      "original_frames": 10680,
+      "cleaned_frames": 10674,
+      "original_time_origin_us": 1796229221541049,
+      "cleaned_time_origin_us": 1796229221541049,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "ee84d5e6a55bce3438a7f6e307440722e9d6bca3995942887e5c38b5b6c34aad"
     },
     {
       "archive": "Captures/ch_1_32_in_preamps.pcap.zip",
       "member": "ch_1_32_in_preamps.pcap",
       "original_bytes": 2092625,
       "original_sha256": "e843ab76c65214a8d041ba62a2df1a334c9a20229dee70820b1be6d97d9f56b4",
-      "archive_bytes": 61249,
-      "archive_sha256": "774f9395137a6792d1de57aa416a772ddd5b957d6852f1b528bcb96da28ba039"
+      "cleaned_bytes": 2092285,
+      "cleaned_sha256": "e14743f43e493bd1158e38e80742081164d3b1b7df0c9803d318cf75ef121c43",
+      "archive_bytes": 61168,
+      "archive_sha256": "b8b801790529da7e60c689b76037a583f0b96e8163d75d0736a81fe2a1beba49",
+      "original_frames": 10316,
+      "cleaned_frames": 10310,
+      "original_time_origin_us": 1796230804700705,
+      "cleaned_time_origin_us": 1796230804700705,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "a90b8bc37cdfdbb983a47ac113d9a3a8dc90be71499833138e2f68589dfd5a18"
     },
     {
       "archive": "Captures/clearQ_1.pcap.zip",
       "member": "clearQ_1.pcap",
       "original_bytes": 17187705,
       "original_sha256": "3ac576308773aee370cb7332ded1e8b119bf892a01e6fa2c4e65f041c178dfe4",
-      "archive_bytes": 462780,
-      "archive_sha256": "d05a3691367579a4142ea66814e2574e9a9e43a756aa8dda7d69c7327ccb82e5"
+      "cleaned_bytes": 17187365,
+      "cleaned_sha256": "8b89a228714bfbacf663adf9ebed7c606f19ed39d8b356f89638348ccec6e2fe",
+      "archive_bytes": 462697,
+      "archive_sha256": "972b41e118f1110da9d510455c0bbff026defc35c4d581007c7c0db335a35f12",
+      "original_frames": 84676,
+      "cleaned_frames": 84670,
+      "original_time_origin_us": 1796296339997890,
+      "cleaned_time_origin_us": 1796296339997890,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "51386bea766bb2d17114042dfffb488a751f567a4d9f207809016a72bb7a4c4f"
     },
     {
       "archive": "Captures/clearQ_2.pcap.zip",
       "member": "clearQ_2.pcap",
       "original_bytes": 1428815,
       "original_sha256": "d32929d128dbcc546c86efe0f5cd9aad46c1fdf445c874367603177d171cd7ff",
-      "archive_bytes": 39067,
-      "archive_sha256": "8403a818bf6f7d80560cae54d4181082b0943cc6ce04b18c88ffb8e350db9a47"
+      "cleaned_bytes": 1428475,
+      "cleaned_sha256": "0198a4e54610353171ce03ca5814d269b8a95de755787ff7b271c15c147fb6e6",
+      "archive_bytes": 38983,
+      "archive_sha256": "c6320c3d638b660ab82cfb47826ed5b099cbf4f24ccb6dd9a5f37936e65a515c",
+      "original_frames": 7046,
+      "cleaned_frames": 7040,
+      "original_time_origin_us": 1796336861627373,
+      "cleaned_time_origin_us": 1796336861627373,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "bbdec9a1aafe916e24df65a9e8d7a1b9d68cb298766c043b7d669eb35b9332f2"
     },
     {
       "archive": "Captures/fx_list_1.pcap.zip",
       "member": "fx_list_1.pcap",
       "original_bytes": 4578563,
       "original_sha256": "afdbb97411068f286bff4b7d8135498b526276afc4a55d2423c0b09f75105e92",
-      "archive_bytes": 126936,
-      "archive_sha256": "9de3bbe62d06d155878d439efd5d39dfe7e2d83c7a34d646e35abd4704611f4d"
+      "cleaned_bytes": 4578223,
+      "cleaned_sha256": "d8d9b07173560a19e150072db68fc391652dd9a9aac7fac56fbbc776e29c1a72",
+      "archive_bytes": 126855,
+      "archive_sha256": "2f66873ff94e88eb74fb4aa8237ff5414c3c0f8b0b1480389e8bbaeffb8fb15e",
+      "original_frames": 22562,
+      "cleaned_frames": 22556,
+      "original_time_origin_us": 1796236946493680,
+      "cleaned_time_origin_us": 1796236946493680,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "8e8a32f4656cf88ca2dc8a69be1438fb26e4e4da5f98689be02916eda11d1439"
     },
     {
       "archive": "Captures/fx_list_2.pcap.zip",
       "member": "fx_list_2.pcap",
       "original_bytes": 6513516,
       "original_sha256": "2b5e8d8ee5002b76490b32f5d58148a3b786b7c437ac911c207886dfc80e3396",
-      "archive_bytes": 177725,
-      "archive_sha256": "27de003afefaa0a6696c30265594487c184531fc6f0b1bac04926786fa227601"
+      "cleaned_bytes": 6513176,
+      "cleaned_sha256": "68f594e3e9193d8f8d5199aab2989098043ea43a4908e9630584b721ed415d43",
+      "archive_bytes": 177642,
+      "archive_sha256": "187263ed238f72fe69d64ce0901ab1542b914edd6c4cd67b7113ea90cb0aebb8",
+      "original_frames": 32093,
+      "cleaned_frames": 32087,
+      "original_time_origin_us": 1796237132321511,
+      "cleaned_time_origin_us": 1796237132321511,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "9e59271bcfb65655a0b46ede4daf95ac3a44b7b62cdcd7f0ab08d4c92a4bedae"
     },
     {
       "archive": "Captures/fx_list_3.pcap.zip",
       "member": "fx_list_3.pcap",
       "original_bytes": 4008945,
       "original_sha256": "55dafa40939ab40092c2236fd32a74f080b1b812e58e966127d041a2968db358",
-      "archive_bytes": 114682,
-      "archive_sha256": "3d03bd8af8615e4551ea3b461425cd1fb80fa25d8bbdeed76f59735c6cbcf08f"
+      "cleaned_bytes": 4008605,
+      "cleaned_sha256": "eb7c288469c6adb20c4f6149d93a95a37798c4406ac59309349407217402ea91",
+      "archive_bytes": 114600,
+      "archive_sha256": "b812a6f5b621daeb97aae2430d64a840fc77511ae0c42518fdce34c0fa9af48d",
+      "original_frames": 19756,
+      "cleaned_frames": 19750,
+      "original_time_origin_us": 1796237332755924,
+      "cleaned_time_origin_us": 1796237332755924,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "58d9ddd24b0534f3b375aa9f5cfee3a2eb3be7866a4ac1bd8a0b1fa0cbbe38c4"
     },
     {
       "archive": "Captures/fx_list_4.pcap.zip",
       "member": "fx_list_4.pcap",
       "original_bytes": 4233057,
       "original_sha256": "77ba4c140e19d3eee86070ad144c826a8bb978c330abf89594823f5471e9042a",
-      "archive_bytes": 117830,
-      "archive_sha256": "48469764a420546617194b886ece703f71abd75524a2e43180790fcad4cffff4"
+      "cleaned_bytes": 4232717,
+      "cleaned_sha256": "b6f0688fd3e340b27977657c7d057fe4d7a5035d6dc49ad587f1c577c491a2af",
+      "archive_bytes": 117748,
+      "archive_sha256": "b92f16ed736f05f38dad92c6ef054f5b2897e93dfb8f13c69a35130f1156397a",
+      "original_frames": 20860,
+      "cleaned_frames": 20854,
+      "original_time_origin_us": 1796237484618966,
+      "cleaned_time_origin_us": 1796237484618966,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "7765007c43979a83017a5166ba447a19bb6bc57fde3a548ad66726edea40ea84"
     },
     {
       "archive": "Captures/fx_list_5.pcap.zip",
       "member": "fx_list_5.pcap",
       "original_bytes": 3840412,
       "original_sha256": "63fb5c70c32d00fb37e4bfe6c9af1849cd5001bbb74d8eff4bd19ee76dea201e",
-      "archive_bytes": 103518,
-      "archive_sha256": "1e2fd7dd5042c81e950f32c9698e0121eae57afbc0a65f3b8a0dea608a4f6238"
+      "cleaned_bytes": 3840072,
+      "cleaned_sha256": "9a3f98b6fbdf22711f3487732aa14a1b10a9c69662622ca889c141ad4b607a52",
+      "archive_bytes": 103436,
+      "archive_sha256": "7a9fd009ba636b5c18eb3c21393660c5417a0d5fd93eb7fa2ca4da7f020f19fa",
+      "original_frames": 18925,
+      "cleaned_frames": 18919,
+      "original_time_origin_us": 1796237603049990,
+      "cleaned_time_origin_us": 1796237603049990,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "25a93b8923423a2e606e45e1bd14bd73b0b7365d6ad091b321200819450dceed"
     },
     {
       "archive": "Captures/fx_list_6.pcap.zip",
       "member": "fx_list_6.pcap",
       "original_bytes": 2522130,
       "original_sha256": "0dd5dbcd5e0f5877688595d86a6b48ff0cc045d8694a685646c7decfc5af5445",
-      "archive_bytes": 68875,
-      "archive_sha256": "f747ecf3bdd2cc12cc3f7e8e84444e87143046ea673c8f6d4cb6765bf06bfc5d"
+      "cleaned_bytes": 2521790,
+      "cleaned_sha256": "4ebf645de2667742682b26c545f69ddbd5ecdc0a64c6455ca112094b8f443e37",
+      "archive_bytes": 68793,
+      "archive_sha256": "a28e47cf251db6a18cd8db0caa258863daf6269313969c4b9948fb39f9cf501f",
+      "original_frames": 12431,
+      "cleaned_frames": 12425,
+      "original_time_origin_us": 1796237761837864,
+      "cleaned_time_origin_us": 1796237761837864,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "3ed1ba0be5b8da5f7a51da8cab97b5226c53f81819441a53458592b81d78a12b"
+    },
+    {
+      "archive": "Captures/in1.cpapng.zip",
+      "member": "in1.cpapng",
+      "original_bytes": 2720664,
+      "original_sha256": "aa331801b0cbd43559fe6861c66a288a86403fad0afed49acb95cdc429072b7c",
+      "cleaned_bytes": 2720324,
+      "cleaned_sha256": "50b68cd358782a99ca37c496766b6e3a3ed54f5cd8cda9765c0c1d590a2eadf7",
+      "archive_bytes": 75949,
+      "archive_sha256": "6f477e1d7669c0bbc0d76c3b8636aa8a4801481a8146443c5a3075b4b896bab9",
+      "original_frames": 13409,
+      "cleaned_frames": 13403,
+      "original_time_origin_us": 1796214150405754,
+      "cleaned_time_origin_us": 1796214150405754,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "9350276b169fe8cdf2433641bcaf2c4032860eeb61a5291dd4de0ef0e94d17c0"
+    },
+    {
+      "archive": "Captures/in2.cpapng.zip",
+      "member": "in2.cpapng",
+      "original_bytes": 2704467,
+      "original_sha256": "804100cd6adb29db059a9a1bec36039531a0166b05b1d0cd20b9a2e1b0f683ba",
+      "cleaned_bytes": 2704127,
+      "cleaned_sha256": "681be017d23168d76acc80e165d6c7e7a7c70fe5a096d93239d678765ddf0cde",
+      "archive_bytes": 75893,
+      "archive_sha256": "e6deb54772dcfae61e8a8e85d942bc2090358381ec46b50e6ea963c05bebd3d3",
+      "original_frames": 13330,
+      "cleaned_frames": 13324,
+      "original_time_origin_us": 1796214212843130,
+      "cleaned_time_origin_us": 1796214212843130,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "d5f1fa8b3c3b7c92bee678c553e78da230ed37ced30d364760d349c64944cfb8"
+    },
+    {
+      "archive": "Captures/in3.cpapng.zip",
+      "member": "in3.cpapng",
+      "original_bytes": 1897296,
+      "original_sha256": "312141e08dc4064da2338357221bf6a47f3441920cefff7fad15e41fac3c3cb3",
+      "cleaned_bytes": 1896956,
+      "cleaned_sha256": "12cf430fb292f5a995e52a97c40bdd0b6248a721df9ff0c88451c8beb828d74a",
+      "archive_bytes": 52357,
+      "archive_sha256": "4b9f79e5467d22cd62411434cabc2ca1d27294974ec92bda2da77710dc706f49",
+      "original_frames": 9353,
+      "cleaned_frames": 9347,
+      "original_time_origin_us": 1796214279240130,
+      "cleaned_time_origin_us": 1796214279240130,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "ed4b48bb868e3115e312b4e366162e13e20d2e4d63875d4141235e8cf5c19385"
+    },
+    {
+      "archive": "Captures/in8.cpapng.zip",
+      "member": "in8.cpapng",
+      "original_bytes": 1873385,
+      "original_sha256": "79971e0fb33c7ad6c62210fb0b49b36e32783599c3e6e2251139a9c8bedd78d1",
+      "cleaned_bytes": 1873045,
+      "cleaned_sha256": "765ca25f8684853ed2ca1111d8c10640b7a71350928961add4178b0e2cca6018",
+      "archive_bytes": 50866,
+      "archive_sha256": "ed3e779b997b7c7d763f59c71c98e9ea9d5bfc68b01d379ac07a739bcdcf597e",
+      "original_frames": 9236,
+      "cleaned_frames": 9230,
+      "original_time_origin_us": 1796214314488624,
+      "cleaned_time_origin_us": 1796214314488624,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "c62384d07165aae6f847ff601a3b82483da5aa2b05b7f1ac8a55a2ff72c9800b"
     },
     {
       "archive": "Captures/main_volumes.pcap.zip",
       "member": "main_volumes.pcap",
       "original_bytes": 10995393,
       "original_sha256": "a47a086cda7acd8be94ff150212f3589063a6b74f2b4b5208b04105cf7b8d2e3",
-      "archive_bytes": 303136,
-      "archive_sha256": "6ee534dcfeb1481fdda0df7ebd7b6be719dea8a03f2f92f493d4132ce25d1f4c"
+      "cleaned_bytes": 10995053,
+      "cleaned_sha256": "b43ecddd99297a869c3ebd5f0817dbb6c70a210cbdb4dd2b398fefb929625f52",
+      "archive_bytes": 303056,
+      "archive_sha256": "3bb4a72290f2585932a8889c954a6306d2b76ccf971e662b2140f6045df43570",
+      "original_frames": 54172,
+      "cleaned_frames": 54166,
+      "original_time_origin_us": 1796282613835454,
+      "cleaned_time_origin_us": 1796282613835454,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "35cf68d174d8a0481108ca251895cee3c5fc653fafaea4a2f166fc61eee07f73"
     },
     {
       "archive": "Captures/mixes_meters.pcap.zip",
       "member": "mixes_meters.pcap",
       "original_bytes": 7544350,
       "original_sha256": "4bc3e1288a15496061e50937c3c12cf89ee57c107c802678a9329c2b0089e3ea",
-      "archive_bytes": 214059,
-      "archive_sha256": "1e0e45023adfb5f207d17d9562f30489b85e828656ed1acd36f8a2b595e6fdc0"
+      "cleaned_bytes": 7544010,
+      "cleaned_sha256": "595d85c0ac5156d4ceedb4fbb64e054eed7210f1872ec4a41c5fd0e820c80a78",
+      "archive_bytes": 213980,
+      "archive_sha256": "72a482f071c9e86751e1b51067fe357fd60ad508b855c5aad0c3c596e8b9da1a",
+      "original_frames": 37171,
+      "cleaned_frames": 37165,
+      "original_time_origin_us": 1796336498812558,
+      "cleaned_time_origin_us": 1796336498812558,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "141ab9f8cdcd92a8c38c470ff112407da125aacf34125c92af1d8033f29c7c87"
     },
     {
       "archive": "Captures/mon1_mutes_solos.pcap.zip",
       "member": "mon1_mutes_solos.pcap",
       "original_bytes": 3669123,
       "original_sha256": "ba9bd71f7da16b4c4f012962d39e131768ab990c12c38050632be1ad28a126a9",
-      "archive_bytes": 104615,
-      "archive_sha256": "93502490dbb8defae8630813160f47b1a4c2d8683d054f70b28192b63d94b8ca"
+      "cleaned_bytes": 3668783,
+      "cleaned_sha256": "6f841d52a250d37c7ffde8510c7591c222047e36b9567956a52a39f7931100a3",
+      "archive_bytes": 104535,
+      "archive_sha256": "e5ce71c49344300d57f4bc6d243dc77a1c2b2aaf027cfa33f797dbc4a81cd153",
+      "original_frames": 18082,
+      "cleaned_frames": 18076,
+      "original_time_origin_us": 1796232005802832,
+      "cleaned_time_origin_us": 1796232005802832,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "45b1f14b049c599ca75f018125d2873b98d4fd446f822992033ba2f1f5dbc943"
+    },
+    {
+      "archive": "Captures/mon1ch01pan.cpap.zip",
+      "member": "mon1ch01pan.cpap",
+      "original_bytes": 2179103,
+      "original_sha256": "52fa5df782a880f95cc67e5cd28f8918341ed95b13410ea3935bb427be5e645c",
+      "cleaned_bytes": 2178763,
+      "cleaned_sha256": "a405b2471a1a9b6e4e1093b69667e32ebf7e47873a8eca674cbf660912038237",
+      "archive_bytes": 62954,
+      "archive_sha256": "539e9d3bae4deb404052821d8678ae86ae958b63c353d5c24d0bd4dcc7eed1fc",
+      "original_frames": 10742,
+      "cleaned_frames": 10736,
+      "original_time_origin_us": 1796218386845481,
+      "cleaned_time_origin_us": 1796218386845481,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "2032cea4813732bbfdc392c3dedd4087a3a364736964e6e37138a45f4c114f58"
+    },
+    {
+      "archive": "Captures/mon1ch01volume.cpap.zip",
+      "member": "mon1ch01volume.cpap",
+      "original_bytes": 2516489,
+      "original_sha256": "c767b3215e6aa2f0970fa388c7dadefb57bd87b4a18d7b3aa77b8aec44754e5d",
+      "cleaned_bytes": 2516149,
+      "cleaned_sha256": "d8846b8e203100f10765367f64eb2bf69540418eff696f328b29f0b8513c2410",
+      "archive_bytes": 71576,
+      "archive_sha256": "e6c61ecb8b828e1a5281b6db13de57917660305bcc1df73f200c3345befc186e",
+      "original_frames": 12404,
+      "cleaned_frames": 12398,
+      "original_time_origin_us": 1796218136157527,
+      "cleaned_time_origin_us": 1796218136157527,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "1b14e3bf6bfaec9c15d1279edc06d95c413c8f132bde6239be2bd91d1fa7667f"
+    },
+    {
+      "archive": "Captures/mon1ch02volume.cpap.zip",
+      "member": "mon1ch02volume.cpap",
+      "original_bytes": 2427575,
+      "original_sha256": "2dae76980c8f6e4b9aebc72c151e6641fb70bf5d007244bb38c252a36eeb0965",
+      "cleaned_bytes": 2427235,
+      "cleaned_sha256": "97ac133e8e73e347c232f524231c1a1d1b6583e7dcac61b9d98adf6531251d6d",
+      "archive_bytes": 69180,
+      "archive_sha256": "0a1b470a5fdc0c2bfa4a82027825aa3d707dd5339d7dcfe22367ad4866b18482",
+      "original_frames": 11966,
+      "cleaned_frames": 11960,
+      "original_time_origin_us": 1796218193648881,
+      "cleaned_time_origin_us": 1796218193648881,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "caa451dc06c7c8d350b54fcd12f6050a32fd10f0f41efdcef07197fc36d56279"
+    },
+    {
+      "archive": "Captures/mon1ch32pan.cpap.zip",
+      "member": "mon1ch32pan.cpap",
+      "original_bytes": 2298061,
+      "original_sha256": "f31764f019418a6722b5881fa343eb04b6d768a51a4b4d4f7ff1e93aeb94cd50",
+      "cleaned_bytes": 2297721,
+      "cleaned_sha256": "f436aafd5387f3aa69ed17d9011c1a991b70d2abccd1258a0d9586a5b829f9c9",
+      "archive_bytes": 66049,
+      "archive_sha256": "8f06acc8d9f1098101b5bae77424bdbf1f40b042c21ac423c89543d6ba796ed4",
+      "original_frames": 11328,
+      "cleaned_frames": 11322,
+      "original_time_origin_us": 1796218427937193,
+      "cleaned_time_origin_us": 1796218427937193,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "2b070e33abeb0221e57cdf1c4dfc3ce2ca258843248029b0cfa73c5aaaed7399"
+    },
+    {
+      "archive": "Captures/mon1ch32volume.cpap.zip",
+      "member": "mon1ch32volume.cpap",
+      "original_bytes": 3114527,
+      "original_sha256": "c2409e2488ebefe04f1f5b9ad2e7e28a24192163e9414ce94b0ea00fa24823c9",
+      "cleaned_bytes": 3114187,
+      "cleaned_sha256": "bcb0d7be4bde6f33522ef1e6ff88f2ecf49f22e0561f68a46cda600d9a312cda",
+      "archive_bytes": 88950,
+      "archive_sha256": "0375c42e944ad839cd6f1f0d029c2b06b1b5800b2d7e006a5431475bd394dec2",
+      "original_frames": 15350,
+      "cleaned_frames": 15344,
+      "original_time_origin_us": 1796218270901661,
+      "cleaned_time_origin_us": 1796218270901661,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "8f6e06317cda5dc74cc452383c2d0de87bb7b7757a5f5aaa9c3fd34520940c0d"
     },
     {
       "archive": "Captures/osc1.pcap.zip",
       "member": "osc1.pcap",
       "original_bytes": 4829471,
       "original_sha256": "cae3f11b1e1c7095acb4a319f32bc2cf33babfc8c4799e44ee99d989a0885b0a",
-      "archive_bytes": 126173,
-      "archive_sha256": "b9c9807f41a3fbe4f3143fd893965015188c7b73fff460634972259758c818ef"
+      "cleaned_bytes": 4829131,
+      "cleaned_sha256": "064d1c51b641de97e580ab14e1a1b7851da00e20c38d1a5356db507499eed1f6",
+      "archive_bytes": 126087,
+      "archive_sha256": "9ba308d0bde7722b4971d136362a852026a69f2a14cd9643b9a6504b9242aad7",
+      "original_frames": 23798,
+      "cleaned_frames": 23792,
+      "original_time_origin_us": 1796288519767167,
+      "cleaned_time_origin_us": 1796288519767167,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "b73a53b0b9380d2b9c9a93b1963680fdd234751547e682314ba8649310e474ad"
     },
     {
       "archive": "Captures/osc2.pcap.zip",
       "member": "osc2.pcap",
       "original_bytes": 5349963,
       "original_sha256": "6ca24413f438614d8cc76a9df82b03522606d4616b71842806741062a37a45eb",
-      "archive_bytes": 139019,
-      "archive_sha256": "0aac04015b867534bd6ed522940344b6fb1b372801cb328eaf0bba74353a962f"
+      "cleaned_bytes": 5349623,
+      "cleaned_sha256": "aed919cc590436dee24df2c49386f1aea5b414a8e5ebba8ab10f3abd0089b6bd",
+      "archive_bytes": 138934,
+      "archive_sha256": "01031dbe1da0956346771cfe3941fb9bcabcd9fd58eddba5476b65acc843c271",
+      "original_frames": 26362,
+      "cleaned_frames": 26356,
+      "original_time_origin_us": 1796288596954402,
+      "cleaned_time_origin_us": 1796288596954402,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "2c007f2e0c6295a21da6395f6f5a0bdba8c33e247890615c12d1e0e9fbcce44f"
     },
     {
       "archive": "Captures/pan_law.pcap.zip",
       "member": "pan_law.pcap",
       "original_bytes": 2289941,
       "original_sha256": "7e0c3c460cdc5d2198ed1bdd86707bee344107cf0284f6ac71d3eabaf6476fed",
-      "archive_bytes": 60272,
-      "archive_sha256": "e55a42d7ee37f3fc31e37b0996ea39595a5be13e036da72251952d61ad8ca315"
+      "cleaned_bytes": 2289601,
+      "cleaned_sha256": "79381b8519310786b51062f9a11b746cc47236d1f993b39a6c9fc59b07b9745a",
+      "archive_bytes": 60185,
+      "archive_sha256": "38650d09a740b1ef98e93ac986dcb5b3afc0ac68fa0efb21223e46c463581931",
+      "original_frames": 11288,
+      "cleaned_frames": 11282,
+      "original_time_origin_us": 1796288304011249,
+      "cleaned_time_origin_us": 1796288304011249,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "c9ad948b4602c784d0c3f36990dc0274252ec00fb4a0428d4b794302e2a75e59"
     },
     {
       "archive": "Captures/physical_preamp_gain.pcap.zip",
       "member": "physical_preamp_gain.pcap",
       "original_bytes": 5073883,
       "original_sha256": "a4a825dda06adff5402644fe8059be11c2c36db5d4acfede8ed6531d27c384ce",
-      "archive_bytes": 135747,
-      "archive_sha256": "069b27fbec695f18ec49cfecf7e815f1fd217bd3697c6164eb97b24a9758274b"
+      "cleaned_bytes": 5073543,
+      "cleaned_sha256": "01cbbc24083bbe2fc4b89f6febf88b22b76cbe34090e8a559e37fa52d8d05fcc",
+      "archive_bytes": 135663,
+      "archive_sha256": "bbf07373d3b386a0210d5b85cb680c1dfc73392c6de7116dfe7c903b884e9b4c",
+      "original_frames": 25002,
+      "cleaned_frames": 24996,
+      "original_time_origin_us": 1796238907250254,
+      "cleaned_time_origin_us": 1796238907250254,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "e625ba37ac678c7f8cd1bc913af8342e556cc3c86401629f9a8908ccb7620f2d"
+    },
+    {
+      "archive": "Captures/preamp1.pcapng.zip",
+      "member": "preamp1.pcapng",
+      "original_bytes": 7888155,
+      "original_sha256": "0f01918d6c75f07b9a7e29767a44a30ec013b1ed9447e1128db079c78289b2e7",
+      "cleaned_bytes": 7888155,
+      "cleaned_sha256": "0f01918d6c75f07b9a7e29767a44a30ec013b1ed9447e1128db079c78289b2e7",
+      "archive_bytes": 222565,
+      "archive_sha256": "9dad5cf41401e75c8ab7685c1c44d8c0425c2622cf4a4255800531217ebefa87",
+      "original_frames": 38857,
+      "cleaned_frames": 38857,
+      "original_time_origin_us": 1796209738924337,
+      "cleaned_time_origin_us": 1796209738924337,
+      "time_origin_shift_us": 0,
+      "removed_frames": [],
+      "frame_number_offset": 0,
+      "removed_bytes": 0,
+      "descriptor_identities": [],
+      "retained_record_sha256": "4ce159b5009755b9cd38c0af45e4a05bd58c4799cf4dbc0f9ef940b23ed53930"
     },
     {
       "archive": "Captures/preamp1_meters.pcap.zip",
       "member": "preamp1_meters.pcap",
       "original_bytes": 2039033,
       "original_sha256": "ac50e1458ad7bb5165eedb75af791235ccf158dae93b064436a55ab996cdef29",
-      "archive_bytes": 55118,
-      "archive_sha256": "0e719660f9fcb6b324048414c453bb3abe71806de7288a5ff111a8481cbb1e18"
+      "cleaned_bytes": 2038693,
+      "cleaned_sha256": "26d2264323f55a8614803525800129af70bc8a5215690b8fbbd3aba85f2e79dd",
+      "archive_bytes": 55033,
+      "archive_sha256": "70fc8864f4e8110caf6615bda512da8eac5ea45ff72e75563d1e04206d39c265",
+      "original_frames": 10052,
+      "cleaned_frames": 10046,
+      "original_time_origin_us": 1796335466804424,
+      "cleaned_time_origin_us": 1796335466804424,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "6022c3fa7ae6f49fd4c2727550ca35f88a4b11d616947a791d4b2d71d173c98a"
+    },
+    {
+      "archive": "Captures/preamp2.pcapng.zip",
+      "member": "preamp2.pcapng",
+      "original_bytes": 2853426,
+      "original_sha256": "a4974df910ee40a3c002a0ab006362e7194e519e50a375a9ea15bfc7b47bddfe",
+      "cleaned_bytes": 2853086,
+      "cleaned_sha256": "3380c54056dadf88168090beca80fb18052909842051be278c57bcc76aaebac1",
+      "archive_bytes": 78170,
+      "archive_sha256": "536ea767d86018f94fc09d3ee973c9f766a3005291e920c7f4b97e59a78f85f6",
+      "original_frames": 14063,
+      "cleaned_frames": 14057,
+      "original_time_origin_us": 1796213932860185,
+      "cleaned_time_origin_us": 1796213932860185,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "c2934e9c291eb8175ee8b267c40d0a507781f791bf103d04903a04ef43adaed9"
     },
     {
       "archive": "Captures/preamp2_meters.pcap.zip",
       "member": "preamp2_meters.pcap",
       "original_bytes": 2098715,
       "original_sha256": "801dca27580be7647cc9c2faa5fb9ceec281b5ed05aa9562436e4368142b5106",
-      "archive_bytes": 58058,
-      "archive_sha256": "3a80015ffcba136fda4b24739cdda2e02596f773408a18a073f8b4e9342653b1"
+      "cleaned_bytes": 2098375,
+      "cleaned_sha256": "2c7bb21dc2cd5e1163945c6462222301bc6c41bb34dd7f055a0ba6590f22d6bd",
+      "archive_bytes": 57977,
+      "archive_sha256": "2466583dee9f5b0df7b97a3cefa48c7d5c0ab9f67e4af3ec0e3fab3f32952c30",
+      "original_frames": 10346,
+      "cleaned_frames": 10340,
+      "original_time_origin_us": 1796335862790440,
+      "cleaned_time_origin_us": 1796335862790440,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "f3fc82c84854e125f05eea793206f74c06248902d6c4b74cf412bbe64209c6f6"
+    },
+    {
+      "archive": "Captures/preamp8.pcapng.zip",
+      "member": "preamp8.pcapng",
+      "original_bytes": 2749533,
+      "original_sha256": "4ef66d2ba35c7f263a1badec6c1d61b7043831c31d52c382265716dac2c4dabb",
+      "cleaned_bytes": 2749193,
+      "cleaned_sha256": "3b2bf874ab8d7674c699b6910f3b5d1f42fe2325a2183bb3f0dce20ddafea29d",
+      "archive_bytes": 76270,
+      "archive_sha256": "0ad138f0970ee57a5d2f7717d7e39dce309e3ca8c14b2b3840be7c91aa5c70cb",
+      "original_frames": 13552,
+      "cleaned_frames": 13546,
+      "original_time_origin_us": 1796214008662852,
+      "cleaned_time_origin_us": 1796214008662852,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "e9981c18cea048e93620560606adcf96eb4b24a39dc74173b3288f25b71e231f"
     },
     {
       "archive": "Captures/preamp8_meters.pcap.zip",
       "member": "preamp8_meters.pcap",
       "original_bytes": 2365008,
       "original_sha256": "10123927b7109d992c7c2c0d30769588f3b325051b3f4187e9d350da37edecab",
-      "archive_bytes": 64419,
-      "archive_sha256": "4b568bfcd94efd89f0c4697cd6b07b1e6ddef8ac37fda61736686bb9d7f6bf50"
+      "cleaned_bytes": 2364668,
+      "cleaned_sha256": "381bef00205a13b22db4c8bbf378d1b8343c566c1f5cad87caafa3b06aac3c5a",
+      "archive_bytes": 64338,
+      "archive_sha256": "6dfbea789531169fdab8f9c3c94e8570e2d5fcf9841ff3b92fbb0fd3636a430e",
+      "original_frames": 11657,
+      "cleaned_frames": 11651,
+      "original_time_origin_us": 1796335940339039,
+      "cleaned_time_origin_us": 1796335940339039,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "a3e549a66cd7d7bccc93415fe68be99d5dba5234872121b494ccf6a1a8c8e759"
     },
     {
       "archive": "Captures/preamp_1_meters.pcap.zip",
       "member": "preamp_1_meters.pcap",
       "original_bytes": 4752737,
       "original_sha256": "96203dd6fe3a2eb3c2cf6ad6503ab392ab4cdd8dfb3f914a4868289ee3ff59bc",
-      "archive_bytes": 128246,
-      "archive_sha256": "e0289f6b50577b54c0e11689e4d87e29aedc0bc1c8912940a53c91488f833e8b"
+      "cleaned_bytes": 4752397,
+      "cleaned_sha256": "041d0ca09cf0e064debb851589c1a5a45e605b3bc9257d03dfa2938f096913db",
+      "archive_bytes": 128163,
+      "archive_sha256": "8db9de381861800ca913cf703249e21c10d77a5697eeb5b691ee5683d2ef6c08",
+      "original_frames": 23420,
+      "cleaned_frames": 23414,
+      "original_time_origin_us": 1796339769824886,
+      "cleaned_time_origin_us": 1796339769824886,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "fe89ee951d93986c3faa1097673c41edd6fc3a9cd27c677d5b8163e8b29b75f1"
     },
     {
       "archive": "Captures/preamp_2_meters.pcap.zip",
       "member": "preamp_2_meters.pcap",
       "original_bytes": 5100230,
       "original_sha256": "6eb7f8739a20cbb669a5f3ae6695fdffd63857bd07db1497e104f1103433dada",
-      "archive_bytes": 135215,
-      "archive_sha256": "06f31fd91aaab5bf95a0349c6064e6f7abb30c7add1315aeede13d22d024c335"
+      "cleaned_bytes": 5099890,
+      "cleaned_sha256": "f820d87c312a39e09958b865080b394188106096dbb510d199fda873f998b1c3",
+      "archive_bytes": 135133,
+      "archive_sha256": "c512dc4079d257460d5e34f5f9a66ca3fc60a8eb7dcb8925f27baed110de8c6b",
+      "original_frames": 25131,
+      "cleaned_frames": 25125,
+      "original_time_origin_us": 1796340001880998,
+      "cleaned_time_origin_us": 1796340001880998,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "e9a8a6c21fef3d5e8c221d3823ec1e1b76b1955d96573412f31e95944f58e4c8"
     },
     {
       "archive": "Captures/preamp_7_meters.pcap.zip",
       "member": "preamp_7_meters.pcap",
       "original_bytes": 4120595,
       "original_sha256": "66be07085b159093d03d496ee571b2de72e1af45707428fdace0eab11e044f98",
-      "archive_bytes": 108190,
-      "archive_sha256": "9c2f53278b80ba78d8de30da7c54e10eed78ed423fe43316c98d0c10fea2df3b"
+      "cleaned_bytes": 4120255,
+      "cleaned_sha256": "25030d631c35507de6fbfb931912ccc49b852cc09db7a0345f35a2e34b4bef01",
+      "archive_bytes": 108101,
+      "archive_sha256": "5b8929eb039aefd74fe0e23552260014c782704e0b8fcf9e89a027ebbc0cb430",
+      "original_frames": 20306,
+      "cleaned_frames": 20300,
+      "original_time_origin_us": 1796340156375677,
+      "cleaned_time_origin_us": 1796340156375677,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "156ee5e2ce2228f231597ad1937e1644800bbf7b607defc72f06b01bf36ed7d3"
     },
     {
       "archive": "Captures/preamp_link.pcap.zip",
       "member": "preamp_link.pcap",
       "original_bytes": 3739767,
       "original_sha256": "ab36d11c0eb3ec0ef1b53061e904cb9578890d714309d45d1c549d7948ebac4f",
-      "archive_bytes": 98619,
-      "archive_sha256": "0079bd5917df8dce744d0e60ad4974674bcf4ea4a5f51526cafdc934c82e80b7"
+      "cleaned_bytes": 3739427,
+      "cleaned_sha256": "4361c051777435d5f620d2a9a84e8aa007bee23bd2443f056759155961043dd3",
+      "archive_bytes": 98534,
+      "archive_sha256": "f5a923927a8d24de16c3374c0a89480544e80f60c70b5481e004cced5c378ff6",
+      "original_frames": 18430,
+      "cleaned_frames": 18424,
+      "original_time_origin_us": 1796295128922498,
+      "cleaned_time_origin_us": 1796295128922498,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "7a7bc8b02d2316a0317cd4412a92126f4bdffb184821f7d3628d335ccb13a437"
     },
     {
       "archive": "Captures/preamp_phase_flip_48.pcap.zip",
       "member": "preamp_phase_flip_48.pcap",
       "original_bytes": 5626812,
       "original_sha256": "2e14f0bb25fbf257f209df991866c3cef72e3a9feec0cef3b7ac9d62b03b518a",
-      "archive_bytes": 149458,
-      "archive_sha256": "07a6562c8ce424170b5c621cc773131a216f7a219e0179149b0b6f8dfeec792a"
+      "cleaned_bytes": 5626472,
+      "cleaned_sha256": "c90a1ad4f50709f18ece2282ca32cedaa2b032a4238a7b19268e78edb47a91e1",
+      "archive_bytes": 149378,
+      "archive_sha256": "497646367809a4957be5455bbe6f1e720625cbac96cbcf43f70c1f27a75f6fd1",
+      "original_frames": 27725,
+      "cleaned_frames": 27719,
+      "original_time_origin_us": 1796294491275200,
+      "cleaned_time_origin_us": 1796294491275200,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "58079f83dc2bc7bfad7a58adc48248e7dd8fe0fbec6f55825bcf35326e5d9c8c"
     },
     {
       "archive": "Captures/reamp.pcap.zip",
       "member": "reamp.pcap",
       "original_bytes": 3263486,
       "original_sha256": "b38daaa77c45dc0d4dade7bfa7afc4a0cba29a9dcca5263a31cc461ea7e4d9a5",
-      "archive_bytes": 88103,
-      "archive_sha256": "a761278536274b3cc00f38b9f0a337d2573af3531bb6cd8517930c555480adf9"
+      "cleaned_bytes": 3263146,
+      "cleaned_sha256": "23da2189069161fd3b1fae9655f8750efdc66da67d7804d8881854ecdb378b0f",
+      "archive_bytes": 88023,
+      "archive_sha256": "d22f1a89ca80947a9d46b1006100a6037625b47d936aad320e92b19d0ab989e4",
+      "original_frames": 16083,
+      "cleaned_frames": 16077,
+      "original_time_origin_us": 1796337496386848,
+      "cleaned_time_origin_us": 1796337496386848,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "1584e4472c266d5046cbdecf1393f5a8ed7261b67e8056350aedd97e36d06a38"
     },
     {
       "archive": "Captures/sample_rate.pcap.zip",
       "member": "sample_rate.pcap",
       "original_bytes": 3921249,
       "original_sha256": "80d21c268d362738db6b497a3a6cf4124ae58fcb5e26a3ecea1053c4468377de",
-      "archive_bytes": 108554,
-      "archive_sha256": "6593b8d8092de49324a526df61f0fb133e9f775dfe648e55b5965881a9d47d1c"
+      "cleaned_bytes": 3920909,
+      "cleaned_sha256": "4c91c1b4f41a040b3280a325680bf1788c7f82fa6db76a8c5db671a62a670fed",
+      "archive_bytes": 108469,
+      "archive_sha256": "a2b7d5bf56828aec29ad2a397ef04111181ade8b1def368b62386b66cfcb5fc3",
+      "original_frames": 19324,
+      "cleaned_frames": 19318,
+      "original_time_origin_us": 1796294781803397,
+      "cleaned_time_origin_us": 1796294781803397,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "f88b84c7814d28edd3cd4b519846b7b1788efaeddeb0a98eb40ab9b7c14c9cbf"
     },
     {
       "archive": "Captures/settings.pcap.zip",
       "member": "settings.pcap",
       "original_bytes": 8678351,
       "original_sha256": "1e11ed1ecedf77bdffb9d08768e8c8f42d6ceda3146013e1fc2bca8effe26dd1",
-      "archive_bytes": 229099,
-      "archive_sha256": "804ad5c0a7dcebf69797b4923a7a173197ac8481c09dfb8328d705f6716f1fda"
+      "cleaned_bytes": 8678011,
+      "cleaned_sha256": "8e2a354e4f162c877ba4a511f8a7080780dacd20f5425e107f05e61ebd57dba0",
+      "archive_bytes": 229014,
+      "archive_sha256": "f4537d5f74be406e140e01b5ebf3a0998dd8e279f12c969f1c283f2a501da248",
+      "original_frames": 42758,
+      "cleaned_frames": 42752,
+      "original_time_origin_us": 1796293269468676,
+      "cleaned_time_origin_us": 1796293269468676,
+      "time_origin_shift_us": 0,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "9b71adaa50d90c5d8de45d4aba4840a7cd420a70cabb88a48f4d0cd1d491a482"
     },
     {
       "archive": "Captures/winapp_init.pcap.zip",
       "member": "winapp_init.pcap",
       "original_bytes": 2266691,
       "original_sha256": "d5b407478b398a2906ae12216d0cc73167042f7f4c4d9ac1277596d0d4ca8fa2",
-      "archive_bytes": 68214,
-      "archive_sha256": "8d6be0897fc8c9736de81310e2899ad1080c36d42e143f6df1b9dc8b116b50ba"
+      "cleaned_bytes": 2266351,
+      "cleaned_sha256": "050d795752b7ca3cbbbb17cc06e6f788133600190a4c5cbd410454dbac66fe70",
+      "archive_bytes": 68108,
+      "archive_sha256": "4070cabcc78ed386ba569f540f90d2e4069a98525b90acb4dfad9c1c2be21fad",
+      "original_frames": 11201,
+      "cleaned_frames": 11195,
+      "original_time_origin_us": 1796235880361192,
+      "cleaned_time_origin_us": 1796235884003937,
+      "time_origin_shift_us": 3642745,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "7efbb3af18ea0205bde1e862c3add197a04ef1de07f015095c43f08b7553fe59"
     },
     {
       "archive": "Captures/winapp_init_known.pcap.zip",
       "member": "winapp_init_known.pcap",
       "original_bytes": 9477294,
       "original_sha256": "8656fe3daf120fc1b33897fd68fcbb3e259da1fc96e69de2cc879e7c8cc764a2",
-      "archive_bytes": 253889,
-      "archive_sha256": "c53b2ef898493556dc245e1eeb0f2bb53b5e239f1da58e5ed8f215fc7b872e19"
+      "cleaned_bytes": 9476954,
+      "cleaned_sha256": "b03dd15ed3558a44bc5193c5c4c78405f868f2f2d667e7177df2d4850e7a4941",
+      "archive_bytes": 253788,
+      "archive_sha256": "03b9c27e84a12432b13af243cd53da9684b8d47c7025f36fe5410ab1573e4afa",
+      "original_frames": 46722,
+      "cleaned_frames": 46716,
+      "original_time_origin_us": 1796236598938962,
+      "cleaned_time_origin_us": 1796236603977732,
+      "time_origin_shift_us": 5038770,
+      "removed_frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "frame_number_offset": 6,
+      "removed_bytes": 340,
+      "descriptor_identities": [
+        {
+          "bus": 1,
+          "device": 1,
+          "usb_ids": [
+            "80ee:0021"
+          ]
+        },
+        {
+          "bus": 1,
+          "device": 2,
+          "usb_ids": [
+            "23e5:a2b4"
+          ]
+        }
+      ],
+      "retained_record_sha256": "f4df5172307aa6278eebd029eac268ce4bb55fffea1d678a85b8ddabce69fab9"
     }
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "local_time": "2026-12-04 08:31 Africa/Tunis",
+  "build": "rebuilt debug binary",
+  "mode": "hardware-free --dry-run",
+  "workload": "fresh idle Monitor1; private1000x760 Xvfb/Mesa software OpenGL",
+  "warmup_seconds": 3,
+  "observation_seconds": 5.000344498999766,
+  "cpu_percent_one_core": 3.999724419787608,
+  "rss_initial_mib": 173.30859375,
+  "rss_final_mib": 173.31640625,
+  "preferences": "temporary XDG_STATE_HOME; pointer away"
+}

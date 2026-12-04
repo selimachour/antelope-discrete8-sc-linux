@@ -4,6 +4,7 @@ use eframe::egui::{self, Color32, Response, Sense, Stroke, StrokeKind, Ui, Widge
 pub struct VolumeFader<'a> {
     pub value: &'a mut i16,
     pub height: f32,
+    pub minimum: i16,
 }
 
 impl Widget for VolumeFader<'_> {
@@ -20,7 +21,7 @@ impl Widget for VolumeFader<'_> {
         let position = |value: i16| {
             egui::remap(
                 f32::from(value),
-                f32::from(MixerState::VOLUME_MIN)..=f32::from(MixerState::VOLUME_MAX),
+                f32::from(self.minimum)..=f32::from(MixerState::VOLUME_MAX),
                 bottom..=top,
             )
         };
@@ -28,7 +29,7 @@ impl Widget for VolumeFader<'_> {
             egui::remap_clamp(
                 y,
                 top..=bottom,
-                f32::from(MixerState::VOLUME_MAX)..=f32::from(MixerState::VOLUME_MIN),
+                f32::from(MixerState::VOLUME_MAX)..=f32::from(self.minimum),
             )
             .round() as i16
         };
@@ -60,7 +61,7 @@ impl Widget for VolumeFader<'_> {
             {
                 *self.value = from_y(pointer.y);
             }
-            wheel_level(ui, &response, self.value);
+            wheel_level_range(ui, &response, self.value, self.minimum);
             if response.has_focus() {
                 ui.input(|input| {
                     for (key, step) in [
@@ -74,14 +75,14 @@ impl Widget for VolumeFader<'_> {
                         }
                     }
                     if input.key_pressed(egui::Key::Home) {
-                        *self.value = MixerState::VOLUME_MIN;
+                        *self.value = self.minimum;
                     }
                     if input.key_pressed(egui::Key::End) {
                         *self.value = MixerState::VOLUME_MAX;
                     }
                 });
             }
-            *self.value = (*self.value).clamp(MixerState::VOLUME_MIN, MixerState::VOLUME_MAX);
+            *self.value = (*self.value).clamp(self.minimum, MixerState::VOLUME_MAX);
         }
         if *self.value != before {
             response.mark_changed();
@@ -101,7 +102,7 @@ impl Widget for VolumeFader<'_> {
                 Stroke::new(1.0_f32, ui.visuals().widgets.noninteractive.bg_stroke.color),
                 StrokeKind::Inside,
             );
-            for value in [0, -12, -24, -48, -72, -90] {
+            for value in [0, -12, -24, -48, -72, self.minimum] {
                 let y = position(value);
                 for sign in [-1.0, 1.0] {
                     painter.line_segment(
@@ -187,6 +188,10 @@ impl Widget for VolumeFader<'_> {
 
 /// Shared volume-wheel behavior for faders and matrix intersections.
 pub fn wheel_level(ui: &mut Ui, response: &Response, level: &mut i16) {
+    wheel_level_range(ui, response, level, MixerState::VOLUME_MIN);
+}
+
+fn wheel_level_range(ui: &mut Ui, response: &Response, level: &mut i16, minimum: i16) {
     if !ui.is_enabled() {
         return;
     }
@@ -227,10 +232,8 @@ pub fn wheel_level(ui: &mut Ui, response: &Response, level: &mut i16) {
                 if value.round() as i16 != *level {
                     *value = f32::from(*level);
                 }
-                *value = (*value + wheel).clamp(
-                    f32::from(MixerState::VOLUME_MIN),
-                    f32::from(MixerState::VOLUME_MAX),
-                );
+                *value =
+                    (*value + wheel).clamp(f32::from(minimum), f32::from(MixerState::VOLUME_MAX));
                 *value
             });
             *level = accumulated.round() as i16;
@@ -265,6 +268,7 @@ mod tests {
                         VolumeFader {
                             value,
                             height: 190.0,
+                            minimum: MixerState::VOLUME_MIN,
                         },
                     ));
                 });

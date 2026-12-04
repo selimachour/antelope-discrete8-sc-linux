@@ -28,7 +28,7 @@ def analyze(ch):
     assert all(r['payload'][21] == 0 for r in other if zero[0]['time_us'] <= r['time_us'] <= zero[-1]['time_us'])
     evidence = json.loads(Path(f'analysis/meters/preamp{ch}.status.rea.json').read_text())
     n = evidence['normalized_result']
-    assert n['artifact']['sha256'] == metadata['sha256'] and not n['output_window']['has_more']
+    assert n['artifact']['sha256'] == metadata.get("original_sha256", metadata["sha256"]) and not n['output_window']['has_more']
     lookup = {r['frame']:r for r in status}
     assert len(n['packets']) == 5
     for p in n['packets']:

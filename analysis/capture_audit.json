@@ -1,5 +1,5 @@
 {
-  "note": "Reference audit, not a claim that each protocol feature is completely decoded. Historical REA paths/hashes describe the original archive member bytes.",
+  "note": "Reference audit, not a claim that each protocol feature is completely decoded. Historical REA hashes/frames identify originals; Captures/archives.json maps them to cleaned ZIP member bytes and ordinals.",
   "captures": [
     {
       "capture": "48v_on_off.pcap",
@@ -9,7 +9,10 @@
         "analysis/physical/48v_on_off.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "f359b17c13cfa3eeae8744b6358c79fe2501fc3bc4be98aa58a3d9f5becd07db",
+      "original_sha256": "4db736afea3880d10c40a2755931e31b946e7481551fd98580c4ede09cf92f0b",
+      "frame_number_offset": 6
     },
     {
       "capture": "adat_routing.pcap",
@@ -19,7 +22,10 @@
         "analysis/adat/routing.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "939d83f1e465e7a223b38aa78efc5a5acff6f80d31db71045df010a8a7b342e0",
+      "original_sha256": "0ad7414fdf5333a146f81493e568266a33f1d97927900e993eab14379abfbcb0",
+      "frame_number_offset": 6
     },
     {
       "capture": "adat_routing_init.pcap",
@@ -29,7 +35,62 @@
         "analysis/adat/routing.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "8feb387e2e3e85930f60313e009e6aaa17c9f24b70c0e5867ec36d95ad60efb2",
+      "original_sha256": "35ea638e548afedadc956fbc5827ce12d1009a5f083ce8abd079b6734d038194",
+      "frame_number_offset": 6
+    },
+    {
+      "capture": "AuraVerb_init.pcap",
+      "archive": "Captures/AuraVerb_init.pcap.zip",
+      "references": [
+        "analysis/auraverb/init.rea.json",
+        "analysis/auraverb/analysis.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "422c0d039770be7796ba2702a9ab8c48d0e6c5c05b158b4aac0e9b73e5eecb99",
+      "original_sha256": "57b0b2e0a8f48871cfec93daff68a830749bd03418b76057616ca099aff80369",
+      "frame_number_offset": 6
+    },
+    {
+      "capture": "AuraVerb_params.pcap",
+      "archive": "Captures/AuraVerb_params.pcap.zip",
+      "references": [
+        "analysis/auraverb/params.rea.json",
+        "analysis/auraverb/analysis.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "partial_analysis_missing_parameter_and_return_writes",
+      "cleaned_sha256": "558ca829541d806f6b8326f8fd106eda5ffd80d87f225776ff35d813bff8e5a5",
+      "original_sha256": "43fa6c4ad5405a7b1918ffb8cd1f5c50666f6ec359188e152481ad2114818244",
+      "frame_number_offset": 6
+    },
+    {
+      "capture": "AuraVerb_returns.pcap",
+      "archive": "Captures/AuraVerb_returns.pcap.zip",
+      "references": [
+        "analysis/auraverb/returns.rea.json",
+        "analysis/auraverb/analysis.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "partial_analysis_missing_parameter_and_return_writes",
+      "cleaned_sha256": "d2f4acf1394f3ad973e71a8f164267c043cb5bfcde68ef764a397c0c6f5f54f4",
+      "original_sha256": "2b5c1922d63b5446ce2d62390df23c12a62d7509f9db433f4f2e7e43126e1b30",
+      "frame_number_offset": 6
+    },
+    {
+      "capture": "AuraVerb_sends.pcap",
+      "archive": "Captures/AuraVerb_sends.pcap.zip",
+      "references": [
+        "analysis/auraverb/sends.rea.json",
+        "analysis/auraverb/analysis.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "e14d60fb703f4b5850ed0d005aa3731b256ff350cb98edd60a4006168b2b146a",
+      "original_sha256": "8b8123177696b642f72514585318da388ececca26f029c262f5bc88eb91af206",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch1_fx_add_remove.pcap",
@@ -38,7 +99,10 @@
         "analysis/fx/ch1_fx_add_remove.rea.json",
         "analysis/fx/ch1_fx_add_remove.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "b4b952bf11a29dfb7b9f72d7c8db395206ec5bc5ff24d86a15915d15a90c1fc0",
+      "original_sha256": "ca8dfa7616222def64e1a0acb8de86dfbbc5f86fded90a376c92a2e9546e6e6e",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch1_in_all.pcap",
@@ -46,15 +110,21 @@
       "references": [
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "7355e066d7d758525da63344a0accce79f3c806e336aee44725fd36fde1b9e86",
+      "original_sha256": "0adf7dfcdc46d7537dcdc7119d104822e6ffa8f0b254131ec7820c69c3bb5161",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch1_in_preamps.cpap",
-      "archive": null,
+      "archive": "Captures/ch1_in_preamps.cpap.zip",
       "references": [
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "71d2ecccc51bd17d41ce6dda08cded7dee9a4dad33c1239b2af3bc22649e1505",
+      "original_sha256": "d7db393c3a10357b073bec0e6be33ddeda4111881fc4ff095e064f574e5d2099",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch1_meters.pcap",
@@ -66,7 +136,10 @@
         "analysis/meters/ch1_meters.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "384a455f3171a05ee407002642422a0d7bd07db8cc7f88e35c276c0f77d93463",
+      "original_sha256": "c4c3120945a55be41aa5be634e1321b7ef960c9c8455c64d71688a8f6c881a95",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch1vol_different_mixes.pcap",
@@ -76,7 +149,10 @@
         "analysis/mixer/ch1vol_different_mixes.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "fd995ad592206e0f8863701776208dd8dbd107da8599e789fd26ed3cd2c628f9",
+      "original_sha256": "4e84b4a0a1fc6b345acefe393cfdd9170bd23d1381d27f6c5d1b027df4c65a33",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch2_ch32_meters.pcap",
@@ -88,7 +164,10 @@
         "analysis/meters/ch2_ch32_meters.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "5c634500d05f25fb9be721819819d4ceb373f839235142b47893d00e2f65df7f",
+      "original_sha256": "a7d45ee5deeb78cc630f9e24db894e4b05565b7b8a7315089a72af2d3f6968e3",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch2_in_preamps.pcap",
@@ -96,7 +175,10 @@
       "references": [
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "0b1bfb3588b4f79e36681920a530d8c63421237b588b01295732121f1f3e2cd6",
+      "original_sha256": "da89c04821078de1cf5a12c8502b0c5fdbd740849a18c57e2ee1ea528e8d245f",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch32_in_preamps-duplicate.pcap",
@@ -104,7 +186,10 @@
       "references": [
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "4a189382e84cde882b0975c885097747e7ecf443a8f72ebe55d6ad715a662f36",
+      "original_sha256": "fb5df5edff69ab202321906afc0ebc4d8e3fb17806b96e00f4ac062fa1fc0c52",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch32_in_preamps.pcap",
@@ -112,7 +197,10 @@
       "references": [
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "ed0138c1d1274ff651a360d50099e59ab5a701b42ab7a6e96e813959613007d2",
+      "original_sha256": "1b9486a5f930c0d06853c93907e2e034b454e85e576b3d2a2ff3e205046fd424",
+      "frame_number_offset": 6
     },
     {
       "capture": "ch_1_32_in_preamps.pcap",
@@ -120,7 +208,10 @@
       "references": [
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "e14743f43e493bd1158e38e80742081164d3b1b7df0c9803d318cf75ef121c43",
+      "original_sha256": "e843ab76c65214a8d041ba62a2df1a334c9a20229dee70820b1be6d97d9f56b4",
+      "frame_number_offset": 6
     },
     {
       "capture": "clearQ_1.pcap",
@@ -130,7 +221,10 @@
         "analysis/fx/analyze_clearq.py",
         "analysis/fx/clearq_1.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "8b89a228714bfbacf663adf9ebed7c606f19ed39d8b356f89638348ccec6e2fe",
+      "original_sha256": "3ac576308773aee370cb7332ded1e8b119bf892a01e6fa2c4e65f041c178dfe4",
+      "frame_number_offset": 6
     },
     {
       "capture": "clearQ_2.pcap",
@@ -140,7 +234,10 @@
         "analysis/fx/analyze_clearq_modes.py",
         "analysis/fx/clearq_2.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "0198a4e54610353171ce03ca5814d269b8a95de755787ff7b271c15c147fb6e6",
+      "original_sha256": "d32929d128dbcc546c86efe0f5cd9aad46c1fdf445c874367603177d171cd7ff",
+      "frame_number_offset": 6
     },
     {
       "capture": "fx_list_1.pcap",
@@ -149,7 +246,10 @@
         "analysis/fx/fx_lists.rea.json",
         "analysis/fx/fx_lists.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "d8d9b07173560a19e150072db68fc391652dd9a9aac7fac56fbbc776e29c1a72",
+      "original_sha256": "afdbb97411068f286bff4b7d8135498b526276afc4a55d2423c0b09f75105e92",
+      "frame_number_offset": 6
     },
     {
       "capture": "fx_list_2.pcap",
@@ -158,7 +258,10 @@
         "analysis/fx/fx_lists.rea.json",
         "analysis/fx/fx_lists.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "68f594e3e9193d8f8d5199aab2989098043ea43a4908e9630584b721ed415d43",
+      "original_sha256": "2b5e8d8ee5002b76490b32f5d58148a3b786b7c437ac911c207886dfc80e3396",
+      "frame_number_offset": 6
     },
     {
       "capture": "fx_list_3.pcap",
@@ -167,7 +270,10 @@
         "analysis/fx/fx_lists.rea.json",
         "analysis/fx/fx_lists.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "eb7c288469c6adb20c4f6149d93a95a37798c4406ac59309349407217402ea91",
+      "original_sha256": "55dafa40939ab40092c2236fd32a74f080b1b812e58e966127d041a2968db358",
+      "frame_number_offset": 6
     },
     {
       "capture": "fx_list_4.pcap",
@@ -176,7 +282,10 @@
         "analysis/fx/fx_lists.rea.json",
         "analysis/fx/fx_lists.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "b6f0688fd3e340b27977657c7d057fe4d7a5035d6dc49ad587f1c577c491a2af",
+      "original_sha256": "77ba4c140e19d3eee86070ad144c826a8bb978c330abf89594823f5471e9042a",
+      "frame_number_offset": 6
     },
     {
       "capture": "fx_list_5.pcap",
@@ -185,7 +294,10 @@
         "analysis/fx/fx_lists.rea.json",
         "analysis/fx/fx_lists.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "9a3f98b6fbdf22711f3487732aa14a1b10a9c69662622ca889c141ad4b607a52",
+      "original_sha256": "63fb5c70c32d00fb37e4bfe6c9af1849cd5001bbb74d8eff4bd19ee76dea201e",
+      "frame_number_offset": 6
     },
     {
       "capture": "fx_list_6.pcap",
@@ -194,43 +306,58 @@
         "analysis/fx/fx_lists.rea.json",
         "analysis/fx/fx_lists.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "4ebf645de2667742682b26c545f69ddbd5ecdc0a64c6455ca112094b8f443e37",
+      "original_sha256": "0dd5dbcd5e0f5877688595d86a6b48ff0cc045d8694a685646c7decfc5af5445",
+      "frame_number_offset": 6
     },
     {
       "capture": "in1.cpapng",
-      "archive": null,
+      "archive": "Captures/in1.cpapng.zip",
       "references": [
         "analysis/startup/preamp_readback.json",
         "analysis/startup/preamp_readback.rea.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "50b68cd358782a99ca37c496766b6e3a3ed54f5cd8cda9765c0c1d590a2eadf7",
+      "original_sha256": "aa331801b0cbd43559fe6861c66a288a86403fad0afed49acb95cdc429072b7c",
+      "frame_number_offset": 6
     },
     {
       "capture": "in2.cpapng",
-      "archive": null,
+      "archive": "Captures/in2.cpapng.zip",
       "references": [
         "analysis/startup/preamp_readback.json",
         "analysis/startup/preamp_readback.rea.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "681be017d23168d76acc80e165d6c7e7a7c70fe5a096d93239d678765ddf0cde",
+      "original_sha256": "804100cd6adb29db059a9a1bec36039531a0166b05b1d0cd20b9a2e1b0f683ba",
+      "frame_number_offset": 6
     },
     {
       "capture": "in3.cpapng",
-      "archive": null,
+      "archive": "Captures/in3.cpapng.zip",
       "references": [
         "analysis/startup/preamp_readback.json",
         "analysis/startup/preamp_readback.rea.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "12cf430fb292f5a995e52a97c40bdd0b6248a721df9ff0c88451c8beb828d74a",
+      "original_sha256": "312141e08dc4064da2338357221bf6a47f3441920cefff7fad15e41fac3c3cb3",
+      "frame_number_offset": 6
     },
     {
       "capture": "in8.cpapng",
-      "archive": null,
+      "archive": "Captures/in8.cpapng.zip",
       "references": [
         "analysis/startup/preamp_readback.json",
         "analysis/startup/preamp_readback.rea.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "765ca25f8684853ed2ca1111d8c10640b7a71350928961add4178b0e2cca6018",
+      "original_sha256": "79971e0fb33c7ad6c62210fb0b49b36e32783599c3e6e2251139a9c8bedd78d1",
+      "frame_number_offset": 6
     },
     {
       "capture": "main_volumes.pcap",
@@ -241,13 +368,24 @@
         "analysis/outputs/main_volumes.status.rea.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "b43ecddd99297a869c3ebd5f0817dbb6c70a210cbdb4dd2b398fefb929625f52",
+      "original_sha256": "a47a086cda7acd8be94ff150212f3589063a6b74f2b4b5208b04105cf7b8d2e3",
+      "frame_number_offset": 6
     },
     {
       "capture": "mixes_meters.pcap",
       "archive": "Captures/mixes_meters.pcap.zip",
-      "references": [],
-      "review_status": "unreviewed"
+      "references": [
+        "analysis/meters/analyze_mixes.py",
+        "analysis/meters/mixes_meters.json",
+        "analysis/meters/mixes_meters.rea.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "595d85c0ac5156d4ceedb4fbb64e054eed7210f1872ec4a41c5fd0e820c80a78",
+      "original_sha256": "4bc3e1288a15496061e50937c3c12cf89ee57c107c802678a9329c2b0089e3ea",
+      "frame_number_offset": 6
     },
     {
       "capture": "mon1_mutes_solos.pcap",
@@ -255,47 +393,65 @@
       "references": [
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "6f841d52a250d37c7ffde8510c7591c222047e36b9567956a52a39f7931100a3",
+      "original_sha256": "ba9bd71f7da16b4c4f012962d39e131768ab990c12c38050632be1ad28a126a9",
+      "frame_number_offset": 6
     },
     {
       "capture": "mon1ch01pan.cpap",
-      "archive": null,
+      "archive": "Captures/mon1ch01pan.cpap.zip",
       "references": [
         "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "a405b2471a1a9b6e4e1093b69667e32ebf7e47873a8eca674cbf660912038237",
+      "original_sha256": "52fa5df782a880f95cc67e5cd28f8918341ed95b13410ea3935bb427be5e645c",
+      "frame_number_offset": 6
     },
     {
       "capture": "mon1ch01volume.cpap",
-      "archive": null,
+      "archive": "Captures/mon1ch01volume.cpap.zip",
       "references": [
         "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "d8846b8e203100f10765367f64eb2bf69540418eff696f328b29f0b8513c2410",
+      "original_sha256": "c767b3215e6aa2f0970fa388c7dadefb57bd87b4a18d7b3aa77b8aec44754e5d",
+      "frame_number_offset": 6
     },
     {
       "capture": "mon1ch02volume.cpap",
-      "archive": null,
+      "archive": "Captures/mon1ch02volume.cpap.zip",
       "references": [
         "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "97ac133e8e73e347c232f524231c1a1d1b6583e7dcac61b9d98adf6531251d6d",
+      "original_sha256": "2dae76980c8f6e4b9aebc72c151e6641fb70bf5d007244bb38c252a36eeb0965",
+      "frame_number_offset": 6
     },
     {
       "capture": "mon1ch32pan.cpap",
-      "archive": null,
+      "archive": "Captures/mon1ch32pan.cpap.zip",
       "references": [
         "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "f436aafd5387f3aa69ed17d9011c1a991b70d2abccd1258a0d9586a5b829f9c9",
+      "original_sha256": "f31764f019418a6722b5881fa343eb04b6d768a51a4b4d4f7ff1e93aeb94cd50",
+      "frame_number_offset": 6
     },
     {
       "capture": "mon1ch32volume.cpap",
-      "archive": null,
+      "archive": "Captures/mon1ch32volume.cpap.zip",
       "references": [
         "crates/d8-engine/tests/captures.rs (dynamic fixture names)"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "bcb0d7be4bde6f33522ef1e6ff88f2ecf49f22e0561f68a46cda600d9a312cda",
+      "original_sha256": "c2409e2488ebefe04f1f5b9ad2e7e28a24192163e9414ce94b0ea00fa24823c9",
+      "frame_number_offset": 6
     },
     {
       "capture": "osc1.pcap",
@@ -307,7 +463,10 @@
         "analysis/oscillators/osc1.candidates.rea.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "064d1c51b641de97e580ab14e1a1b7851da00e20c38d1a5356db507499eed1f6",
+      "original_sha256": "cae3f11b1e1c7095acb4a319f32bc2cf33babfc8c4799e44ee99d989a0885b0a",
+      "frame_number_offset": 6
     },
     {
       "capture": "osc2.pcap",
@@ -319,7 +478,10 @@
         "analysis/oscillators/osc2.candidates.rea.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "aed919cc590436dee24df2c49386f1aea5b414a8e5ebba8ab10f3abd0089b6bd",
+      "original_sha256": "6ca24413f438614d8cc76a9df82b03522606d4616b71842806741062a37a45eb",
+      "frame_number_offset": 6
     },
     {
       "capture": "pan_law.pcap",
@@ -329,7 +491,10 @@
         "analysis/oscillators/pan_law.status.rea.json",
         "analysis/oscillators/controls.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "79381b8519310786b51062f9a11b746cc47236d1f993b39a6c9fc59b07b9745a",
+      "original_sha256": "7e0c3c460cdc5d2198ed1bdd86707bee344107cf0284f6ac71d3eabaf6476fed",
+      "frame_number_offset": 6
     },
     {
       "capture": "physical_preamp_gain.pcap",
@@ -339,16 +504,22 @@
         "analysis/physical/physical_preamp_gain.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "01cbbc24083bbe2fc4b89f6febf88b22b76cbe34090e8a559e37fa52d8d05fcc",
+      "original_sha256": "a4a825dda06adff5402644fe8059be11c2c36db5d4acfede8ed6531d27c384ce",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp1.pcapng",
-      "archive": null,
+      "archive": "Captures/preamp1.pcapng.zip",
       "references": [
         "analysis/startup/preamp_readback.json",
         "analysis/startup/preamp_readback.rea.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "0f01918d6c75f07b9a7e29767a44a30ec013b1ed9447e1128db079c78289b2e7",
+      "original_sha256": "0f01918d6c75f07b9a7e29767a44a30ec013b1ed9447e1128db079c78289b2e7",
+      "frame_number_offset": 0
     },
     {
       "capture": "preamp1_meters.pcap",
@@ -358,16 +529,22 @@
         "analysis/meters/preamps.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "26d2264323f55a8614803525800129af70bc8a5215690b8fbbd3aba85f2e79dd",
+      "original_sha256": "ac50e1458ad7bb5165eedb75af791235ccf158dae93b064436a55ab996cdef29",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp2.pcapng",
-      "archive": null,
+      "archive": "Captures/preamp2.pcapng.zip",
       "references": [
         "analysis/startup/preamp_readback.json",
         "analysis/startup/preamp_readback.rea.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "3380c54056dadf88168090beca80fb18052909842051be278c57bcc76aaebac1",
+      "original_sha256": "a4974df910ee40a3c002a0ab006362e7194e519e50a375a9ea15bfc7b47bddfe",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp2_meters.pcap",
@@ -377,16 +554,22 @@
         "analysis/meters/preamps.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "2c7bb21dc2cd5e1163945c6462222301bc6c41bb34dd7f055a0ba6590f22d6bd",
+      "original_sha256": "801dca27580be7647cc9c2faa5fb9ceec281b5ed05aa9562436e4368142b5106",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp8.pcapng",
-      "archive": null,
+      "archive": "Captures/preamp8.pcapng.zip",
       "references": [
         "analysis/startup/preamp_readback.json",
         "analysis/startup/preamp_readback.rea.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "3b2bf874ab8d7674c699b6910f3b5d1f42fe2325a2183bb3f0dce20ddafea29d",
+      "original_sha256": "4ef66d2ba35c7f263a1badec6c1d61b7043831c31d52c382265716dac2c4dabb",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp8_meters.pcap",
@@ -396,7 +579,10 @@
         "analysis/meters/preamps.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "381bef00205a13b22db4c8bbf378d1b8343c566c1f5cad87caafa3b06aac3c5a",
+      "original_sha256": "10123927b7109d992c7c2c0d30769588f3b325051b3f4187e9d350da37edecab",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp_1_meters.pcap",
@@ -405,7 +591,10 @@
         "analysis/meters/calibrated_preamp1.rea.json",
         "analysis/meters/calibrated_preamps.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "041d0ca09cf0e064debb851589c1a5a45e605b3bc9257d03dfa2938f096913db",
+      "original_sha256": "96203dd6fe3a2eb3c2cf6ad6503ab392ab4cdd8dfb3f914a4868289ee3ff59bc",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp_2_meters.pcap",
@@ -414,7 +603,10 @@
         "analysis/meters/calibrated_preamp2.rea.json",
         "analysis/meters/calibrated_preamps.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "f820d87c312a39e09958b865080b394188106096dbb510d199fda873f998b1c3",
+      "original_sha256": "6eb7f8739a20cbb669a5f3ae6695fdffd63857bd07db1497e104f1103433dada",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp_7_meters.pcap",
@@ -423,7 +615,10 @@
         "analysis/meters/calibrated_preamp7.rea.json",
         "analysis/meters/calibrated_preamps.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "25030d631c35507de6fbfb931912ccc49b852cc09db7a0345f35a2e34b4bef01",
+      "original_sha256": "66be07085b159093d03d496ee571b2de72e1af45707428fdace0eab11e044f98",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp_link.pcap",
@@ -434,7 +629,10 @@
         "analysis/preamp_controls/captures.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "4361c051777435d5f620d2a9a84e8aa007bee23bd2443f056759155961043dd3",
+      "original_sha256": "ab36d11c0eb3ec0ef1b53061e904cb9578890d714309d45d1c549d7948ebac4f",
+      "frame_number_offset": 6
     },
     {
       "capture": "preamp_phase_flip_48.pcap",
@@ -445,7 +643,10 @@
         "analysis/preamp_controls/captures.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "c90a1ad4f50709f18ece2282ca32cedaa2b032a4238a7b19268e78edb47a91e1",
+      "original_sha256": "2e14f0bb25fbf257f209df991866c3cef72e3a9feec0cef3b7ac9d62b03b518a",
+      "frame_number_offset": 6
     },
     {
       "capture": "reamp.pcap",
@@ -456,7 +657,10 @@
         "analysis/reamp/analyze.py",
         "analysis/reamp/reamp.json"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "23da2189069161fd3b1fae9655f8750efdc66da67d7804d8881854ecdb378b0f",
+      "original_sha256": "b38daaa77c45dc0d4dade7bfa7afc4a0cba29a9dcca5263a31cc461ea7e4d9a5",
+      "frame_number_offset": 6
     },
     {
       "capture": "sample_rate.pcap",
@@ -467,7 +671,10 @@
         "analysis/preamp_controls/captures.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "4c91c1b4f41a040b3280a325680bf1788c7f82fa6db76a8c5db671a62a670fed",
+      "original_sha256": "80d21c268d362738db6b497a3a6cf4124ae58fcb5e26a3ecea1053c4468377de",
+      "frame_number_offset": 6
     },
     {
       "capture": "settings.pcap",
@@ -479,7 +686,10 @@
         "analysis/settings/settings.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "8e2a354e4f162c877ba4a511f8a7080780dacd20f5425e107f05e61ebd57dba0",
+      "original_sha256": "1e11ed1ecedf77bdffb9d08768e8c8f42d6ceda3146013e1fc2bca8effe26dd1",
+      "frame_number_offset": 6
     },
     {
       "capture": "winapp_init.pcap",
@@ -491,7 +701,10 @@
         "analysis/startup/comparison.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "050d795752b7ca3cbbbb17cc06e6f788133600190a4c5cbd410454dbac66fe70",
+      "original_sha256": "d5b407478b398a2906ae12216d0cc73167042f7f4c4d9ac1277596d0d4ca8fa2",
+      "frame_number_offset": 6
     },
     {
       "capture": "winapp_init_known.pcap",
@@ -502,7 +715,10 @@
         "analysis/startup/comparison.json",
         "crates/d8-engine/tests/captures.rs"
       ],
-      "review_status": "analysis_or_golden_test_present"
+      "review_status": "analysis_or_golden_test_present",
+      "cleaned_sha256": "b03dd15ed3558a44bc5193c5c4c78405f868f2f2d667e7177df2d4850e7a4941",
+      "original_sha256": "8656fe3daf120fc1b33897fd68fcbb3e259da1fc96e69de2cc879e7c8cc764a2",
+      "frame_number_offset": 6
     }
   ]
 }

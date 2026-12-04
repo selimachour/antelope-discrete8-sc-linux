@@ -8,14 +8,16 @@ from pathlib import Path
 import struct
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from capture_archive import read_capture_bytes
+from capture_archive import read_capture_bytes, capture_provenance
 
 
 def read_capture(path):
     data = read_capture_bytes(path)
     assert data[:4] == bytes.fromhex("d4c3b2a1")
     assert struct.unpack_from("<I", data, 20)[0] == 249
-    position, frame, origin = 24, 0, None
+    provenance = capture_provenance(path, data)
+    frame_offset = provenance.get("frame_number_offset", 0)
+    position, frame, origin = 24, frame_offset, provenance.get("original_time_origin_us")
     reports = []
     while position < len(data):
         sec, usec, size, original = struct.unpack_from("<IIII", data, position)
@@ -34,11 +36,12 @@ def read_capture(path):
         if payload and endpoint in (1, 0x82):
             assert len(payload) == 320 and packet[22] == 1
             assert struct.unpack_from("<I", packet, 10)[0] == 0
-            reports.append({"frame": frame, "time_us": timestamp - origin,
+            reports.append({"frame": frame, "capture_frame": frame-frame_offset, "time_us": timestamp - origin,
                             "endpoint": endpoint, "payload": payload})
     assert position == len(data)
     return {"path": str(path), "sha256": hashlib.sha256(data).hexdigest(),
-            "bytes": len(data), "frames": frame, "duration_us": timestamp - origin,
+            "bytes": len(data), "frames": frame-frame_offset, "duration_us": timestamp - origin,
+            **provenance,
             "truncated_records": 0}, reports
 
 
@@ -119,7 +122,7 @@ def analyze(directory, evidence_directory):
         for suffix in (["out", "status"] if name == "pan_law" else ["out", "status", "candidates"]):
             evidence = json.loads((evidence_directory / f"{name}.{suffix}.rea.json").read_text())
             normalized = evidence["normalized_result"]
-            assert normalized["artifact"]["sha256"] == metadata["sha256"]
+            assert normalized["artifact"]["sha256"] == metadata.get("original_sha256", metadata["sha256"])
             assert not normalized["output_window"]["has_more"] and not normalized["diagnostics"]
             for packet in normalized["packets"]:
                 payload = (packet.get("usbhid.data") or packet.get("usb.capdata"))[0].replace(":", "")

@@ -5,7 +5,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub const PREAMP_CLIP_START: usize = 34;
+pub const PREAMP_CLIP_START: usize = 40;
 pub const CLIP_COUNT: usize = PREAMP_CLIP_START + 8;
 pub const STALE_AFTER: Duration = Duration::from_millis(500);
 /// One latest reading, shared with the USB thread. A slow renderer cannot queue
@@ -57,7 +57,7 @@ impl MeterFeed {
         for (index, level) in snapshot
             .inputs
             .into_iter()
-            .chain(snapshot.monitor1)
+            .chain(Output::ALL.into_iter().flat_map(|o| snapshot.output(o)))
             .chain(snapshot.preamps)
             .enumerate()
         {
@@ -107,9 +107,10 @@ impl MeterFeed {
             state.pending_inputs.fill(0);
         }
     }
-    pub fn reset_stereo_clips(&self) {
+    pub fn reset_stereo_clips(&self, target: usize) {
+        let base = 32 + (target - 32) / 2 * 2;
         let mut state = self.0.lock().expect("meter feed");
-        state.clips[32..34].fill(0);
+        state.clips[base..base + 2].fill(0);
     }
     pub fn install(&self, context: &egui::Context) {
         context.data_mut(|data| data.insert_temp(egui::Id::new("meter-feed"), self.clone()));
@@ -122,11 +123,7 @@ impl MeterFeed {
 
 /// Both output views share the same mapping and unavailable/freshness semantics.
 pub fn output_levels(output: Output, meters: Option<&MeterSnapshot>) -> [Option<MeterLevel>; 2] {
-    if output == Output::Monitor1 {
-        meters.map_or([None; 2], |snapshot| snapshot.monitor1.map(Some))
-    } else {
-        [None; 2]
-    }
+    meters.map_or([None; 2], |snapshot| snapshot.output(output).map(Some))
 }
 
 // Display thresholds. Full-scale observations are latched; hardware clip flags remain unknown.
@@ -184,8 +181,8 @@ impl Widget for LevelMeter<'_> {
         if response.clicked()
             && let Some((index, feed)) = self.clip_target.zip(feed.as_ref())
         {
-            if index == 32 || index == 33 {
-                feed.reset_stereo_clips();
+            if (32..PREAMP_CLIP_START).contains(&index) {
+                feed.reset_stereo_clips(index);
             } else {
                 feed.reset_clips(Some(index));
             }
@@ -253,6 +250,48 @@ impl Widget for LevelMeter<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn all_output_pairs_share_levels_and_reset_only_their_own_stereo_counts() {
+        let mut unique = MeterSnapshot::SILENT;
+        unique.monitor1 = [MeterLevel::from_raw(1), MeterLevel::from_raw(2)];
+        unique.monitor2 = [MeterLevel::from_raw(3), MeterLevel::from_raw(4)];
+        unique.headphones1 = [MeterLevel::from_raw(5), MeterLevel::from_raw(6)];
+        unique.headphones2 = [MeterLevel::from_raw(7), MeterLevel::from_raw(8)];
+        for output in Output::ALL {
+            assert_eq!(
+                output_levels(output, Some(&unique)).map(|x| x.unwrap().raw()),
+                [
+                    (output.index() * 2 + 1) as u8,
+                    (output.index() * 2 + 2) as u8
+                ]
+            );
+            assert_eq!(output_levels(output, None), [None; 2]);
+            for side in 0..2 {
+                let feed = MeterFeed::default();
+                let mut signal = MeterSnapshot::SILENT;
+                signal.monitor1 = [MeterLevel::from_raw(0); 2];
+                signal.monitor2 = signal.monitor1;
+                signal.headphones1 = signal.monitor1;
+                signal.headphones2 = signal.monitor1;
+                signal.inputs[3] = MeterLevel::from_raw(0);
+                signal.preamps[0] = MeterLevel::from_raw(0);
+                feed.publish(signal, Instant::now());
+                feed.reset_stereo_clips(32 + 2 * output.index() + side);
+                for index in 32..40 {
+                    assert_eq!(
+                        feed.clips()[index],
+                        if (index - 32) / 2 == output.index() {
+                            0
+                        } else {
+                            1
+                        }
+                    );
+                }
+                assert_eq!(feed.clips()[3], 1);
+                assert_eq!(feed.clips()[PREAMP_CLIP_START], 1);
+            }
+        }
+    }
     #[test]
     fn clicking_either_stereo_meter_resets_both_counts_and_preserves_other_channels() {
         let ctx = egui::Context::default();

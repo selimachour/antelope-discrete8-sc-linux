@@ -1,0 +1,12 @@
+{
+  "captures": 57,
+  "original_bytes": 257494463,
+  "cleaned_bytes": 257475423,
+  "removed_frames": 336,
+  "original_existing_archive_bytes": 5952433,
+  "cleaned_archive_bytes": 6980281,
+  "backup": "/tmp/d8-original-captures-aeus_p2p/original-captures.zip",
+  "backup_sha256": "2d738fa2fc408b9cf14dd95fd302a12f2173da541232a87012750c6a71fd62c1",
+  "deleted_raw": true,
+  "original_equivalent_zip_bytes": 6984968
+}

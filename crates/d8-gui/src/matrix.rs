@@ -67,7 +67,7 @@ impl MatrixPanel {
                 let levels = output_levels(output, view.meters);
                 for (side, level) in levels.into_iter().enumerate() {
                     let rect=egui::Rect::from_min_size(egui::pos2(labels.right()-16.0+side as f32*7.0,y-21.0),vec2(5.0,42.0));
-                    ui.put(rect,LevelMeter {height:42.0,width:5.0,clip_target:(output == Output::Monitor1).then_some(32+side),level,label:if side==0 {"Output bus · L · mirrors main output meter"} else {"Output bus · R · mirrors main output meter"}});
+                    ui.put(rect,LevelMeter {height:42.0,width:5.0,clip_target:Some(32+2*output.index()+side),level,label:if side==0 {"Output bus · L · mirrors main output meter"} else {"Output bus · R · mirrors main output meter"}});
                 }
             }
             egui::ScrollArea::horizontal().animated(false).id_salt("matrix-input-columns").auto_shrink([false,true]).show(ui,|ui| {
