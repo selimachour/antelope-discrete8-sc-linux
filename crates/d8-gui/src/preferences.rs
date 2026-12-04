@@ -7,6 +7,7 @@ const KEY: &str = "preamp_meter_threshold_dbfs";
 
 pub struct Preferences {
     threshold: u8,
+    show_aura_send: bool,
     layout: crate::layout::MixerLayout,
     path: Option<PathBuf>,
     document: serde_json::Value,
@@ -29,6 +30,7 @@ impl Preferences {
     fn load(path: Option<PathBuf>) -> Self {
         let mut result = Self {
             threshold: DEFAULT_PREAMP_THRESHOLD,
+            show_aura_send: false,
             layout: crate::layout::MixerLayout::default(),
             path,
             document: serde_json::json!({"version":1}),
@@ -53,6 +55,8 @@ impl Preferences {
                             result.layout =
                                 crate::layout::MixerLayout::from_key(key).unwrap_or_default();
                         }
+                        result.show_aura_send =
+                            document["show_auraverb_send"].as_bool().unwrap_or(false);
                         result.document = document;
                     }
                     _ => {
@@ -75,6 +79,7 @@ impl Preferences {
         self.save();
     }
     fn save(&mut self) {
+        self.document["show_auraverb_send"] = serde_json::json!(self.show_aura_send);
         self.document["mixer_layout"] = serde_json::json!(self.layout.key());
         let result = (|| -> Result<(), Box<dyn std::error::Error>> {
             let path = self
@@ -99,6 +104,9 @@ impl Preferences {
     }
     pub fn install(&self, context: &egui::Context) {
         self.layout.install(context);
+        context.data_mut(|data| {
+            data.insert_temp(egui::Id::new("show-auraverb-send"), self.show_aura_send)
+        });
         context.data_mut(|data| {
             data.insert_temp(egui::Id::new("preamp-meter-threshold"), self.threshold)
         });
@@ -134,10 +142,25 @@ impl Preferences {
             self.install(ui.ctx());
             ui.ctx().request_repaint();
         }
+        if ui
+            .checkbox(&mut self.show_aura_send, "Show AuraVerb send")
+            .on_hover_text("Show the shared AuraVerb send above PAN in every mix window")
+            .changed()
+        {
+            self.save();
+            self.install(ui.ctx());
+            ui.ctx().request_repaint();
+        }
         if let Some(error) = &self.error {
             ui.colored_label(ui.visuals().error_fg_color, error);
         }
     }
+}
+
+/// Display preference only; no USB write is made when it changes.
+pub fn show_aura_send(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp(egui::Id::new("show-auraverb-send")))
+        .unwrap_or(false)
 }
 
 #[cfg(test)]
@@ -160,12 +183,17 @@ mod tests {
             assert_eq!(restored.threshold, raw);
             assert_eq!(restored.document["unrelated"], 123);
         }
+        prefs.show_aura_send = true;
         for layout in crate::layout::MixerLayout::ALL {
             prefs.layout = layout;
             prefs.save();
             assert!(prefs.error.is_none());
             let restored = Preferences::load(Some(path.clone()));
             assert_eq!(restored.layout, layout);
+            assert!(restored.show_aura_send);
+            let context = egui::Context::default();
+            restored.install(&context);
+            assert!(show_aura_send(&context));
             assert_eq!(restored.threshold, 50);
             assert_eq!(restored.document["unrelated"], 123);
         }

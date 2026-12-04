@@ -1,0 +1,139 @@
+{
+  "path": "Captures/auraverb_finish.pcap",
+  "sha256": "edbef779d4a4d0f13505ff46b57f329a4d21f20f0282ad9b42ea817f00c7fc25",
+  "bytes": 14739997,
+  "frames": 72614,
+  "duration_us": 138684943,
+  "original_sha256": "58b11af49787fb2bb4a21d4e07d7b2eeaa405ff0262814a79b9943ff8725da4f",
+  "original_bytes": 14740337,
+  "original_frames": 72620,
+  "frame_number_offset": 6,
+  "original_time_origin_us": 1796410170224611,
+  "time_origin_shift_us": 0,
+  "frame_reference": "original capture ordinal; capture_frame is the cleaned ordinal",
+  "time_reference": "original capture time origin",
+  "digest_scope": "cleaned capture member bytes",
+  "truncated_records": 0,
+  "config_writes": 797,
+  "return_writes": 689,
+  "config_field_runs": [
+    {
+      "offset": 25,
+      "frame": 13951,
+      "time_us": 27581015
+    },
+    {
+      "offset": 26,
+      "frame": 19255,
+      "time_us": 37396736
+    },
+    {
+      "offset": 19,
+      "frame": 25067,
+      "time_us": 48220754
+    },
+    {
+      "offset": 27,
+      "frame": 30377,
+      "time_us": 58044667
+    }
+  ],
+  "return_counts": {
+    "0": 175,
+    "1": 171,
+    "2": 167,
+    "3": 176
+  },
+  "mute_changes": [
+    {
+      "index": 0,
+      "frame": 39375,
+      "time_us": 74554557,
+      "mute": true
+    },
+    {
+      "index": 1,
+      "frame": 43175,
+      "time_us": 81474136,
+      "mute": true
+    },
+    {
+      "index": 1,
+      "frame": 44683,
+      "time_us": 84488087,
+      "mute": false
+    },
+    {
+      "index": 2,
+      "frame": 49597,
+      "time_us": 93652394,
+      "mute": true
+    },
+    {
+      "index": 2,
+      "frame": 50655,
+      "time_us": 95761628,
+      "mute": false
+    },
+    {
+      "index": 3,
+      "frame": 55529,
+      "time_us": 104811986,
+      "mute": true
+    },
+    {
+      "index": 3,
+      "frame": 56521,
+      "time_us": 106791373,
+      "mute": false
+    },
+    {
+      "index": 0,
+      "frame": 57575,
+      "time_us": 108896502,
+      "mute": false
+    }
+  ],
+  "final_config": [
+    0,
+    0,
+    100,
+    21,
+    100,
+    100,
+    146,
+    0,
+    0,
+    1,
+    1
+  ],
+  "final_returns": [
+    0,
+    90,
+    0,
+    90
+  ],
+  "reopened_config_replies": 2,
+  "reopened_return_replies": 1,
+  "independent_packets": 1640,
+  "config_ranges": {
+    "19": [
+      0,
+      100
+    ],
+    "25": [
+      0,
+      100
+    ],
+    "26": [
+      0,
+      100
+    ],
+    "27": [
+      1,
+      100
+    ]
+  },
+  "mistake": "Monitor1 stayed muted while other returns were exercised; its unmute is the final return write, before console reopen.",
+  "hardware_access": false
+}

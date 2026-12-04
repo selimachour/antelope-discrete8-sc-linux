@@ -719,6 +719,16 @@
       "cleaned_sha256": "b03dd15ed3558a44bc5193c5c4c78405f868f2f2d667e7177df2d4850e7a4941",
       "original_sha256": "8656fe3daf120fc1b33897fd68fcbb3e259da1fc96e69de2cc879e7c8cc764a2",
       "frame_number_offset": 6
+    },
+    {
+      "capture": "auraverb_finish.pcap",
+      "archive": "Captures/auraverb_finish.pcap.zip",
+      "references": [
+        "analysis/auraverb/finish.rea.json",
+        "analysis/auraverb/finish.json",
+        "crates/d8-engine/tests/captures.rs"
+      ],
+      "review_status": "implemented_config_returns_and_verified_reopened_readback"
     }
   ]
 }

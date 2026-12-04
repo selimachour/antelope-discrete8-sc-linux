@@ -10,6 +10,14 @@ pub struct Query {
     argument: u8,
 }
 impl Query {
+    pub const AURA_CONFIG: Self = Self {
+        selector: 10,
+        argument: 0,
+    };
+    pub const AURA_RETURNS: Self = Self {
+        selector: 23,
+        argument: 0,
+    };
     pub const AURA_SENDS: Self = Self {
         selector: 0x18,
         argument: 0,
@@ -41,7 +49,7 @@ impl Query {
     pub fn argument(self) -> u8 {
         self.argument
     }
-    pub fn startup() -> [Self; 12] {
+    pub fn startup() -> [Self; 14] {
         [
             Self::MONITOR1,
             Self::mixer(Mix::Monitor2),
@@ -76,12 +84,18 @@ impl Query {
                 argument: 4,
             },
             Self::AURA_SENDS,
+            Self::AURA_CONFIG,
+            Self::AURA_RETURNS,
         ]
     }
 }
 impl fmt::Display for Query {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if *self == Self::AURA_SENDS {
+        if *self == Self::AURA_CONFIG {
+            f.write_str("read AuraVerb configuration")
+        } else if *self == Self::AURA_RETURNS {
+            f.write_str("read AuraVerb returns")
+        } else if *self == Self::AURA_SENDS {
             f.write_str("read AuraVerb sends")
         } else if self.selector == 4 {
             write!(
@@ -126,6 +140,8 @@ impl PreampState {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DeviceSnapshot {
+    pub aura_config: crate::AuraConfig,
+    pub aura_returns: [crate::AuraReturn; 4],
     pub aura_sends: [crate::AuraSend; 32],
     pub settings: crate::DeviceSettings,
     pub sample_rate: Option<SampleRate>,
@@ -140,6 +156,8 @@ pub struct DeviceSnapshot {
 
 #[derive(Debug, PartialEq)]
 pub enum Incoming {
+    AuraConfig(crate::AuraConfig),
+    AuraReturns([crate::AuraReturn; 4]),
     AuraSends([crate::AuraSend; 32]),
     Status {
         settings: crate::DeviceSettings,
@@ -158,6 +176,8 @@ pub enum Incoming {
 impl Incoming {
     pub fn answers(&self, query: Query) -> bool {
         match self {
+            Self::AuraConfig(_) => query == Query::AURA_CONFIG,
+            Self::AuraReturns(_) => query == Query::AURA_RETURNS,
             Self::AuraSends(_) => query == Query::AURA_SENDS,
             Self::Mixer { mix, .. } => query == Query::mixer(*mix),
             Self::Routing(table) => query.selector == 3 && query.argument == table.bank(),
@@ -203,12 +223,21 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
     let selector = u32::from_le_bytes(report[8..12].try_into().expect("four bytes"));
     let argument = u32::from_le_bytes(report[12..16].try_into().expect("four bytes"));
     match (selector, argument) {
+        (10, 0) => Ok(Incoming::AuraConfig(crate::AuraConfig::from_bytes(
+            report[16..27].try_into().unwrap(),
+        )?)),
+        (23, 0) => Ok(Incoming::AuraReturns([
+            crate::AuraReturn::from_raw(report[16])?,
+            crate::AuraReturn::from_raw(report[17])?,
+            crate::AuraReturn::from_raw(report[18])?,
+            crate::AuraReturn::from_raw(report[19])?,
+        ])),
         (0x18, 0) => {
-            let mut states = [crate::AuraSend::new(-96, 0)?; 32];
+            let mut states = [crate::AuraSend::new(-96, 32)?; 32];
             for (index, state) in states.iter_mut().enumerate() {
                 *state = crate::AuraSend::new(
                     -i16::from(report[18 + 2 * index]),
-                    i16::from(report[19 + 2 * index]) - 32,
+                    report[19 + 2 * index],
                 )?;
             }
             Ok(Incoming::AuraSends(states))
@@ -247,6 +276,8 @@ pub fn decode_report(report: &Report) -> Result<Incoming> {
 /// No partial snapshot can be converted into ready device state.
 #[derive(Default)]
 pub(crate) struct Collector {
+    aura_config: Option<crate::AuraConfig>,
+    aura_returns: Option<[crate::AuraReturn; 4]>,
     aura_sends: Option<[crate::AuraSend; 32]>,
     settings: Option<crate::DeviceSettings>,
     preamps: Option<[PreampState; 8]>,
@@ -261,6 +292,8 @@ pub(crate) struct Collector {
 impl Collector {
     pub fn accept(&mut self, incoming: Incoming) {
         match incoming {
+            Incoming::AuraConfig(state) => self.aura_config = Some(state),
+            Incoming::AuraReturns(states) => self.aura_returns = Some(states),
             Incoming::AuraSends(states) => self.aura_sends = Some(states),
             Incoming::Status {
                 settings,
@@ -284,6 +317,8 @@ impl Collector {
     }
     pub fn complete(&self) -> Option<DeviceSnapshot> {
         Some(DeviceSnapshot {
+            aura_config: self.aura_config?,
+            aura_returns: self.aura_returns?,
             aura_sends: self.aura_sends?,
             settings: self.settings?,
             sample_rate: self.sample_rate,
@@ -310,7 +345,7 @@ impl Collector {
     }
 }
 
-pub fn startup_commands() -> [Command; 12] {
+pub fn startup_commands() -> [Command; 14] {
     Query::startup().map(Command::query)
 }
 
@@ -457,7 +492,7 @@ mod tests {
     #[test]
     fn query_vectors_have_no_setting_opcode_and_match_both_response_fields() {
         let queries = startup_commands();
-        assert_eq!(queries.len(), 12);
+        assert_eq!(queries.len(), 14);
         for command in queries {
             let wire = command.report();
             assert_eq!(wire[0], 0x74);
@@ -501,7 +536,13 @@ mod tests {
             preamps[34] = 21;
             self.input.push_back(preamps);
             self.input.push_back(reply(0x75, 0xff, 0));
-            if report[8] == 0x18 {
+            if report[8] == 10 {
+                let mut aura = reply(0x75, 10, 0);
+                aura[16..27].copy_from_slice(&[0, 50, 50, 20, 100, 40, 50, 50, 20, 25, 1]);
+                self.input.push_back(aura);
+            } else if report[8] == 23 {
+                self.input.push_back(reply(0x75, 23, 0));
+            } else if report[8] == 0x18 {
                 let mut aura = reply(0x75, 0x18, 0);
                 for index in 0..32 {
                     aura[18 + 2 * index] = 96;
@@ -521,7 +562,7 @@ mod tests {
         }
     }
     #[test]
-    fn startup_handles_interleaved_periodic_reports_and_sends_only_twelve_queries() {
+    fn startup_handles_interleaved_periodic_reports_and_sends_only_fourteen_queries() {
         let mut engine = Engine::new(Interleaved {
             writes: Vec::new(),
             input: VecDeque::new(),
@@ -542,7 +583,7 @@ mod tests {
         );
         let transport = engine.into_transport();
         assert_eq!(attempts, transport.writes);
-        assert_eq!(attempts.len(), 12);
+        assert_eq!(attempts.len(), 14);
         assert!(attempts.iter().all(|r| r[0] == 0x74));
     }
     #[test]
@@ -653,6 +694,9 @@ mod tests {
             "AuraVerb sends must be read before readiness"
         );
         collector.accept(Incoming::AuraSends(observed.aura_sends));
+        assert!(collector.complete().is_none());
+        collector.accept(Incoming::AuraConfig(observed.aura_config));
+        collector.accept(Incoming::AuraReturns(observed.aura_returns));
         assert_eq!(collector.complete(), Some(expected));
     }
 

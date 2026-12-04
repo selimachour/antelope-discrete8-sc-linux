@@ -103,3 +103,6 @@ AuraVerb_params.pcap: Reverb On | Off | On | Off | On | Color 0 | Color ramp to 
 AuraVerb_returns.pcap: Rev to Mon 1 set to Min | Set to Max | Headphone1 Min | Max | Headphone 2 Min | Max | Monitor 2 Min | Max | Monitor 1 Mute | Unmute | Headphone 1 Mute | Unmute | Headphone 2 Mute | Unmute | Monitor 2 | Mute | Unmute
 
 AuraVerb_init.pcap (usb dump during interface initialisation, weired thing is that after unplugging interface, i changed some AuraVerb parameters but when i plugged again it looked like it reset all the values. i didn't find same conf)
+
+
+auraverb_finish.pcap : launch Windows console | open AuraVerb | Move Richness, Reverb Time, Room Size and Reverb Level, one at a time, noticeably up and down. | For each return—Monitor 1, Headphones 1, Headphones 2, Monitor 2—move its level, then toggle mute on/off. (except forgot to unmute monitor 1 which i did at the very end, and i moved faders up/down or down/up twice) | Close and reopen the console without unplugging, then open AuraVerb again.

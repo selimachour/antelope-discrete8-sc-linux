@@ -6,6 +6,7 @@ mod layout;
 mod matrix;
 mod meter;
 mod mixer;
+mod navigator;
 mod outputs;
 mod pan_dial;
 mod peer_sync;
@@ -275,6 +276,8 @@ impl ControlApp {
 
     fn apply_snapshot(&mut self, snapshot: DeviceSnapshot) {
         self.auraverb.synchronize(snapshot.aura_sends);
+        self.auraverb
+            .synchronize_effect(snapshot.aura_config, snapshot.aura_returns);
         self.sample_rate = snapshot.sample_rate;
         self.rate_wait = None;
         self.pending.clear();
@@ -1133,13 +1136,14 @@ impl ControlApp {
                                 Tab::Headphones2 => Mix::Headphones2,
                                 _ => unreachable!(),
                             };
-                            for command in self.mixers[mix.index()].ui(
+                            for command in self.mixers[mix.index()].ui_with_aura(
                                 ui,
                                 self.connected && !self.syncing,
                                 self.appearance.accent,
                                 &mut self.routing,
                                 &self.channels.each_ref().map(|strip| strip.draft_input),
                                 meters.as_ref().map(|meters| &meters.inputs),
+                                Some(&mut self.auraverb),
                             ) {
                                 self.pending.push(command);
                             }
@@ -1151,6 +1155,7 @@ impl ControlApp {
                                     connected: self.connected && !self.syncing,
                                     accent: self.appearance.accent,
                                     mixers: &mut self.mixers,
+                                    aura: Some(&mut self.auraverb),
                                     routing: &mut self.routing,
                                     preamp_inputs: &self
                                         .channels

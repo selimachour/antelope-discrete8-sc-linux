@@ -1,0 +1,31 @@
+{
+  "local_time": "2026-12-04 20:54 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1000x760 Xvfb/Mesa software OpenGL; pointer away",
+  "warmup_seconds": 3,
+  "monitor1": {
+    "observation_seconds": 5.0003634599997895,
+    "cpu_percent_one_core": 3.9997092531351432,
+    "rss_initial_mib": 172.890625,
+    "rss_final_mib": 172.890625
+  },
+  "auraverb": {
+    "observation_seconds": 5.000296189999062,
+    "cpu_percent_one_core": 4.799715674443773,
+    "rss_initial_mib": 170.33984375,
+    "rss_final_mib": 170.34765625
+  },
+  "screenshots_verified": [
+    "AuraVerb: eight large knobs and four aligned return faders/red mute buttons visible at1000x760",
+    "Matrix: shared AuraVerb row and navigator reaches input32",
+    "Settings: Show AuraVerb send saved true; Monitor1 displays knobs above PAN"
+  ],
+  "comparison": {
+    "previous_file": "analysis/auraverb/finish_gui_resources.json",
+    "monitor1_cpu_percentage_points": 0.2,
+    "monitor1_rss_mib": -0.13,
+    "auraverb_cpu_percentage_points": -0.2,
+    "auraverb_rss_mib": -5.06
+  }
+}

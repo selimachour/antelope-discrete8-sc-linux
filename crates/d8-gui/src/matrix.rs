@@ -11,43 +11,29 @@ use eframe::egui::{
 
 const COLUMN: f32 = 64.0;
 const HEADER: f32 = 116.0;
-const ROW: f32 = 64.0;
+const ROW: f32 = 56.0;
 const LABELS: f32 = 112.0;
 
 #[derive(Default)]
 pub struct MatrixPanel {
     scroll_to: Option<usize>,
+    scroll_offset: f32,
 }
 pub struct MatrixView<'a> {
     pub connected: bool,
     pub accent: Color32,
+    pub aura: Option<&'a mut crate::auraverb::AuraPanel>,
     pub mixers: &'a mut [MixerPanel; 4],
     pub routing: &'a mut SharedRouting,
     pub preamp_inputs: &'a [Option<InputType>; 8],
     pub meters: Option<&'a MeterSnapshot>,
 }
 impl MatrixPanel {
-    pub fn ui(&mut self, ui: &mut Ui, view: MatrixView<'_>) -> Vec<Command> {
+    pub fn ui(&mut self, ui: &mut Ui, mut view: MatrixView<'_>) -> Vec<Command> {
         let mut commands = Vec::new();
         for panel in view.mixers.iter_mut() {
             panel.end_interaction();
         }
-        ui.horizontal(|ui| {
-            ui.label(
-                egui::RichText::new("INPUTS → MIXES")
-                    .small()
-                    .strong()
-                    .color(view.accent),
-            );
-            for first in [0, 8, 16, 24] {
-                if ui
-                    .small_button(format!("{}–{}", first + 1, first + 8))
-                    .clicked()
-                {
-                    self.scroll_to = Some(first);
-                }
-            }
-        });
         let jump = self.scroll_to.take();
         let any_solos = Mix::ALL.map(|mix| {
             (1..=32).any(|slot| {
@@ -56,8 +42,10 @@ impl MatrixPanel {
                     .solo()
             })
         });
+        let mut content = 0.0;
+        let mut viewport = 0.0;
         ui.horizontal_top(|ui| {
-            let (labels, _) = ui.allocate_exact_size(vec2(LABELS, HEADER + ROW * 4.0), Sense::hover());
+            let (labels, _) = ui.allocate_exact_size(vec2(LABELS, HEADER + ROW * 5.0), Sense::hover());
             for (row, (mix, output)) in Mix::ALL.into_iter().zip(Output::ALL).enumerate() {
                 let y = labels.top() + HEADER + ROW * (row as f32 + 0.5);
                 ui.painter().hline(labels.x_range(), y, Stroke::new(1.0_f32, view.accent.gamma_multiply(0.18)));
@@ -70,10 +58,11 @@ impl MatrixPanel {
                     ui.put(rect,LevelMeter {height:42.0,width:5.0,clip_target:Some(32+2*output.index()+side),level,label:if side==0 {"Output bus · L · mirrors main output meter"} else {"Output bus · R · mirrors main output meter"}});
                 }
             }
-            egui::ScrollArea::horizontal().animated(false).id_salt("matrix-input-columns").auto_shrink([false,true]).show(ui,|ui| {
-                let (canvas,_) = ui.allocate_exact_size(vec2(COLUMN*32.0,HEADER+ROW*4.0),Sense::hover());
+            ui.painter().text(egui::pos2(labels.left()+45.0,labels.top()+HEADER+ROW*4.5),Align2::CENTER_CENTER,"AuraVerb",FontId::proportional(12.0),view.accent);
+            let scroll=egui::ScrollArea::horizontal().horizontal_scroll_offset(self.scroll_offset).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).animated(false).id_salt("matrix-input-columns").auto_shrink([false,true]).show(ui,|ui| {
+                let (canvas,_) = ui.allocate_exact_size(vec2(COLUMN*32.0,HEADER+ROW*5.0),Sense::hover());
                 let line = Stroke::new(1.0_f32,ui.visuals().weak_text_color().gamma_multiply(0.22));
-                for row in 0..4 {
+                for row in 0..5 {
                     let y=canvas.top()+HEADER+ROW*(row as f32+0.5);
                     let stripe=egui::Rect::from_min_size(egui::pos2(canvas.left(),y-ROW*0.5),vec2(canvas.width(),ROW));
                     if row%2==0 {ui.painter().rect_filled(stripe,0,ui.visuals().faint_bg_color);}
@@ -91,6 +80,15 @@ impl MatrixPanel {
                     let meter_rect=egui::Rect::from_min_size(egui::pos2(x-3.5,canvas.top()+64.0),vec2(7.0,38.0));
                     ui.put(meter_rect,LevelMeter {height:38.0,width:7.0,clip_target:Some(index),level:view.meters.map(|meters|meters.inputs[index]),label:&meter_label});
                     if jump==Some(index) {ui.scroll_to_rect(header,Some(egui::Align::Min));}
+                    if let Some(aura)=view.aura.as_deref_mut() {
+                        let rect=egui::Rect::from_center_size(egui::pos2(x,canvas.top()+HEADER+ROW*4.5),vec2(52.0,32.0));
+                        ui.push_id(("matrix-aura-send",index),|ui| {
+                            let known=aura.send(slot);
+                            let mut level=known.map_or(-96,|s|s.level_db());
+                            let response=ui.add_enabled_ui(view.connected && known.is_some(),|ui|ui.put(rect,AuraSendCell {value:&mut level,accent:view.accent,known:known.is_some()})).inner;
+                            if response.changed() && let Some(command)=aura.edit_send(slot,level) {commands.push(command);}
+                        });
+                    }
                     for (row,mix) in Mix::ALL.into_iter().enumerate() {
                         let panel=&mut view.mixers[mix.index()];
                         let mut state=panel.state(slot);
@@ -105,9 +103,66 @@ impl MatrixPanel {
                     }
                 }
             });
+            self.scroll_offset=scroll.state.offset.x;
+            content=scroll.content_size.x;
+            viewport=scroll.inner_rect.width();
         });
-        ui.weak("Drag / wheel: level · Ctrl+wheel: pan · Click: mute · Right-click: solo");
+        crate::navigator::navigator(
+            ui,
+            view.accent,
+            view.meters.map(|m| &m.inputs),
+            content,
+            viewport,
+            &mut self.scroll_offset,
+        );
         commands
+    }
+}
+
+struct AuraSendCell<'a> {
+    value: &'a mut i16,
+    accent: Color32,
+    known: bool,
+}
+impl Widget for AuraSendCell<'_> {
+    fn ui(self, ui: &mut Ui) -> Response {
+        let (rect, mut response) =
+            ui.allocate_exact_size(vec2(52.0, 32.0), Sense::click_and_drag());
+        crate::gain_dial::dial_input(ui, &mut response, self.value, -96, 0, None);
+        let visuals = ui.style().interact(&response);
+        ui.painter().rect(
+            rect,
+            3,
+            visuals.bg_fill,
+            Stroke::new(1.0_f32, ui.visuals().weak_text_color().gamma_multiply(0.3)),
+            StrokeKind::Inside,
+        );
+        if self.known && *self.value > -96 {
+            let height = rect.height() * f32::from(*self.value + 96) / 96.0;
+            let bar = egui::Rect::from_min_size(
+                egui::pos2(rect.left(), rect.bottom() - height),
+                vec2(3.0, height),
+            );
+            ui.painter().rect_filled(bar, 1, self.accent);
+        }
+        ui.painter().text(
+            rect.center(),
+            Align2::CENTER_CENTER,
+            if !self.known {
+                "—".into()
+            } else if *self.value <= -96 {
+                "−∞".into()
+            } else {
+                self.value.to_string()
+            },
+            FontId::proportional(13.0),
+            if *self.value <= -96 {
+                ui.visuals().weak_text_color()
+            } else {
+                ui.visuals().text_color()
+            },
+        );
+        response.on_hover_text("AuraVerb send · drag or scroll: level · shared across all mixes")
     }
 }
 
@@ -651,6 +706,78 @@ mod tests {
     }
 
     #[test]
+    fn matrix_navigator_reaches_last_channel_without_editing_shared_sends() {
+        let ctx = egui::Context::default();
+        let mut matrix = MatrixPanel::default();
+        let mut routing = SharedRouting::new(None);
+        let mut mixers = std::array::from_fn(|i| MixerPanel::new(Mix::from_id(i as u8).unwrap()));
+        let mut aura = crate::auraverb::AuraPanel::default();
+        aura.synchronize([d8_engine::AuraSend::new(-21, 219).unwrap(); 32]);
+        let mut draw = |events| {
+            ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        vec2(740.0, 600.0),
+                    )),
+                    events,
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        assert!(
+                            matrix
+                                .ui(
+                                    ui,
+                                    MatrixView {
+                                        connected: true,
+                                        accent: Color32::YELLOW,
+                                        aura: Some(&mut aura),
+                                        mixers: &mut mixers,
+                                        routing: &mut routing,
+                                        preamp_inputs: &[None; 8],
+                                        meters: None
+                                    }
+                                )
+                                .is_empty()
+                        );
+                    });
+                },
+            )
+        };
+        let output = draw(vec![]);
+        let point = output
+            .shapes
+            .iter()
+            .find_map(|shape| match &shape.shape {
+                egui::epaint::Shape::Text(text)
+                    if text.galley.job.text == "32"
+                        && text.galley.job.sections[0].format.font_id.size == 9.0 =>
+                {
+                    Some(text.pos + vec2(2.0, -17.0))
+                }
+                _ => None,
+            })
+            .expect("same numbered navigator as mix tabs");
+        for pressed in [true, false] {
+            draw(vec![
+                egui::Event::PointerMoved(point),
+                egui::Event::PointerButton {
+                    pos: point,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ]);
+        }
+        assert!(matrix.scroll_offset > 1000.0);
+        assert_eq!(
+            aura.send(MixerSlot::new(32).unwrap()).unwrap(),
+            d8_engine::AuraSend::new(-21, 219).unwrap()
+        );
+    }
+
+    #[test]
     fn matrix_and_strips_share_state_without_default_writes_and_can_show_input32() {
         let context = egui::Context::default();
         let mut matrix = MatrixPanel::default();
@@ -696,6 +823,7 @@ mod tests {
                                 connected: true,
                                 accent: Color32::LIGHT_GREEN,
                                 mixers: &mut mixers,
+                                aura: None,
                                 routing: &mut routing,
                                 preamp_inputs: &[Some(InputType::Mic); 8],
                                 meters: Some(&meters),

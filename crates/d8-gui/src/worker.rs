@@ -494,8 +494,8 @@ mod tests {
         engine
             .synchronize(Duration::from_secs(1), |_, _, _| {})
             .unwrap();
-        assert_eq!(feed.clips()[31], 12);
-        assert_eq!(feed.clips().into_iter().sum::<u64>(), 12);
+        assert_eq!(feed.clips()[31], 14);
+        assert_eq!(feed.clips().into_iter().sum::<u64>(), 14);
     }
     #[test]
     fn preview_connect_and_refresh_observe_edits_without_hardware() {
@@ -619,7 +619,7 @@ mod tests {
         }
         assert_eq!(
             writes.load(Ordering::SeqCst),
-            12,
+            14,
             "meters send no USB requests/settings"
         );
         assert!(
@@ -694,7 +694,7 @@ mod tests {
             fn write_report(&mut self, report: &Report) -> Result<()> {
                 if report[0] == 0x74 {
                     self.reads += 1;
-                    if self.reads > 12 {
+                    if self.reads > 14 {
                         return Ok(());
                     }
                 }
@@ -814,8 +814,8 @@ mod tests {
         thread::sleep(Duration::from_millis(130));
         assert_eq!(
             traffic.lock().unwrap().len(),
-            24,
-            "two idle sessions send only their twelve startup queries"
+            28,
+            "two idle sessions send only their fourteen startup queries"
         );
         let change = Instant::now();
         let expected = Mix::ALL.map(|mix| {
@@ -899,7 +899,7 @@ mod tests {
                 assert!(
                     writes
                         .iter()
-                        .skip(12)
+                        .skip(14)
                         .filter(|(_, _, report)| report[0] == 0x74)
                         .all(|(_, _, report)| report[8] == 4),
                     "background reads never refresh routing"

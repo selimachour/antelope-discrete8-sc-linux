@@ -62,6 +62,6 @@ Capture fixtures are stored as verified ZIPs; `cargo test` uses Python 3 to read
 
 Switch Monitor 2 output mode from the CLI with `d8ctl monitor2-mode reamp` or `d8ctl monitor2-mode monitor2`. Connection/Refresh reads the saved L/R Reamp feeds from the interface.
 
-AuraVerb: the tab currently supports32 shared-source sends (−96..0dB, pan−30..30), loaded on connection/Refresh. CLI example: `d8ctl --dry-run aura-send 32 -20 15`. Parameters and returns remain unavailable pending missing USB writes and parameter readback; see Technical section33.
+AuraVerb:32 shared send-level knobs (−96..0dB),8 large parameter knobs and4 aligned return faders/mutes, loaded on connection/Refresh. Settings → Show AuraVerb send adds the shared send above PAN in every mix; the Matrix ends with an AuraVerb send row and uses the same navigator as the mixes. Send panning is not exposed; its unexplained companion byte is preserved. CLI example: `d8ctl --dry-run aura-send 32 -20` (baseline queries only); live edits read current state first. See Technical sections34/36/37.
 
 Capture storage is ZIP-only, including legacy capture suffixes. Only336 proven foreign-device startup records were removed; all interface packet records remain intact. See [Captures/README.md](Captures/README.md) for verification, extraction and historical frame/hash mapping.

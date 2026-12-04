@@ -16,3 +16,5 @@ Rust capture tests use Python3's standard ZIP reader and require no extracted fi
 For TShark/REA, extract to a temporary directory: `python3 -m zipfile -e Captures/clearQ_1.pcap.zip /tmp/d8-capture-review`. For original frame references, apply the manifest mapping. The cleanup changes file/frame identity, not any retained USB report bytes.
 
 Coverage is recorded in `analysis/capture_audit.json`. Presence of analysis does not imply every control is decoded. AuraVerb parameter/return capture gaps remain open in Technical section33. This cleanup does not rewrite Git history or remove originals from older commits.
+
+Update:58 archives now include `auraverb_finish.pcap.zip`; its config/return traffic and reopened readback complete the earlier AuraVerb gaps (Technical section36). The original57-file cleanup statistics above describe that earlier batch.

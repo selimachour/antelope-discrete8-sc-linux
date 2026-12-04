@@ -107,6 +107,11 @@ pub struct Command {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandKind {
+    AuraConfig(crate::AuraConfig),
+    AuraReturn {
+        index: u8,
+        state: crate::AuraReturn,
+    },
     AuraSend {
         slot: MixerSlot,
         state: crate::AuraSend,
@@ -139,6 +144,8 @@ pub enum CommandKind {
 /// Commands sharing a key replace one another in a pending-write queue.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CommandKey {
+    AuraConfig,
+    AuraReturn(u8),
     AuraSend(MixerSlot),
     Device(usize),
     SampleRate,
@@ -156,6 +163,22 @@ pub enum CommandKey {
 }
 
 impl Command {
+    pub fn aura_config(state: crate::AuraConfig) -> Self {
+        Self {
+            kind: CommandKind::AuraConfig(state),
+        }
+    }
+    pub fn aura_return(index: u8, state: crate::AuraReturn) -> Result<Self> {
+        if index > 3 {
+            return Err(Error::InvalidValue(
+                "AuraVerb return index must be 0..3".into(),
+            ));
+        }
+        Ok(Self {
+            kind: CommandKind::AuraReturn { index, state },
+        })
+    }
+
     pub fn aura_send(slot: MixerSlot, state: crate::AuraSend) -> Self {
         Self {
             kind: CommandKind::AuraSend { slot, state },
@@ -266,6 +289,8 @@ impl Command {
 
     pub fn key(self) -> CommandKey {
         match self.kind {
+            CommandKind::AuraConfig(_) => CommandKey::AuraConfig,
+            CommandKind::AuraReturn { index, .. } => CommandKey::AuraReturn(index),
             CommandKind::AuraSend { slot, .. } => CommandKey::AuraSend(slot),
             CommandKind::Device(setting) => CommandKey::Device(setting.index()),
             CommandKind::SampleRate(_) => CommandKey::SampleRate,
@@ -301,6 +326,15 @@ impl Command {
         let mut report = [0; REPORT_LEN];
         report[0] = 0x70;
         match self.kind {
+            CommandKind::AuraConfig(state) => {
+                report[4] = 29;
+                report[16..18].copy_from_slice(&[0xda, 11]);
+                report[18..29].copy_from_slice(&state.bytes());
+            }
+            CommandKind::AuraReturn { index, state } => {
+                report[4] = 19;
+                report[16..19].copy_from_slice(&[0x68, index, state.raw()]);
+            }
             CommandKind::AuraSend { slot, state } => {
                 report[4] = 0x16;
                 report[16..22].copy_from_slice(&[
@@ -309,7 +343,7 @@ impl Command {
                     0,
                     slot.number(),
                     (-state.level_db()) as u8,
-                    (state.pan() + 32) as u8,
+                    state.companion(),
                 ]);
             }
             CommandKind::Device(setting) => setting.encode(&mut report),
@@ -373,12 +407,22 @@ impl Command {
 impl fmt::Display for Command {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.kind {
+            CommandKind::AuraConfig(state) => {
+                write!(f, "AuraVerb configuration {:?}", state.bytes())
+            }
+            CommandKind::AuraReturn { index, state } => write!(
+                f,
+                "AuraVerb return {}: {} dB, mute {}",
+                index,
+                state.level_db(),
+                state.muted()
+            ),
             CommandKind::AuraSend { slot, state } => write!(
                 f,
-                "AuraVerb send {}: level {} dB, pan {:+}",
+                "AuraVerb send {}: level {} dB, preserved companion 0x{:02x}",
                 slot.number(),
                 state.level_db(),
-                state.pan()
+                state.companion()
             ),
             CommandKind::Device(setting) => write!(f, "{setting:?}"),
             CommandKind::SampleRate(rate) => write!(f, "sample rate {} Hz", rate.hz()),

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-04 20:55 Africa/Tunis · Polish AuraVerb and Matrix navigation
+
+- Remove unverified send panning, preserve its opaque byte and fix Reverb Level dB entry.
+- Add large parameter knobs, rotary sends, aligned return faders with red mute buttons, a shared Matrix send row and saved optional sends above mix PAN.
+- Reuse the mix navigator in Matrix and remove its eight-channel jump buttons. Locate all101 room-dimension labels in the archived Discrete4 catalog.
+
+## 2026-12-04 20:02 Africa/Tunis · Complete AuraVerb parameters and returns
+
+- Decode797 config and689 return writes, including the noted late Monitor1 unmute, and verify final state after console reopen.
+- Add8 parameters/on-off, four return levels/mutes, startup/Refresh readback and baseline-preserving CLI edits.
+- Preserve density/companion values and the loaded silence sentinel; defer insert FX and simplify capture requests.
+
 ## 2026-12-04 19:20 Africa/Tunis · Plan remaining VirtualBox captures
 
 - Prioritize ClearQ readback, bypass, allocation/reuse and track identity with named step-by-step recordings and known values.

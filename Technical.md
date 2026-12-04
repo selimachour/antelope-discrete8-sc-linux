@@ -1758,7 +1758,9 @@ CLI: `d8ctl monitor2-mode reamp` / `d8ctl monitor2-mode monitor2`, with ordinary
 Golden tests compare all8 original `reamp.pcap` writes, decode the five observed mode plateaus, and validate simulator mode/trim/feed roundtrips. GUI checks protect pending modes, preserve opaque routing tails and coalesced edits to both sides, keep rendering in either mode write-free, and reject feed writes in normal mode. Native hardware-free interaction verifies the dropdown exposes L/R selectors and returns to the normal control layout by construction; real hardware was not opened or written during validation.
 
 
-## 33. Integrated AuraVerb: sends implemented, parameters and returns incomplete
+## 33. Integrated AuraVerb: initial capture findings (completed in section36)
+
+**Current status:** section36 now supplies the missing D8 evidence and implements parameters, returns/mutes and readback. The initial evidence limits below are historical.
 
 AuraVerb is one shared reverb fed by the 32 internal mixer input slots; its returns feed the four named mixes. Send sources follow the same global input routing as the mix tabs. There are no per-send mute/solo controls. This is distinct from allocating an insert FX instance.
 
@@ -1775,13 +1777,15 @@ Four USBPcap249 recordings are archived unchanged. `analysis/auraverb/analysis.j
 
 ### Send writes and state acquisition
 
-Start with 320 zero bytes. Set `0=70`, `4=16` (hexadecimal22 meaningful bytes), `16..18=e9 04 00`, `19=slot` (1..32), `20=-level_db` (0..96), `21=pan+32` (2..62 for pan−30..30). All other bytes remain zero. Both level and pan must be supplied from the current pair; editing either preserves its companion. There are no mute/solo bits. Attenuation96 displays −∞; codes0..95 display their negative integer value. Every attenuation code0..96 and every pan code2..62 occurs. Slots1/2/32 are directly written; the remaining slot numbers are an ordering inference. Golden tests reproduce all419 entire reports, including padding.
+**Correction after owner testing (2026-12-04): AuraVerb sends have no panning control in the original D8 app. Earlier pan labels were an inference from a sibling schema and the byte range, not a verified D8 function. Moving our former pan controls had an unidentified audible effect. The companion byte is now opaque and never offered as a user parameter. Historical capture notes/analysis retain their original labels.**
 
-Example: send32 at −20 dB/pan+15 gives `0=70,4=16,16..21=e9 04 00 20 14 2f`. Send32 at −∞/full right gives `e9 04 00 20 60 3e` at16..21. Editing a send does not write mixer levels, routing, returns or parameters.
+Start with320 zero bytes. Set `0=70`, `4=16` (hexadecimal22 meaningful bytes), `16..18=e9 04 00`, `19=slot` (1..32), `20=-level_db` (0..96), `21=current opaque companion byte`. Copy byte21 exactly from the latest complete send state; never initialize it from a presumed center pan. All other bytes remain zero. Only attenuation is editable. Attenuation96 displays−∞; codes0..95 display their negative integer value. Captures contain every attenuation0..96 and companion values2..62, but this range does not prove pan semantics or justify rejecting other companion values. Slots1/2/32 are directly written; remaining slot numbers follow the ordered bank. Golden tests reproduce all419 entire reports, including padding.
 
-Read with zero-filled320 bytes: `0=74,4=10,8=18`, argumentu32 at12=0. Match a `75` reply with header `4..7=40 01 00 00`, selectoru32 at8=24 decimal and argumentu32 at12=0. The captured query/reply are frames1387/1393. Bytes16/17 are `00 20` and remain opaque. The **32 pairs start at18**, as in normal mixer replies: slot n has attenuation at`16+2*n` and pan-plus32 at`17+2*n`. Do not start at17 or swap the pair. In the recorded reply all attenuations are96; slots1..8 have pan32 (center), slots9..32 alternate2/62 (left/right). Bytes82..319 are zero. Decode each pair using the same ranges as send writes; reject invalid complete blocks rather than inventing state.
+Example: send32 at−20dB with a loaded companion2f gives `0=70,4=16,16..21=e9 04 00 20 14 2f`. At−∞ with a loaded companion3e, it is `e9 04 00 20 60 3e`. These last bytes have no established D8 control meaning. Editing a send leaves mixer levels, routing, returns and parameters unchanged.
 
-The selector's assignment to sends and pair order are inferred from the32-pair shape, known attenuation/pan ranges, normal mixer alignment and startup query location. A known nonfloor send startup reference is still desirable; the screenshot was not recorded as a synchronized reference. The implementation uses this readback on connection/Refresh, never applies initial defaults, and adds one query to the preceding11 for **12 total**. Unsolicited send updates/subscription/confirmation are not established. Manual Refresh obtains external changes. Queue by `AuraSend(slot)` separately from mix strips/routing, preserving the complete latest pair.
+Read with zero-filled320 bytes: `0=74,4=10,8=18`, argumentu32 at12=0. Match a75 reply with header `4..7=40 01 00 00`, selectoru32 at8=24decimal and argumentu32 at12=0. Captured query/reply frames1387/1393. Bytes16/17 are `00 20` and remain opaque. The **32 pairs start at18**: slot n has attenuation at`16+2*n` and opaque companion at`17+2*n`. Do not start at17 or swap the pair. Recorded attenuations are96; companion bytes are32 for slots1..8 and alternate2/62 for slots9..32. Bytes82..319 are zero. Validate attenuation0..96 and preserve each companion as unrestrictedu8.
+
+The selector assignment and pair order were inferred from the32-pair shape, normal mixer alignment and query location; a known nonfloor send startup reference remains desirable. Connection/Refresh reads these pairs without writing defaults; current startup also reads config and returns for14 total queries (section36). Unsolicited send updates/subscription/confirmation are unestablished. Queue by `AuraSend(slot)` separately from mix strips/routing, preserving the complete latest pair. CLI `aura-send SLOT LEVEL_DB` now takes no PAN argument: a live edit first obtains a fresh snapshot; dry-run prints only baseline queries. Status JSON names the preserved byte `opaque_companion`.
 
 ### Parameter block: partial mapping only
 
@@ -1811,7 +1815,7 @@ Next capture: connected, audibly responding Richness/Time/Size/Level moves and a
 
 ### Application and CLI
 
-The AuraVerb tab uses the saved strip density and the existing pan/fader widgets, with send range−96..0 and pan−30..30, shared source menus and horizontal scrolling across all32 slots. No M/S buttons. Inputs assigned Mute retain the established visual fading. Parameters and returns show unavailable rather than guessed values. Writes enter the ordinary coalescing queue; the GUI does not retain outgoing-report history. CLI: `d8ctl aura-send SLOT LEVEL_DB PAN`, e.g. `d8ctl --dry-run --json aura-send 32 -20 15`. The engine has no GUI dependency. Status JSON includes `auraverb_sends`. A successful USB send is still not a device acknowledgement.
+The current AuraVerb tab uses the saved strip density,32 send-level knobs, shared source menus and horizontal scrolling. No send pan/M/S controls. Muted source slots retain visual fading. Section36 completes parameter/return support and section37 describes the polished controls. CLI: `d8ctl aura-send SLOT LEVEL_DB`, e.g. `d8ctl --dry-run --json aura-send 32 -20`. The engine has no GUI dependency. A successful USB send remains distinct from device readback.
 
 
 ## 34. Capture cleanup and reproducible provenance
@@ -1886,7 +1890,7 @@ All selectors below are hexadecimal; index0 means the u32 at12 is zero. Their re
 | --- | --- | --- |
 | 0a/0 | AuraVerb configuration | First11 payload bytes fit the D4 config schema. Names beyond locally swept fields remain cross-device candidates. |
 | 17/0 | Four packed reverb returns | D8 bytes16..19 are02 60 00 60 in all three startup recordings. Candidate attenuation=raw&7f, mute=raw&80. Named bus order and control transitions remain unvalidated. |
-| 18/0 | 33 send level/pan records | Supports our implemented offset18: skip the first pair at16/17, then32 input sends. Record0’s D8 role remains unknown. |
+| 18/0 | 33 send pairs (D4 calls the companion pan/flags) | D8 uses offset18: skip16/17, then32 attenuation/opaque-companion pairs. D8 companion and record0 roles remain unknown; see section34 correction. |
 | 0b/0 | Preamp pair-link flags | Four leading D8 bytes are00 in all three startup recordings; four pairs are plausible. No positive-link readback reference yet. |
 | 12/0 | D4 pan-law enum | D8 returns03 in the two original startup files and02 in AuraVerb_init. A useful readback lead, not a differential D8 verification. Orion labels this selector unknown/empty. |
 | 15/0 | Remaining-featured-instance counters | D8 table begins `(00,00),(01,10),(02,10)`; resource interpretation is supported by the ClearQ transition below. |
@@ -1952,3 +1956,39 @@ Priority: validate AuraVerb config/returns against the pending replacement recor
 The [local FX reference folder](references/antelope-fx/README.md) now stores114 byte-identical files from the same pinned revisions, including80 per-effect JSON profiles, the related Orion FX/protocol documents, model profiles, Discrete4 command/display/meter schemas and relevant framing/readback source. `references/antelope-fx/index.json` makes effect names, categories, control counts, upstream status and implementation models searchable offline. `manifest.json` records source URLs/commits, SHA-256, Git blob SHA-1, sizes and licenses; original licenses/notices are included. This broader reference collection is not a claim that all80 effects have been reviewed or validated on D8.
 
 Verify without network/device access using `python3 analysis/external_repositories/verify_fx_references.py`. Keep upstream files unchanged and add our annotations separately. The reference files are not loaded into the app or merged into `fx_catalog.json`; local captured D8 findings remain the implementation contract. Selecting and validating one FX map at a time remains necessary.
+
+
+## 36. AuraVerb completion: parameters, returns and readback
+
+`auraverb_finish.pcap` original SHA-256 `58b11af49787fb2bb4a21d4e07d7b2eeaa405ff0262814a79b9943ff8725da4f`,14,740,337bytes,72,620frames,138.684943s. Its cleaned ZIP and original/cleaned ordinal/hash mapping are recorded in the archive manifest. Independent REA evidence and offline validation are `analysis/auraverb/finish.rea.json`, `finish.json` and `analyze_finish.py`. The capture supplies797 complete config writes and689 return writes. The operator's delayed Monitor1 unmute is accounted for: mute at original frame39375, unmute at57575 after the other returns, before restart. No recording needs to be repeated for these controls.
+
+### Configuration
+
+The whole SET is320 zero-padded bytes: `0=70,4=1d,16=da,17=0b`; bytes18..28 contain the eleven-byte configuration. Its indexes0..10 are selector0, Room Size, Color, Predelay, Density, Early Reflection Gain, Late Reflection Delay, Richness, Reverb Time, Reverb Level, Enabled. Density is copied unchanged from readback (100 in this capture), not initialized or exposed as an extra user parameter. Changing one field preserves all ten companions. Enabled is0/1. Existing captures establish Color/Early0..100 and Predelay/Late0..150; the new isolated runs establish Richness0..100 at25, Time0..100 at26, Room Size0..100 at19 and Level1..100 at27. Overshoots/backtracking are ordinary writes, not ambiguous actions.
+
+GET: zero-padded320 bytes `0=74,4=10,8=0a,12=0`. Match the complete75 reply selector/index, with320-byte incoming header. Its first11 payload bytes16..26 equal the SET configuration bytes18..28. Preserve the uninterpreted reply suffix; it is not part of this eleven-byte write and does not establish extra independent reverbs. Two post-reopen config replies exactly match the final complete SET: `00 00 64 15 64 64 92 00 00 01 01`. This locally validates the earlier sibling-derived field alignment. Reverb Level is an integer raw amplitude1..100; GUI display uses the sibling-derived `20*log10(raw/25)` rounded to whole dB, consistent with its−28..+12 endpoints. Intermediate displayed rounding remains a display convention rather than an analog calibration.
+
+### Four returns
+
+SET:320 zero-padded bytes `0=70,4=13,16=68,17=return_index,18=packed`. The index is **0 Monitor1,1 Headphones1,2 Headphones2,3 Monitor2**, independently matched to the ordered movements and mute toggles. `packed = attenuation | (mute ? 80hex : 0)`; attenuation occupies the low7 bits. All689 full reports match the encoder, including preserved level while muting and preserved mute while moving level. Fader moves cover attenuation0..90. Existing startup reports also contain96, treated as−∞; loading it does not clamp/rewrite it. Explicit fader edits use the captured−90..0dB range, and mute edits preserve a loaded96 value.
+
+GET selector17/index0 uses the same74/75 framing; the four bytes16..19 are packed returns in that same index order. Initial values are `00 60 00 60`; after all actions and delayed Monitor1 unmute, final SET/readback is `00 5a 00 5a`. The reopened console reads exactly those final states. No name ordering is borrowed from Discrete4's different headphone topology.
+
+### Implementation and limits
+
+Typed engine `AuraConfig` and `AuraReturn` are independent of GUI. Complete configs coalesce under one key, returns independently by index; all writes preserve companion fields. Startup/Refresh adds configuration0a and returns17 to the prior12 queries, for14 required read-only queries before controls enable. Missing/malformed replies cannot be replaced with defaults. The simulator implements both paths. Explicit Refresh observes external changes; unsolicited config/return echo has not been established. No background subscription is invented.
+
+The tab exposes Reverb FX on/off, all8 parameters and four return levels/mutes below32 send-level knobs. Rendering, reconnect and loading the−∞ sentinel send no settings. CLI edits read a fresh whole snapshot before modifying a field: `d8ctl aura-param richness 50`, `d8ctl aura-param enabled 0`, `d8ctl aura-return headphones1 -30 --mute on`. Parameter arguments are raw integer values, with names color/predelay/early-ref-gain/late-ref-delay/richness/reverb-time/room-size/reverb-level/enabled. Return edits without `--mute` preserve current mute. `--dry-run` for these state-dependent edits prints baseline queries only; it does not invent companion state. CLI JSON status includes config bytes and packed returns. OS acceptance is still not a setting acknowledgement.
+
+Reproduce with `python3 analysis/auraverb/analyze_finish.py`; it checks every write, all four field runs, the mute exception, reopened state and1,640 independent TShark packet payloads. Golden Rust tests compare all1,486 full writes, final readback and preserved density. Simulator tests cover independent returns and whole-state roundtrips; GUI tests cover write-free rendering of loaded values and the96 sentinel. Real Linux hardware validation of the newly implemented controls remains for the owner; this development used captures and hardware-free preview only.
+
+
+## 37. AuraVerb control corrections and shared navigation
+
+The D8 owner reports no send panning; section34 now treats the second send byte as opaque. `AuraSend::with_level` preserves it exactly, including arbitraryu8 values; the engine encoder/decoder, simulator, GUI and CLI carry it verbatim. No new opcode or query was introduced for this correction.
+
+Reverb Level text displays dB via `20*log10(raw/25)`. Its text parser must perform the inverse `round(25*10^(dB/20))`, clamp1..100, and reject nonfinite input; parsing displayed0dB as raw0 was incorrect. Thus0dB→25,+12dB→100,−28dB→1. Rendering rounded text alone must never write a changed value. Other parameter editors remain raw integer values with the ranges from section36.
+
+GUI:8 parameter dials use86px geometry matching the preamps, with editable values. All32 sends use smaller level dials in place of pan/fader controls. Four horizontal return faders align by column, with red mute buttons; loaded attenuation96 remains−∞ until an explicit edit. One AuraPanel owns the send states used by its tab, the last Matrix row and every mix's optional REVERB knob above PAN. They share the same slot command keys and never create per-mix reverb sends. Settings boolean `show_auraverb_send` is saved with the other user preferences, defaults false, and changes display only. The Matrix uses the same32-channel meter/viewport navigator as mix tabs; eight-channel jump buttons were removed. AuraVerb meters remain unimplemented; no synthetic readings are shown.
+
+**Room-dimension display lookup is already archived.** In `references/antelope-fx/upstream/AntelopeControl/crates/ac-ui/ui/assets/reverb-catalog.js`, `displays.room` contains101 raw/text entries,0..100. Entries0=`4/2/2`,1..3=`5/3/2`,4..5=`6/3/2`,100=`46/25/18`. These match the owner's initial examples. The sibling `reverb-panel.js` reads that lookup for its room-shape label. It is display metadata, not an extra USB parameter or a measured physical dimension. No need to transcribe101 labels. This change records the finding; it does not yet replace our raw Room Size readout. The immutable MIT reference and manifest pin commit06ae61c3bb6db0dca9e90f560487cf0a2c00a02d.

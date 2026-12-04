@@ -24,7 +24,10 @@ impl Default for SimulatedTransport {
 impl SimulatedTransport {
     pub fn new(routing: RoutingLayout) -> Self {
         let state = DeviceSnapshot {
-            aura_sends: [crate::AuraSend::new(-96, 0).expect("synthetic sends"); 32],
+            aura_config: crate::AuraConfig::from_bytes([0, 50, 50, 20, 100, 40, 50, 50, 20, 25, 1])
+                .unwrap(),
+            aura_returns: [crate::AuraReturn::from_raw(96).unwrap(); 4],
+            aura_sends: [crate::AuraSend::new(-96, 32).expect("synthetic sends"); 32],
             settings: crate::DeviceSettings::PREVIEW,
             sample_rate: crate::SampleRate::from_code(2),
             meters: crate::MeterSnapshot::SILENT,
@@ -103,11 +106,13 @@ impl Transport for SimulatedTransport {
             let mut reply = header(0x75);
             reply[8..16].copy_from_slice(&report[8..16]);
             match (report[8], report[12]) {
+                (10, 0) => reply[16..27].copy_from_slice(&self.state.aura_config.bytes()),
+                (23, 0) => reply[16..20].copy_from_slice(&self.state.aura_returns.map(|s| s.raw())),
                 (0x18, 0) => {
                     reply[17] = 32;
                     for (index, state) in self.state.aura_sends.iter().enumerate() {
                         reply[18 + 2 * index] = (-state.level_db()) as u8;
-                        reply[19 + 2 * index] = (state.pan() + 32) as u8;
+                        reply[19 + 2 * index] = state.companion();
                     }
                 }
                 (4, 0..=3) => {
@@ -145,9 +150,17 @@ impl Transport for SimulatedTransport {
             self.incoming.push_back(reply);
         } else if report[0] == 0x70 {
             match report[16] {
+                0xda => {
+                    self.state.aura_config =
+                        crate::AuraConfig::from_bytes(report[18..29].try_into().unwrap())?
+                }
+                0x68 if report[17] < 4 => {
+                    self.state.aura_returns[usize::from(report[17])] =
+                        crate::AuraReturn::from_raw(report[18])?
+                }
                 0xe9 if report[17..19] == [4, 0] && (1..=32).contains(&report[19]) => {
                     self.state.aura_sends[usize::from(report[19] - 1)] =
-                        crate::AuraSend::new(-i16::from(report[20]), i16::from(report[21]) - 32)?;
+                        crate::AuraSend::new(-i16::from(report[20]), report[21])?;
                 }
                 0x21 => {
                     self.state.settings.monitor_trim =

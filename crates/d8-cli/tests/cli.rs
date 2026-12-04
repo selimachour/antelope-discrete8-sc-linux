@@ -9,7 +9,7 @@ fn run(args: &[&str]) -> Output {
 }
 
 #[test]
-fn auraverb_send_cli_validates_and_encodes_complete_pair_without_hardware() {
+fn auraverb_send_cli_validates_and_previews_only_preservation_queries() {
     let output = run(&[
         "--dry-run",
         "--json",
@@ -18,21 +18,25 @@ fn auraverb_send_cli_validates_and_encodes_complete_pair_without_hardware() {
         "aura-send",
         "32",
         "-96",
-        "30",
     ]);
     assert!(output.status.success());
     let result: Value = serde_json::from_slice(&output.stdout).unwrap();
-    let hex = result["commands"][0]["report_hex"].as_str().unwrap();
-    assert_eq!(&hex[32..44], "e9040020603e");
+    assert_eq!(result["commands"].as_array().unwrap().len(), 14);
+    assert!(
+        result["commands"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|c| c["report_hex"].as_str().unwrap().starts_with("74"))
+    );
     assert_eq!(result["commands"][0]["device_confirmed"], false);
-    for values in [["0", "-30", "0"], ["1", "-97", "0"], ["32", "-20", "31"]] {
+    for values in [["0", "-30"], ["1", "-97"], ["33", "-20"]] {
         let output = run(&[
             "--device",
             "/does/not/exist",
             "aura-send",
             values[0],
             values[1],
-            values[2],
         ]);
         assert!(!output.status.success());
         assert!(!String::from_utf8_lossy(&output.stderr).contains("cannot open"));
@@ -425,7 +429,7 @@ fn mixer_cli_flags_write_the_complete_state_without_device_access() {
 }
 
 #[test]
-fn status_dry_run_prints_only_twelve_read_queries_without_opening_device_or_saving() {
+fn status_dry_run_prints_only_fourteen_read_queries_without_opening_device_or_saving() {
     let path =
         std::env::temp_dir().join(format!("d8-status-preview-{}.d8routes", std::process::id()));
     assert!(!path.exists());
@@ -445,7 +449,7 @@ fn status_dry_run_prints_only_twelve_read_queries_without_opening_device_or_savi
     );
     let value: Value = serde_json::from_slice(&output.stdout).unwrap();
     let commands = value["commands"].as_array().unwrap();
-    assert_eq!(commands.len(), 12);
+    assert_eq!(commands.len(), 14);
     for command in commands {
         assert_eq!(command["parameter"], "query");
         assert_eq!(&command["report_hex"].as_str().unwrap()[..2], "74");
@@ -486,4 +490,40 @@ fn monitor2_mode_cli_encodes_both_modes_and_rejects_unknown_before_device_access
             .status
             .success()
     );
+}
+
+#[test]
+fn aura_parameter_edits_validate_before_device_access_and_dry_run_never_invents_a_baseline() {
+    for args in [
+        vec!["--dry-run", "--json", "aura-param", "richness", "50"],
+        vec![
+            "--dry-run",
+            "--json",
+            "aura-return",
+            "monitor2",
+            "-30",
+            "--mute",
+            "on",
+        ],
+    ] {
+        let out = run(&args);
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+        let commands = value["commands"].as_array().unwrap();
+        assert_eq!(commands.len(), 14);
+        assert!(commands.iter().all(|c| c["parameter"] == "query"));
+    }
+    let out = run(&[
+        "--device",
+        "/does/not/exist",
+        "aura-param",
+        "predelay",
+        "151",
+    ]);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("invalid AuraVerb"));
 }

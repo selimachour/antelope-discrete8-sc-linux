@@ -4,7 +4,7 @@
 //! its setting. Readback is obtained separately from periodic reports and queries.
 
 mod auraverb;
-pub use auraverb::AuraSend;
+pub use auraverb::{AuraConfig, AuraReturn, AuraSend};
 mod control_lock;
 mod device;
 mod settings;

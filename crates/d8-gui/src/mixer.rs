@@ -156,6 +156,7 @@ impl MixerPanel {
         }
     }
 
+    #[cfg(test)]
     pub fn ui(
         &mut self,
         ui: &mut egui::Ui,
@@ -165,6 +166,20 @@ impl MixerPanel {
         preamp_inputs: &[Option<InputType>; 8],
         meters: Option<&[d8_engine::MeterLevel; 32]>,
     ) -> Vec<Command> {
+        self.ui_with_aura(ui, connected, accent, routing, preamp_inputs, meters, None)
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub fn ui_with_aura(
+        &mut self,
+        ui: &mut egui::Ui,
+        connected: bool,
+        accent: Color32,
+        routing: &mut SharedRouting,
+        preamp_inputs: &[Option<InputType>; 8],
+        meters: Option<&[d8_engine::MeterLevel; 32]>,
+        mut aura: Option<&mut crate::auraverb::AuraPanel>,
+    ) -> Vec<Command> {
+        let show_aura = aura.is_some() && crate::preferences::show_aura_send(ui.ctx());
         let layout = crate::layout::MixerLayout::current(ui.ctx());
         let sizes = layout.metrics();
         if let Some(old) = self.last_layout
@@ -185,7 +200,9 @@ impl MixerPanel {
         let mut clear_mutes = false;
         let mut clear_solos = false;
         let scroll_to = self.scroll_to.take();
-        let fader_height = (ui.available_height() - 298.0).clamp(100.0, 190.0);
+        let fader_height =
+            (ui.available_height() - 298.0 - if show_aura { sizes.pan + 20.0 } else { 0.0 })
+                .clamp(100.0, 190.0);
         let scroll=egui::ScrollArea::both()
             .max_height((ui.available_height()-58.0).max(180.0))
             .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
@@ -245,6 +262,14 @@ impl MixerPanel {
                                                     }
                                                 });
                                                 ui.add_space(3.0);
+                                                if show_aura {
+                                                    ui.label(RichText::new("REVERB").size(10.0).weak());
+                                                    ui.scope(|ui| {
+                                                        if empty {ui.multiply_opacity(0.5);}
+                                                        if let Some(command)=aura.as_deref_mut().unwrap().send_knob(ui,slot,connected,accent,sizes.pan) {commands.push(command);}
+                                                    });
+                                                    ui.add_space(3.0);
+                                                }
                                                 ui.label(RichText::new("PAN").size(10.0).weak());
                                                 *active |= ui.scope(|ui| { if empty {ui.multiply_opacity(0.5);}
                                                     ui.add(PanDial { value: &mut strip.pan, accent })
@@ -309,114 +334,13 @@ impl MixerPanel {
         content: f32,
         viewport: f32,
     ) {
-        let (rect, response) = ui.allocate_exact_size(
-            egui::vec2(ui.available_width(), 48.0),
-            egui::Sense::click_and_drag(),
-        );
-        let cell = rect.width() / 32.0;
-        for index in 0..32 {
-            let tile = egui::Rect::from_min_size(
-                rect.min + egui::vec2(index as f32 * cell, 0.0),
-                egui::vec2(cell, rect.height()),
-            );
-            ui.painter().rect_filled(
-                tile,
-                0,
-                ui.visuals()
-                    .faint_bg_color
-                    .lerp_to_gamma(accent, if index % 2 == 0 { 0.035 } else { 0.09 }),
-            );
-            ui.painter().vline(
-                tile.right(),
-                tile.y_range(),
-                egui::Stroke::new(1.0_f32, ui.visuals().weak_text_color().gamma_multiply(0.18)),
-            );
-            ui.painter().text(
-                egui::pos2(tile.center().x, tile.bottom() - 7.0),
-                egui::Align2::CENTER_CENTER,
-                format!("{}", index + 1),
-                egui::FontId::monospace(9.0),
-                ui.visuals().text_color(),
-            );
-            let meter = egui::Rect::from_min_size(
-                egui::pos2(tile.center().x - 1.5, tile.top() + 3.0),
-                egui::vec2(3.0, 30.0),
-            );
-            ui.put(
-                meter,
-                LevelMeter {
-                    height: 30.0,
-                    clip_target: Some(index),
-                    width: 3.0,
-                    level: meters.map(|m| m[index]),
-                    label: "Input signal · mixer navigator",
-                },
-            );
-        }
-        let total = content.max(viewport).max(1.0);
-        if response.contains_pointer() {
-            let wheel: f32 = crate::routing::take_wheel(ui)
-                .into_iter()
-                .map(|(amount, _)| amount)
-                .sum();
-            if wheel != 0.0 {
-                self.scroll_offset = (self.scroll_offset + wheel * total / 32.0)
-                    .clamp(0.0, (content - viewport).max(0.0));
-                ui.ctx().request_repaint();
-            }
-        }
-        let width = (rect.width() * viewport / total).clamp(1.0, rect.width());
-        let left = rect.left() + self.scroll_offset / total * rect.width();
-        let overlay = egui::Rect::from_min_size(
-            egui::pos2(left, rect.top()),
-            egui::vec2(width, rect.height()),
-        );
-        if response.drag_started() {
-            let origin = ui
-                .input(|i| i.pointer.press_origin())
-                .unwrap_or(overlay.center());
-            let grab = if overlay.contains(origin) {
-                origin.x - overlay.left()
-            } else {
-                width * 0.5
-            };
-            ui.data_mut(|data| data.insert_temp(response.id.with("navigator-grab"), grab));
-        }
-        if (response.dragged() || response.clicked())
-            && let Some(pointer) = response.interact_pointer_pos()
-        {
-            let grab = if response.dragged() {
-                ui.data(|data| data.get_temp::<f32>(response.id.with("navigator-grab")))
-                    .unwrap_or(width * 0.5)
-            } else {
-                width * 0.5
-            };
-            self.scroll_offset = ((pointer.x - rect.left() - grab) / rect.width() * total)
-                .clamp(0.0, (content - viewport).max(0.0));
-            ui.ctx().request_repaint();
-        }
-        let overlay = overlay.translate(egui::vec2(
-            rect.left() + self.scroll_offset / total * rect.width() - left,
-            0.0,
-        ));
-        let hovered = response.hovered()
-            && ui
-                .input(|i| i.pointer.hover_pos())
-                .is_some_and(|p| overlay.contains(p));
-        let (fill, stroke) = navigator_colors(
+        crate::navigator::navigator(
+            ui,
             accent,
-            ui.visuals().weak_text_color(),
-            hovered || response.dragged(),
-        );
-        ui.painter().rect(
-            overlay,
-            3,
-            fill,
-            egui::Stroke::new(1.0_f32, stroke),
-            egui::StrokeKind::Inside,
-        );
-        response.on_hover_text(
-            "Wheel left/right or drag the viewport outline to navigate all 32 channels; click to center the view.",
+            meters,
+            content,
+            viewport,
+            &mut self.scroll_offset,
         );
     }
 
@@ -444,15 +368,6 @@ impl MixerPanel {
                 )
             })
             .collect()
-    }
-}
-
-fn navigator_colors(accent: Color32, neutral: Color32, hovered: bool) -> (Color32, Color32) {
-    if hovered {
-        let color = accent.lerp_to_gamma(neutral, 0.55);
-        (color.gamma_multiply(0.05), color.gamma_multiply(0.7))
-    } else {
-        (Color32::TRANSPARENT, neutral.gamma_multiply(0.4))
     }
 }
 
@@ -529,10 +444,13 @@ mod tests {
     #[test]
     fn navigator_overlay_is_neutral_at_rest_and_softly_colored_on_hover() {
         let neutral = Color32::from_gray(150);
-        let idle = navigator_colors(Color32::RED, neutral, false);
+        let idle = crate::navigator::navigator_colors(Color32::RED, neutral, false);
         assert_eq!(idle.0, Color32::TRANSPARENT);
-        assert_eq!(idle, navigator_colors(Color32::BLUE, neutral, false));
-        let hovered = navigator_colors(Color32::RED, neutral, true);
+        assert_eq!(
+            idle,
+            crate::navigator::navigator_colors(Color32::BLUE, neutral, false)
+        );
+        let hovered = crate::navigator::navigator_colors(Color32::RED, neutral, true);
         assert_ne!(hovered, idle);
         assert!(hovered.1.r() - hovered.1.g() < 255);
         assert!(hovered.0.a() < 30);

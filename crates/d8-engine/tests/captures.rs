@@ -7,12 +7,67 @@ use d8_engine::{MixerSource, RoutingLayout, RoutingTable};
 use std::{fs, path::Path};
 
 #[test]
+fn auraverb_finish_full_writes_and_reopened_readback_match() {
+    use d8_engine::{AuraConfig, AuraReturn, Incoming, decode_report};
+    let writes = captured_commands("auraverb_finish.pcap");
+    let mut last_config = None;
+    let mut returns = [0; 4];
+    let mut counts = [0; 2];
+    for bytes in writes {
+        match bytes[16] {
+            0xda => {
+                let config = AuraConfig::from_bytes(bytes[18..29].try_into().unwrap()).unwrap();
+                assert_eq!(Command::aura_config(config).report().as_slice(), bytes);
+                last_config = Some(config);
+                counts[0] += 1;
+            }
+            0x68 => {
+                let state = AuraReturn::from_raw(bytes[18]).unwrap();
+                assert_eq!(
+                    Command::aura_return(bytes[17], state)
+                        .unwrap()
+                        .report()
+                        .as_slice(),
+                    bytes
+                );
+                returns[usize::from(bytes[17])] = bytes[18];
+                counts[1] += 1;
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(counts, [797, 689]);
+    assert_eq!(returns, [0, 90, 0, 90]); // Monitor1 was unmuted last, as noted.
+    let mut configs = Vec::new();
+    let mut observed_returns = Vec::new();
+    for bytes in captured_reports("auraverb_finish.pcap", 0x82) {
+        if bytes[0] != 0x75 || ![10, 23].contains(&bytes[8]) {
+            continue;
+        }
+        match decode_report(&bytes.try_into().unwrap()).unwrap() {
+            Incoming::AuraConfig(c) => configs.push(c),
+            Incoming::AuraReturns(s) => observed_returns.push(s.map(|r| r.raw())),
+            _ => panic!("Aura readback"),
+        }
+    }
+    assert_eq!(configs.last().copied(), last_config);
+    assert_eq!(observed_returns.last(), Some(&returns));
+    let initial = configs[0];
+    let changed = initial.with_field(7, 50).unwrap().with_enabled(false);
+    let mut expected = initial.bytes();
+    expected[7] = 50;
+    expected[10] = 0;
+    assert_eq!(changed.bytes(), expected);
+    assert!(initial.with_field(4, 0).is_err()); // Density stays preserved.
+}
+
+#[test]
 fn aura_sends_match_all_captured_writes_and_startup_pairs() {
     use d8_engine::{AuraSend, Incoming, Query, decode_report};
     let writes = captured_commands("AuraVerb_sends.pcap");
     assert_eq!(writes.len(), 419);
     for bytes in writes {
-        let state = AuraSend::new(-i16::from(bytes[20]), i16::from(bytes[21]) - 32).unwrap();
+        let state = AuraSend::new(-i16::from(bytes[20]), bytes[21]).unwrap();
         let command = Command::aura_send(MixerSlot::new(bytes[19]).unwrap(), state);
         assert_eq!(command.report().as_slice(), bytes);
     }
@@ -31,16 +86,19 @@ fn aura_sends_match_all_captured_writes_and_startup_pairs() {
         panic!("send state")
     };
     assert!(states.iter().all(|s| s.level_db() == -96));
-    assert!(states[..8].iter().all(|s| s.pan() == 0));
+    assert!(states[..8].iter().all(|s| s.companion() == 32));
     for (index, state) in states.iter().enumerate().skip(8) {
-        assert_eq!(state.pan(), if index % 2 == 0 { -30 } else { 30 });
+        assert_eq!(state.companion(), if index % 2 == 0 { 2 } else { 62 });
     }
     let mut malformed = report;
     malformed[18] = 97;
     assert!(decode_report(&malformed).is_err());
     malformed[18] = 96;
-    malformed[81] = 63;
-    assert!(decode_report(&malformed).is_err());
+    malformed[81] = 255;
+    let Incoming::AuraSends(decoded) = decode_report(&malformed).unwrap() else {
+        panic!("sends")
+    };
+    assert_eq!(decoded[31].companion(), 255);
     assert!(captured_commands("AuraVerb_returns.pcap").is_empty());
 }
 
