@@ -1,11 +1,16 @@
 use crate::{
-    meter::LevelMeter, pan_dial::PanDial, pending::PendingCommands, routing::SharedRouting,
+    channel_controls::{button_pair, solo_excluded},
+    components::{ControlAppearance, REVERB_COLOR},
+    meter::LevelMeter,
+    pan_dial::PanDial,
+    pending::PendingCommands,
+    routing::SharedRouting,
     volume_fader::VolumeFader,
 };
 use d8_engine::{
     Command, CommandKey, CommandKind, InputType, Mix, MixerSlot, MixerState, SourceGroup,
 };
-use eframe::egui::{self, Color32, RichText};
+use eframe::egui::{self, Color32};
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -200,11 +205,20 @@ impl MixerPanel {
         let mut clear_mutes = false;
         let mut clear_solos = false;
         let scroll_to = self.scroll_to.take();
+        let columns = if aura.is_some() { 33 } else { 32 };
+        let content_width = columns as f32 * (sizes.strip_width + 2.0 * f32::from(sizes.padding))
+            + (columns - 1) as f32 * sizes.strip_gap;
+        let navigator_space = if crate::navigator::needed(content_width, ui.available_width()) {
+            58.0
+        } else {
+            0.0
+        };
+        let mut fader_top = ui.cursor().top();
         let fader_height =
-            (ui.available_height() - 298.0 - if show_aura { sizes.pan + 20.0 } else { 0.0 })
+            (ui.available_height() - 298.0 - if show_aura { sizes.pan + 26.0 } else { 0.0 })
                 .clamp(100.0, 190.0);
-        let scroll=egui::ScrollArea::both()
-            .max_height((ui.available_height()-58.0).max(180.0))
+        let scroll=egui::ScrollArea::both().scroll_source(crate::window_drag::scroll_source())
+            .max_height((ui.available_height()-navigator_space).max(180.0))
             .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
             .horizontal_scroll_offset(self.scroll_offset)
             .id_salt(("mix-strips", self.mix.id()))
@@ -215,12 +229,9 @@ impl MixerPanel {
                     for (index, strip) in self.strips.iter_mut().enumerate() {
                         let slot = MixerSlot::new(index as u8 + 1).expect("32 strips");
                         let active = &mut self.active[index];
-                        let indirectly_muted = any_solo && !strip.solo;
+                        let indirectly_muted = solo_excluded(strip.solo,any_solo);
                         let empty = routing.source(slot).is_some_and(|s|s.group()==SourceGroup::Mute);
-                        let stripe = ui.visuals().faint_bg_color.lerp_to_gamma(
-                            if ui.visuals().dark_mode { Color32::WHITE } else { Color32::BLACK },
-                            if index % 2 == 0 { 0.015 } else { 0.04 },
-                        );
+                        let stripe = crate::layout::strip_fill(ui.visuals(),index);
                         let card = ui
                             .push_id((self.mix.id(), index), |ui| {
                                 egui::Frame::new()
@@ -231,11 +242,7 @@ impl MixerPanel {
                                         if layout==crate::layout::MixerLayout::Condensed { ui.style_mut().override_font_id=Some(egui::FontId::proportional(11.0)); }
                                         ui.spacing_mut().item_spacing = egui::vec2(sizes.control_gap,sizes.control_gap);
                                         ui.vertical_centered(|ui| {
-                                            ui.label(
-                                                RichText::new(format!("{:02}", slot.number()))
-                                                    .size(sizes.heading)
-                                                    .color(accent),
-                                            );
+                                            crate::components::channel_label(ui,slot.number(),accent,layout.component_size());
                                             ui.scope(|ui| {
                                                 ui.set_min_height(30.0);
                                                 commands.extend(routing.selector(
@@ -246,36 +253,30 @@ impl MixerPanel {
                                                 ));
                                             });
                                             ui.add_enabled_ui(connected, |ui| {
-                                                ui.horizontal(|ui| {
-                                                    if layout==crate::layout::MixerLayout::Condensed {ui.spacing_mut().item_spacing.x=3.0;}
-                                                    let mute = switch_button(ui, "M", strip.mute, true, indirectly_muted, empty)
-                                                        .on_hover_text(if indirectly_muted {"Silenced by solo on another channel. The red border does not change this Mute flag. Ctrl-click: clear every mute in this mix"} else {"Mute · Ctrl-click: clear every mute in this mix"});
-                                                    if mute.clicked() {
-                                                        if ui.input(|i| i.modifiers.ctrl) { clear_mutes = true; }
-                                                        else { strip.mute = !strip.mute; }
-                                                    }
-                                                    let solo = switch_button(ui, "S", strip.solo, false, false, empty)
-                                                        .on_hover_text("Solo · Ctrl-click: clear every solo in this mix");
-                                                    if solo.clicked() {
-                                                        if ui.input(|i| i.modifiers.ctrl) { clear_solos = true; }
-                                                        else { strip.solo = !strip.solo; }
-                                                    }
-                                                });
+                                                let (mute,solo)=button_pair(ui,strip.mute,strip.solo,indirectly_muted,empty);
+                                                let mute=mute.on_hover_text(if indirectly_muted {"Silenced by solo on another channel. The red border does not change this Mute flag. Ctrl-click: clear every mute in this mix"} else {"Mute · Ctrl-click: clear every mute in this mix"});
+                                                if mute.clicked() {
+                                                    if ui.input(|i|i.modifiers.ctrl) {clear_mutes=true;}
+                                                    else {strip.mute = !strip.mute;}
+                                                }
+                                                let solo=solo.on_hover_text("Solo · Ctrl-click: clear every solo in this mix");
+                                                if solo.clicked() {
+                                                    if ui.input(|i|i.modifiers.ctrl) {clear_solos=true;}
+                                                    else {strip.solo = !strip.solo;}
+                                                }
                                                 ui.add_space(3.0);
                                                 if show_aura {
-                                                    ui.label(RichText::new("REVERB").size(10.0).weak());
-                                                    ui.scope(|ui| {
-                                                        if empty {ui.multiply_opacity(0.5);}
-                                                        if let Some(command)=aura.as_deref_mut().unwrap().send_knob(ui,slot,connected,accent,sizes.pan) {commands.push(command);}
-                                                    });
-                                                    ui.add_space(3.0);
+                                                    ui.add_space(2.0);
+                                                    crate::components::control_label(ui,"REV",Some(REVERB_COLOR),layout.component_size());
+                                                    ui.add_space(2.0);
+                                                    if let Some(command)=aura.as_deref_mut().unwrap().send_knob(ui,slot,connected,layout.component_size(),ControlAppearance::faded(empty)) {commands.push(command);}
+                                                    ui.add_space(5.0);
                                                 }
-                                                ui.label(RichText::new("PAN").size(10.0).weak());
-                                                *active |= ui.scope(|ui| { if empty {ui.multiply_opacity(0.5);}
-                                                    ui.add(PanDial { value: &mut strip.pan, accent })
-                                                }).inner.dragged();
+                                                crate::components::control_label(ui,"PAN",None,layout.component_size());
+                                                *active |= ui.add(PanDial {value:&mut strip.pan,accent,appearance:ControlAppearance::faded(empty)}).dragged();
                                                 ui.add_space(4.0);
                                                 let opacity = if empty { 0.08 } else if strip.mute || indirectly_muted { 0.35 } else { 1.0 };
+                                                if index == 0 { fader_top = ui.cursor().top(); }
                                                 ui.horizontal(|ui| {
                                                     ui.spacing_mut().item_spacing.x=sizes.fader_gap;
                                                     ui.scope(|ui| {
@@ -306,15 +307,24 @@ impl MixerPanel {
                             card.scroll_to_me(Some(egui::Align::Min));
                         }
                     }
+                    if let Some(aura) = aura.as_deref_mut() {
+                        ui.push_id(("mix-aura-return",self.mix.id()), |ui| {
+                            if let Some(command) = aura.return_strip(ui,self.mix,connected,fader_height,fader_top) {
+                                commands.push(command);
+                            }
+                        });
+                    }
                 });
             });
         self.scroll_offset = scroll.state.offset.x;
-        self.navigator(
+        crate::navigator::navigator(
             ui,
             accent,
             meters,
             scroll.content_size.x,
             scroll.inner_rect.width(),
+            &mut self.scroll_offset,
+            aura.is_some(),
         );
         if connected {
             self.clear_switches(clear_mutes, clear_solos);
@@ -326,6 +336,7 @@ impl MixerPanel {
         commands
     }
 
+    #[cfg(test)]
     fn navigator(
         &mut self,
         ui: &mut egui::Ui,
@@ -341,6 +352,7 @@ impl MixerPanel {
             content,
             viewport,
             &mut self.scroll_offset,
+            false,
         );
     }
 
@@ -369,72 +381,6 @@ impl MixerPanel {
             })
             .collect()
     }
-}
-
-fn switch_button(
-    ui: &mut egui::Ui,
-    label: &str,
-    on: bool,
-    mute: bool,
-    indirectly_muted: bool,
-    empty: bool,
-) -> egui::Response {
-    let active = if mute {
-        Color32::from_rgb(210, 57, 64)
-    } else {
-        Color32::from_rgb(235, 192, 53)
-    };
-    let tint = if mute {
-        Color32::from_rgb(136, 110, 113)
-    } else {
-        Color32::from_rgb(136, 130, 109)
-    };
-    let fill = if on {
-        active
-    } else {
-        ui.visuals().faint_bg_color.lerp_to_gamma(tint, 0.35)
-    };
-    let foreground = if on {
-        if mute {
-            Color32::WHITE
-        } else {
-            Color32::from_rgb(41, 35, 17)
-        }
-    } else {
-        ui.visuals().text_color()
-    };
-    ui.scope(|ui| {
-        if empty {
-            ui.multiply_opacity(0.5);
-        }
-        ui.add_sized(
-            crate::layout::MixerLayout::current(ui.ctx())
-                .metrics()
-                .button,
-            egui::Button::new(
-                RichText::new(label)
-                    .size(
-                        if crate::layout::MixerLayout::current(ui.ctx())
-                            == crate::layout::MixerLayout::Condensed
-                        {
-                            10.0
-                        } else {
-                            14.0
-                        },
-                    )
-                    .strong()
-                    .color(foreground),
-            )
-            .selected(on)
-            .fill(fill)
-            .stroke(if indirectly_muted {
-                egui::Stroke::new(2.0_f32, Color32::from_rgb(210, 57, 64))
-            } else {
-                egui::Stroke::new(1.0_f32, fill.lerp_to_gamma(active, 0.3))
-            }),
-        )
-    })
-    .inner
 }
 
 #[cfg(test)]

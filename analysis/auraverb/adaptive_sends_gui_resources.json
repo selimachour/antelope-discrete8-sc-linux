@@ -1,0 +1,35 @@
+{
+  "local_time": "2026-12-04 22:24 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1000x760 Xvfb/Mesa software OpenGL; pointer away",
+  "warmup_seconds": 3,
+  "monitor1": {
+    "observation_seconds": 5.000356791999366,
+    "cpu_percent_one_core": 3.7997288574287897,
+    "rss_initial_mib": 173.22265625,
+    "rss_final_mib": 173.109375
+  },
+  "matrix_returns": {
+    "observation_seconds": 5.000310419003654,
+    "cpu_percent_one_core": 4.999689600267141,
+    "rss_initial_mib": 175.078125,
+    "rss_final_mib": 174.96484375
+  },
+  "auraverb_room": {
+    "observation_seconds": 5.000282371998765,
+    "cpu_percent_one_core": 5.199706349705005,
+    "rss_initial_mib": 173.57421875,
+    "rss_final_mib": 173.60546875
+  },
+  "comparison": {
+    "previous_file": "analysis/auraverb/centered_room_scale_gui_resources.json",
+    "monitor1_cpu_percentage_points": 0.0,
+    "monitor1_rss_mib": 0.23,
+    "matrix_cpu_percentage_points": 0.0,
+    "matrix_rss_mib": 0.29,
+    "auraverb_cpu_percentage_points": 0.0,
+    "auraverb_rss_mib": 0.82
+  },
+  "native_check": "1000x760:single send row because the second row would crowd lower controls."
+}

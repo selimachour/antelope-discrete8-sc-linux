@@ -1,0 +1,35 @@
+{
+  "local_time": "2026-12-04 21:20 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1000x760 Xvfb/Mesa software OpenGL; pointer away",
+  "warmup_seconds": 3,
+  "monitor1": {
+    "observation_seconds": 5.000387772000977,
+    "cpu_percent_one_core": 3.999689806456096,
+    "rss_initial_mib": 172.92578125,
+    "rss_final_mib": 173.01953125
+  },
+  "matrix_returns": {
+    "observation_seconds": 5.000385724997614,
+    "cpu_percent_one_core": 4.999614304756846,
+    "rss_initial_mib": 174.71875,
+    "rss_final_mib": 174.7109375
+  },
+  "auraverb_room": {
+    "observation_seconds": 5.000345450003806,
+    "cpu_percent_one_core": 5.199640756816149,
+    "rss_initial_mib": 171.2265625,
+    "rss_final_mib": 171.2109375
+  },
+  "comparison": {
+    "previous_file": "analysis/auraverb/matrix_switches_room_gui_resources.json",
+    "monitor1_cpu_percentage_points": 0.2,
+    "monitor1_rss_mib": 0.61,
+    "matrix_cpu_percentage_points": -0.2,
+    "matrix_rss_mib": 0.32,
+    "auraverb_cpu_percentage_points": 0.4,
+    "auraverb_rss_mib": 1.32
+  },
+  "native_layout_check": "All4 horizontal tracks and rotated grooved caps, aligned readouts/red mute buttons, all8 parameter knobs and room diagram remain visible at1000x760."
+}

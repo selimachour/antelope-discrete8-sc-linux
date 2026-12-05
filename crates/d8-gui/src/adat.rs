@@ -6,6 +6,10 @@ pub struct AdatPanel {
     table: Option<RoutingTable>,
 }
 impl AdatPanel {
+    pub fn table(&self) -> Option<RoutingTable> {
+        self.table
+    }
+
     pub fn synchronize(&mut self, table: RoutingTable) {
         assert_eq!(table.bank(), 6);
         self.table = Some(table);
@@ -28,40 +32,43 @@ impl AdatPanel {
         preamp_inputs: &[Option<InputType>; 8],
     ) -> Vec<Command> {
         let mut commands = Vec::new();
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            ui.heading("ADAT OUT");
-            let count = (ui.available_width() / 180.0).floor().clamp(1.0, 4.0) as usize;
-            ui.columns(count, |columns| {
-                for (column, ui) in columns.iter_mut().enumerate() {
-                    for row in 0..16_usize.div_ceil(count) {
-                        let channel = (row * count + column + 1) as u8;
-                        if channel > 16 {
-                            break;
-                        }
-                        ui.push_id(channel, |ui| {
-                            ui.horizontal(|ui| {
-                                ui.label(format!("{:02}", channel));
-                                let source = self
-                                    .table
-                                    .as_ref()
-                                    .and_then(|t| t.adat_source(channel).ok());
-                                if let Some(choice) = crate::routing::source_selector(
-                                    ui,
-                                    source,
-                                    enabled && self.table.is_some(),
-                                    preamp_inputs,
-                                    true,
-                                ) && let Some(command) = self.select(channel, choice, enabled)
-                                {
-                                    commands.push(command);
-                                }
+        egui::ScrollArea::vertical()
+            .scroll_source(crate::window_drag::scroll_source())
+            .show(ui, |ui| {
+                ui.heading("ADAT OUT");
+                let count = (ui.available_width() / 180.0).floor().clamp(1.0, 4.0) as usize;
+                ui.columns(count, |columns| {
+                    for (column, ui) in columns.iter_mut().enumerate() {
+                        for row in 0..16_usize.div_ceil(count) {
+                            let channel = (row * count + column + 1) as u8;
+                            if channel > 16 {
+                                break;
+                            }
+                            ui.push_id(channel, |ui| {
+                                ui.horizontal(|ui| {
+                                    ui.label(format!("{:02}", channel));
+                                    let source = self
+                                        .table
+                                        .as_ref()
+                                        .and_then(|t| t.adat_source(channel).ok());
+                                    if let Some(choice) = crate::routing::source_selector(
+                                        ui,
+                                        source,
+                                        enabled && self.table.is_some(),
+                                        preamp_inputs,
+                                        true,
+                                    ) && let Some(command) =
+                                        self.select(channel, choice, enabled)
+                                    {
+                                        commands.push(command);
+                                    }
+                                });
+                                ui.add_space(8.0);
                             });
-                            ui.add_space(8.0);
-                        });
+                        }
                     }
-                }
+                });
             });
-        });
         commands
     }
 }

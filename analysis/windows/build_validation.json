@@ -1,0 +1,48 @@
+{
+  "local_time": "2026-12-05 09:34 Africa/Tunis",
+  "target": "x86_64-pc-windows-gnu",
+  "build": "debug; packaged copies stripped of debug sections",
+  "compiler": "official rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "linker": "LLVM-MinGW 20261202 UCRT; task-local static libgcc aliases to libunwind/compiler-rt",
+  "windows_all_targets_check": "passed",
+  "linux_workspace_tests": 202,
+  "linux_clippy_warnings_denied": "passed",
+  "wine_smoke": {
+    "private_prefix": true,
+    "private_xvfb": true,
+    "graphics_backend": "Vulkan",
+    "cli_help_exit": 0,
+    "gui_preview_ran": true,
+    "variables_tab_inspected": true,
+    "hardware_access": false,
+    "meters_tab_inspected": true
+  },
+  "physical_windows_console_sharing_tested": false,
+  "artifacts": {
+    "dist/windows/d8control.exe": {
+      "bytes": 73446912,
+      "sha256": "a0706deb2392f32a74cc5197a1970bb1afeb4302ca87cad601d93f812d577aa6"
+    },
+    "dist/windows/d8ctl.exe": {
+      "bytes": 6796288,
+      "sha256": "378981095814291bd98c3a56c59b16a0edc89f0203a3c01c80548c4f4de5a4c3"
+    },
+    "dist/d8control-windows-x64.zip": {
+      "bytes": 19327485,
+      "sha256": "d1265d9a10ecd92b0ec89b6256e4e7caaa6e662f368d72b887a15d1b10a94376"
+    }
+  },
+  "unknown_fields": {
+    "0x73": 83,
+    "0x83": 304,
+    "total": 387
+  },
+  "unknown_meter_change_highlight_seconds": 3,
+  "meter_overview": "shared dark tracks, striped wrapping fieldsets, future groups and source-derived ADAT Out",
+  "variable_card_widths": [
+    84,
+    96,
+    112
+  ],
+  "latest_validation": "202 workspace tests, Clippy warnings denied, native dry-run preview, Windows all-target compile and GUI/CLI builds,58 archive checks and ZIP CRC pass. Prior Wine smoke retained; documentation-only source changes in this update."
+}

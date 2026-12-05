@@ -7,7 +7,8 @@ use std::time::{Duration, Instant};
 pub struct SettingsPanel {
     preferences: crate::preferences::Preferences,
     state: Option<DeviceSettings>,
-    waits: [Option<Instant>; 4],
+    waits: [Option<Instant>; 8],
+    tb_held: bool,
 }
 impl SettingsPanel {
     pub fn install_display_preferences(&self, context: &egui::Context) {
@@ -30,15 +31,13 @@ impl SettingsPanel {
             self.synchronize(observed);
             return;
         };
-        for (index, (draft, actual)) in [
-            (&mut state.oscillators, observed.oscillators),
-            (&mut state.monitor_trim, observed.monitor_trim),
-            (&mut state.brightness, observed.brightness),
-            (&mut state.line_out, observed.line_out),
-        ]
-        .into_iter()
-        .enumerate()
-        {
+        for (index, draft, actual) in [
+            (0, &mut state.oscillators, observed.oscillators),
+            (1, &mut state.monitor_trim, observed.monitor_trim),
+            (2, &mut state.brightness, observed.brightness),
+            (3, &mut state.line_out, observed.line_out),
+            (5, &mut state.screen_meter, observed.screen_meter),
+        ] {
             let key = CommandKey::Device(index);
             if !pending.contains(key)
                 && flight != Some(key)
@@ -48,6 +47,55 @@ impl SettingsPanel {
                 self.waits[index] = None;
             }
         }
+        for (index, mask) in [(6, 0xf0), (7, 8)] {
+            let key = CommandKey::Device(index);
+            if !pending.contains(key)
+                && flight != Some(key)
+                && (state.talkback & mask == observed.talkback & mask
+                    || self.waits[index].is_none_or(|d| Instant::now() >= d))
+            {
+                state.talkback = (state.talkback & !mask) | (observed.talkback & mask);
+                self.waits[index] = None;
+            }
+        }
+        state.talkback = (state.talkback & !7) | (observed.talkback & 7);
+    }
+    /// Inline momentary TB control; real source/active state comes from byte67.
+    pub fn talkback_ui(&mut self, ui: &mut egui::Ui, enabled: bool) -> Vec<Command> {
+        let mut commands = Vec::new();
+        let size = crate::components::ComponentSize::current(ui.ctx());
+        let known = self.state.is_some();
+        let mut state = self.state.unwrap_or(DeviceSettings::PREVIEW);
+        let button=ui.add_enabled(enabled && known,egui::Button::new(egui::RichText::new("TB").size(size.caption_font()).strong())
+            .selected(state.talkback_active()||self.tb_held).min_size(size.talkback_button()).sense(egui::Sense::click_and_drag()))
+            .on_hover_text("Talkback · hold mouse or Space; release to stop. Write opcode is sibling-derived; D8 hardware confirmation pending.");
+        let held = enabled
+            && known
+            && ui.input(|i| i.focused)
+            && (button.is_pointer_button_down_on()
+                || (button.has_focus() && ui.input(|i| i.key_down(egui::Key::Space))));
+        if held != self.tb_held {
+            self.tb_held = held;
+            state.talkback = (state.talkback & !8) | if held { 8 } else { 0 };
+            self.waits[7] = Some(Instant::now() + Duration::from_secs(1));
+            commands.push(Command::device(DeviceSetting::TalkbackButton(held)).unwrap());
+        }
+        ui.add_enabled_ui(enabled && known,|ui| {
+            let before=state.talkback_source();let mut selected=before;
+            egui::ComboBox::from_id_salt("talkback-source").width(size.talkback_source_width())
+                .selected_text(before.map_or_else(||if known {format!("Unknown {}",state.talkback>>4)}else{"—".into()},tb_source_text))
+                .show_ui(ui,|ui|{for source in 0..=8 {ui.selectable_value(&mut selected,Some(source),tb_source_text(source));}})
+                .response.on_hover_text("Talkback mic source. Readback is D8-observed; write opcode is inferred from the sibling protocol. Byte68 is preserved.");
+            if selected!=before && let Some(source)=selected {
+                state.talkback=(state.talkback&0x0f)|(source<<4);
+                self.waits[6]=Some(Instant::now()+Duration::from_secs(1));
+                commands.push(Command::device(DeviceSetting::TalkbackSource(source)).unwrap());
+            }
+        });
+        if known {
+            self.state = Some(state);
+        }
+        commands
     }
     pub fn ui(
         &mut self,
@@ -153,11 +201,18 @@ impl SettingsPanel {
                             .clamping(egui::SliderClamping::Edits)
                             .suffix(" %"),
                     );
+                    ui.label("Screen meters");
+                    egui::ComboBox::from_id_salt("screen-meter-choice")
+                        .selected_text(d8_engine::SCREEN_METERS.get(usize::from(state.screen_meter)).map_or_else(||format!("Unknown ({})",state.screen_meter),|s|(*s).into()))
+                        .show_ui(ui,|ui|{for (code,name) in d8_engine::SCREEN_METERS.iter().enumerate() {ui.selectable_value(&mut state.screen_meter,code as u8,*name);}})
+                        .response.on_hover_text("Interface display meter group. Readback mapped by owner; bank0 SET encoding is sibling-derived and awaits D8 hardware confirmation.");
                 });
             });
         });
         if enabled {
             let edits = [
+                (state.screen_meter != before.screen_meter)
+                    .then_some(DeviceSetting::ScreenMeter(state.screen_meter)),
                 (state.oscillators != before.oscillators)
                     .then_some(DeviceSetting::Oscillators(state.oscillators)),
                 (state.monitor_trim != before.monitor_trim).then_some(DeviceSetting::MonitorTrim(
@@ -200,40 +255,104 @@ fn fieldset(ui: &mut egui::Ui, title: &str, height: f32, content: impl FnOnce(&m
         ui.spacing_mut().item_spacing.y = 6.0;
         content(ui);
     });
-    let rect = frame.response.rect;
-    let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
-    let legend = ui.painter().layout_no_wrap(
-        title.into(),
-        egui::FontId::proportional(14.0),
-        ui.visuals().text_color(),
+    crate::components::fieldset_outline(
+        ui,
+        title,
+        frame.response.rect,
+        crate::components::ComponentSize::Large,
     );
-    let left = rect.left() + 12.0;
-    let right = left + legend.size().x + 8.0;
-    ui.painter().line_segment(
-        [
-            egui::pos2(rect.left(), rect.top()),
-            egui::pos2(left - 4.0, rect.top()),
-        ],
-        stroke,
-    );
-    ui.painter()
-        .line_segment([egui::pos2(right, rect.top()), rect.right_top()], stroke);
-    ui.painter()
-        .line_segment([rect.left_top(), rect.left_bottom()], stroke);
-    ui.painter()
-        .line_segment([rect.left_bottom(), rect.right_bottom()], stroke);
-    ui.painter()
-        .line_segment([rect.right_top(), rect.right_bottom()], stroke);
-    ui.painter().galley(
-        egui::pos2(left, rect.top() - legend.size().y / 2.0),
-        legend,
-        ui.visuals().text_color(),
-    );
+}
+
+fn tb_source_text(source: u8) -> String {
+    if source == 0 {
+        "Internal mic".into()
+    } else {
+        format!("Preamp {source}")
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn talkback_external_state_never_generates_a_release_and_local_hold_releases_on_focus_loss() {
+        let ctx = egui::Context::default();
+        let mut panel = SettingsPanel::default();
+        panel.synchronize(DeviceSettings {
+            talkback: 0x38,
+            ..DeviceSettings::PREVIEW
+        });
+        let mut frame = |events, focused| {
+            let mut commands = Vec::new();
+            let _ = ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(400.0, 100.0),
+                    )),
+                    events,
+                    focused,
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        ui.horizontal(|ui| commands = panel.talkback_ui(ui, true));
+                    });
+                },
+            );
+            commands
+        };
+        assert!(frame(vec![], true).is_empty());
+        let point = egui::pos2(20.0, 18.0);
+        frame(vec![egui::Event::PointerMoved(point)], true);
+        let pressed = frame(
+            vec![egui::Event::PointerButton {
+                pos: point,
+                button: egui::PointerButton::Primary,
+                pressed: true,
+                modifiers: Default::default(),
+            }],
+            true,
+        );
+        assert_eq!(
+            pressed,
+            vec![Command::device(DeviceSetting::TalkbackButton(true)).unwrap()]
+        );
+        assert_eq!(
+            frame(vec![], false),
+            vec![Command::device(DeviceSetting::TalkbackButton(false)).unwrap()]
+        );
+        assert!(frame(vec![], false).is_empty());
+        assert_eq!(panel.state.unwrap().talkback, 0x30);
+    }
+    #[test]
+    fn packed_talkback_pending_fields_are_protected_independently() {
+        let mut panel = SettingsPanel::default();
+        panel.synchronize(DeviceSettings {
+            talkback: 0x80,
+            ..DeviceSettings::PREVIEW
+        });
+        panel.waits[6] = Some(Instant::now() + Duration::from_secs(1));
+        panel.observe(
+            DeviceSettings {
+                talkback: 0x1d,
+                ..DeviceSettings::PREVIEW
+            },
+            &PendingCommands::default(),
+            None,
+        );
+        assert_eq!(panel.state.unwrap().talkback, 0x8d);
+        panel.waits[6] = None;
+        panel.observe(
+            DeviceSettings {
+                talkback: 0x15,
+                ..DeviceSettings::PREVIEW
+            },
+            &PendingCommands::default(),
+            None,
+        );
+        assert_eq!(panel.state.unwrap().talkback, 0x15);
+    }
     #[test]
     fn settings_grid_fits_and_rendering_sends_no_writes() {
         let ctx = egui::Context::default();
@@ -243,6 +362,7 @@ mod tests {
             brightness: 255,
             line_out: 127,
             monitor_trim: 31,
+            ..DeviceSettings::PREVIEW
         });
         let mut theme = Appearance::default();
         let mut size = egui::Vec2::ZERO;

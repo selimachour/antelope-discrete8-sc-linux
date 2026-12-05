@@ -1678,25 +1678,25 @@ Clicking either mapped Monitor 1 stereo clip indicator clears **both** logical L
 
 Settings → App → Mixer layout selects **Condensed, Regular or Comfortable** and saves immediately in the existing preferences JSON as `mixer_layout` = `condensed`, `regular` or `comfortable`. Missing/unrecognized keys use Regular. Existing threshold and unrelated fields are retained. Connection/Refresh does not reset the preference. Layout changes preserve strip settings and issue no device commands.
 
-Main channel dimensions are centralized in `crates/d8-gui/src/layout.rs` (`MixerLayout::metrics`). The four mix strip views, source buttons, pan dials, M/S switches and volume faders use these metrics through one installed display preference. Preamp/master sizing and Matrix cell geometry are unchanged.
+Component dimensions are centralized in `crates/d8-gui/src/components.rs` (`ComponentSize`); `MixerLayout::metrics` delegates to the selected Small/Medium/Large preset. The four mix strip views, source buttons, pan dials, M/S switches and volume faders use these metrics through one installed display preference. Preamp/master dials explicitly use Large; Matrix cell geometry is unchanged.
 
 | Dimension, pixels | Condensed | Regular | Comfortable |
 | --- | --- | --- | --- |
-| Strip content width / padding per side | 38 / 2 | 60 / 4 | 74 / 6 |
+| Strip content width / padding per side | 32 / 2 | 54 / 4 | 86 / 6 |
 | Between strips | 1 | 2 | 3 |
-| M/S button width × height | 16×14 | 28×22 | 34×26 |
-| Pan diameter | 32 | 52 | 60 |
+| M/S button width × height | 14×14 | 25×22 | 34×26 |
+| Pan diameter | 32 | 52 | 86 |
 | Fader widget / thumb width | 24 / 16 | 38 / 26 | 44 / 32 |
 | Fader thumb height | 24 | 30 | 30 |
 | Meter width / gap beside fader | 5 / 1 | 8 / 3 | 10 / 4 |
-| Source button width | 36 | 52 | 64 |
+| Source button width | 30 | 46 | 58 |
 
 Regular retains the preceding geometry. Condensed fits more channels with smaller controls and a closer fader/meter pair. Comfortable enlarges controls/spacing. Fader thumb hit testing uses the same profile width as drawing; pan artwork/font scales with its hit area; navigator geometry uses actual scroll content size. Horizontal offsets are proportionally adjusted on profile changes to retain the approximate channel neighborhood. Interaction values and commands remain identical across profiles.
 
 
 ### Further Condensed sizing and empty-source colors
 
-Condensed now uses a nominal strip pitch of 43 px (38 content + 2×2 padding + 1 gap), down from 53 px: about 19% narrower. M/S buttons, pan and fader/thumb are smaller as listed above. Condensed omits the volume value’s dB suffix and pan’s +/− signs, retaining signed internal values, accessibility metadata, gestures and ±30 bounds. Smaller source icons leave room for source numbers. Fader drawing and hit testing both use the profile’s thumb width/height; grip artwork scales with it. Regular/Comfortable dimensions and signed readouts remain unchanged.
+Condensed now uses a nominal strip pitch of 43 px (38 content + 2×2 padding + 1 gap), down from 53 px: about 19% narrower. M/S buttons, pan and fader/thumb are smaller as listed above. Condensed omits the volume value’s dB suffix and pan’s +/− signs, retaining signed internal values, accessibility metadata, gestures and ±30 bounds. Smaller source icons leave room for source numbers. Fader drawing and hit testing both use the profile’s thumb width/height; grip artwork scales with it. Regular/Comfortable retain signed readouts; current dimensions are in the table above.
 
 For shared inputs assigned to Mute (no source), the entire pan dial and M/S controls render at 50% opacity with their original colors. This reduces prominence without disabling controls or changing mute/solo/pan state. Real sources retain their category/accent colors, even when a strip is muted. Existing low-opacity empty-source faders and actual meter readings retain their separate policies. These refinements add no USB operation.
 
@@ -1989,6 +1989,160 @@ The D8 owner reports no send panning; section34 now treats the second send byte 
 
 Reverb Level text displays dB via `20*log10(raw/25)`. Its text parser must perform the inverse `round(25*10^(dB/20))`, clamp1..100, and reject nonfinite input; parsing displayed0dB as raw0 was incorrect. Thus0dB→25,+12dB→100,−28dB→1. Rendering rounded text alone must never write a changed value. Other parameter editors remain raw integer values with the ranges from section36.
 
-GUI:8 parameter dials use86px geometry matching the preamps, with editable values. All32 sends use smaller level dials in place of pan/fader controls. Four horizontal return faders align by column, with red mute buttons; loaded attenuation96 remains−∞ until an explicit edit. One AuraPanel owns the send states used by its tab, the last Matrix row and every mix's optional REVERB knob above PAN. They share the same slot command keys and never create per-mix reverb sends. Settings boolean `show_auraverb_send` is saved with the other user preferences, defaults false, and changes display only. The Matrix uses the same32-channel meter/viewport navigator as mix tabs; eight-channel jump buttons were removed. AuraVerb meters remain unimplemented; no synthetic readings are shown.
+GUI:8 parameter dials select shared Medium52px or Large86px geometry according to available width, with wrapped, centered captions and editable values. All32 sends use smaller level dials in place of pan/fader controls. Four horizontal return faders align by column, with red mute buttons; loaded attenuation96 remains−∞ until an explicit edit. One AuraPanel owns the send states used by its tab, the last Matrix row and every mix's optional pink REV knob above PAN. They share the same slot command keys and never create per-mix reverb sends. Settings boolean `show_auraverb_send` is saved with the other user preferences, defaults false, and changes display only. The Matrix uses the same32-channel meter/viewport navigator as mix tabs; eight-channel jump buttons were removed. Dedicated AuraVerb IN/OUT meters remain unimplemented. Compact per-send strips now show the existing shared input meter tap, described below; no readings are synthesized.
 
-**Room-dimension display lookup is already archived.** In `references/antelope-fx/upstream/AntelopeControl/crates/ac-ui/ui/assets/reverb-catalog.js`, `displays.room` contains101 raw/text entries,0..100. Entries0=`4/2/2`,1..3=`5/3/2`,4..5=`6/3/2`,100=`46/25/18`. These match the owner's initial examples. The sibling `reverb-panel.js` reads that lookup for its room-shape label. It is display metadata, not an extra USB parameter or a measured physical dimension. No need to transcribe101 labels. This change records the finding; it does not yet replace our raw Room Size readout. The immutable MIT reference and manifest pin commit06ae61c3bb6db0dca9e90f560487cf0a2c00a02d.
+**Room-dimension display lookup is already archived.** In `references/antelope-fx/upstream/AntelopeControl/crates/ac-ui/ui/assets/reverb-catalog.js`, `displays.room` contains101 raw/text entries,0..100. Entries0=`4/2/2`,1..3=`5/3/2`,4..5=`6/3/2`,100=`46/25/18`. These match the owner's initial examples. The sibling `reverb-panel.js` reads that lookup for its room-shape label. It is display metadata, not an extra USB parameter or a measured physical dimension. No need to transcribe101 labels. The GUI now draws a proportional twelve-edge room beside Reverb Level using these labels; the raw Room Size editor remains available. The immutable MIT reference and manifest pin commit06ae61c3bb6db0dca9e90f560487cf0a2c00a02d.
+
+
+Matrix additionally appends an **AuraVerb Return** column after input32. Its four mix rows edit the same returns as the AuraVerb tab using the existing section36 SET command and wire indices0=Monitor1,3=Monitor2,1=Headphones1,2=Headphones2. Drag/wheel edits level; click toggles mute, preserving the other field. There is no pan, solo, source selector or return into AuraVerb itself. Loading attenuation96 does not write−90; an explicit level edit uses the captured−90..0 range. The Matrix navigator has33 tiles (inputs1–32, thenRV); the RV tile has no invented meter. Mix navigators also append RV for their return strip. Navigators are hidden when the complete row fits. No additional USB mapping or read query is introduced.
+
+
+Matrix mix cells expose two14×14px Small hover switches immediately above their top edge: redM on the left, yellowS on the right, dimmed when inactive. The hover region includes both switches so they remain reachable when leaving the cell body. Muted cells have a red fill; soloed cells a yellow fill; other cells in the same mix retain their neutral fill and receive only a red border while any input in that mix is soloed. Explicit mute takes visual precedence when both flags are set. This does not set mute on solo-excluded peers or recolor/fade their level/pan indicators. Existing body click/right-click and drag/wheel shortcuts remain. AuraVerb return cells expose only mute; sends have neither flag. These are existing whole-state commands, with unchanged USB encodings.
+
+The room drawing uses the101 archived `displays.room` dimensions as a compiled integer lookup with its upstream MIT attribution/license. One fixed projection is fitted to the largest catalogued dimensions46/25/18; every room then shares its origin, axis directions and pixels per display unit. Smaller rooms are physically smaller on screen and each dimension grows independently, without per-preset fitting/recentering. No physical units or acoustic calibration are asserted. Three edges sharing the front lower corner carry length/width/height labels; all twelve edges are drawn and rear edges are fainter. The graphic follows the current raw Room Size field, including readback and local edits, and sits immediately right of Reverb Level in the horizontally scrollable parameter row. Painting/hovering emits no command; no runtime JavaScript or external asset loading is involved.
+
+
+AuraVerb's horizontal return faders now reuse the channel fader renderer and input handling via a90degree coordinate transform. Track/ticks, grooved cap, highlight/shadow and layout-dependent dimensions match the vertical faders; minimum is left and0dB is right. Return mute buttons also reuse the channel mute renderer, including inactive tint, active fill and layout-dependent sizing. No encoding or range changed: explicit return levels remain−90..0 and the loaded−96 sentinel remains untouched until an edit.
+
+
+AuraVerb's enable control is a44×28 toggle in a48px column followed by an8px gap before Color; it edits the same whole-config Enabled byte10. The full toggle/eight-parameter/room row is centered, with shared52/86px parameter dials and horizontal scrolling only when needed. AuraVerb send strips have independent layout metrics: Condensed34px strip, Regular38px, Comfortable44px; all use the shared Small32px dial, plus small padding/gaps. Source selectors respect the available width while retaining their existing source-wheel/menu behavior. The ordinary mixer uses the layout-selected shared rotary preset.
+
+A7px-high horizontal meter under each send has exactly the send dial's width and reads `MeterSnapshot.inputs[slot-1]`, the existing shared input tap **before the AuraVerb send attenuation**, not a newly discovered per-send/post-reverb meter. It uses the same−72..0dBFS segment thresholds/colors,500ms freshness gate and input clip latch as the other views. Meter disappearance does not fabricate a disconnect; stale/absent readings leave segments inactive. Click resets only that shared input's clip latch. Existing oscillator exclusions still govern counts. No new USB request, polling stream, readback field or calculated gain/pan-dependent level is introduced. Dedicated AuraVerb summed IN/OUT meter decoding remains future work.
+
+
+Shared UI channel controls live in `channel_controls.rs`. `ChannelButton` is the reusable egui widget for ordinary M/S controls (including AuraVerb return mute), with explicit kind/on/solo-excluded/empty and size properties; `mini_button` delegates to that same widget at Small size for Matrix hover controls. All uses share the same `ChannelSwitch` labels and semantic colours. `solo_excluded` computes exclusion; `solo_border` supplies the same2px red stroke to monitor mute buttons and excluded Matrix cells. Exclusion alone never changes Matrix fill or indicator colours. Real mute/solo flags retain their red/yellow fills. This UI policy changes no device state or USB encoding.
+
+
+`room::project` anchors vertex3 (the labelled front lower corner) at a fixed panel position. It uses twice the previous fixed projection scale based on maximum room46/25/18; viewports are176×148,200×164 and224×180 for Small/Medium/Large. There is no Room heading; the diagram has an8px gap after Reverb Level. It subtracts each current room's vertex3 before applying that common scale. The three labelled axis vectors thus depend only on their respective dimension. Raw Room Size still follows the existing device state; no setting is initialized/reset to obtain the small drawing. Dimension-label offsets keep the tiny room legible.
+
+Both AuraVerb control groups use `layout::centered_row`: symmetric padding when they fit, horizontal scrolling when narrow. Return rows use a96px left-aligned name column, flexible100–470px fader,48px readout, the shared profile-sized M button and10px column gaps. Explicit grid widths avoid centering against hidden minimum cell widths. This is display layout only; ranges, state preservation and USB commands are unchanged.
+
+
+AuraVerb sends now reflow automatically. Use a single row if all32 fit horizontally, or if height is insufficient for two rows plus the existing parameter and return controls. Otherwise draw1–16 above17–32. Width comes from `AuraMetrics::row_width`; height uses measured strip/control geometry, with conservative first-frame estimates, an8px safety margin and allowance for a horizontal scrollbar when16 still cannot fit. Measurements are invalidated on layout, width or pixel-scale changes. If a fresh measurement changes the decision, repaint to settle the layout.
+
+One reusable `SendStrip` widget renders either arrangement. Stable global IDs derive from the AuraVerb page and absolute slot index, preserving focus, send state, routing and clip/meter identity on resize. Fitting rows are centered using `layout::centered_row`; overflow uses one shared horizontal scroll area for both rows. No query, gain, routing or setting write is caused by reflow.
+
+
+### Shared component sizes and rotary modes
+
+`components::ComponentSize` defines Small/Medium/Large for Condensed/Regular/Comfortable. Labels, source glyphs/numbers, switches, fader/thumb and meter geometry consume these central presets. Prominent preamp/master rotaries explicitly use Large; AuraVerb send controls and source icons explicitly use Small. Comfortable mixer strips are86px wide to accommodate the same Large86px rotary. Source glyph sizes are12/16/20px and source-number fonts10/12/14px.
+
+`rotary::Rotary` is the single renderer and drag/wheel/keyboard interaction path for pan, send, gain, output and AuraVerb parameters. Straightforward `RotaryMode` branches choose labels/units and reset behavior; `ArcOrigin` selects minimum-out or a supplied center value. Props select preset size, optional colour override (theme accent otherwise), known/enabled state, opacity and saturation. Unknown values remain disabled and preserve raw data. Empty-source pan/send controls use50% opacity. Reverb uses shared bright pink RGB255/35/176, including REV labels/knobs and Matrix send row/bars. No formatting framework or new USB mapping is involved.
+
+M/S pairs use top-aligned layout and common preset dimensions, including Small Matrix hover buttons; inactive Solo border strength is0.20 versus Mute0.30. Rendering, changing layout and fading controls never write state. Existing range validation, full-state preservation and whole-dB/integer edits are unchanged.
+
+
+### Compact Matrix and mix return strips
+
+All four mix views append a pink REV return strip after input32. It reuses the shared channel fader and Mute button, aligns its fader with the input strips, and edits the same `AuraReturn` owned by `AuraPanel` as the AuraVerb tab and Matrix return column. It has no source, pan, solo or synthetic meter. A loaded attenuation96 continues to display infinity; rendering or editing Mute preserves that sentinel. Explicit level edits use−90..0 and preserve Mute and every other mix return. Return commands are unchanged from section36.
+
+Main channel content widths are32/54/86px, each6px narrower. The Small/Medium M/S widths are14/25px so pairs remain within the narrower strips. Matrix uses central48×32px boxes (4px narrower),58px column pitch (6px narrower) and alternating `layout::strip_fill` backgrounds extending through headers and all rows. Header meters reuse the7px-high horizontal `MiniLevelMeter` with48px width, the same fresh shared input reading, segment colours and clip-reset target as AuraVerb. No return meter or new meter stream is inferred.
+
+The shared navigator draws nothing and clears stale offset when content width fits the viewport (0.5px rounding tolerance); resizing can restore it. Mix rows reserve its height only when needed. During a held Matrix gesture, only the cell containing the press origin may expose M/S controls, including its above-cell button area; dragging across another cell cannot reveal that cell's controls. Normal hover resumes on release.
+
+AuraVerb off dims only its parameter captions, knobs, value editors and room to40% opacity. Those controls remain editable to prepare settings while bypassed; the enable toggle, sends and returns keep their normal presentation. Dimming itself sends no command and preserves all parameter values.
+
+
+## 38. Read-only meter explorer and unassigned byte identities
+
+The Meters tab groups all verified physical preamps, shared inputs and four stereo buses, with the observed preamp mirror block shown separately. Known meters reuse the normal bars, clip latches and preamp display threshold. Raw values appear below each bar. The lower, horizontally scrolling grid retains **452 candidate-byte identities**, not452 asserted physical meters. Labels are stable across packet order, signal activity and scroll position; Jump to goes directly to a number. Hover gives report family, zero-based report offset and decimal/hex value.
+
+| Candidate IDs | Family | Zero-based report offsets | Mapping |
+| --- | --- | --- | --- |
+|1–68 |73 |124–191 |offset=number+123 |
+|69–148 |73 |240–319 |offset=number+171 |
+|149–452 |83 |16–319 |offset=number−133 |
+
+For example, Unknown3 is73[126], Unknown149 is83[16], Unknown452 is83[319]. The73[116..123] preamps,73[192..199] observed copies,73[200..207] buses and73[208..239] shared inputs are labelled known rather than duplicated among unknowns. Fields before116 are settings/header rather than selected meter-region candidates. Retain constant bytes and tail bytes; do not filter/reindex based on observed activity. Some candidates may be padding or flags. If a candidate gains a verified label later, preserve its numbered identity for existing observations.
+
+`RawMeterFrame::from_report` accepts only fixed320-byte73/83 reports with `[1..4]=0,0,0` and `[4..8]=40,01,00,00`, retaining all 304 payload bytes16..319 unchanged. The candidate index and frame parser belong to the engine and have no GUI dependency. The GUI's transport wrapper captures both families on actual reads, including reports interleaved with queries;83 remains `Incoming::Other` for the existing engine synchronization state machine. No query, subscription, SET or activation request is added.
+
+The two raw frames have independent receive times, latest-only replacement and500ms freshness. Expiry removes the value rather than retaining a frozen measurement or substituting zero. Disconnect/Refresh/reconnect clearing removes both frames; startup waits for a fresh stream after synchronization. Preview does not manufacture raw candidate values. Worker redraws stay throttled to about30fps, including when only83 is arriving. Existing primary meter clip accounting runs once per73 report; raw zeroes and mirrored values never add clip counts.
+
+Unknown bars show a linear **raw byte0–255** with no dBFS label or clip inference; higher byte means a taller raw-value bar, not necessarily louder audio. A73 attenuation byte can therefore move opposite to a normal level meter.83 may include topology-dependent FX peak/gain-reduction records (sibling evidence in section35), with different ranges/directions; its addresses must not be assigned fixed FX/channel names from that evidence. Keep the loaded FX chain unchanged when correlating an unknown83 byte, or record the topology change. This explorer is an observation aid, not a new decoder of those quantities.
+
+A shared labelled tile composes known bars and a distinct raw-byte bar. Small/Medium/Large tile dimensions live in `ComponentSize`; the overview explicitly uses Small. The unknown grid uses as many86px tile rows as the remaining visible height permits, with4px row gaps and space reserved for its horizontal scrollbar. Columns are balanced across those rows in numeric order; all rows scroll horizontally together. Rendering is limited to visible columns while the complete payload remains available. Its byte IDs and values continue updating while offscreen. Resizing changes positions, never byte identities. Section40 retires identified candidates and replaces Jump to with a default-checked visibility checkbox.
+
+
+## 39. Unknown status variables and Windows observation
+
+The Variables tab covers only still-unassigned portions of73[16..115]; the meter regions remain in section38's separate explorer. Its initial84 stable entries are assigned by increasing report offset with the following masks. Each number refers to one byte or its unassigned bits, not an asserted hardware quantity.
+
+- Exclude whole known fields18 (sample rate),20 (oscillators),26 (brightness),28..32 (output level/mute, including Line Out31) and33..40 (preamp gains).
+- At25 retain unknown maskE2; mode bit0 and trim bits2..4 are assigned.
+- At41..42 retain maskAC, excluding mode bits0..1,48V bit4 and polarity bit6. At43..48 retain maskAE: mode2 has not been established on preamps3..8, so bit1 is not suppressed there.
+- At69 retain maskE8; known Dim flags0,1,2,4 are excluded.
+- Every other byte16..115 is retained with mask FF, including constant/reserved-looking data. Header bytes 0..15, known values and meter bytes do not become Variables entries.
+
+The catalogue is `unknown_status_fields()` in the engine. Preserve IDs if meanings are later assigned; filtering activity must never renumber observations. Decimal/hex/binary show only the masked unknown value. Alternate signed8 and LE16/32 views are display interpretations, not decoded types; a multibyte view is allowed only when every adjacent byte has mask FF, so it cannot leak known neighboring fields. No unit or semantic name is inferred.
+
+Every accepted73 report updates bounded per-entry min/max, transition count and last-change time in the shared receive feed. A0→1→0 excursion counts twice even if both changes happen between GUI frames. Known-bit changes alone do not increment masked entries. First observation seeds values without recording a transition. Local reset reseeds against the latest frame; connect/refresh/disconnect clearing drops observations. Current values expire with the existing500ms receive freshness; Pause explicitly freezes a local snapshot while USB reading continues. This view sends no requests and does not claim access to query-only parameters or outgoing vendor commands.
+
+Windows uses hidapi2.6.7's native Windows backend, which requests shared read/write access on the HID collection; this app never uses its output path. Input reads accept the existing320-byte report or an otherwise complete321-byte zero-ID-prefixed report. Device selection is exact VID23E5/PIDA2B4; prefer captured interface3 only when that metadata exists, otherwise require a unique path. Linux retains its existing hidraw/control locking implementation. The Windows transport rejects all vendor writes. No WinUSB/libusb driver replacement.
+
+The separate Observe worker does not construct/synchronize an Engine, query state, poll mixes, acquire a write lease or send settings. Connect opens the input handle and immediately waits for real cyclic data. Only Meters, Variables and local Settings are exposed; hardware controls remain disabled, and a second guard discards queued GUI commands. The worker also rejects direct Send requests. Refresh clears local observations and waits for fresh input. Unknown routing in a passive session does not invent source assignments or count possibly oscillator-driven logical-input clips. Physical preamp/output readings retain their existing interpretation.
+
+Windows HID shared access permits multiple clients only when the other client/driver also allows it. Our Windows build and Wine preview do not establish coexistence with Antelope's actual console. Microsoft describes shared HID collection access in [HID architecture](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-architecture); hidapi's [native implementation](https://github.com/ruabmbua/hidapi-rs/tree/v2.6.7/src/windows_native) supplies the backend.
+
+
+## 40. Owner-correlated AuraVerb meters, screen selection and Talkback
+
+These mappings come from the owner's live Discrete8 readout correlations (December5), not a newly labelled USBPcap capture. Original diagnostic numbers stay fixed when a field is identified; they are never compacted or reused.
+
+| Original ID | Zero-based full-report address | Meaning |
+| --- | --- | --- |
+| Meter69 |73[240] |AuraVerb mono input |
+| Meter71 |73[242] |AuraVerb stereo return/output left |
+| Meter72 |73[243] |AuraVerb stereo return/output right |
+| Variable36 |73[67] |Talkback active flag08; source high nibbleF0 |
+| Variable81 |73[112] |Interface screen meter group0–11 |
+
+Meter70 at73[241] remains unknown. The three AuraVerb bytes use the existing negative attenuation decoder provisionally: raw0 displays0dBFS,1..95 displays negative raw dB,96 is floor and larger codes are unknown. Their exact calibration, pre/post-global-reverb-level tap, ballistics and hardware clip semantics still need correlation; the UI does not compute them from send or return gains. The input is mono, the output pair is global/shared across all four per-mix return strips. Return mute/fader changes do not fade or scale measured meter values in software. Display zero latches use the existing app policy, not an asserted hardware clipping flag; clicking either output latch clears both. Freshness is500ms from actual receipt. Preview initializes all three to96 and manufactures no signal.
+
+The Meters overview now labels AuraVerb IN/L/R. The AuraVerb parameter row has IN below the toggle and OUT beside Reverb Level, and mix return strips show the shared stereo pair. Unknown meters has a checkbox before its heading, checked by default; unchecking hides only its grid/toolbars. Jump to is removed. There are449 remaining unknown candidates, retaining IDs1..452 with69/71/72 absent; all payload bytes remain retained internally.
+
+Screen group codes in73[112]:0 Preamp,1 Computer Play,2 ADAT In,3 S/PDIF In,4 Line Out,5 Headphones1 Out,6 Headphones2 Out,7 Monitor Out,8 Reamp/Monitor2,9 ADAT Out,10 S/PDIF Out,11 Mixer In. Unknown future codes must remain raw/unknown until explicitly edited. This changes the interface screen's meter display, not routing. The selector is below brightness in Settings.
+
+Talkback byte73[67]: `active = (byte & 0x08) != 0`; `source = byte >> 4` with0 internal mic and1..8 Preamp1..8. Source9..15 is unknown. Bits0..2 remain unassigned: Variables retains#36 with mask07, so pressing TB or changing its source alone does not count as an unknown transition. Variable#81 is removed entirely; the unknown-status catalogue now has83 entries, still numbered up to#84. Variable#37 at73[68] remains fully unknown (mask FF): observed28 with internal mic and40 with a preamp does not establish its function, and no control edits it. Alternate multi-byte diagnostic views cannot incorporate the newly known bytes/bits.
+
+### Candidate SET recipes — sibling-derived, pending D8 hardware confirmation
+
+No outgoing D8 recording accompanied these live observations. The implementation borrows only the following SET recipes from the pinned sibling references. These are **inferences**, distinct from the owner-confirmed D8 readback offsets/bit layout. The Orion readback bit layout differs and is not used.
+
+All writes are320-byte reports initially zero-filled, `[0]=70`; byte4 holds the logical length shown below. Unlisted bytes stay zero.
+
+| Control | Byte4 | Payload bytes starting at16 | Allowed value |
+| --- | --- | --- | --- |
+| Screen meter |13 |49 00 source |0..11 |
+| TB source |12 |27 source |0..8 |
+| TB momentary |12 |1F active |0 release,1 press |
+
+Screen recipe: `references/antelope-fx/upstream/AntelopeControl/devices/discrete4/report_format.json`, `set_peak_source`, payloadID9/bank0. Talkback recipes: pinned `Antelope-Ctl/PROTOCOL.md`, `talkback_source` and `talkback_button`. Do not substitute packed73[67] for the source/active argument or write byte68. The simulator changes onlyF0 or08 in its stored byte67, preserving the other bits; live devices are expected to implement these distinct commands, but need verification.
+
+TB plus its source selector appear inline immediately after Meters. TB is momentary (hold mouse or focused Space), observes physical active state and emits no SET from rendering/readback alone. Local release, focus loss, disconnect/reconnect and worker shutdown release an app-originated hold; failure cleanup attempts release best-effort. A hold seen only in the physical interface is never automatically released. Windows Observe remains strictly read-only: these controls show state but writes are disabled/rejected; no startup SET or extra query was added.
+
+Native background dragging starts only after a primary press begins outside an enabled interactive widget and moves beyond6px. Buttons/sliders/rotaries/scrollbars retain their gestures. ScrollArea background drag-to-pan is disabled to allow blank-space window dragging; wheel/trackpad scrolling, scrollbars and mixer navigators remain available. Variables is adjacent to Settings in the tab bar.
+
+
+## 41. Both cyclic families in Variables
+
+Variables now includes the remaining 83 fields/bits from 0x73 and **all 304 payload bytes of 0x83**, for 387 cards when All packets is selected. The packet selector filters All/0x73/0x83 without changing identities. Header bytes 0..15 are excluded. Labels use `73#1`…`73#84` (identified#81 absent), and `83#1`…`83#304`. For0x83, `offset = number + 15`; therefore83#30 means0x83[45]. These same 83 payload bytes remain available as raw bars in Meters: original meter candidate number equals `148 + variable_number`. Showing numeric interpretations does not establish that a byte is a parameter or a meter; FX topology may change its meaning.
+
+Footer `0x73[67] & 07` means report family, zero-based byte offset and unknown-bit mask. Colour the mask digits using the theme accent when mask is not FF, indicating at least one bit has a known meaning; FF remains subdued. Decimal/hex/binary and change statistics reflect only the mask. Alternate LE16/32 views require wholly unknown adjacent bytes in the same family and cannot run beyond byte 319. All 304 fields from packet `0x83` currently have mask FF.
+
+Both families independently record receive-time min/max and transition counts in bounded arrays, with independent 500ms expiry. A report from one family never refreshes or overwrites the other's data. Pause snapshots both together; Reset reseeds both against their latest packets. Changed only applies after family selection, preserving identities. The UI names packet IDs with `0x` prefixes where they could be confused with a decimal count. Card widths are 84/96/112px for Small/Medium/Large, with4px padding/gaps. Numeric values use one space before hex; statistics show `Count N · minimum->maximum` on one compact label instead of separate Changes/Min/Max lines. No new USB request or write is involved; Windows Observe remains read-only.
+
+The archived interrupt-IN audit covered 45 captures and 575,423 full 320-byte reports: 287,442 of 0x73, 540 of 0x75 and 287,441 of 0x83; no other first-byte families appeared on that endpoint. Standard USB management and audio traffic are outside this statement. The Variables catalogue does not include the query-specific 0x75 bodies.
+
+Owner hardware feedback: the momentary TB SET works; the sibling-derived `27 source` SET does not change the Talkback input. Its write mapping remains unresolved even though the 0x73 readback mapping is known. A targeted outgoing source-selection capture is needed before correcting it; no source-write fix is claimed here.
+
+Unknown-meter numeric readouts use a three-second theme-accent highlight after the latest changed incoming byte. Tracking covers both cyclic families and offscreen candidates; the first observation seeds the baseline without flashing. Identical packets do not extend the timer, missing/stale values stay unhighlighted, and disconnect/Refresh clears timestamps. The candidate ID, bar and tile background do not change colour. This local display aid adds no USB requests or semantic inference.
+
+
+## 42. Meter overview groups and ADAT source mirrors
+
+The overview uses compact, non-stretched outlined groups in this order: Preamps8, Preamp mirrors8, Mixer Inputs32, Mix buses8, Line Outs8, ADAT In16, ADAT Out16, S/PDIF In2, S/PDIF Out2, AuraVerb3. Line Outs, ADAT In and both S/PDIF groups have empty unavailable readings and `(soon)` legends; no stream-byte assignment is inferred for them. Blocks wrap in order with viewport width; individual groups wrap channels only when a complete group is wider than the viewport. Alternating channel backgrounds are shared with the mixers and apply to unknown tiles too. Settings and the overview use one legend/outline component, with centrally sized typography and padding.
+
+ADAT Out is a **source mirror**, not a new measured output tap. Use the current bank06 source assignment for each of16 outputs. For a Preamp source, show the corresponding fresh physical preamp reading; for Mute with a fresh known snapshot, show floor96. For other source groups, reuse a fresh shared-input reading only when the known shared mixer routing assigns that exact group/channel to a logical input (first matching slot; duplicates are valid). If routing, source identity or the matching measurement is unavailable, show an empty meter. Do not derive level from oscillator settings, gain, send or output attenuation. Reuse the source’s existing clip latch; do not count the mirror as a new clipping stream. Tooltips identify source mirrors rather than claiming an output meter. Passive Windows Observe has no query-read routing tables, so its ADAT mirrors remain unavailable.
+
+All physical/logical known bars share one dark track renderer and common inactive-segment/clip colours. Vertical, horizontal and stereo variants and the raw candidate bars use that same track. Active segment colours, calibration, freshness, threshold preferences and clip/reset behavior are unchanged. No new USB read or write is added.

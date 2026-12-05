@@ -1,0 +1,28 @@
+{
+  "image": "docs/images/matrix-preview.png",
+  "dimensions": [
+    1440,
+    780
+  ],
+  "kind": "actual egui Matrix rendering with simulated readings",
+  "hardware_access": false,
+  "production_sources_changed": false,
+  "temporary_workspace": true,
+  "source_main_sha256": "aaf7e550dfc7f5df3fedb466aa7bc635b2ee213858f5602c8d7976ed33643a10",
+  "active_input_channels": [
+    1,
+    2,
+    5,
+    8
+  ],
+  "build": "debug, temporary documentation scene",
+  "environment": "private Xvfb/Mesa software OpenGL",
+  "warmup_seconds": 4,
+  "observation_seconds": 5.000423220000812,
+  "cpu_percent_one_core": 275.7766571605865,
+  "rss_initial_mib": 188.3515625,
+  "rss_final_mib": 183.53125,
+  "image_sha256": "86de03ac76251cda721f4a997be9abafc2d43531b71610fd48a1452936cc3ed4",
+  "performance_note": "These figures describe the temporary animated documentation producer, which rebuilds a synthetic scene every frame under software rendering. They are not a normal app-performance baseline.",
+  "generator": "analysis/documentation/render_matrix_preview.py"
+}

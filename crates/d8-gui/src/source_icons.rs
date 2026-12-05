@@ -1,3 +1,4 @@
+use crate::components::ComponentSize;
 use d8_engine::{InputType, MixerSource, SourceGroup};
 use eframe::egui::{self, Align2, Color32, FontId, Rect, Stroke, StrokeKind, Ui, vec2};
 
@@ -67,13 +68,19 @@ pub fn color(group: SourceGroup, dark: bool) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
 
-pub fn compact(ui: &Ui, rect: Rect, source: Option<MixerSource>, inputs: &[Option<InputType>; 8]) {
+pub fn compact(
+    ui: &Ui,
+    rect: Rect,
+    source: Option<MixerSource>,
+    inputs: &[Option<InputType>; 8],
+    size: ComponentSize,
+) {
     let Some(source) = source else {
         ui.painter().text(
             rect.center(),
             Align2::CENTER_CENTER,
             "?",
-            FontId::proportional(14.0),
+            FontId::proportional(size.source_number_font()),
             ui.visuals().weak_text_color(),
         );
         return;
@@ -84,10 +91,10 @@ pub fn compact(ui: &Ui, rect: Rect, source: Option<MixerSource>, inputs: &[Optio
     let color = color(source.group(), ui.visuals().dark_mode);
     let number = ui.painter().layout_no_wrap(
         source.channel().to_string(),
-        FontId::proportional(if rect.width() < 44.0 { 12.0 } else { 14.0 }),
+        FontId::proportional(size.source_number_font()),
         color,
     );
-    let icon_size = if rect.width() < 44.0 { 16.0 } else { 20.0 };
+    let icon_size = size.source_icon();
     let advance = icon_size + 4.0;
     let left = rect.center().x - (advance + number.size().x) / 2.0;
     let raw = ui
@@ -120,12 +127,13 @@ pub fn compact(ui: &Ui, rect: Rect, source: Option<MixerSource>, inputs: &[Optio
     );
 }
 
-pub fn menu_icon(ui: &Ui, rect: Rect, icon: Icon, group: SourceGroup) {
+pub fn menu_icon(ui: &Ui, rect: Rect, icon: Icon, group: SourceGroup, size: ComponentSize) {
+    let side = size.source_icon();
     paint(
         ui,
         Rect::from_min_size(
-            egui::pos2(rect.left() + 5.0, rect.center().y - 10.0),
-            vec2(20.0, 20.0),
+            egui::pos2(rect.left() + 5.0, rect.center().y - side * 0.5),
+            vec2(side, side),
         ),
         icon,
         color(group, ui.visuals().dark_mode),
@@ -136,7 +144,7 @@ pub fn menu_icon(ui: &Ui, rect: Rect, icon: Icon, group: SourceGroup) {
 fn paint(ui: &Ui, rect: Rect, icon: Icon, color: Color32) {
     let painter = ui.painter_at(rect);
     let point = |x, y| rect.min + vec2(x, y) * (rect.width() / 24.0);
-    let stroke = Stroke::new(1.5_f32, color);
+    let stroke = Stroke::new((rect.width() / 16.0).clamp(0.8, 1.5), color);
     let line = |a: (f32, f32), b: (f32, f32)| {
         painter.line_segment([point(a.0, a.1), point(b.0, b.1)], stroke);
     };
@@ -152,7 +160,7 @@ fn paint(ui: &Ui, rect: Rect, icon: Icon, color: Color32) {
         Icon::Xlr => {
             painter.circle_stroke(point(12.0, 12.0), rect.width() * 0.40, stroke);
             for (x, y) in [(8.0, 10.0), (16.0, 10.0), (12.0, 16.0)] {
-                painter.circle_filled(point(x, y), 1.5, color);
+                painter.circle_filled(point(x, y), (rect.width() / 16.0).clamp(0.75, 1.5), color);
             }
             line((10.0, 2.5), (14.0, 2.5));
         }

@@ -59,6 +59,11 @@ impl SimulatedTransport {
         r[20] = self.state.settings.oscillators;
         r[25] = self.state.settings.monitor_trim;
         r[26] = self.state.settings.brightness;
+        r[67] = self.state.settings.talkback;
+        r[112] = self.state.settings.screen_meter;
+        r[240] = self.state.meters.aura_input.raw();
+        r[242] = self.state.meters.aura_output[0].raw();
+        r[243] = self.state.meters.aura_output[1].raw();
         r[31] = self.state.settings.line_out;
         r[18] = self.state.sample_rate.map_or(255, |r| r.code());
         for (i, p) in self.state.preamps.iter().enumerate() {
@@ -169,6 +174,20 @@ impl Transport for SimulatedTransport {
                 }
                 0x0a => {
                     self.state.settings.oscillators = report[17];
+                    self.incoming.push_back(self.preamps());
+                }
+                0x49 if report[17] == 0 && report[18] <= 11 => {
+                    self.state.settings.screen_meter = report[18];
+                    self.incoming.push_back(self.preamps());
+                }
+                0x27 if report[17] <= 8 => {
+                    self.state.settings.talkback =
+                        (self.state.settings.talkback & 0x0f) | (report[17] << 4);
+                    self.incoming.push_back(self.preamps());
+                }
+                0x1f if report[17] <= 1 => {
+                    self.state.settings.talkback =
+                        (self.state.settings.talkback & !8) | (report[17] * 8);
                     self.incoming.push_back(self.preamps());
                 }
                 0x0e => {

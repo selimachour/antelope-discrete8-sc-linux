@@ -191,7 +191,7 @@ fn captured_reports(name: &str, selected_endpoint: u8) -> Vec<Vec<u8>> {
         .join(name);
     let archive = path.with_file_name(format!("{name}.zip"));
     let bytes = if archive.exists() {
-        let output=std::process::Command::new("python3")
+        let output=std::process::Command::new(if cfg!(windows) {"python"} else {"python3"})
             .args(["-c","import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))"])
             .arg(&archive).arg(name).output().expect("python3 is required to read ZIP capture fixtures");
         assert!(

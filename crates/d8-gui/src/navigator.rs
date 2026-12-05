@@ -9,13 +9,19 @@ pub fn navigator(
     content: f32,
     viewport: f32,
     offset: &mut f32,
+    include_return: bool,
 ) {
+    if !needed(content, viewport) {
+        *offset = 0.0;
+        return;
+    }
     let (rect, response) = ui.allocate_exact_size(
         egui::vec2(ui.available_width(), 48.0),
         egui::Sense::click_and_drag(),
     );
-    let cell = rect.width() / 32.0;
-    for index in 0..32 {
+    let columns = if include_return { 33 } else { 32 };
+    let cell = rect.width() / columns as f32;
+    for index in 0..columns {
         let tile = egui::Rect::from_min_size(
             rect.min + egui::vec2(index as f32 * cell, 0.0),
             egui::vec2(cell, rect.height()),
@@ -35,24 +41,30 @@ pub fn navigator(
         ui.painter().text(
             egui::pos2(tile.center().x, tile.bottom() - 7.0),
             egui::Align2::CENTER_CENTER,
-            format!("{}", index + 1),
+            if index == 32 {
+                "RV".into()
+            } else {
+                format!("{}", index + 1)
+            },
             egui::FontId::monospace(9.0),
             ui.visuals().text_color(),
         );
-        let meter = egui::Rect::from_min_size(
-            egui::pos2(tile.center().x - 1.5, tile.top() + 3.0),
-            egui::vec2(3.0, 30.0),
-        );
-        ui.put(
-            meter,
-            LevelMeter {
-                height: 30.0,
-                clip_target: Some(index),
-                width: 3.0,
-                level: meters.map(|m| m[index]),
-                label: "Input signal · mixer navigator",
-            },
-        );
+        if index < 32 {
+            let meter = egui::Rect::from_min_size(
+                egui::pos2(tile.center().x - 1.5, tile.top() + 3.0),
+                egui::vec2(3.0, 30.0),
+            );
+            ui.put(
+                meter,
+                LevelMeter {
+                    height: 30.0,
+                    clip_target: Some(index),
+                    width: 3.0,
+                    level: meters.map(|m| m[index]),
+                    label: "Input signal · mixer navigator",
+                },
+            );
+        }
     }
     let total = content.max(viewport).max(1.0);
     if response.contains_pointer() {
@@ -61,7 +73,8 @@ pub fn navigator(
             .map(|(amount, _)| amount)
             .sum();
         if wheel != 0.0 {
-            *offset = (*offset + wheel * total / 32.0).clamp(0.0, (content - viewport).max(0.0));
+            *offset = (*offset + wheel * total / columns as f32)
+                .clamp(0.0, (content - viewport).max(0.0));
             ui.ctx().request_repaint();
         }
     }
@@ -116,7 +129,7 @@ pub fn navigator(
         egui::StrokeKind::Inside,
     );
     response.on_hover_text(
-            "Wheel left/right or drag the viewport outline to navigate all 32 channels; click to center the view.",
+            if include_return {"Wheel or drag to navigate inputs 1–32 and RV (AuraVerb returns); click to center the view."} else {"Wheel left/right or drag the viewport outline to navigate all 32 channels; click to center the view."},
         );
 }
 
@@ -130,5 +143,40 @@ pub(crate) fn navigator_colors(
         (color.gamma_multiply(0.05), color.gamma_multiply(0.7))
     } else {
         (Color32::TRANSPARENT, neutral.gamma_multiply(0.4))
+    }
+}
+
+/// Ignore subpixel rounding when the complete strip row already fits.
+pub fn needed(content: f32, viewport: f32) -> bool {
+    content > viewport + 0.5
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn fitted_rows_hide_navigation_and_clear_an_old_scroll_offset() {
+        let ctx = egui::Context::default();
+        let mut offset = 400.0;
+        for (content, visible) in [(900.0, true), (200.0, false), (900.0, true)] {
+            let mut consumed = 0.0;
+            let output = ctx.run(egui::RawInput::default(), |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    let top = ui.cursor().top();
+                    navigator(ui, Color32::CYAN, None, content, 300.0, &mut offset, true);
+                    consumed = ui.cursor().top() - top;
+                });
+            });
+            assert_eq!(consumed > 0.0, visible);
+            assert_eq!(
+                output.shapes.iter().any(
+                    |s| matches!(&s.shape,egui::epaint::Shape::Text(t) if t.galley.job.text=="RV")
+                ),
+                visible
+            );
+            if !visible {
+                assert_eq!(offset, 0.0);
+            }
+        }
     }
 }

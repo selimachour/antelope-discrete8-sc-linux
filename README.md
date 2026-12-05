@@ -1,67 +1,93 @@
 # Antelope Discrete 8 Synergy Core for Linux
 
-A small, independent Linux control application for the **Antelope Audio Discrete 8 Synergy Core** USB interface. It uses a reverse-engineered control protocol observed from the Windows control panel, alongside Linux's normal USB audio driver.
+An independent control surface for the **Antelope Audio Discrete 8 Synergy Core**, built with Rust, egui and wgpu. A shared engine powers the graphical app (`d8control`) and command-line tool (`d8ctl`). USB audio continues to use Linux’s normal `snd-usb-audio` driver.
 
-> **Very early development.** This project has only been tested on the latest Omarchy. Other Linux distributions and versions have not been tested. The protocol and the application are incomplete; hardware behavior can differ from what is documented here.
+![Matrix view with four simulated input signals](docs/images/matrix-preview.png)
 
-## What works so far
+*The actual Matrix interface, rendered with four simulated input signals. Demo readings illustrate the display; they are not hardware measurements.*
 
-- **Preamps:** read and adjust gain, input type, polarity and 48V phantom power for eight channels; link odd/even input/gain pairs. Instrument mode is limited to channels 1 and 2.
-- **Four mixers:** Monitor 1, Monitor 2 and Headphones 1/2 each have 32 strips with volume, pan, mute and solo; input-source assignments are shared across mixes.
-- **ADAT outputs:** a dedicated tab with 16 source selectors; load assignments from the interface on connection/Refresh and apply changes immediately.
-- **Main outputs:** four large level knobs with Mute/Dim buttons, populated from device readback. Monitor 2 can switch live between its normal mix and Reamp, with independent L/R feed selectors.
-- **Two front ends:** a compact graphical controller (`d8control`) and a command-line tool (`d8ctl`) share the same Rust device engine.
-- **Mixer layouts:** choose saved Condensed, Regular or Comfortable sizing in Settings → App.
-- **Safe preview:** explore the GUI with simulated state, without opening the audio interface.
+Early development: tested on Omarchy; other Linux distributions have not been verified. This is a reverse-engineering project, unaffiliated with Antelope Audio.
 
-Some behavior is inferred from captures rather than verified on every channel or with every value. In particular, the FX rack is not yet controlled by the app; clock controls remain work in progress. Live meters show physical preamps, mixer inputs and all four stereo mix buses; the physical post-master/Dim tap is not calibrated. The device's audio streaming is handled separately by the standard `snd-usb-audio` driver.
+## What’s available
 
-Sample rate is selectable in Settings (32–192 kHz across the seven captured choices). Pair-link status is session-based until device readback is decoded.
+| Area | Current controls |
+| --- | --- |
+| **Eight preamps** | Gain, Mic/Line input, 48V, polarity and input/gain pair linking. Instrument input on channels 1–2. |
+| **Four mixes** | Monitor 1/2 and Headphones 1/2, each with 32 volume, pan, mute and solo controls. All mixes share the same 32 source assignments. |
+| **Matrix** | Four mixes together, direct level/pan editing, hover mute/solo controls, input meters, AuraVerb sends/returns and shared horizontal navigation. |
+| **Routing** | Preamp, Emu Mic, Computer Play, ADAT, S/PDIF, oscillator and mute sources; 16 independent ADAT output selectors. Duplicate source assignments are supported. |
+| **Main outputs** | Four level controls with Mute/Dim; Monitor 2/Reamp mode and independent Reamp L/R source selection. |
+| **AuraVerb** | 32 shared send levels, eight parameters, enable toggle, four return faders/mutes and input/stereo return meters. The room drawing follows Room Size. |
+| **Settings** | Sample rate, oscillators, monitor/line trim, brightness, themes, three saved layout sizes, preamp meter cutoff and optional REV send controls in mixes. |
+| **Meters** | Grouped preamp, mirror, mixer-input, stereo-bus and AuraVerb readings. ADAT output source mirrors where routing/readings are available; future groups are marked **(soon)**. |
+| **Variables** | Unknown cyclic data from `0x73` and `0x83`, with packet-prefixed IDs, decimal/hex/binary, Count/range, partial-bit masks, filtering, pause and reset. |
 
-## Get started
+Controls send edits automatically. Connection and Refresh read existing device state. Live readings expire when data stops; oscillator-assigned mixer inputs are excluded from clip history. The interface uses shared controls in Condensed, Regular and Comfortable layouts, with OS, Midnight, Copper and Paper themes.
 
-You'll need Rust **1.89 or newer**, a C toolchain, `pkg-config`, Wayland/X11 development libraries, and a working Vulkan or OpenGL driver for the GUI. The CLI can be built without the GUI dependencies. See [DEVELOPMENT.md](DEVELOPMENT.md#build-and-run) for more build details.
+### Still being investigated
+
+- General insert FX, including ClearQ, are deferred to phase two. Captures, the FX catalogue and pinned sibling-project references are saved for that work.
+- Pair-link readback, pan-law readback, some meter scales/taps and hardware clipping semantics remain unresolved.
+- Talkback press/release works, but the inferred **Talkback source selection does not**. The interface-screen meter selector’s write command also needs D8 verification; readback mappings are known.
+- Individual Line Out, ADAT In and S/PDIF meter groups are placeholders. An ADAT Out source mirror is not an independently measured output tap.
+- Thunderbolt control, additional clock controls, presets, OSC and Reaper integration are outside the current implementation.
+
+See [Todo.md](Todo.md) for the remaining targeted measurements and implementation work.
+
+## Run on Linux
+
+Requires Rust **1.89+**, a C toolchain, `pkg-config`, Wayland/X11 development libraries and a Vulkan or OpenGL driver. The CLI can be built independently of the GUI.
 
 ```sh
 git clone https://github.com/selimachour/antelope-discrete8-sc-linux.git
 cd antelope-discrete8-sc-linux
 
-# Explore the GUI without connecting to a device
+# Preview without opening hardware
 cargo run -p d8-gui -- --dry-run
 
-# Show the command-line options
-cargo run -p d8-cli -- --help
-
-# Start the GUI with device access
+# Start the controller
 cargo run -p d8-gui
+
+# Command-line options
+cargo run -p d8-cli -- --help
 ```
 
-For USB control, release the interface from any Windows virtual machine and grant your user access to its `hidraw` device. A udev rule for this device can be placed in `/etc/udev/rules.d/70-antelope-discrete8.rules`:
+Release the interface from any Windows VM before Linux control. Grant your user access to its HID device, for example with `/etc/udev/rules.d/70-antelope-discrete8.rules`:
 
 ```udev
 KERNEL=="hidraw*", ATTRS{idVendor}=="23e5", ATTRS{idProduct}=="a2b4", TAG+="uaccess"
 ```
 
-Reload the rules with `sudo udevadm control --reload-rules`, then replug the device. The `/dev/hidraw*` number can change when you reconnect it. See the [original Linux-access notes](DEVELOPMENT.md#using-it-from-linux) for the original setup and Python-controller examples.
+Reload with `sudo udevadm control --reload-rules`, then reconnect the device. Device paths may change. See [DEVELOPMENT.md](DEVELOPMENT.md) for build dependencies, Linux access and CLI examples.
 
-**Controls affect live hardware.** Lower monitor and headphone levels before increasing gain or changing routing, and be careful with 48V phantom power. A successful USB write is not the same thing as confirmed device state.
+Control mode edits live hardware immediately. Use preview to explore the interface; keep listening levels low when changing gain/routing and take care with phantom power.
 
-## Documentation
+## Windows observer
 
-| Document | What's inside |
+Windows x64 builds use native HID access in **read-only Observe mode**, intended for running beside Antelope’s console. They send no vendor queries or settings and need no replacement USB driver. Shared access depends on the vendor console and driver permitting another reader.
+
+Use a locally built `dist/windows` folder or `dist/d8control-windows-x64.zip` when available. Run `launch-observe.bat` or `d8control.exe`, then open **Variables** or **Meters**. Executables and local ZIPs are build artifacts, not versioned release downloads.
+
+To build on Windows with Rust and the MSVC C++ build tools:
+
+```powershell
+.\scripts\build-windows.ps1
+.\target\release\d8control.exe --observe
+```
+
+The [Windows workflow](.github/workflows/windows.yml) tests/builds both executables and uploads artifacts when it runs. Linux can also use `d8control --observe`. `--dry-run` always uses the simulated device.
+
+Variables contains **387 unknown fields**: 83 remaining `0x73` fields/bits and all 304 payload bytes of `0x83`. Choose a packet family, change one vendor-console setting, and report the changing ID (for example `73#36` or `83#30`). Coloured masks indicate partially understood bytes. Some entries may be flags, padding or meters; their numeric display does not establish meaning. The Meters tab separately retains **449 unknown candidates** with stable IDs and three-second numeric change highlights. Passive observation has no routing-table readback, so ADAT source mirrors are unavailable there.
+
+## Documentation and captures
+
+| File | Purpose |
 | --- | --- |
-| [TLDR.md](TLDR.md) | A programmer-friendly introduction to the USB reports and known bytes. |
-| [DEVELOPMENT.md](DEVELOPMENT.md) | Architecture, build commands, tests, current implementation limits, and the original README notes. |
-| [Technical.md](Technical.md) | Detailed byte layouts, capture evidence, examples and open questions. |
-| [fx_catalog.json](fx_catalog.json) | FX names, captured menu observations and partial protocol findings. |
-| [Todo.md](Todo.md) · [changelog.md](changelog.md) | Planned work and recent changes. |
+| [Technical.md](Technical.md) | Wire recipes, state layouts, evidence, inferences and unknowns. |
+| [TLDR.md](TLDR.md) | Short introduction to the USB protocol. |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | Architecture, builds, validation, resource measurements and original investigation notes. |
+| [fx_catalog.json](fx_catalog.json) | FX inventory and partial parameter/protocol findings. |
+| [Todo.md](Todo.md) · [changelog.md](changelog.md) | Remaining work and condensed change history. |
+| [Captures/README.md](Captures/README.md) | Verified ZIP fixtures, provenance and historical frame/hash mapping. |
 
-This project is an independent investigation, not an official Antelope Audio product. It currently covers USB control only; Thunderbolt control is outside the documented scope.
-
-Capture fixtures are stored as verified ZIPs; `cargo test` uses Python 3 to read them without extraction. See [Captures/README.md](Captures/README.md) for archive details and capture coverage.
-
-Switch Monitor 2 output mode from the CLI with `d8ctl monitor2-mode reamp` or `d8ctl monitor2-mode monitor2`. Connection/Refresh reads the saved L/R Reamp feeds from the interface.
-
-AuraVerb:32 shared send-level knobs (−96..0dB),8 large parameter knobs and4 aligned return faders/mutes, loaded on connection/Refresh. Settings → Show AuraVerb send adds the shared send above PAN in every mix; the Matrix ends with an AuraVerb send row and uses the same navigator as the mixes. Send panning is not exposed; its unexplained companion byte is preserved. CLI example: `d8ctl --dry-run aura-send 32 -20` (baseline queries only); live edits read current state first. See Technical sections34/36/37.
-
-Capture storage is ZIP-only, including legacy capture suffixes. Only336 proven foreign-device startup records were removed; all interface packet records remain intact. See [Captures/README.md](Captures/README.md) for verification, extraction and historical frame/hash mapping.
+Capture fixtures remain ZIP-only. `cargo test --workspace` uses Python 3 to read them without extraction; verify the archives with `python3 analysis/verify_capture_archives.py`. Only proven foreign-device traffic was removed—interface reports and unknown data are retained.

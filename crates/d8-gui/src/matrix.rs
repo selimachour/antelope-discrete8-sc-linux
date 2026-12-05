@@ -1,16 +1,20 @@
+use crate::components::{ComponentSize, MATRIX_CELL, MATRIX_COLUMN, REVERB_COLOR};
 use crate::{
-    meter::{LevelMeter, output_levels},
+    channel_controls::{self, ChannelSwitch, MUTE_COLOR, SOLO_COLOR},
+    meter::{LevelMeter, MiniLevelMeter, output_levels},
     mixer::MixerPanel,
     routing::SharedRouting,
     volume_fader::wheel_level,
 };
-use d8_engine::{Command, InputType, MeterSnapshot, Mix, MixerSlot, MixerState, Output};
+use d8_engine::{
+    AuraReturn, Command, InputType, MeterSnapshot, Mix, MixerSlot, MixerState, Output,
+};
 use eframe::egui::{
     self, Align2, Color32, FontId, Response, Sense, Stroke, StrokeKind, Ui, Widget, vec2,
 };
 
-const COLUMN: f32 = 64.0;
-const HEADER: f32 = 116.0;
+const COLUMN: f32 = MATRIX_COLUMN;
+const HEADER: f32 = 90.0;
 const ROW: f32 = 56.0;
 const LABELS: f32 = 112.0;
 
@@ -58,34 +62,35 @@ impl MatrixPanel {
                     ui.put(rect,LevelMeter {height:42.0,width:5.0,clip_target:Some(32+2*output.index()+side),level,label:if side==0 {"Output bus · L · mirrors main output meter"} else {"Output bus · R · mirrors main output meter"}});
                 }
             }
-            ui.painter().text(egui::pos2(labels.left()+45.0,labels.top()+HEADER+ROW*4.5),Align2::CENTER_CENTER,"AuraVerb",FontId::proportional(12.0),view.accent);
-            let scroll=egui::ScrollArea::horizontal().horizontal_scroll_offset(self.scroll_offset).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).animated(false).id_salt("matrix-input-columns").auto_shrink([false,true]).show(ui,|ui| {
-                let (canvas,_) = ui.allocate_exact_size(vec2(COLUMN*32.0,HEADER+ROW*5.0),Sense::hover());
+            ui.painter().text(egui::pos2(labels.left()+45.0,labels.top()+HEADER+ROW*4.5),Align2::CENTER_CENTER,"AuraVerb",FontId::proportional(12.0),REVERB_COLOR);
+            let scroll=egui::ScrollArea::horizontal().scroll_source(crate::window_drag::scroll_source()).horizontal_scroll_offset(self.scroll_offset).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).animated(false).id_salt("matrix-input-columns").auto_shrink([false,true]).show(ui,|ui| {
+                let (canvas,_) = ui.allocate_exact_size(vec2(COLUMN*33.0,HEADER+ROW*5.0),Sense::hover());
+                for index in 0..33 {
+                    let stripe=egui::Rect::from_min_size(canvas.min+vec2(COLUMN*index as f32,0.0),vec2(COLUMN,canvas.height()));
+                    ui.painter().rect_filled(stripe,0,crate::layout::strip_fill(ui.visuals(),index));
+                }
                 let line = Stroke::new(1.0_f32,ui.visuals().weak_text_color().gamma_multiply(0.22));
                 for row in 0..5 {
                     let y=canvas.top()+HEADER+ROW*(row as f32+0.5);
-                    let stripe=egui::Rect::from_min_size(egui::pos2(canvas.left(),y-ROW*0.5),vec2(canvas.width(),ROW));
-                    if row%2==0 {ui.painter().rect_filled(stripe,0,ui.visuals().faint_bg_color);}
                     ui.painter().hline(canvas.x_range(),y,line);
                 }
                 for index in 0..32 {
                     let x=canvas.left()+COLUMN*(index as f32+0.5);
-                    ui.painter().vline(x,canvas.top()+102.0..=canvas.bottom()-ROW*0.5,line);
-                    let header=egui::Rect::from_min_size(egui::pos2(x-28.0,canvas.top()),vec2(56.0,64.0));
+                    ui.painter().vline(x,canvas.top()+76.0..=canvas.bottom()-ROW*0.5,line);
+                    let header=egui::Rect::from_min_size(egui::pos2(x-COLUMN*0.5,canvas.top()),vec2(COLUMN,64.0));
                     let mut child=ui.new_child(egui::UiBuilder::new().id_salt(("matrix-source",index)).max_rect(header).layout(egui::Layout::top_down(egui::Align::Center)));
-                    child.label(egui::RichText::new(format!("{:02}",index+1)).strong().color(view.accent));
+                    crate::components::channel_label(&mut child,index as u8+1,view.accent,ComponentSize::Small);
                     let slot=MixerSlot::new(index as u8+1).expect("32 inputs");
                     commands.extend(view.routing.selector(&mut child,slot,view.connected,view.preamp_inputs));
-                    let meter_label=format!("Input {} · before mix fader/pan",index+1);
-                    let meter_rect=egui::Rect::from_min_size(egui::pos2(x-3.5,canvas.top()+64.0),vec2(7.0,38.0));
-                    ui.put(meter_rect,LevelMeter {height:38.0,width:7.0,clip_target:Some(index),level:view.meters.map(|meters|meters.inputs[index]),label:&meter_label});
+                    let meter_rect=egui::Rect::from_min_size(egui::pos2(x-MATRIX_CELL.x*0.5,canvas.top()+64.0),vec2(MATRIX_CELL.x,7.0));
+                    ui.put(meter_rect,MiniLevelMeter {width:MATRIX_CELL.x,input:index,level:view.meters.map(|meters|meters.inputs[index])});
                     if jump==Some(index) {ui.scroll_to_rect(header,Some(egui::Align::Min));}
                     if let Some(aura)=view.aura.as_deref_mut() {
-                        let rect=egui::Rect::from_center_size(egui::pos2(x,canvas.top()+HEADER+ROW*4.5),vec2(52.0,32.0));
+                        let rect=egui::Rect::from_center_size(egui::pos2(x,canvas.top()+HEADER+ROW*4.5),MATRIX_CELL);
                         ui.push_id(("matrix-aura-send",index),|ui| {
                             let known=aura.send(slot);
                             let mut level=known.map_or(-96,|s|s.level_db());
-                            let response=ui.add_enabled_ui(view.connected && known.is_some(),|ui|ui.put(rect,AuraSendCell {value:&mut level,accent:view.accent,known:known.is_some()})).inner;
+                            let response=ui.add_enabled_ui(view.connected && known.is_some(),|ui|ui.put(rect,AuraSendCell {value:&mut level,accent:REVERB_COLOR,known:known.is_some()})).inner;
                             if response.changed() && let Some(command)=aura.edit_send(slot,level) {commands.push(command);}
                         });
                     }
@@ -93,14 +98,29 @@ impl MatrixPanel {
                         let panel=&mut view.mixers[mix.index()];
                         let mut state=panel.state(slot);
                         let any_solo=any_solos[row];
-                        let rect=egui::Rect::from_center_size(egui::pos2(x,canvas.top()+HEADER+ROW*(row as f32+0.5)),vec2(52.0,32.0));
+                        let excluded=channel_controls::solo_excluded(state.solo(),any_solo);
+                        let rect=egui::Rect::from_center_size(egui::pos2(x,canvas.top()+HEADER+ROW*(row as f32+0.5)),MATRIX_CELL);
                         ui.push_id(("matrix-cell",mix.id(),index),|ui| {
-                            let response=ui.add_enabled_ui(view.connected,|ui|ui.put(rect,MatrixCell {state:&mut state,indirectly_muted:any_solo && !panel.state(slot).solo(),accent:view.accent})).inner;
+                            let response=ui.add_enabled_ui(view.connected,|ui|ui.put(rect,MatrixCell {state:&mut state,indirectly_muted:excluded,accent:view.accent})).inner;
                             panel.set_interacting(slot,response.dragged_by(egui::PointerButton::Primary) || response.is_pointer_button_down_on());
-                            response.on_hover_text(format!("{} · input {}\nDrag up/down or wheel: level · Ctrl+wheel: pan · click: mute · right-click: solo\nLeft bar: volume · yellow bar below: pan · top meter: input signal. M = muted · S = solo\nPan: {:+} (−30 left · 0 center · +30 right)",mix.name(),index+1,state.pan()));
+                            response.on_hover_text(format!("{} · input {}\nDrag up/down or wheel: level · Ctrl+wheel: pan · click: mute · right-click: solo\nHover: red M / yellow S buttons · left bar: volume · yellow bar below: pan · top meter: input signal. M = muted · S = solo\nPan: {:+} (−30 left · 0 center · +30 right)",mix.name(),index+1,state.pan()));
                         });
                         if view.connected && let Some(command)=panel.edit(slot,state) {commands.push(command);}
                     }
+                }
+                let x=canvas.left()+COLUMN*32.5;
+                let header=egui::Rect::from_min_size(egui::pos2(x-COLUMN*0.5,canvas.top()),vec2(COLUMN,64.0));
+                ui.painter().text(header.center(),Align2::CENTER_CENTER,"AuraVerb\nReturn",FontId::proportional(11.0),REVERB_COLOR);
+                ui.painter().vline(x-COLUMN*0.5,canvas.y_range(),Stroke::new(1.0_f32,view.accent.gamma_multiply(0.4)));
+                if jump==Some(32) {ui.scroll_to_rect(header,Some(egui::Align::Min));}
+                for (row,mix) in Mix::ALL.into_iter().enumerate() {
+                    let rect=egui::Rect::from_center_size(egui::pos2(x,canvas.top()+HEADER+ROW*(row as f32+0.5)),MATRIX_CELL);
+                    ui.push_id(("matrix-aura-return",mix.id()),|ui| {
+                        let known=view.aura.as_deref().and_then(|aura|aura.return_state(mix));
+                        let mut state=known.unwrap_or(AuraReturn::from_raw(96).unwrap());
+                        let response=ui.add_enabled_ui(view.connected && known.is_some(),|ui|ui.put(rect,AuraReturnCell {state:&mut state,known:known.is_some(),accent:REVERB_COLOR})).inner;
+                        if response.changed() && let Some(aura)=view.aura.as_deref_mut() && let Some(command)=aura.edit_return(mix,state) {commands.push(command);}
+                    });
                 }
             });
             self.scroll_offset=scroll.state.offset.x;
@@ -114,8 +134,118 @@ impl MatrixPanel {
             content,
             viewport,
             &mut self.scroll_offset,
+            true,
         );
         commands
+    }
+}
+
+/// A return has level and mute only. Its loaded -96 sentinel is retained until edited.
+struct AuraReturnCell<'a> {
+    state: &'a mut AuraReturn,
+    known: bool,
+    accent: Color32,
+}
+impl Widget for AuraReturnCell<'_> {
+    fn ui(self, ui: &mut Ui) -> Response {
+        let (rect, mut response) = ui.allocate_exact_size(MATRIX_CELL, Sense::click_and_drag());
+        let before = *self.state;
+        let mut level = self.state.level_db().max(-90);
+        crate::gain_dial::dial_input(ui, &mut response, &mut level, -90, 0, None);
+        if response.changed() {
+            *self.state = self.state.with_level(level).expect("bounded return");
+        }
+        if ui.is_enabled() && response.clicked() {
+            *self.state = self.state.with_mute(!self.state.muted());
+        }
+        if show_switches(ui, rect) {
+            let mute = channel_controls::mini_button(
+                ui,
+                switch_rect(rect, false),
+                response.id.with("mute"),
+                ChannelSwitch::Mute,
+                self.state.muted(),
+            );
+            if mute.clicked() {
+                *self.state = self.state.with_mute(!self.state.muted());
+            }
+            response = response.union(mute);
+        }
+        if *self.state != before {
+            response.mark_changed();
+        }
+        let red = MUTE_COLOR;
+        let visuals = ui.style().interact(&response);
+        let color = if self.known && self.state.muted() {
+            red
+        } else {
+            self.accent
+        };
+        let border = if self.known && self.state.muted() {
+            red
+        } else {
+            ui.visuals().weak_text_color().gamma_multiply(0.45)
+        };
+        ui.painter().rect(
+            rect,
+            3,
+            if self.known && self.state.muted() {
+                visuals.bg_fill.lerp_to_gamma(red, 0.42)
+            } else {
+                visuals.bg_fill
+            },
+            Stroke::new(1.0_f32, border),
+            StrokeKind::Inside,
+        );
+        if self.known && self.state.level_db() >= -90 {
+            let height = rect.height() * f32::from(self.state.level_db() + 90) / 90.0;
+            ui.painter().rect_filled(
+                egui::Rect::from_min_size(
+                    egui::pos2(rect.left(), rect.bottom() - height),
+                    vec2(3.0, height),
+                ),
+                1,
+                color,
+            );
+        }
+        ui.painter().text(
+            rect.center(),
+            Align2::CENTER_CENTER,
+            if !self.known {
+                "—".into()
+            } else if self.state.level_db() < -90 {
+                "−∞".into()
+            } else {
+                self.state.level_db().to_string()
+            },
+            FontId::proportional(13.0),
+            ui.visuals().text_color(),
+        );
+        if self.known && self.state.muted() {
+            ui.painter().text(
+                rect.right_top() + vec2(-3.0, 2.0),
+                Align2::RIGHT_TOP,
+                "M",
+                FontId::proportional(8.0),
+                red,
+            );
+        }
+        response.widget_info(|| {
+            egui::WidgetInfo::labeled(
+                egui::WidgetType::Button,
+                ui.is_enabled(),
+                if self.known {
+                    format!(
+                        "AuraVerb return {} dB, mute {}",
+                        self.state.level_db(),
+                        self.state.muted()
+                    )
+                } else {
+                    "AuraVerb return unavailable".into()
+                },
+            )
+        });
+        response.on_hover_text("AuraVerb return · drag / wheel: level · click: mute")
     }
 }
 
@@ -126,8 +256,7 @@ struct AuraSendCell<'a> {
 }
 impl Widget for AuraSendCell<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
-        let (rect, mut response) =
-            ui.allocate_exact_size(vec2(52.0, 32.0), Sense::click_and_drag());
+        let (rect, mut response) = ui.allocate_exact_size(MATRIX_CELL, Sense::click_and_drag());
         crate::gain_dial::dial_input(ui, &mut response, self.value, -96, 0, None);
         let visuals = ui.style().interact(&response);
         ui.painter().rect(
@@ -237,6 +366,36 @@ fn wheel_pan(ui: &mut Ui, response: &Response, pan: &mut i16) {
     }
 }
 
+fn show_switches(ui: &Ui, cell: egui::Rect) -> bool {
+    let hover = switch_hover_rect(cell);
+    if ui.input(|input| input.pointer.any_down()) {
+        // The press origin owns the gesture, including its M/S buttons.
+        return ui
+            .input(|input| input.pointer.press_origin())
+            .is_some_and(|p| hover.contains(p));
+    }
+    ui.rect_contains_pointer(hover)
+}
+
+fn switch_hover_rect(cell: egui::Rect) -> egui::Rect {
+    egui::Rect::from_min_max(
+        cell.min - vec2(0.0, ComponentSize::Small.mixer_metrics().button.y),
+        cell.max,
+    )
+}
+fn switch_rect(cell: egui::Rect, solo: bool) -> egui::Rect {
+    egui::Rect::from_min_size(
+        egui::pos2(
+            if solo {
+                cell.right() - ComponentSize::Small.mixer_metrics().button.x
+            } else {
+                cell.left()
+            },
+            cell.top() - ComponentSize::Small.mixer_metrics().button.y,
+        ),
+        ComponentSize::Small.mixer_metrics().button,
+    )
+}
 struct MatrixCell<'a> {
     state: &'a mut MixerState,
     indirectly_muted: bool,
@@ -244,8 +403,7 @@ struct MatrixCell<'a> {
 }
 impl Widget for MatrixCell<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
-        let (rect, mut response) =
-            ui.allocate_exact_size(vec2(52.0, 32.0), Sense::click_and_drag());
+        let (rect, mut response) = ui.allocate_exact_size(MATRIX_CELL, Sense::click_and_drag());
         let before = *self.state;
         if ui.is_enabled() {
             let mut volume = i16::from(self.state.volume_db());
@@ -286,6 +444,29 @@ impl Widget for MatrixCell<'_> {
                 response.request_focus();
             }
         }
+        if show_switches(ui, rect) {
+            let mute = channel_controls::mini_button(
+                ui,
+                switch_rect(rect, false),
+                response.id.with("mute"),
+                ChannelSwitch::Mute,
+                self.state.mute(),
+            );
+            if mute.clicked() {
+                *self.state = self.state.with_mute(!self.state.mute());
+            }
+            let solo = channel_controls::mini_button(
+                ui,
+                switch_rect(rect, true),
+                response.id.with("solo"),
+                ChannelSwitch::Solo,
+                self.state.solo(),
+            );
+            if solo.clicked() {
+                *self.state = self.state.with_solo(!self.state.solo());
+            }
+            response = response.union(mute).union(solo);
+        }
         if before != *self.state {
             response.mark_changed();
         }
@@ -303,8 +484,8 @@ impl Widget for MatrixCell<'_> {
             )
         });
         if ui.is_rect_visible(rect) {
-            let red = Color32::from_rgb(210, 57, 64);
-            let yellow = Color32::from_rgb(235, 192, 53);
+            let red = MUTE_COLOR;
+            let yellow = SOLO_COLOR;
             let visuals = ui.style().interact(&response);
             let fill = if self.state.mute() {
                 visuals.bg_fill.lerp_to_gamma(red, 0.42)
@@ -313,7 +494,7 @@ impl Widget for MatrixCell<'_> {
             } else {
                 visuals.bg_fill
             };
-            let border = if self.indirectly_muted || self.state.mute() {
+            let border = if self.state.mute() {
                 red
             } else if self.state.solo() {
                 yellow
@@ -324,14 +505,8 @@ impl Widget for MatrixCell<'_> {
                 rect,
                 3,
                 fill.gamma_multiply(0.78),
-                Stroke::new(
-                    if self.indirectly_muted {
-                        1.5_f32
-                    } else {
-                        1.0_f32
-                    },
-                    border,
-                ),
+                channel_controls::solo_border(self.indirectly_muted && !self.state.solo())
+                    .unwrap_or_else(|| Stroke::new(1.0_f32, border)),
                 StrokeKind::Inside,
             );
             let track = egui::Rect::from_min_size(rect.min + vec2(4.0, 5.0), vec2(3.0, 22.0));
@@ -348,7 +523,7 @@ impl Widget for MatrixCell<'_> {
                     egui::pos2(track.left(), track.bottom() - height),
                     track.max,
                 );
-                let silenced = self.state.mute() || self.indirectly_muted;
+                let silenced = self.state.mute();
                 let color = if silenced {
                     red
                 } else if self.state.solo() {
@@ -424,6 +599,213 @@ mod tests {
         );
         response.unwrap()
     }
+    #[test]
+    fn dragging_a_cell_keeps_switches_on_the_pressed_cell_only() {
+        let ctx = egui::Context::default();
+        let mut states = [MixerState::new(-25, 7).unwrap(); 2];
+        let mut rects = [egui::Rect::NOTHING; 2];
+        let mut draw = |events| {
+            let output = ctx.run(
+                egui::RawInput {
+                    events,
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        ui.add_space(24.0);
+                        ui.horizontal(|ui| {
+                            for index in 0..2 {
+                                rects[index] = ui
+                                    .push_id(index, |ui| {
+                                        ui.add(MatrixCell {
+                                            state: &mut states[index],
+                                            indirectly_muted: false,
+                                            accent: Color32::CYAN,
+                                        })
+                                    })
+                                    .inner
+                                    .rect;
+                            }
+                        });
+                    });
+                },
+            );
+            (output, rects, states)
+        };
+        let (_, rects, _) = draw(vec![]);
+        let source = rects[0].center();
+        let destination = rects[1].center() - vec2(0.0, 10.0);
+        draw(vec![egui::Event::PointerMoved(source)]);
+        draw(vec![egui::Event::PointerButton {
+            pos: source,
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: egui::Modifiers::NONE,
+        }]);
+        let (output, _, states) = draw(vec![egui::Event::PointerMoved(destination)]);
+        let buttons: Vec<_> = output
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::epaint::Shape::Rect(r)
+                    if r.rect.size() == ComponentSize::Small.mixer_metrics().button =>
+                {
+                    Some(r.rect)
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(buttons.len(), 2);
+        assert!(buttons.iter().all(|r| r.center().x < rects[0].right()));
+        assert!(states[0].volume_db() > -25);
+        assert_eq!(states[1], MixerState::new(-25, 7).unwrap());
+        draw(vec![egui::Event::PointerButton {
+            pos: destination,
+            button: egui::PointerButton::Primary,
+            pressed: false,
+            modifiers: egui::Modifiers::NONE,
+        }]);
+        let (output, _, _) = draw(vec![]);
+        assert!(output.shapes.iter().any(|s|matches!(&s.shape,egui::epaint::Shape::Rect(r) if r.rect.size()==ComponentSize::Small.mixer_metrics().button && r.rect.center().x>rects[1].left())));
+    }
+
+    #[test]
+    fn hover_switches_toggle_only_their_flags_and_stay_reachable_above_cell() {
+        let ctx = egui::Context::default();
+        let mut state = MixerState::new(-23, -17).unwrap();
+        let mut draw = |enabled, events| {
+            let mut response = None;
+            let output = ctx.run(
+                egui::RawInput {
+                    events,
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        ui.add_space(20.0);
+                        response = Some(ui.add_enabled(
+                            enabled,
+                            MatrixCell {
+                                state: &mut state,
+                                indirectly_muted: false,
+                                accent: Color32::YELLOW,
+                            },
+                        ));
+                    });
+                },
+            );
+            (state, response.unwrap(), output)
+        };
+        let (_, response, output) = draw(true, vec![]);
+        let rect = response.rect;
+        assert!(!output.shapes.iter().any(|shape|matches!(&shape.shape,egui::epaint::Shape::Rect(rect) if rect.rect.size()==ComponentSize::Small.mixer_metrics().button)));
+        let (_, _, hovered) = draw(true, vec![egui::Event::PointerMoved(rect.center())]);
+        assert_eq!(hovered.shapes.iter().filter(|shape|matches!(&shape.shape,egui::epaint::Shape::Rect(rect) if rect.rect.size()==ComponentSize::Small.mixer_metrics().button)).count(),2,"{:?}",hovered.shapes.iter().filter_map(|s|match &s.shape {egui::epaint::Shape::Rect(r)=>Some(r.rect),_=>None}).collect::<Vec<_>>());
+        for (solo, mute_expected, solo_expected) in [
+            (false, true, false),
+            (true, true, true),
+            (false, false, true),
+            (true, false, false),
+        ] {
+            let point = switch_rect(rect, solo).center();
+            draw(true, vec![egui::Event::PointerMoved(point)]);
+            for pressed in [true, false] {
+                draw(
+                    true,
+                    vec![egui::Event::PointerButton {
+                        pos: point,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    }],
+                );
+            }
+            let (state, _, _) = draw(true, vec![]);
+            assert_eq!(
+                state,
+                MixerState::new(-23, -17)
+                    .unwrap()
+                    .with_mute(mute_expected)
+                    .with_solo(solo_expected)
+            );
+        }
+        let point = switch_rect(rect, false).center();
+        for pressed in [true, false] {
+            draw(
+                false,
+                vec![
+                    egui::Event::PointerMoved(point),
+                    egui::Event::PointerButton {
+                        pos: point,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+        }
+        assert_eq!(draw(false, vec![]).0, MixerState::new(-23, -17).unwrap());
+    }
+    #[test]
+    fn solo_exclusion_changes_only_the_border_without_edits() {
+        let appearance = |mut state: MixerState, indirectly_muted| {
+            let ctx = egui::Context::default();
+            let before = state;
+            let output = ctx.run(egui::RawInput::default(), |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    ui.add(MatrixCell {
+                        state: &mut state,
+                        indirectly_muted,
+                        accent: Color32::LIGHT_BLUE,
+                    });
+                });
+            });
+            assert_eq!(state, before);
+            let rectangles = output
+                .shapes
+                .iter()
+                .filter_map(|shape| match &shape.shape {
+                    egui::epaint::Shape::Rect(rect) => Some(rect),
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            let body = rectangles
+                .iter()
+                .find(|r| r.rect.size() == MATRIX_CELL)
+                .unwrap();
+            (
+                body.fill,
+                body.stroke,
+                rectangles
+                    .iter()
+                    .map(|r| (r.rect, r.fill))
+                    .collect::<Vec<_>>(),
+            )
+        };
+        let plain = MixerState::new(-20, 11).unwrap();
+        let neutral = appearance(plain, false);
+        let excluded = appearance(plain, true);
+        assert_eq!(
+            neutral.0, excluded.0,
+            "solo exclusion keeps the neutral background"
+        );
+        assert_eq!(
+            neutral.2, excluded.2,
+            "all fills, including level and pan bars, stay unchanged"
+        );
+        assert_ne!(neutral.1, excluded.1);
+        assert_eq!(
+            excluded.1,
+            channel_controls::solo_border(true).unwrap(),
+            "use the monitor border policy"
+        );
+        let mute = appearance(plain.with_mute(true), false);
+        let solo = appearance(plain.with_solo(true), false);
+        assert_ne!(mute.0, neutral.0);
+        assert_ne!(solo.0, neutral.0);
+        assert_ne!(mute.0, solo.0);
+    }
+
     #[test]
     fn shift_wheel_retains_existing_one_db_volume_step() {
         let ctx = egui::Context::default();
@@ -562,7 +944,7 @@ mod tests {
     }
     #[test]
     fn pan_indicator_is_absent_at_center_and_extends_from_center_to_each_side() {
-        let rect = egui::Rect::from_min_size(egui::pos2(10.0, 20.0), vec2(52.0, 32.0));
+        let rect = egui::Rect::from_min_size(egui::pos2(10.0, 20.0), MATRIX_CELL);
         assert!(pan_bar(rect, 0).is_none());
         let left = pan_bar(rect, -30).unwrap();
         let right = pan_bar(rect, 30).unwrap();
@@ -703,6 +1085,160 @@ mod tests {
                 .with_solo(true),
             "releasing a drag must not count as mute click"
         );
+    }
+
+    #[test]
+    fn return_cells_preserve_silence_until_edited_and_have_no_pan_or_solo() {
+        let ctx = egui::Context::default();
+        let mut state = AuraReturn::from_raw(96).unwrap();
+        let mut draw = |enabled, events| {
+            let mut response = None;
+            let output = ctx.run(
+                egui::RawInput {
+                    events,
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        response = Some(ui.add_enabled(
+                            enabled,
+                            AuraReturnCell {
+                                state: &mut state,
+                                known: true,
+                                accent: Color32::YELLOW,
+                            },
+                        ));
+                    });
+                },
+            );
+            (state, response.unwrap(), output)
+        };
+        let (unchanged, response, _) = draw(true, vec![]);
+        assert_eq!(unchanged.raw(), 96);
+        assert!(!response.changed());
+        let point = response.rect.center();
+        for pressed in [true, false] {
+            draw(
+                true,
+                vec![
+                    egui::Event::PointerMoved(point),
+                    egui::Event::PointerButton {
+                        pos: point,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+        }
+        let (muted, _, output) = draw(true, vec![]);
+        assert_eq!(muted.raw(), 224, "mute must retain the -96 sentinel");
+        assert!(!output.shapes.iter().any(|shape|matches!(&shape.shape,egui::epaint::Shape::Text(text) if text.galley.job.text.contains("PAN") || text.galley.job.text=="S")));
+        let (changed, _, _) = draw(
+            true,
+            vec![egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Line,
+                delta: vec2(0.0, 40.0),
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+        assert!(changed.level_db() > -90);
+        assert!(changed.muted());
+        let (disabled, _, _) = draw(
+            false,
+            vec![egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Line,
+                delta: vec2(0.0, 40.0),
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+        assert_eq!(disabled, changed);
+    }
+
+    #[test]
+    fn returns_follow_channel32_and_edit_the_shared_mix_return() {
+        let ctx = egui::Context::default();
+        let mut matrix = MatrixPanel {
+            scroll_to: Some(32),
+            ..Default::default()
+        };
+        let mut routing = SharedRouting::new(None);
+        let mut mixers = std::array::from_fn(|i| MixerPanel::new(Mix::from_id(i as u8).unwrap()));
+        let mut aura = crate::auraverb::AuraPanel::default();
+        aura.synchronize_effect(
+            d8_engine::SimulatedTransport::default()
+                .snapshot()
+                .aura_config,
+            [AuraReturn::from_raw(96).unwrap(); 4],
+        );
+        {
+            let mut draw = |events| {
+                let mut commands = Vec::new();
+                let output = ctx.run(
+                    egui::RawInput {
+                        screen_rect: Some(egui::Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            vec2(740.0, 600.0),
+                        )),
+                        events,
+                        ..Default::default()
+                    },
+                    |ctx| {
+                        egui::CentralPanel::default().show(ctx, |ui| {
+                            commands = matrix.ui(
+                                ui,
+                                MatrixView {
+                                    connected: true,
+                                    accent: Color32::YELLOW,
+                                    aura: Some(&mut aura),
+                                    mixers: &mut mixers,
+                                    routing: &mut routing,
+                                    preamp_inputs: &[None; 8],
+                                    meters: None,
+                                },
+                            );
+                        });
+                    },
+                );
+                (commands, output)
+            };
+            for _ in 0..3 {
+                assert!(draw(vec![]).0.is_empty());
+            }
+            let (_, output) = draw(vec![]);
+            let center = |label: &str| {
+                output
+                    .shapes
+                    .iter()
+                    .find_map(|shape| match &shape.shape {
+                        egui::epaint::Shape::Text(text) if text.galley.job.text == label => {
+                            Some(text.pos + text.galley.size() * 0.5)
+                        }
+                        _ => None,
+                    })
+                    .unwrap()
+            };
+            assert!(center("AuraVerb\nReturn").x > center("32").x);
+            let point = center("AuraVerb\nReturn") + vec2(0.0, HEADER + ROW * 1.5 - 32.0);
+            draw(vec![egui::Event::PointerMoved(point)]);
+            let (commands, _) = draw(vec![egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Line,
+                delta: vec2(0.0, 40.0),
+                modifiers: egui::Modifiers::NONE,
+            }]);
+            assert_eq!(commands.len(), 1);
+            assert!(
+                matches!(
+                    commands[0].kind(),
+                    d8_engine::CommandKind::AuraReturn { index: 3, .. }
+                ),
+                "Monitor2 return uses index3"
+            );
+        }
+        assert!(aura.return_state(Mix::Monitor2).unwrap().level_db() > -90);
+        for mix in [Mix::Monitor1, Mix::Headphones1, Mix::Headphones2] {
+            assert_eq!(aura.return_state(mix).unwrap().raw(), 96);
+        }
     }
 
     #[test]

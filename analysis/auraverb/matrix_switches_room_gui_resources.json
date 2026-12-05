@@ -1,0 +1,37 @@
+{
+  "local_time": "2026-12-04 21:16 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1000x760 Xvfb/Mesa software OpenGL; pointer away",
+  "warmup_seconds": 3,
+  "monitor1": {
+    "observation_seconds": 5.000355607000529,
+    "cpu_percent_one_core": 3.7997297578995934,
+    "rss_initial_mib": 172.38671875,
+    "rss_final_mib": 172.40625
+  },
+  "matrix_returns": {
+    "observation_seconds": 5.000303349006572,
+    "cpu_percent_one_core": 5.199684536172288,
+    "rss_initial_mib": 174.37109375,
+    "rss_final_mib": 174.39453125
+  },
+  "auraverb_room": {
+    "observation_seconds": 5.0004598919986165,
+    "cpu_percent_one_core": 4.799558544285705,
+    "rss_initial_mib": 169.7265625,
+    "rss_final_mib": 169.89453125
+  },
+  "verified_native_screenshots": [
+    "Matrix: input1 solo yellow, input2 muted red, other Monitor1 inputs pale red; input3 shows dim M/S hover switches",
+    "AuraVerb: all8 parameter knobs, room diagram to right of Reverb Level and all4 returns visible without scrolling at1000x760"
+  ],
+  "comparison": {
+    "previous_file": "analysis/auraverb/matrix_returns_gui_resources.json",
+    "monitor1_cpu_percentage_points": 0.0,
+    "monitor1_rss_mib": -0.14,
+    "matrix_cpu_percentage_points": 0.0,
+    "matrix_rss_mib": 0.25,
+    "auraverb": "New drawing/layout workload baseline; earlier tab sample was4.80%/170.35MiB, with larger dials and no room diagram."
+  }
+}

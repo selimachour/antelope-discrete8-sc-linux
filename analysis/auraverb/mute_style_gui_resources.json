@@ -1,0 +1,35 @@
+{
+  "local_time": "2026-12-04 21:22 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1000x760 Xvfb/Mesa software OpenGL; pointer away",
+  "warmup_seconds": 3,
+  "monitor1": {
+    "observation_seconds": 5.0003673389946925,
+    "cpu_percent_one_core": 3.7997208428730924,
+    "rss_initial_mib": 173.34765625,
+    "rss_final_mib": 173.3046875
+  },
+  "matrix_returns": {
+    "observation_seconds": 5.000367187996744,
+    "cpu_percent_one_core": 4.99963283896668,
+    "rss_initial_mib": 174.76953125,
+    "rss_final_mib": 174.89453125
+  },
+  "auraverb_room": {
+    "observation_seconds": 5.000324979999277,
+    "cpu_percent_one_core": 4.999675041121749,
+    "rss_initial_mib": 171.33203125,
+    "rss_final_mib": 171.2109375
+  },
+  "comparison": {
+    "previous_file": "analysis/auraverb/horizontal_faders_gui_resources.json",
+    "monitor1_cpu_percentage_points": -0.2,
+    "monitor1_rss_mib": 0.28,
+    "matrix_cpu_percentage_points": 0.0,
+    "matrix_rss_mib": 0.18,
+    "auraverb_cpu_percentage_points": -0.2,
+    "auraverb_rss_mib": 0.0
+  },
+  "native_check": "All4 return mutes use channel-style tinted inactive buttons; all rows and the room drawing remain visible."
+}

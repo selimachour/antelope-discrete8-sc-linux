@@ -22,6 +22,9 @@ pub enum Request {
     Send(Command),
 }
 pub enum Event {
+    Observing {
+        label: String,
+    },
     Connected {
         label: String,
         snapshot: Box<DeviceSnapshot>,
@@ -159,9 +162,8 @@ impl Transport for MeteredTransport {
         let report = self.inner.read_report()?;
         if self.live
             && let Some(report) = report.as_ref()
-            && let Ok(Incoming::Status { meters, .. }) = d8_engine::decode_report(report)
         {
-            self.feed.publish(meters, Instant::now());
+            self.feed.publish_report(report, Instant::now());
         }
         Ok(report)
     }
@@ -183,6 +185,7 @@ fn start_with(
     let worker_meters = meter_feed.clone();
     thread::spawn(move || {
         let mut engine: Option<Engine<Box<dyn Transport>>> = None;
+        let mut talkback_held = false;
         let mut preview = false;
         let mut target = String::new();
         let mut last_status = None;
@@ -192,7 +195,7 @@ fn start_with(
         let mut queued_writes = VecDeque::new();
         let mut peers: Option<PeerSync> = None;
         let mut next_usb_write = Instant::now();
-        loop {
+        'session: loop {
             let request = match receive_requests.recv_timeout(Duration::from_millis(5)) {
                 Ok(request) => Some(request),
                 Err(RecvTimeoutError::Timeout) => None,
@@ -219,6 +222,7 @@ fn start_with(
                     device,
                     layout,
                 }) => {
+                    release_talkback(&mut engine, &mut talkback_held);
                     engine = None;
                     peers = None;
                     queued_writes.clear();
@@ -312,6 +316,7 @@ fn start_with(
                             }
                             Err(error) => {
                                 worker_meters.clear();
+                                release_talkback(&mut engine, &mut talkback_held);
                                 engine = None;
                                 Event::Failed(error.to_string())
                             }
@@ -319,6 +324,7 @@ fn start_with(
                     )
                 }
                 Some(Request::Disconnect) => {
+                    release_talkback(&mut engine, &mut talkback_held);
                     engine = None;
                     peers = None;
                     queued_writes.clear();
@@ -338,6 +344,12 @@ fn start_with(
                             None
                         }
                         Ok(true) => {
+                            if let CommandKind::Device(d8_engine::DeviceSetting::TalkbackButton(
+                                on,
+                            )) = command.kind()
+                            {
+                                talkback_held = on;
+                            }
                             if let CommandKind::Mixer { mix, .. } = command.kind() {
                                 poll.request(mix, Instant::now());
                                 if let Some(peers) = &peers {
@@ -347,6 +359,13 @@ fn start_with(
                             Some(Event::Sent(command))
                         }
                         Err(error) => {
+                            if matches!(
+                                command.kind(),
+                                CommandKind::Device(d8_engine::DeviceSetting::TalkbackButton(true))
+                            ) {
+                                talkback_held = true;
+                            }
+                            release_talkback(&mut engine, &mut talkback_held);
                             worker_meters.clear();
                             engine = None;
                             Some(Event::Failed(error.to_string()))
@@ -406,7 +425,7 @@ fn start_with(
                                     })
                                     .is_err()
                                 {
-                                    return;
+                                    break 'session;
                                 }
                                 if changed {
                                     repaint();
@@ -423,12 +442,21 @@ fn start_with(
                                     })
                                     .is_err()
                                 {
-                                    return;
+                                    break 'session;
                                 }
                                 repaint();
                             }
                         }
-                        Ok(Some(_)) => {}
+                        Ok(Some(_)) => {
+                            // AFX bytes may change independently of the main status stream.
+                            if !preview
+                                && last_meter_repaint.elapsed() >= Duration::from_millis(33)
+                                && worker_meters.raw_reading(0x83, Instant::now()).is_some()
+                            {
+                                last_meter_repaint = Instant::now();
+                                repaint();
+                            }
+                        }
                         Ok(None) => break,
                         Err(error) => {
                             failure = Some(error.to_string());
@@ -460,6 +488,7 @@ fn start_with(
                 if let Some(error) = failure {
                     queued_writes.clear();
                     worker_meters.clear();
+                    release_talkback(&mut engine, &mut talkback_held);
                     engine = None;
                     peers = None;
                     if events.send(Event::Failed(error)).is_err() {
@@ -469,8 +498,19 @@ fn start_with(
                 }
             }
         }
+        release_talkback(&mut engine, &mut talkback_held);
     });
     (requests, receive_events, meter_feed)
+}
+
+fn release_talkback(engine: &mut Option<Engine<Box<dyn Transport>>>, held: &mut bool) {
+    if *held {
+        if let Some(engine) = engine {
+            let _ = engine
+                .send(Command::device(d8_engine::DeviceSetting::TalkbackButton(false)).unwrap());
+        }
+        *held = false;
+    }
 }
 
 #[cfg(test)]
@@ -479,6 +519,68 @@ mod tests {
     use d8_engine::{Channel, Gain, Report};
     fn next(events: &Receiver<Event>) -> Event {
         events.recv_timeout(Duration::from_secs(2)).unwrap()
+    }
+    #[test]
+    fn talkback_releases_on_disconnect_or_worker_exit_but_never_releases_a_physical_hold() {
+        use std::sync::{Arc, Mutex};
+        struct Record {
+            device: SimulatedTransport,
+            writes: Arc<Mutex<Vec<Report>>>,
+        }
+        impl Transport for Record {
+            fn write_report(&mut self, r: &Report) -> Result<()> {
+                self.writes.lock().unwrap().push(*r);
+                self.device.write_report(r)
+            }
+            fn read_report(&mut self) -> Result<Option<Report>> {
+                self.device.read_report()
+            }
+        }
+        for (local_hold, disconnect) in [(true, true), (true, false), (false, false)] {
+            let writes = Arc::new(Mutex::new(Vec::new()));
+            let recorded = writes.clone();
+            let mut state = SimulatedTransport::default().snapshot();
+            state.settings.talkback = 8;
+            let mut transport = Some(Record {
+                device: SimulatedTransport::from_snapshot(state),
+                writes: recorded,
+            });
+            let (requests, events, _) = start_with(
+                || {},
+                move |_, _, _| Ok((Box::new(transport.take().unwrap()), "record".into())),
+            );
+            requests
+                .send(Request::Connect {
+                    preview: false,
+                    device: None,
+                    layout: None,
+                })
+                .unwrap();
+            assert!(matches!(next(&events), Event::Connected { .. }));
+            if local_hold {
+                requests
+                    .send(Request::Send(
+                        Command::device(d8_engine::DeviceSetting::TalkbackButton(true)).unwrap(),
+                    ))
+                    .unwrap();
+                while !matches!(next(&events), Event::Sent(_)) {}
+            }
+            if disconnect {
+                requests.send(Request::Disconnect).unwrap();
+                while !matches!(next(&events), Event::Disconnected) {}
+            }
+            drop(requests);
+            // Event-channel closure joins the worker's cleanup without a timing sleep.
+            while events.recv_timeout(Duration::from_secs(2)).is_ok() {}
+            let values = writes
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|r| r[16] == 0x1f)
+                .map(|r| r[17])
+                .collect::<Vec<_>>();
+            assert_eq!(values, if local_hold { vec![1, 0] } else { vec![] });
+        }
     }
     #[test]
     fn synchronization_counts_every_received_full_scale_reading_without_drawing() {
@@ -626,6 +728,27 @@ mod tests {
             repaints.load(Ordering::SeqCst) <= 3,
             "a burst must not repaint per report"
         );
+        let mut afx = report;
+        afx[0] = 0x83;
+        afx[16] = 18;
+        afx[319] = 231;
+        send_reports.send(afx).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while meters.raw_reading(0x83, Instant::now()).is_none() {
+            assert!(
+                Instant::now() < deadline,
+                "AFX stream must reach the explorer"
+            );
+            thread::sleep(Duration::from_millis(2));
+        }
+        assert_eq!(
+            meters
+                .raw_reading(0x83, Instant::now())
+                .unwrap()
+                .0
+                .byte(319),
+            Some(231)
+        );
         requests.send(Request::Disconnect).unwrap();
         loop {
             if matches!(next(&events), Event::Disconnected) {
@@ -633,6 +756,7 @@ mod tests {
             }
         }
         assert!(meters.current(Instant::now()).is_none());
+        assert!(meters.raw_reading(0x83, Instant::now()).is_none());
     }
     #[test]
     fn edit_reads_are_idle_until_notified_serial_and_reset_after_pause() {
@@ -752,6 +876,7 @@ mod tests {
         assert!(matches!(next(&events), Event::Disconnected));
     }
 
+    #[cfg(unix)]
     #[test]
     fn two_instances_observe_all_mix_fields_without_refresh_or_follower_setting_writes() {
         use std::sync::{Arc, Mutex};

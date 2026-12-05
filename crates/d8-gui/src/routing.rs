@@ -1,3 +1,4 @@
+use crate::components::ComponentSize;
 use crate::source_icons;
 use d8_engine::{Command, MixerSlot, MixerSource, RoutingLayout, RoutingTable, SourceGroup};
 use eframe::egui::{self, RichText};
@@ -123,13 +124,30 @@ impl SharedRouting {
         connected: bool,
         preamp_inputs: &[Option<d8_engine::InputType>; 8],
     ) -> Vec<Command> {
+        self.selector_sized(
+            ui,
+            slot,
+            connected,
+            preamp_inputs,
+            ComponentSize::current(ui.ctx()),
+        )
+    }
+    pub fn selector_sized(
+        &mut self,
+        ui: &mut egui::Ui,
+        slot: MixerSlot,
+        connected: bool,
+        preamp_inputs: &[Option<d8_engine::InputType>; 8],
+        size: ComponentSize,
+    ) -> Vec<Command> {
         let selected = self.source(slot);
-        let choice = source_selector(
+        let choice = source_selector_sized(
             ui,
             selected,
             connected && !self.blocked && self.layout.is_some(),
             preamp_inputs,
             false,
+            size,
         );
         if let Some(source) = choice {
             return self.select(slot, source, connected);
@@ -144,6 +162,23 @@ pub fn source_selector(
     enabled: bool,
     preamp_inputs: &[Option<d8_engine::InputType>; 8],
     labeled: bool,
+) -> Option<MixerSource> {
+    source_selector_sized(
+        ui,
+        selected,
+        enabled,
+        preamp_inputs,
+        labeled,
+        ComponentSize::current(ui.ctx()),
+    )
+}
+pub fn source_selector_sized(
+    ui: &mut egui::Ui,
+    selected: Option<MixerSource>,
+    enabled: bool,
+    preamp_inputs: &[Option<d8_engine::InputType>; 8],
+    labeled: bool,
+    size: ComponentSize,
 ) -> Option<MixerSource> {
     let mut choice = None;
     let response = ui
@@ -166,6 +201,8 @@ pub fn source_selector(
                         crate::layout::MixerLayout::current(ui.ctx())
                             .metrics()
                             .source_width
+                            .min(ui.available_width())
+                            .max(28.0)
                     },
                     30.0,
                 )),
@@ -194,6 +231,7 @@ pub fn source_selector(
                                 ),
                                 |ui| {
                                     egui::ScrollArea::vertical()
+                                        .scroll_source(crate::window_drag::scroll_source())
                                         .max_height(420.0)
                                         .show(ui, |ui| {
                                             for channel in 1..=group.count() {
@@ -219,6 +257,7 @@ pub fn source_selector(
                                                     response.rect,
                                                     source_icons::for_source(source, preamp_inputs),
                                                     group,
+                                                    size,
                                                 );
                                                 if response.clicked() {
                                                     choice = Some(source);
@@ -234,6 +273,7 @@ pub fn source_selector(
                             response.rect,
                             source_icons::for_group(group),
                             group,
+                            size,
                         );
                     }
                 }
@@ -268,7 +308,7 @@ pub fn source_selector(
         }
     }
     if !labeled {
-        source_icons::compact(ui, response.rect, selected, preamp_inputs);
+        source_icons::compact(ui, response.rect, selected, preamp_inputs, size);
     }
     response.widget_info(|| {
         egui::WidgetInfo::labeled(
@@ -522,15 +562,18 @@ mod tests {
                     |context| {
                         suppress_source_scroll_tail(context);
                         egui::CentralPanel::default().show(context, |ui| {
-                            let scroll = egui::ScrollArea::both().max_height(70.0).show(ui, |ui| {
-                                routing.selector(
-                                    ui,
-                                    slot,
-                                    connected,
-                                    &[Some(d8_engine::InputType::Mic); 8],
-                                );
-                                ui.set_min_size(egui::vec2(600.0, 600.0));
-                            });
+                            let scroll = egui::ScrollArea::both()
+                                .scroll_source(crate::window_drag::scroll_source())
+                                .max_height(70.0)
+                                .show(ui, |ui| {
+                                    routing.selector(
+                                        ui,
+                                        slot,
+                                        connected,
+                                        &[Some(d8_engine::InputType::Mic); 8],
+                                    );
+                                    ui.set_min_size(egui::vec2(600.0, 600.0));
+                                });
                             assert_eq!(
                                 scroll.state.offset,
                                 egui::Vec2::ZERO,

@@ -1,0 +1,19 @@
+{
+  "local_time": "2026-12-04 22:25 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1800x1050 Xvfb/Mesa software OpenGL; app1000x980; pointer away",
+  "warmup_seconds": 3,
+  "auraverb_two_rows": {
+    "observation_seconds": 5.000369909001165,
+    "cpu_percent_one_core": 6.399526551505078,
+    "rss_initial_mib": 179.015625,
+    "rss_final_mib": 179.125
+  },
+  "wide_window_checked": [
+    1800,
+    980
+  ],
+  "comparison": "Baseline for1000x980 two-row AuraVerb; larger framebuffer and32 visible sends differ from the1000x760 single-row workload.",
+  "native_check": "1000x980:1\u201316 above17\u201332, centered, with all parameters/returns visible.1800x980:all32 fit in one centered row."
+}

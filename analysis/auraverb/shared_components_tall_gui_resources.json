@@ -1,0 +1,17 @@
+{
+  "local_time": "2026-12-04 23:30 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1800x1050 Xvfb/Mesa software OpenGL; app1000x980; pointer away",
+  "warmup_seconds": 3,
+  "auraverb_two_rows": {
+    "observation_seconds": 5.000333739997586,
+    "cpu_percent_one_core": 6.1995861900239735,
+    "rss_initial_mib": 177.046875,
+    "rss_final_mib": 171.1015625
+  },
+  "wide_window_checked": [
+    1800,
+    980
+  ]
+}

@@ -8,3 +8,6 @@
 /Captures/*.cpap
 /Captures/*.cpapng
 **/__pycache__/
+
+# Local packaged executables.
+/dist/

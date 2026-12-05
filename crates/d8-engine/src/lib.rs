@@ -5,12 +5,22 @@
 
 mod auraverb;
 pub use auraverb::{AuraConfig, AuraReturn, AuraSend};
+#[cfg(target_os = "linux")]
 mod control_lock;
+#[cfg(target_os = "linux")]
+mod device;
+#[cfg(windows)]
+#[path = "device_windows.rs"]
 mod device;
 mod settings;
-pub use settings::{DeviceSetting, DeviceSettings, Monitor2Mode};
+pub use settings::{DeviceSetting, DeviceSettings, Monitor2Mode, SCREEN_METERS};
+mod diagnostics;
+pub use diagnostics::{UnknownField, unknown_fields, unknown_status_fields};
 mod meter;
-pub use meter::{MeterLevel, MeterSnapshot};
+pub use meter::{
+    MeterLevel, MeterSnapshot, RawMeterFrame, UNMAPPED_METER_COUNT, is_unknown_meter,
+    unmapped_meter_address,
+};
 mod mixer;
 mod output;
 pub use output::{Output, OutputLevel, OutputSetting, OutputState};

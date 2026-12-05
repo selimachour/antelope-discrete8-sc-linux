@@ -1,24 +1,38 @@
+#![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
+
 mod adat;
 mod auraverb;
+mod channel_controls;
+mod components;
 mod gain_dial;
 mod input_icons;
 mod layout;
 mod matrix;
 mod meter;
+mod meters_panel;
 mod mixer;
 mod navigator;
+mod observer;
 mod outputs;
 mod pan_dial;
+#[cfg(unix)]
+mod peer_sync;
+#[cfg(windows)]
+#[path = "peer_sync_windows.rs"]
 mod peer_sync;
 mod pending;
 mod preferences;
+mod room;
+mod rotary;
 mod routing;
 mod settings;
 mod shortcuts;
 mod source_icons;
 mod tab_icons;
 mod theme;
+mod variables_panel;
 mod volume_fader;
+mod window_drag;
 mod worker;
 
 use clap::Parser;
@@ -45,7 +59,10 @@ struct Options {
     /// Start a preview session that never accesses hardware.
     #[arg(short = 'n', long)]
     dry_run: bool,
-    /// Use this Discrete 8 hidraw node when connecting.
+    /// Read cyclic data only; send no USB queries or settings (default on Windows).
+    #[arg(long, default_value_t = cfg!(windows))]
+    observe: bool,
+    /// Use this Discrete 8 HID path when connecting.
     #[arg(short, long)]
     device: Option<PathBuf>,
     /// Saved shared source layout. Omit to use routing.d8routes or the captured draft.
@@ -133,6 +150,8 @@ enum Tab {
     Matrix,
     Adat,
     AuraVerb,
+    Meters,
+    Variables,
     Todo,
     Changelog,
     Settings,
@@ -152,8 +171,11 @@ struct ControlApp {
     auraverb: auraverb::AuraPanel,
     outputs: outputs::OutputPanel,
     matrix: matrix::MatrixPanel,
+    meters_panel: meters_panel::MetersPanel,
+    variables_panel: variables_panel::VariablesPanel,
     tab: Tab,
     preview: bool,
+    observe: bool,
     device: Option<PathBuf>,
     connected: bool,
     busy: bool,
@@ -172,7 +194,12 @@ struct ControlApp {
 impl ControlApp {
     fn new(context: &egui::Context, options: Options) -> Self {
         let repaint = context.clone();
-        let (requests, events, meter_feed) = worker::start(move || repaint.request_repaint());
+        let observe = options.observe && !options.dry_run;
+        let (requests, events, meter_feed) = if observe {
+            observer::start(move || repaint.request_repaint())
+        } else {
+            worker::start(move || repaint.request_repaint())
+        };
         let mut app = Self {
             requests,
             events,
@@ -189,8 +216,15 @@ impl ControlApp {
             auraverb: auraverb::AuraPanel::default(),
             outputs: outputs::OutputPanel::default(),
             matrix: matrix::MatrixPanel::default(),
-            tab: Tab::default(),
+            meters_panel: meters_panel::MetersPanel::default(),
+            variables_panel: variables_panel::VariablesPanel::default(),
+            tab: if observe {
+                Tab::Variables
+            } else {
+                Tab::default()
+            },
             preview: options.dry_run,
+            observe,
             device: options.device,
             connected: false,
             busy: false,
@@ -247,6 +281,10 @@ impl ControlApp {
     }
 
     fn flush_pending(&mut self, context: &egui::Context) {
+        if self.observe {
+            self.pending.clear();
+            return;
+        }
         if !self.connected || self.syncing || self.busy || self.pending.is_empty() {
             return;
         }
@@ -371,6 +409,14 @@ impl ControlApp {
                         }
                     }
                 }
+                Ok(Event::Observing { label }) => {
+                    self.session = label;
+                    self.connected = true;
+                    self.syncing = false;
+                    self.busy = false;
+                    self.pending.clear();
+                    self.in_flight = None;
+                }
                 Ok(Event::Connected { label, snapshot }) => {
                     self.session = label;
                     self.apply_snapshot(*snapshot);
@@ -460,7 +506,10 @@ impl ControlApp {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let response = ui
                             .add_enabled(
-                                self.connected && !self.syncing && strip.observed.is_some(),
+                                self.connected
+                                    && !self.syncing
+                                    && strip.observed.is_some()
+                                    && !self.observe,
                                 if strip.draft_phantom {
                                     egui::Button::new(
                                         RichText::new("48V")
@@ -490,7 +539,10 @@ impl ControlApp {
                         }
                         if ui
                             .add_enabled(
-                                self.connected && !self.syncing && strip.observed.is_some(),
+                                self.connected
+                                    && !self.syncing
+                                    && strip.observed.is_some()
+                                    && !self.observe,
                                 egui::Button::new(RichText::new("Ø").size(16.0).strong().color(
                                     if strip.draft_phase {
                                         Color32::WHITE
@@ -530,7 +582,7 @@ impl ControlApp {
                     .horizontal(|ui| {
                         ui.add_space(((ui.available_width() - 95.0) * 0.5).max(0.0));
                         let dial = ui.add_enabled(
-                            self.connected && !self.syncing && strip.gain_known,
+                            self.connected && !self.syncing && strip.gain_known && !self.observe,
                             gain_dial::GainDial {
                                 value: &mut strip.draft_gain,
                                 known: strip.gain_known,
@@ -568,14 +620,17 @@ impl ControlApp {
                             continue;
                         }
                         let response = ui
-                            .add_enabled_ui(self.connected && !self.syncing, |ui| {
-                                input_icons::button(
-                                    ui,
-                                    kind,
-                                    strip.draft_input == Some(kind),
-                                    self.appearance.accent,
-                                )
-                            })
+                            .add_enabled_ui(
+                                self.connected && !self.syncing && !self.observe,
+                                |ui| {
+                                    input_icons::button(
+                                        ui,
+                                        kind,
+                                        strip.draft_input == Some(kind),
+                                        self.appearance.accent,
+                                    )
+                                },
+                            )
                             .inner;
                         if response.clicked() {
                             match Command::input(channel, kind) {
@@ -688,7 +743,7 @@ impl ControlApp {
                 .strong()
                 .color(self.appearance.accent),
         );
-        egui::ScrollArea::horizontal()
+        egui::ScrollArea::horizontal().scroll_source(crate::window_drag::scroll_source())
             .id_salt("preamp-strip")
             .show(ui, |ui| {
                 let width = ui.available_width().max(976.0);
@@ -707,7 +762,7 @@ impl ControlApp {
                             ui.painter().rect_filled(badge.translate(egui::vec2(0.0,2.0)),6,Color32::from_black_alpha(85));
                             let linked=self.links[pair_index]==Some(true);
                             let pair=PreampPair::ALL[pair_index];
-                            let response=ui.add_enabled_ui(self.connected && !self.syncing,|ui|ui.put(badge,
+                            let response=ui.add_enabled_ui(self.connected && !self.syncing && !self.observe,|ui|ui.put(badge,
                                 egui::Button::new(RichText::new("∞").size(22.0).strong().color(if linked {self.appearance.accent} else {ui.visuals().text_color()}))
                                     .selected(linked).corner_radius(6).fill(ui.visuals().extreme_bg_color)
                                     .stroke(egui::Stroke::new(if linked {1.5_f32} else {1.0_f32},if linked {self.appearance.accent} else {ui.visuals().weak_text_color()}))
@@ -733,29 +788,36 @@ impl ControlApp {
         );
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
-            for (tab, mix) in [
-                (Tab::Monitor1, Mix::Monitor1),
-                (Tab::Monitor2, Mix::Monitor2),
-                (Tab::Headphones1, Mix::Headphones1),
-                (Tab::Headphones2, Mix::Headphones2),
-            ] {
-                tab_button(ui, &mut self.tab, tab, mix.name(), self.appearance.accent);
+            if !self.observe {
+                for (tab, mix) in [
+                    (Tab::Monitor1, Mix::Monitor1),
+                    (Tab::Monitor2, Mix::Monitor2),
+                    (Tab::Headphones1, Mix::Headphones1),
+                    (Tab::Headphones2, Mix::Headphones2),
+                ] {
+                    tab_button(ui, &mut self.tab, tab, mix.name(), self.appearance.accent);
+                }
+                for (tab, label) in [
+                    (Tab::Matrix, "Matrix"),
+                    (Tab::Adat, "ADAT"),
+                    (Tab::AuraVerb, "AuraVerb"),
+                ] {
+                    tab_button(ui, &mut self.tab, tab, label, self.appearance.accent);
+                }
             }
             tab_button(
                 ui,
                 &mut self.tab,
-                Tab::Matrix,
-                "Matrix",
+                Tab::Meters,
+                "Meters",
                 self.appearance.accent,
             );
-            tab_button(ui, &mut self.tab, Tab::Adat, "ADAT", self.appearance.accent);
-            tab_button(
-                ui,
-                &mut self.tab,
-                Tab::AuraVerb,
-                "AuraVerb",
-                self.appearance.accent,
-            );
+            for command in self
+                .settings
+                .talkback_ui(ui, self.connected && !self.syncing && !self.observe)
+            {
+                self.pending.push(command);
+            }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 tab_button(
                     ui,
@@ -764,7 +826,14 @@ impl ControlApp {
                     "Settings",
                     self.appearance.accent,
                 );
-                if self.debug {
+                tab_button(
+                    ui,
+                    &mut self.tab,
+                    Tab::Variables,
+                    "Variables",
+                    self.appearance.accent,
+                );
+                if self.debug && !self.observe {
                     tab_button(
                         ui,
                         &mut self.tab,
@@ -776,6 +845,24 @@ impl ControlApp {
                 }
             });
         });
+    }
+}
+
+// Wait for worker disconnect before process exit, so its app-originated TB
+// release has a chance to reach the device rather than losing the worker thread.
+impl Drop for ControlApp {
+    fn drop(&mut self) {
+        if self.requests.send(Request::Disconnect).is_ok() {
+            let deadline = Instant::now() + Duration::from_secs(6);
+            while let Ok(event) = self
+                .events
+                .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+            {
+                if matches!(event, Event::Disconnected | Event::Failed(_)) {
+                    break;
+                }
+            }
+        }
     }
 }
 
@@ -914,6 +1001,7 @@ fn document_tab(ui: &mut egui::Ui, title: &str, text: &str) {
         }
     });
     egui::ScrollArea::vertical()
+        .scroll_source(crate::window_drag::scroll_source())
         .id_salt(title)
         .auto_shrink([false, false])
         .show(ui, |ui| {
@@ -970,10 +1058,14 @@ impl ControlApp {
                 self.request(Request::Refresh);
             }
             ui.add_enabled(
-                !self.connected && !self.busy,
+                !self.connected && !self.busy && !self.observe,
                 egui::Checkbox::new(&mut self.preview, "Preview"),
             )
             .on_hover_text("No hardware access in preview mode");
+            if self.observe {
+                ui.weak("Observe")
+                    .on_hover_text("No USB queries or settings are sent");
+            }
             if self.busy {
                 ui.spinner();
             }
@@ -981,6 +1073,7 @@ impl ControlApp {
     }
 
     fn ui(&mut self, context: &egui::Context) {
+        window_drag::background(context);
         routing::suppress_source_scroll_tail(context);
         let selected_mix = match self.tab {
             Tab::Monitor1 => Some(Mix::Monitor1),
@@ -1095,12 +1188,13 @@ impl ControlApp {
             )
             .show(context, |ui| {
                 egui::ScrollArea::horizontal()
+                    .scroll_source(crate::window_drag::scroll_source())
                     .id_salt("main-tabs-scroll")
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width().max(if self.debug {
-                            1000.0
+                            1380.0
                         } else {
-                            740.0
+                            if self.observe { 500.0 } else { 1180.0 }
                         }));
                         self.tabs(ui);
                     });
@@ -1111,7 +1205,7 @@ impl ControlApp {
             .show(context, |ui| {
                 for command in self.outputs.ui(
                     ui,
-                    self.connected && !self.syncing,
+                    self.connected && !self.syncing && !self.observe,
                     &self.channels.each_ref().map(|s| s.draft_input),
                     self.appearance.accent,
                     meters.as_ref(),
@@ -1138,7 +1232,7 @@ impl ControlApp {
                             };
                             for command in self.mixers[mix.index()].ui_with_aura(
                                 ui,
-                                self.connected && !self.syncing,
+                                self.connected && !self.syncing && !self.observe,
                                 self.appearance.accent,
                                 &mut self.routing,
                                 &self.channels.each_ref().map(|strip| strip.draft_input),
@@ -1152,7 +1246,7 @@ impl ControlApp {
                             for command in self.matrix.ui(
                                 ui,
                                 matrix::MatrixView {
-                                    connected: self.connected && !self.syncing,
+                                    connected: self.connected && !self.syncing && !self.observe,
                                     accent: self.appearance.accent,
                                     mixers: &mut self.mixers,
                                     aura: Some(&mut self.auraverb),
@@ -1169,9 +1263,11 @@ impl ControlApp {
                         }
                         Tab::Adat => {
                             let inputs = self.channels.each_ref().map(|strip| strip.draft_input);
-                            for command in
-                                self.adat.ui(ui, self.connected && !self.syncing, &inputs)
-                            {
+                            for command in self.adat.ui(
+                                ui,
+                                self.connected && !self.syncing && !self.observe,
+                                &inputs,
+                            ) {
                                 self.pending.push(command);
                             }
                         }
@@ -1179,18 +1275,42 @@ impl ControlApp {
                             let inputs = self.channels.each_ref().map(|strip| strip.draft_input);
                             for command in self.auraverb.ui(
                                 ui,
-                                self.connected && !self.syncing,
+                                self.connected && !self.syncing && !self.observe,
                                 self.appearance.accent,
                                 &mut self.routing,
                                 &inputs,
+                                meters.as_ref().map(|m| &m.inputs),
                             ) {
                                 self.pending.push(command);
                             }
                         }
+                        Tab::Meters => self.meters_panel.ui(
+                            ui,
+                            meters.as_ref(),
+                            &self.meter_feed,
+                            self.connected && !self.syncing,
+                            meters_panel::MeterRouting {
+                                adat: if self.observe {
+                                    None
+                                } else {
+                                    self.adat.table()
+                                },
+                                inputs: if self.observe {
+                                    None
+                                } else {
+                                    self.routing.preview_layout()
+                                },
+                            },
+                        ),
+                        Tab::Variables => self.variables_panel.ui(
+                            ui,
+                            &self.meter_feed,
+                            self.connected && !self.syncing,
+                        ),
                         Tab::Todo => document_tab(ui, "Todo", TODO),
                         Tab::Changelog => document_tab(ui, "Changelog", CHANGELOG),
                         Tab::Settings => {
-                            let connected = self.connected && !self.syncing;
+                            let connected = self.connected && !self.syncing && !self.observe;
                             let mut sample_commands = PendingCommands::default();
                             let commands =
                                 self.settings.ui(ui, connected, &mut self.appearance, |ui| {
@@ -1214,6 +1334,7 @@ impl ControlApp {
         });
         if self.connected
             && !self.syncing
+            && !self.observe
             && let Some(layout) = self.routing.preview_layout()
         {
             self.meter_feed.set_routing(layout);
@@ -1250,6 +1371,7 @@ mod tests {
             context,
             Options {
                 dry_run: true,
+                observe: false,
                 device: None,
                 routing: None,
             },
@@ -1273,6 +1395,33 @@ mod tests {
             )),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn meters_tab_has_one_tab_button_and_rendering_never_queues_settings() {
+        let ctx = egui::Context::default();
+        let mut app = preview(&ctx);
+        app.tab = Tab::Meters;
+        let _ = ctx.run(screen(), |ctx| app.ui(ctx));
+        let output = ctx.run(screen(), |ctx| app.ui(ctx));
+        assert_eq!(output.shapes.iter().filter(|s|matches!(&s.shape,egui::epaint::Shape::Text(t) if t.galley.job.text=="Meters")).count(),1);
+        let text_rect = |label: &str| {
+            output
+                .shapes
+                .iter()
+                .find_map(|s| match &s.shape {
+                    egui::epaint::Shape::Text(t) if t.galley.job.text == label => {
+                        Some(t.visual_bounding_rect())
+                    }
+                    _ => None,
+                })
+                .unwrap()
+        };
+        assert!(text_rect("TB").left() > text_rect("Meters").right());
+        assert!(text_rect("Internal mic").left() > text_rect("TB").right());
+        assert!(text_rect("Variables").left() > text_rect("Internal mic").right() + 24.0);
+        assert!(app.pending.is_empty());
+        assert!(app.in_flight.is_none());
     }
 
     #[test]
@@ -1324,7 +1473,12 @@ mod tests {
             .shapes
             .iter()
             .filter_map(|shape| match &shape.shape {
-                egui::epaint::Shape::Circle(c) if c.radius == 30.0 && c.center.y < 220.0 => {
+                egui::epaint::Shape::Circle(c)
+                    if (c.radius - crate::components::ComponentSize::Large.rotary() * 0.35)
+                        .abs()
+                        < 0.01
+                        && c.center.y < 220.0 =>
+                {
                     Some(c.center)
                 }
                 _ => None,
@@ -1439,6 +1593,8 @@ mod tests {
             Tab::Monitor2,
             Tab::Headphones1,
             Tab::Headphones2,
+            Tab::AuraVerb,
+            Tab::Meters,
         ] {
             app.tab = tab;
             app.meter_feed.publish(reading, Instant::now());
@@ -1483,6 +1639,7 @@ mod tests {
             Tab::Matrix,
             Tab::Adat,
             Tab::AuraVerb,
+            Tab::Meters,
             Tab::Monitor1,
         ] {
             app.tab = tab;

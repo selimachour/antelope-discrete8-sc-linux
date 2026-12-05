@@ -7,13 +7,98 @@ pub struct VolumeFader<'a> {
     pub minimum: i16,
 }
 
+/// Same track, cap and interaction as a channel fader, rotated so level rises to the right.
+pub struct HorizontalVolumeFader<'a> {
+    pub value: &'a mut i16,
+    pub width: f32,
+    pub minimum: i16,
+}
 impl Widget for VolumeFader<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
+        Fader {
+            value: self.value,
+            length: self.height,
+            minimum: self.minimum,
+            horizontal: false,
+        }
+        .ui(ui)
+    }
+}
+impl Widget for HorizontalVolumeFader<'_> {
+    fn ui(self, ui: &mut Ui) -> Response {
+        Fader {
+            value: self.value,
+            length: self.width,
+            minimum: self.minimum,
+            horizontal: true,
+        }
+        .ui(ui)
+    }
+}
+struct Fader<'a> {
+    value: &'a mut i16,
+    length: f32,
+    minimum: i16,
+    horizontal: bool,
+}
+#[derive(Clone, Copy)]
+struct FaderGeometry {
+    screen: egui::Rect,
+    horizontal: bool,
+}
+impl FaderGeometry {
+    fn screen_point(self, p: egui::Pos2) -> egui::Pos2 {
+        if self.horizontal {
+            egui::pos2(self.screen.right() - p.y, self.screen.top() + p.x)
+        } else {
+            self.screen.min + p.to_vec2()
+        }
+    }
+    fn local_point(self, p: egui::Pos2) -> egui::Pos2 {
+        if self.horizontal {
+            egui::pos2(p.y - self.screen.top(), self.screen.right() - p.x)
+        } else {
+            egui::Pos2::ZERO + (p - self.screen.min)
+        }
+    }
+    fn screen_rect(self, rect: egui::Rect) -> egui::Rect {
+        egui::Rect::from_two_pos(self.screen_point(rect.min), self.screen_point(rect.max))
+    }
+}
+/// Paint in the original vertical coordinate system; all horizontal details rotate together.
+struct FaderPainter<'a> {
+    painter: &'a egui::Painter,
+    geometry: FaderGeometry,
+}
+impl FaderPainter<'_> {
+    fn rect(&self, rect: egui::Rect, radius: u8, fill: Color32, stroke: Stroke, kind: StrokeKind) {
+        self.painter
+            .rect(self.geometry.screen_rect(rect), radius, fill, stroke, kind);
+    }
+    fn rect_filled(&self, rect: egui::Rect, radius: u8, fill: Color32) {
+        self.painter
+            .rect_filled(self.geometry.screen_rect(rect), radius, fill);
+    }
+    fn line_segment(&self, points: [egui::Pos2; 2], stroke: Stroke) {
+        self.painter
+            .line_segment(points.map(|p| self.geometry.screen_point(p)), stroke);
+    }
+}
+impl Widget for Fader<'_> {
+    fn ui(self, ui: &mut Ui) -> Response {
         let sizes = crate::layout::MixerLayout::current(ui.ctx()).metrics();
-        let (rect, mut response) = ui.allocate_exact_size(
-            vec2(sizes.fader_width, self.height),
-            Sense::click_and_drag(),
-        );
+        let size = if self.horizontal {
+            vec2(self.length, sizes.fader_width)
+        } else {
+            vec2(sizes.fader_width, self.length)
+        };
+        let (screen, mut response) = ui.allocate_exact_size(size, Sense::click_and_drag());
+        let geometry = FaderGeometry {
+            screen,
+            horizontal: self.horizontal,
+        };
+        let rect =
+            egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(sizes.fader_width, self.length));
         let before = *self.value;
         let top = rect.top() + sizes.cap_height * 0.5;
         let bottom = rect.bottom() - sizes.cap_height * 0.5;
@@ -42,21 +127,27 @@ impl Widget for VolumeFader<'_> {
                 response.request_focus();
             }
             if response.drag_started() {
-                let origin = ui.input(|input| input.pointer.press_origin());
+                let origin = ui
+                    .input(|input| input.pointer.press_origin())
+                    .map(|p| geometry.local_point(p));
                 let offset = origin
                     .filter(|point| cap.contains(*point))
                     .map_or(0.0, |point| point.y - cap.center().y);
                 ui.data_mut(|data| data.insert_temp(response.id.with("cap-offset"), offset));
             }
             if response.dragged()
-                && let Some(pointer) = response.interact_pointer_pos()
+                && let Some(pointer) = response
+                    .interact_pointer_pos()
+                    .map(|p| geometry.local_point(p))
             {
                 let offset = ui
                     .data(|data| data.get_temp::<f32>(response.id.with("cap-offset")))
                     .unwrap_or(0.0);
                 *self.value = from_y(pointer.y - offset);
             } else if response.clicked()
-                && let Some(pointer) = response.interact_pointer_pos()
+                && let Some(pointer) = response
+                    .interact_pointer_pos()
+                    .map(|p| geometry.local_point(p))
                 && !cap.contains(pointer)
             {
                 *self.value = from_y(pointer.y);
@@ -90,8 +181,11 @@ impl Widget for VolumeFader<'_> {
         response.widget_info(|| {
             egui::WidgetInfo::slider(ui.is_enabled(), f64::from(*self.value), "Volume in dB")
         });
-        if ui.is_rect_visible(rect) {
-            let painter = ui.painter();
+        if ui.is_rect_visible(screen) {
+            let painter = FaderPainter {
+                painter: ui.painter(),
+                geometry,
+            };
             let x = rect.center().x;
             let rail =
                 egui::Rect::from_min_max(egui::pos2(x - 3.0, top), egui::pos2(x + 3.0, bottom));
@@ -282,6 +376,76 @@ mod tests {
             unit: egui::MouseWheelUnit::Line,
             delta: vec2(0.0, lines),
             modifiers: egui::Modifiers::NONE,
+        }
+    }
+
+    #[test]
+    fn horizontal_fader_rotates_the_cap_and_preserves_grab_offset_for_each_layout() {
+        for layout in crate::layout::MixerLayout::ALL {
+            let ctx = egui::Context::default();
+            layout.install(&ctx);
+            let mut value = -45;
+            let mut draw = |enabled, events| {
+                let mut response = None;
+                let output = ctx.run(
+                    egui::RawInput {
+                        events,
+                        ..Default::default()
+                    },
+                    |ctx| {
+                        egui::CentralPanel::default().show(ctx, |ui| {
+                            response = Some(ui.add_enabled(
+                                enabled,
+                                HorizontalVolumeFader {
+                                    value: &mut value,
+                                    width: 190.0,
+                                    minimum: -90,
+                                },
+                            ));
+                        });
+                    },
+                );
+                (value, response.unwrap(), output)
+            };
+            let (value, response, output) = draw(true, vec![]);
+            assert_eq!(value, -45);
+            assert!(!response.changed());
+            let sizes = layout.metrics();
+            assert_eq!(response.rect.size(), vec2(190.0, sizes.fader_width));
+            assert!(output.shapes.iter().any(|shape|matches!(&shape.shape,egui::epaint::Shape::Rect(rect) if rect.fill==Color32::from_rgb(161,169,179) && rect.rect.size()==vec2(sizes.cap_height,sizes.cap_width))));
+            let grip = response.rect.center() + vec2(8.0, 0.0);
+            draw(true, vec![egui::Event::PointerMoved(grip)]);
+            let (value, _, _) = draw(
+                true,
+                vec![egui::Event::PointerButton {
+                    pos: grip,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                }],
+            );
+            assert_eq!(value, -45);
+            let moved = grip + vec2(20.0, 0.0);
+            let (value, response, _) = draw(true, vec![egui::Event::PointerMoved(moved)]);
+            assert!(response.changed());
+            assert!((-35..=-33).contains(&value));
+            let (off_axis, _, _) = draw(
+                true,
+                vec![egui::Event::PointerMoved(moved + vec2(0.0, 20.0))],
+            );
+            assert_eq!(off_axis, value);
+            let (released, _, _) = draw(
+                true,
+                vec![egui::Event::PointerButton {
+                    pos: moved + vec2(0.0, 20.0),
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                }],
+            );
+            assert_eq!(released, value);
+            let (disabled, _, _) = draw(false, vec![egui::Event::PointerMoved(grip), wheel(20.0)]);
+            assert_eq!(disabled, value);
         }
     }
 

@@ -1,8 +1,14 @@
 # Todo
 
-## Doc
-
 ## UX
+
+- [ ] Verify screen-meter SET on the D8 and capture Talkback source changes: owner confirms TB press/release works, but the inferred source SET has no effect. Correct source encoding from evidence. Windows Observe stays read-only; 73#37 and Talkback bits0–2 remain unknown.
+- [ ] Correlate AuraVerb meter scale and taps against its global level and individual return levels/mutes; the shared stereo pair is displayed without per-return scaling.
+
+- [ ] On Windows with the vendor console open: verify shared HID access and correlate Variables IDs while changing one unknown setting at a time. Windows control writes remain outside this observer implementation.
+
+- [ ] Identify unknown meter candidates by their Meters-tab number; record stimulus, destination and FX chain when relevant. Keep scales/taps provisional until correlated.
+
  * what is the preview checkbox for ?
  * move master volumes to the left. tabs start after. when a monitor mix is selected make master of same mix stand out,
  * add a preset browser (saves/restores all console parameter), clicking it opens a dropdown with list of saved presets and at the end "create new ..."
@@ -28,13 +34,8 @@ FX/ClearQ are deferred to the second development phase. Polish existing non-FX c
 - [ ] Resolve readback/instance allocation from saved evidence first. If still necessary, request one short targeted load/open/edit/bypass recording, with no screenshots or full-band value inventory.
 - [ ] Implement engine/CLI/GUI with complete-band preservation and verified identities; optional FX meter/response-curve work follows later.
 
-### AuraVerb — completed capture and implementation
+### AuraVerb validation
 
-- [x] Remove unverified send pan; preserve opaque companion bytes, fix dB entry, polish rotary controls/returns and add shared send displays/navigation.
-- [ ] Optionally show Room Size dimensions using the already archived101-entry Discrete4 lookup (no new capture needed).
-
-- [x] `auraverb_finish.pcap` supplies the four missing parameter sweeps, all named return levels/mutes and post-reopen readback. The delayed Monitor1 unmute is decoded correctly.
-- [x] Implement8 parameters/on-off, four returns/mutes, whole-state preservation, startup/Refresh, CLI and read-only rendering. Sends remain implemented.
 - [ ] Owner functional check on Linux: compare loaded values with Windows, move each control and confirm the expected sound/return behavior. No further capture requested unless a specific discrepancy appears.
 
 ### Phase 3 — state/settings gaps
@@ -58,11 +59,10 @@ FX/ClearQ are deferred to the second development phase. Polish existing non-FX c
 ## Remaining application work
 
 - [ ] Defer ClearQ/other inserts to phase2; reuse existing parameter evidence and request only a genuinely missing targeted observation.
-- [x] Finish AuraVerb configuration/returns from auraverb_finish.pcap.
 - [ ] Add confirmed link/pan-law readback and address any actual Reamp/meter findings from Phases3–4.
 - [ ] Preserve the UX/preset, OSC and Reaper requests below; these are implementation projects, not additional capture prerequisites.
 
-## OCS proxy
+## OSC proxy
  * /plan i'd like to be able to control the interface via OSC. can you create a server that reads OSC and pass it to the interface ? also can a change in the interface be sent via the proxy back as OSC to the OSC controler ? is there a better method ?
 
 ## Reaper Integration

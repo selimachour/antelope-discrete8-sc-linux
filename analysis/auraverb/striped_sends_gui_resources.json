@@ -1,0 +1,35 @@
+{
+  "local_time": "2026-12-04 21:36 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1000x760 Xvfb/Mesa software OpenGL; pointer away",
+  "warmup_seconds": 3,
+  "monitor1": {
+    "observation_seconds": 5.000736442998459,
+    "cpu_percent_one_core": 4.5993225722188065,
+    "rss_initial_mib": 173.3671875,
+    "rss_final_mib": 173.3984375
+  },
+  "matrix_returns": {
+    "observation_seconds": 5.000639029000013,
+    "cpu_percent_one_core": 5.999233263193393,
+    "rss_initial_mib": 175.078125,
+    "rss_final_mib": 174.79296875
+  },
+  "auraverb_room": {
+    "observation_seconds": 5.001286174003326,
+    "cpu_percent_one_core": 6.398354120653195,
+    "rss_initial_mib": 173.3046875,
+    "rss_final_mib": 173.36328125
+  },
+  "comparison": {
+    "previous_file": "analysis/auraverb/compact_sends_gui_resources.json",
+    "monitor1_cpu_percentage_points": 0.0,
+    "monitor1_rss_mib": 1.12,
+    "matrix_cpu_percentage_points": 0.4,
+    "matrix_rss_mib": 0.42,
+    "auraverb_cpu_percentage_points": 0.0,
+    "auraverb_rss_mib": 0.07
+  },
+  "native_check": "AuraVerb columns visibly use the same alternating backgrounds as the mix strips."
+}

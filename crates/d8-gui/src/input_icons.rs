@@ -1,9 +1,12 @@
+use crate::components::ComponentSize;
 use d8_engine::InputType;
 use eframe::egui::{self, Color32, Response, Sense, Stroke, StrokeKind, Ui, Vec2, vec2};
 
 /// Draw vector icons so the controls do not depend on installed symbol fonts.
 pub fn button(ui: &mut Ui, kind: InputType, selected: bool, accent: Color32) -> Response {
-    let (rect, response) = ui.allocate_exact_size(vec2(30.0, 30.0), Sense::click());
+    let size = ComponentSize::current(ui.ctx());
+    let side = size.source_icon() + 10.0;
+    let (rect, response) = ui.allocate_exact_size(vec2(side, side), Sense::click());
     let label = match kind {
         InputType::Mic => "Microphone",
         InputType::Line => "Line · TS jack",
@@ -33,8 +36,9 @@ pub fn button(ui: &mut Ui, kind: InputType, selected: bool, accent: Color32) -> 
             );
         }
         let painter = ui.painter_at(rect.shrink(2.0));
-        let origin = rect.center() - vec2(12.0, 12.0);
-        let point = |x: f32, y: f32| origin + vec2(x, y) * 0.75;
+        let drawing = size.source_icon() + 4.0;
+        let origin = rect.center() - vec2(drawing, drawing) * 0.5;
+        let point = |x: f32, y: f32| origin + vec2(x, y) * (drawing / 32.0);
         let stroke = Stroke::new(1.4_f32, color);
         match kind {
             InputType::Mic => {
@@ -88,8 +92,8 @@ pub fn button(ui: &mut Ui, kind: InputType, selected: bool, accent: Color32) -> 
                     let (sin, cos) = 0.55_f32.sin_cos();
                     rect.center()
                         + Vec2::new(
-                            (offset.x * cos - offset.y * sin) * 0.75,
-                            (offset.x * sin + offset.y * cos) * 0.75,
+                            (offset.x * cos - offset.y * sin) * (drawing / 32.0),
+                            (offset.x * sin + offset.y * cos) * (drawing / 32.0),
                         )
                 };
                 let body = [
@@ -131,7 +135,7 @@ pub fn button(ui: &mut Ui, kind: InputType, selected: bool, accent: Color32) -> 
                     ],
                     stroke,
                 ));
-                painter.circle_stroke(guitar(12.0, 23.0), 2.3, stroke);
+                painter.circle_stroke(guitar(12.0, 23.0), 2.3 * drawing / 24.0, stroke);
                 painter.line_segment([guitar(9.0, 28.0), guitar(15.0, 28.0)], stroke);
             }
         }

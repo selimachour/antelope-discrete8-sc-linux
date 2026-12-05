@@ -1,0 +1,50 @@
+{
+  "local_time": "2026-12-04 21:53 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1000x760 Xvfb/Mesa software OpenGL; pointer away",
+  "warmup_seconds": 3,
+  "monitor1": {
+    "observation_seconds": 5.000341719998687,
+    "cpu_percent_one_core": 3.799740310549213,
+    "rss_initial_mib": 172.8359375,
+    "rss_final_mib": 172.875
+  },
+  "matrix_returns": {
+    "observation_seconds": 5.000291135002044,
+    "cpu_percent_one_core": 4.999708881948886,
+    "rss_initial_mib": 174.32421875,
+    "rss_final_mib": 174.6796875
+  },
+  "auraverb_room": {
+    "observation_seconds": 5.000300377003441,
+    "cpu_percent_one_core": 5.199687626682369,
+    "rss_initial_mib": 172.63671875,
+    "rss_final_mib": 172.78125
+  },
+  "comparison": {
+    "previous_file": "analysis/matrix/solo_border_gui_resources.json",
+    "monitor1_cpu_percentage_points": -0.2,
+    "monitor1_rss_mib": -1.12,
+    "matrix_cpu_percentage_points": -0.2,
+    "matrix_rss_mib": -0.87,
+    "auraverb_cpu_percentage_points": -0.4,
+    "auraverb_rss_mib": -1.47
+  },
+  "native_check": "Centered parameter/return groups and visible toggle gap at1000x760; fixed-origin room rendering verified by tests across all101 values.",
+  "room_range_native_check": {
+    "minimum_raw": 0,
+    "minimum_dimensions": [
+      4,
+      2,
+      2
+    ],
+    "maximum_raw": 100,
+    "maximum_dimensions": [
+      46,
+      25,
+      18
+    ],
+    "observed": "Minimum room is tiny; maximum expands from the same front lower corner, with labels visible."
+  }
+}

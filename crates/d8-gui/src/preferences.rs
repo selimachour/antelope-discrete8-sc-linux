@@ -19,6 +19,7 @@ impl Default for Preferences {
         let path = std::env::var_os("XDG_STATE_HOME")
             .filter(|s| !s.is_empty())
             .map(PathBuf::from)
+            .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
             .or_else(|| std::env::var_os("HOME").map(|p| PathBuf::from(p).join(".local/state")))
             .map(|p| p.join("d8control/preferences.json"));
         #[cfg(test)]

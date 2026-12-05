@@ -16,7 +16,7 @@ struct Args {
     /// Print commands without discovering, opening or writing any device.
     #[arg(short = 'n', long, global = true)]
     dry_run: bool,
-    /// Select a Discrete 8 hidraw node (checked against USB ID 23e5:a2b4).
+    /// Select a Discrete 8 HID path (checked against USB ID 23e5:a2b4).
     #[arg(short, long, global = true)]
     device: Option<PathBuf>,
     /// Print machine-readable results. Runtime errors go to stderr as JSON.
@@ -91,7 +91,7 @@ enum Action {
         #[arg(long)]
         routing: Option<PathBuf>,
     },
-    /// List matching devices using sysfs only; sends nothing.
+    /// List matching HID devices without sending vendor commands.
     Devices,
     /// Set gain in whole dB, from -12 to +65.
     Gain {

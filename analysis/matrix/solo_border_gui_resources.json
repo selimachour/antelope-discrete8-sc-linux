@@ -1,0 +1,35 @@
+{
+  "local_time": "2026-12-04 21:43 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1000x760 Xvfb/Mesa software OpenGL; pointer away",
+  "warmup_seconds": 3,
+  "monitor1": {
+    "observation_seconds": 5.0003655339969555,
+    "cpu_percent_one_core": 3.999707594179284,
+    "rss_initial_mib": 174.015625,
+    "rss_final_mib": 173.9921875
+  },
+  "matrix_returns": {
+    "observation_seconds": 5.000299798994092,
+    "cpu_percent_one_core": 5.1996882277399505,
+    "rss_initial_mib": 175.390625,
+    "rss_final_mib": 175.546875
+  },
+  "auraverb_room": {
+    "observation_seconds": 5.000340177997714,
+    "cpu_percent_one_core": 5.599619026562304,
+    "rss_initial_mib": 174.09375,
+    "rss_final_mib": 174.24609375
+  },
+  "comparison": {
+    "previous_file": "analysis/auraverb/striped_sends_gui_resources.json",
+    "monitor1_cpu_percentage_points": -0.6,
+    "monitor1_rss_mib": 0.59,
+    "matrix_cpu_percentage_points": -0.8,
+    "matrix_rss_mib": 0.76,
+    "auraverb_cpu_percentage_points": -0.8,
+    "auraverb_rss_mib": 0.88
+  },
+  "native_check": "Monitor1 Matrix row: actual solo stays yellow, actual mute stays red; remaining cells retain neutral fills with only red borders. Other mix rows stay unchanged."
+}

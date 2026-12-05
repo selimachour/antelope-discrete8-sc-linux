@@ -6,14 +6,70 @@ use std::{
 };
 
 pub const PREAMP_CLIP_START: usize = 40;
-pub const CLIP_COUNT: usize = PREAMP_CLIP_START + 8;
+pub const AURA_CLIP_START: usize = PREAMP_CLIP_START + 8;
+pub const CLIP_COUNT: usize = AURA_CLIP_START + 3;
 pub const STALE_AFTER: Duration = Duration::from_millis(500);
 /// One latest reading, shared with the USB thread. A slow renderer cannot queue
 /// old meter frames. Freshness is measured when USB is read, not when drawn.
 #[derive(Clone, Default)]
 pub struct MeterFeed(Arc<Mutex<FeedState>>);
+#[derive(Clone, Copy, Default)]
+pub struct VariableStats {
+    pub last: Option<u8>,
+    pub minimum: u8,
+    pub maximum: u8,
+    pub changes: u64,
+    pub changed_at: Option<Instant>,
+}
+#[derive(Clone, Copy)]
+pub struct VariableReading {
+    pub frame: Option<d8_engine::RawMeterFrame>,
+    pub stats: [VariableStats; 304],
+    pub expires_in: Option<Duration>,
+}
+fn observe_variables(state: &mut FeedState, raw: &d8_engine::RawMeterFrame, now: Instant) {
+    for field in d8_engine::unknown_fields(raw.family) {
+        let value = field.value(raw).unwrap();
+        let stat = &mut state.variables[usize::from(raw.family == 0x83)][field.offset - 16];
+        if let Some(old) = stat.last {
+            stat.minimum = stat.minimum.min(value);
+            stat.maximum = stat.maximum.max(value);
+            if old != value {
+                stat.changes = stat.changes.saturating_add(1);
+                stat.changed_at = Some(now);
+            }
+        } else {
+            stat.minimum = value;
+            stat.maximum = value;
+        }
+        stat.last = Some(value);
+    }
+}
+// Track every incoming transition, including offscreen candidates and brief
+// excursions between UI frames. First observations merely seed the baseline.
+fn observe_unknown_meters(state: &mut FeedState, raw: &d8_engine::RawMeterFrame, now: Instant) {
+    let previous = if raw.family == 0x73 {
+        state.raw_status
+    } else {
+        state.raw_afx
+    };
+    let Some((previous, _)) = previous else {
+        return;
+    };
+    let numbers = if raw.family == 0x73 { 1..149 } else { 149..453 };
+    for number in numbers.filter(|&n| d8_engine::is_unknown_meter(n)) {
+        let (_, offset) = d8_engine::unmapped_meter_address(number).unwrap();
+        if previous.byte(offset) != raw.byte(offset) {
+            state.meter_changes[number - 1] = Some(now);
+        }
+    }
+}
 struct FeedState {
     reading: Option<(MeterSnapshot, Instant)>,
+    variables: [[VariableStats; 304]; 2],
+    meter_changes: [Option<Instant>; d8_engine::UNMAPPED_METER_COUNT],
+    raw_status: Option<(d8_engine::RawMeterFrame, Instant)>,
+    raw_afx: Option<(d8_engine::RawMeterFrame, Instant)>,
     clips: [u64; CLIP_COUNT],
     excluded_inputs: Option<[bool; 32]>,
     pending_inputs: [u64; 32],
@@ -22,6 +78,10 @@ impl Default for FeedState {
     fn default() -> Self {
         Self {
             reading: None,
+            variables: [[VariableStats::default(); 304]; 2],
+            meter_changes: [None; d8_engine::UNMAPPED_METER_COUNT],
+            raw_status: None,
+            raw_afx: None,
             clips: [0; CLIP_COUNT],
             excluded_inputs: Some([false; 32]),
             pending_inputs: [0; 32],
@@ -54,11 +114,16 @@ impl MeterFeed {
 
     pub fn publish(&self, snapshot: MeterSnapshot, now: Instant) {
         let mut state = self.0.lock().expect("meter feed");
+        Self::publish_known(&mut state, snapshot, now);
+    }
+    fn publish_known(state: &mut FeedState, snapshot: MeterSnapshot, now: Instant) {
         for (index, level) in snapshot
             .inputs
             .into_iter()
             .chain(Output::ALL.into_iter().flat_map(|o| snapshot.output(o)))
             .chain(snapshot.preamps)
+            .chain([snapshot.aura_input])
+            .chain(snapshot.aura_output)
             .enumerate()
         {
             if index < 32 {
@@ -83,8 +148,73 @@ impl MeterFeed {
         }
         state.reading = Some((snapshot, now));
     }
+    pub fn publish_report(&self, report: &d8_engine::Report, now: Instant) {
+        let Some(raw) = d8_engine::RawMeterFrame::from_report(report) else {
+            return;
+        };
+        let mut state = self.0.lock().expect("meter feed");
+        if raw.family == 0x73 {
+            if let Ok(d8_engine::Incoming::Status { meters, .. }) = d8_engine::decode_report(report)
+            {
+                Self::publish_known(&mut state, meters, now);
+                observe_variables(&mut state, &raw, now);
+                observe_unknown_meters(&mut state, &raw, now);
+                state.raw_status = Some((raw, now));
+            }
+        } else {
+            observe_variables(&mut state, &raw, now);
+            observe_unknown_meters(&mut state, &raw, now);
+            state.raw_afx = Some((raw, now));
+        }
+    }
+    pub fn unknown_meter_changes(&self) -> [Option<Instant>; d8_engine::UNMAPPED_METER_COUNT] {
+        self.0.lock().expect("meter feed").meter_changes
+    }
+    pub fn raw_reading(
+        &self,
+        family: u8,
+        now: Instant,
+    ) -> Option<(d8_engine::RawMeterFrame, Duration)> {
+        let state = self.0.lock().expect("meter feed");
+        let (frame, received) = match family {
+            0x73 => state.raw_status.as_ref()?,
+            0x83 => state.raw_afx.as_ref()?,
+            _ => return None,
+        };
+        let age = now.saturating_duration_since(*received);
+        (age < STALE_AFTER).then(|| (*frame, STALE_AFTER - age))
+    }
+    #[cfg(test)]
+    pub fn variable_reading(&self, now: Instant) -> VariableReading {
+        self.variable_readings(now)[0]
+    }
+    pub fn variable_readings(&self, now: Instant) -> [VariableReading; 2] {
+        let state = self.0.lock().expect("meter feed");
+        std::array::from_fn(|index| {
+            let fresh = [state.raw_status, state.raw_afx][index]
+                .filter(|(_, time)| now.saturating_duration_since(*time) < STALE_AFTER);
+            VariableReading {
+                frame: fresh.map(|(frame, _)| frame),
+                stats: state.variables[index],
+                expires_in: fresh
+                    .map(|(_, time)| STALE_AFTER - now.saturating_duration_since(time)),
+            }
+        })
+    }
+    pub fn reset_variables(&self) {
+        let mut state = self.0.lock().expect("meter feed");
+        state.variables = [[VariableStats::default(); 304]; 2];
+        for (frame, time) in [state.raw_status, state.raw_afx].into_iter().flatten() {
+            observe_variables(&mut state, &frame, time);
+        }
+    }
     pub fn clear(&self) {
-        self.0.lock().expect("meter feed").reading = None;
+        let mut state = self.0.lock().expect("meter feed");
+        state.reading = None;
+        state.meter_changes.fill(None);
+        state.raw_status = None;
+        state.variables = [[VariableStats::default(); 304]; 2];
+        state.raw_afx = None;
     }
     pub fn reading(&self, now: Instant) -> Option<(MeterSnapshot, Duration)> {
         let guard = self.0.lock().expect("meter feed");
@@ -108,7 +238,11 @@ impl MeterFeed {
         }
     }
     pub fn reset_stereo_clips(&self, target: usize) {
-        let base = 32 + (target - 32) / 2 * 2;
+        let base = if target > AURA_CLIP_START {
+            AURA_CLIP_START + 1
+        } else {
+            32 + (target - 32) / 2 * 2
+        };
         let mut state = self.0.lock().expect("meter feed");
         state.clips[base..base + 2].fill(0);
     }
@@ -143,6 +277,89 @@ fn lit(level: Option<MeterLevel>, threshold: i16) -> bool {
         .and_then(MeterLevel::dbfs)
         .is_some_and(|db| db >= threshold)
 }
+fn segment_color(index: usize, active: bool) -> Color32 {
+    match (index, active) {
+        (0..=1, true) => Color32::from_rgb(235, 65, 64),
+        (2..=4, true) => Color32::from_rgb(230, 188, 48),
+        (_, true) => Color32::from_rgb(47, 191, 104),
+        (0..=1, false) => Color32::from_rgb(39, 16, 18),
+        (2..=4, false) => Color32::from_rgb(36, 32, 14),
+        (_, false) => Color32::from_rgb(12, 30, 21),
+    }
+}
+/// Shared dark track for vertical, horizontal, stereo and raw meter bars.
+pub fn paint_meter_background(ui: &Ui, rect: egui::Rect) {
+    ui.painter()
+        .rect_filled(rect, 1, Color32::from_rgb(14, 17, 20));
+}
+fn clip_color(clipped: bool) -> Color32 {
+    if clipped {
+        Color32::from_rgb(255, 35, 45)
+    } else {
+        Color32::from_rgb(44, 17, 20)
+    }
+}
+/// A short input meter with the same scale, colours and shared clip latch as the strips.
+pub struct MiniLevelMeter {
+    pub width: f32,
+    pub level: Option<MeterLevel>,
+    pub input: usize,
+}
+impl Widget for MiniLevelMeter {
+    fn ui(self, ui: &mut Ui) -> Response {
+        let (rect, response) = ui.allocate_exact_size(vec2(self.width, 7.0), Sense::click());
+        let feed = ui
+            .ctx()
+            .data(|data| data.get_temp::<MeterFeed>(egui::Id::new("meter-feed")));
+        let clipped = feed
+            .as_ref()
+            .is_some_and(|feed| feed.clips()[self.input] > 0);
+        if response.clicked()
+            && let Some(feed) = &feed
+        {
+            feed.reset_clips(Some(self.input));
+            ui.ctx().request_repaint();
+        }
+        if ui.is_rect_visible(rect) {
+            paint_meter_background(ui, rect);
+            let step = (rect.width() - 4.0) / THRESHOLDS.len() as f32;
+            for (segment, &threshold) in THRESHOLDS.iter().rev().enumerate() {
+                let index = THRESHOLDS.len() - 1 - segment;
+                let led = egui::Rect::from_min_size(
+                    rect.min + vec2(segment as f32 * step, 0.0),
+                    vec2((step - 0.6).max(0.5), rect.height()),
+                );
+                ui.painter()
+                    .rect_filled(led, 0, segment_color(index, lit(self.level, threshold)));
+            }
+            ui.painter().rect_filled(
+                egui::Rect::from_min_size(
+                    egui::pos2(rect.right() - 3.0, rect.top()),
+                    vec2(3.0, rect.height()),
+                ),
+                0,
+                clip_color(clipped),
+            );
+        }
+        let reading = match self.level {
+            Some(level) if level.at_floor() => "Floor / silence".into(),
+            Some(level) => level.dbfs().map_or_else(
+                || format!("Unknown raw code {}", level.raw()),
+                |db| format!("≈ {db} dBFS"),
+            ),
+            None => "Unavailable / no fresh meter data".into(),
+        };
+        response.widget_info(|| {
+            egui::WidgetInfo::labeled(
+                egui::WidgetType::Other,
+                ui.is_enabled(),
+                format!("Shared input {} meter: {reading}", self.input + 1),
+            )
+        });
+        response.on_hover_text(format!("Input {} · before mix fader / AuraVerb send\n{reading}\nClick to reset the shared input clip latch",self.input+1))
+    }
+}
+
 pub struct LevelMeter<'a> {
     pub height: f32,
     pub width: f32,
@@ -154,7 +371,7 @@ impl Widget for LevelMeter<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
         let physical = self
             .clip_target
-            .is_some_and(|target| target >= PREAMP_CLIP_START);
+            .is_some_and(|target| (PREAMP_CLIP_START..AURA_CLIP_START).contains(&target));
         let cutoff = ui
             .ctx()
             .data(|data| data.get_temp::<u8>(egui::Id::new("preamp-meter-threshold")))
@@ -181,7 +398,9 @@ impl Widget for LevelMeter<'_> {
         if response.clicked()
             && let Some((index, feed)) = self.clip_target.zip(feed.as_ref())
         {
-            if (32..PREAMP_CLIP_START).contains(&index) {
+            if (32..PREAMP_CLIP_START).contains(&index)
+                || (AURA_CLIP_START + 1..CLIP_COUNT).contains(&index)
+            {
                 feed.reset_stereo_clips(index);
             } else {
                 feed.reset_clips(Some(index));
@@ -189,28 +408,14 @@ impl Widget for LevelMeter<'_> {
             ui.ctx().request_repaint();
         }
         if ui.is_rect_visible(rect) {
+            paint_meter_background(ui, rect);
             let painter = ui.painter();
             let clip = egui::Rect::from_min_size(rect.min, vec2(self.width, 5.0));
-            painter.rect_filled(
-                clip,
-                1,
-                if clipped {
-                    Color32::from_rgb(255, 35, 45)
-                } else {
-                    Color32::from_rgb(58, 22, 27)
-                },
-            );
+            painter.rect_filled(clip, 1, clip_color(clipped));
             let step = (rect.height() - 11.0) / thresholds.len() as f32;
             for (index, &threshold) in thresholds.iter().enumerate() {
                 let active = lit(visible_level, threshold);
-                let color = match (index, active) {
-                    (0..=1, true) => Color32::from_rgb(235, 65, 64),
-                    (2..=4, true) => Color32::from_rgb(230, 188, 48),
-                    (_, true) => Color32::from_rgb(47, 191, 104),
-                    (0..=1, false) => Color32::from_rgb(52, 21, 24),
-                    (2..=4, false) => Color32::from_rgb(49, 43, 19),
-                    (_, false) => Color32::from_rgb(17, 41, 29),
-                };
+                let color = segment_color(index, active);
                 let led = egui::Rect::from_min_size(
                     rect.min + vec2(0.0, 11.0 + index as f32 * step),
                     vec2(self.width, (step - 2.0).max(1.0)),
@@ -250,6 +455,97 @@ impl Widget for LevelMeter<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn raw_streams_expire_independently_reject_bad_headers_and_clear_without_false_clips() {
+        let feed = MeterFeed::default();
+        let now = Instant::now();
+        let mut report = [96; 320];
+        report[..16].fill(0);
+        report[0] = 0x73;
+        report[4..8].copy_from_slice(&[0x40, 1, 0, 0]);
+        report[126] = 0;
+        report[208] = 6;
+        feed.publish_report(&report, now);
+        report[0] = 0x83;
+        report[16] = 0;
+        report[319] = 255;
+        feed.publish_report(&report, now + Duration::from_millis(200));
+        assert_eq!(feed.raw_reading(0x73, now).unwrap().0.byte(126), Some(0));
+        assert_eq!(
+            feed.raw_reading(0x83, now + Duration::from_millis(201))
+                .unwrap()
+                .0
+                .byte(319),
+            Some(255)
+        );
+        assert_eq!(feed.clips(), [0; CLIP_COUNT]);
+        assert_eq!(feed.current(now).unwrap().inputs[0].raw(), 6);
+        let later = now + STALE_AFTER;
+        assert!(feed.raw_reading(0x73, later).is_none());
+        assert!(feed.raw_reading(0x83, later).is_some());
+        report[4] = 0;
+        feed.publish_report(&report, later);
+        assert!(
+            feed.raw_reading(0x83, now + Duration::from_millis(700))
+                .is_none()
+        );
+        feed.publish_report(
+            &{
+                report[4] = 0x40;
+                report
+            },
+            later,
+        );
+        feed.clear();
+        assert!(feed.raw_reading(0x73, later).is_none());
+        assert!(feed.raw_reading(0x83, later).is_none());
+        assert!(feed.current(later).is_none());
+    }
+
+    #[test]
+    fn mini_meter_shares_input_clip_latch_and_reset_without_changing_other_counts() {
+        let ctx = egui::Context::default();
+        let feed = MeterFeed::default();
+        feed.install(&ctx);
+        let mut snapshot = MeterSnapshot::SILENT;
+        snapshot.inputs[0] = MeterLevel::from_raw(0);
+        snapshot.inputs[1] = MeterLevel::from_raw(0);
+        feed.publish(snapshot, Instant::now());
+        let draw = |events| {
+            let mut response = None;
+            let output = ctx.run(
+                egui::RawInput {
+                    events,
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        response = Some(ui.add(MiniLevelMeter {
+                            width: 32.0,
+                            level: None,
+                            input: 0,
+                        }));
+                    });
+                },
+            );
+            (response.unwrap(), output)
+        };
+        let (response, output) = draw(vec![]);
+        assert_eq!(response.rect.size(), vec2(32.0, 7.0));
+        assert_eq!(feed.clips()[0], 1);
+        assert!(output.shapes.iter().any(|shape|matches!(&shape.shape,egui::epaint::Shape::Rect(rect) if rect.fill==Color32::from_rgb(255,35,45))));
+        let point = response.rect.center();
+        draw(vec![egui::Event::PointerMoved(point)]);
+        for pressed in [true, false] {
+            draw(vec![egui::Event::PointerButton {
+                pos: point,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            }]);
+        }
+        assert_eq!(&feed.clips()[..2], &[0, 1]);
+    }
     #[test]
     fn all_output_pairs_share_levels_and_reset_only_their_own_stereo_counts() {
         let mut unique = MeterSnapshot::SILENT;
@@ -638,5 +934,75 @@ mod tests {
         );
         assert!(!lit(Some(MeterLevel::from_raw(6)), -3));
         assert!(lit(Some(MeterLevel::from_raw(6)), -6));
+    }
+}
+
+/// Fresh global AuraVerb taps; no per-return gain or synthetic post-fader scaling.
+pub fn aura_levels(ctx: &egui::Context) -> [Option<MeterLevel>; 3] {
+    ctx.data(|d| d.get_temp::<MeterFeed>(egui::Id::new("meter-feed")))
+        .and_then(|feed| feed.reading(Instant::now()))
+        .map_or([None; 3], |(m, _)| {
+            [
+                Some(m.aura_input),
+                Some(m.aura_output[0]),
+                Some(m.aura_output[1]),
+            ]
+        })
+}
+pub struct StereoLevelMeter<'a> {
+    pub height: f32,
+    pub width: f32,
+    pub levels: [Option<MeterLevel>; 2],
+    pub clip_start: usize,
+    pub label: &'a str,
+}
+impl Widget for StereoLevelMeter<'_> {
+    fn ui(self, ui: &mut Ui) -> Response {
+        let (rect, response) =
+            ui.allocate_exact_size(vec2(self.width, self.height), Sense::hover());
+        let width = ((self.width - 1.0) * 0.5).max(1.0);
+        for side in 0..2 {
+            let bar = egui::Rect::from_min_size(
+                rect.min + vec2(side as f32 * (width + 1.0), 0.0),
+                vec2(width, self.height),
+            );
+            ui.push_id(side, |ui| {
+                ui.put(
+                    bar,
+                    LevelMeter {
+                        height: self.height,
+                        width,
+                        level: self.levels[side],
+                        clip_target: Some(self.clip_start + side),
+                        label: self.label,
+                    },
+                )
+            });
+        }
+        response
+    }
+}
+
+#[cfg(test)]
+mod aura_tests {
+    use super::*;
+    #[test]
+    fn aura_levels_expire_and_either_stereo_clip_resets_both() {
+        let ctx = egui::Context::default();
+        let feed = MeterFeed::default();
+        feed.install(&ctx);
+        let mut snapshot = MeterSnapshot::SILENT;
+        snapshot.aura_input = MeterLevel::from_raw(0);
+        snapshot.aura_output = [MeterLevel::from_raw(0); 2];
+        feed.publish(snapshot, Instant::now());
+        assert_eq!(aura_levels(&ctx).map(|l| l.unwrap().raw()), [0, 0, 0]);
+        assert_eq!(&feed.clips()[48..], [1, 1, 1]);
+        feed.reset_stereo_clips(50);
+        assert_eq!(&feed.clips()[48..], [1, 0, 0]);
+        feed.publish(
+            snapshot,
+            Instant::now() - STALE_AFTER - Duration::from_millis(1),
+        );
+        assert_eq!(aura_levels(&ctx), [None; 3]);
     }
 }
