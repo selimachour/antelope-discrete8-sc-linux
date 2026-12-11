@@ -30,6 +30,31 @@ fn auraverb_send_cli_validates_and_previews_only_preservation_queries() {
             .all(|c| c["report_hex"].as_str().unwrap().starts_with("74"))
     );
     assert_eq!(result["commands"][0]["device_confirmed"], false);
+    for pan in ["-30", "0", "30", "-31", "31"] {
+        let output = run(&[
+            "--dry-run",
+            "--json",
+            "--device",
+            "/does/not/exist",
+            "aura-send",
+            "1",
+            "-20",
+            "--pan",
+            pan,
+        ]);
+        let valid = pan.parse::<i16>().unwrap().abs() <= 30;
+        assert_eq!(output.status.success(), valid);
+        if valid {
+            let result: Value = serde_json::from_slice(&output.stdout).unwrap();
+            assert!(
+                result["commands"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|c| c["report_hex"].as_str().unwrap().starts_with("74"))
+            );
+        }
+    }
     for values in [["0", "-30"], ["1", "-97"], ["33", "-20"]] {
         let output = run(&[
             "--device",

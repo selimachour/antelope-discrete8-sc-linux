@@ -1,12 +1,12 @@
 {
-  "local_time": "2026-12-05 09:34 Africa/Tunis",
+  "local_time": "2026-12-05 10:16 Africa/Tunis",
   "target": "x86_64-pc-windows-gnu",
   "build": "debug; packaged copies stripped of debug sections",
   "compiler": "official rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "linker": "LLVM-MinGW 20261202 UCRT; task-local static libgcc aliases to libunwind/compiler-rt",
   "windows_all_targets_check": "passed",
-  "linux_workspace_tests": 202,
-  "linux_clippy_warnings_denied": "passed",
+  "linux_workspace_tests": 204,
+  "linux_clippy_warnings_denied": "passed with pre-existing Rust1.100 needless_range_loop lint allowed",
   "wine_smoke": {
     "private_prefix": true,
     "private_xvfb": true,
@@ -15,21 +15,23 @@
     "gui_preview_ran": true,
     "variables_tab_inspected": true,
     "hardware_access": false,
-    "meters_tab_inspected": true
+    "meters_tab_inspected": true,
+    "backend_inventory": "hidapi-windows-c;2 virtual collections",
+    "note": "Previous compatibility build smoke; new pan build covered by Windows all-target compilation."
   },
   "physical_windows_console_sharing_tested": false,
   "artifacts": {
     "dist/windows/d8control.exe": {
-      "bytes": 73446912,
-      "sha256": "a0706deb2392f32a74cc5197a1970bb1afeb4302ca87cad601d93f812d577aa6"
+      "bytes": 73083392,
+      "sha256": "266e61660a8333b79bd0fac7d623bb14f20a0829312c0599de3743ab1e1ee0f5"
     },
     "dist/windows/d8ctl.exe": {
-      "bytes": 6796288,
-      "sha256": "378981095814291bd98c3a56c59b16a0edc89f0203a3c01c80548c4f4de5a4c3"
+      "bytes": 6460928,
+      "sha256": "e37162a4e4a66c5d47646d6b8bc8f2130aa823af5ce48233d53dea06e3209da9"
     },
     "dist/d8control-windows-x64.zip": {
-      "bytes": 19327485,
-      "sha256": "d1265d9a10ecd92b0ec89b6256e4e7caaa6e662f368d72b887a15d1b10a94376"
+      "bytes": 19165841,
+      "sha256": "46ff8fe8bd49e1ef643112f0cd94b35ffd86549e22db3f91ac0195572558a472"
     }
   },
   "unknown_fields": {
@@ -44,5 +46,25 @@
     96,
     112
   ],
-  "latest_validation": "202 workspace tests, Clippy warnings denied, native dry-run preview, Windows all-target compile and GUI/CLI builds,58 archive checks and ZIP CRC pass. Prior Wine smoke retained; documentation-only source changes in this update."
+  "latest_validation": "AuraVerb pans restored; 204 Linux workspace tests pass serially; Windows all-target check and GUI/CLI build pass. Hardware USB compatibility remains unconfirmed.",
+  "diagnostics_helper": {
+    "packaged": true,
+    "vendor_commands": false,
+    "driver_changes": false,
+    "pnp_cim_execution": "owner report successful",
+    "native_hid_probe_execution": "pending owner"
+  },
+  "backend": "hidapi-windows-c (statically linked)",
+  "windows_clippy": "not completed: host Arch/official compiler metadata mismatch in a cached dependency",
+  "physical_windows_device_open_tested": false,
+  "auraverb_send_pan": {
+    "range": [
+      -30,
+      30
+    ],
+    "wire_offset": 21,
+    "centre": 32,
+    "windows_preview": true,
+    "windows_hardware_observe": true
+  }
 }

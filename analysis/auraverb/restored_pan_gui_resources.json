@@ -1,0 +1,13 @@
+{
+  "mode": "debug --dry-run; private Xvfb 1000x760; software GL; Regular; 3s warmup/5s idle",
+  "monitor1": {
+    "cpu_percent_one_core": 4.199969316704725,
+    "rss_mib": 183.80859375,
+    "seconds": 5.0000365279993275
+  },
+  "auraverb": {
+    "cpu_percent_one_core": 5.999923299380754,
+    "rss_mib": 183.43359375,
+    "seconds": 5.000063917999796
+  }
+}

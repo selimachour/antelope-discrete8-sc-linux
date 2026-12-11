@@ -69,11 +69,13 @@ enum Action {
         #[arg(long, value_enum)]
         mute: Option<PowerState>,
     },
-    /// Edit an AuraVerb send level using fresh readback to preserve its companion byte.
+    /// Edit an AuraVerb send level and optional pan using fresh readback.
     AuraSend {
         slot: u8,
         #[arg(allow_negative_numbers = true)]
         level_db: i16,
+        #[arg(long, allow_negative_numbers = true)]
+        pan: Option<i16>,
     },
     /// Select normal Monitor 2 or Reamp output mode.
     Monitor2Mode { mode: d8_engine::Monitor2Mode },
@@ -159,9 +161,16 @@ fn aura_field(field: &str, value: u8) -> d8_engine::Result<usize> {
 fn commands(action: &Action) -> d8_engine::Result<Plan> {
     let mut accepted_layout = None;
     let commands = match action {
-        Action::AuraSend { slot, level_db } => {
+        Action::AuraSend {
+            slot,
+            level_db,
+            pan,
+        } => {
             MixerSlot::new(*slot)?;
-            d8_engine::AuraSend::new(*level_db, 0)?;
+            let state = d8_engine::AuraSend::new(*level_db, 32)?;
+            if let Some(pan) = pan {
+                state.with_pan(*pan)?;
+            }
             d8_engine::Query::startup()
                 .into_iter()
                 .map(Command::query)
@@ -255,7 +264,7 @@ fn command_json(command: Command, preview: bool) -> Value {
             json!({"parameter":"auraverb_return","index":index,"level_db":state.level_db(),"mute":state.muted()})
         }
         CommandKind::AuraSend { slot, state } => {
-            json!({"parameter":"auraverb_send","slot":slot.number(),"value":{"level_db":state.level_db(),"opaque_companion":state.companion()}})
+            json!({"parameter":"auraverb_send","slot":slot.number(),"value":{"level_db":state.level_db(),"pan":state.pan(),"raw_pan":state.companion()}})
         }
         CommandKind::Device(setting) => {
             json!({"parameter":"device_setting","value":format!("{setting:?}")})
@@ -327,13 +336,28 @@ fn snapshot_json(snapshot: &DeviceSnapshot) -> Value {
         .aura_sends
         .iter()
         .enumerate()
-        .map(|(index, s)| json!({"slot":index+1,"level_db":s.level_db(),"opaque_companion":s.companion()}))
+        .map(|(index, s)| json!({"slot":index+1,"level_db":s.level_db(),"pan":s.pan(),"raw_pan":s.companion()}))
         .collect();
     json!({"auraverb_config":snapshot.aura_config.bytes(),"auraverb_returns":snapshot.aura_returns.map(|s|s.raw()),"auraverb_sends":aura,"source":"device_readback","sample_rate_hz":snapshot.sample_rate.map(|r|r.hz()),"outputs":outputs,"preamps":preamps,"monitor1":mixes["monitor1"],"mixes":mixes,"routing":routing,"adat_routing":{"bank":6,"entries":snapshot.adat_routing.entries()},"reamp_routing":{"bank":4,"entries":snapshot.reamp_routing.entries()},"monitor2_mode":snapshot.settings.monitor2_mode().name()})
 }
 
 fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error::Error>> {
     if matches!(args.action, Action::Devices) {
+        #[cfg(windows)]
+        if args.json {
+            let inventory = d8_engine::windows_hid_inventory()?;
+            let devices = inventory
+                .devices
+                .iter()
+                .map(|d| json!({"path":d.path,"name":d.name}))
+                .collect::<Vec<_>>();
+            let candidates=inventory.candidates.iter().map(|d|json!({"path":d.path,"vendor_id":format!("{:04x}",d.vendor_id),"product_id":format!("{:04x}",d.product_id),"usage_page":format!("{:04x}",d.usage_page),"usage":d.usage,"interface_number":d.interface_number})).collect::<Vec<_>>();
+            println!(
+                "{}",
+                json!({"ok":true,"backend":d8_engine::WINDOWS_HID_BACKEND,"enumerated_hid_collections":inventory.total_collections,"devices":devices,"antelope_candidates":candidates})
+            );
+            return Ok(());
+        }
         let devices = discover_devices()?;
         if args.json {
             let devices: Vec<_> = devices
@@ -365,10 +389,20 @@ fn run(args: &Args, completed: &mut Vec<Value>) -> Result<(), Box<dyn std::error
             }
         })?;
         let command = match &args.action {
-            Action::AuraSend { slot, level_db } => Command::aura_send(
-                MixerSlot::new(*slot)?,
-                snapshot.aura_sends[usize::from(*slot - 1)].with_level(*level_db)?,
-            ),
+            Action::AuraSend {
+                slot,
+                level_db,
+                pan,
+            } => {
+                let state = snapshot.aura_sends[usize::from(*slot - 1)].with_level(*level_db)?;
+                Command::aura_send(
+                    MixerSlot::new(*slot)?,
+                    match pan {
+                        Some(pan) => state.with_pan(*pan)?,
+                        None => state,
+                    },
+                )
+            }
             Action::AuraParam { field, value } => {
                 let index = aura_field(field, *value)?;
                 Command::aura_config(if index == 10 {

@@ -68,6 +68,44 @@ impl AuraPanel {
         *state = next;
         Some(Command::aura_send(slot, next))
     }
+    pub fn edit_pan(&mut self, slot: MixerSlot, pan: i16) -> Option<Command> {
+        let state = &mut self.sends.as_mut()?[usize::from(slot.number() - 1)];
+        let next = state.with_pan(pan).ok()?;
+        if *state == next {
+            return None;
+        }
+        *state = next;
+        Some(Command::aura_send(slot, next))
+    }
+    pub fn pan_knob(
+        &mut self,
+        ui: &mut egui::Ui,
+        slot: MixerSlot,
+        connected: bool,
+        size: ComponentSize,
+        appearance: ControlAppearance,
+    ) -> Option<Command> {
+        let pan = self.send(slot).and_then(|s| s.pan());
+        let mut value = pan.unwrap_or(0);
+        let changed = ui
+            .add(
+                Rotary::new(&mut value, -30..=30, RotaryMode::Pan)
+                    .size(size)
+                    .color(REVERB_COLOR)
+                    .known(pan.is_some())
+                    .appearance(ControlAppearance {
+                        enabled: connected && pan.is_some(),
+                        ..appearance
+                    })
+                    .name("AuraVerb send pan"),
+            )
+            .changed();
+        if changed {
+            self.edit_pan(slot, value)
+        } else {
+            None
+        }
+    }
     pub fn return_state(&self, mix: Mix) -> Option<AuraReturn> {
         self.returns.map(|states| states[mix.index()])
     }
@@ -187,7 +225,8 @@ impl AuraPanel {
             fonts.row_height(&FontId::proportional(sizes.heading))
                 + fonts.row_height(&FontId::proportional(10.0))
         }) + 30.0
-            + sizes.knob
+            + 2.0 * sizes.knob
+            + 24.0
             + 7.0
             + 12.0
             + 2.0 * f32::from(sizes.padding);
@@ -545,6 +584,21 @@ impl Widget for SendStrip<'_> {
                         level: meters.map(|m| m[index]),
                         input: index,
                     });
+                    crate::components::control_label(
+                        ui,
+                        "PAN",
+                        Some(REVERB_COLOR),
+                        ComponentSize::Small,
+                    );
+                    if let Some(command) = panel.pan_knob(
+                        ui,
+                        slot,
+                        connected,
+                        ComponentSize::Small,
+                        ControlAppearance::faded(empty),
+                    ) {
+                        commands.push(command);
+                    }
                 });
             })
             .response
@@ -637,8 +691,26 @@ mod tests {
                 }
                 _ => None,
             })
+            .step_by(2)
             .collect()
     }
+    #[test]
+    fn send_pan_edits_preserve_level_and_other_slots() {
+        let mut panel = AuraPanel::default();
+        let slot = MixerSlot::new(2).unwrap();
+        assert!(panel.edit_pan(slot, 12).is_none());
+        let original = AuraSend::new(-23, 32).unwrap();
+        panel.synchronize([original; 32]);
+        for pan in [-30, -12, 0, 17, 30] {
+            let command = panel.edit_pan(slot, pan).unwrap();
+            assert_eq!(&command.report()[19..22], &[2, 23, (pan + 32) as u8]);
+            assert_eq!(panel.send(slot).unwrap().pan(), Some(pan));
+            assert_eq!(panel.send(MixerSlot::new(1).unwrap()), Some(original));
+        }
+        assert!(panel.edit_pan(slot, 31).is_none());
+        assert!(panel.edit_pan(slot, 30).is_none());
+    }
+
     #[test]
     fn disabled_reverb_dims_parameters_without_locking_edits_or_writing_on_render() {
         let mut colors = Vec::new();
@@ -1229,7 +1301,7 @@ mod tests {
                     _ => None,
                 })
                 .collect::<Vec<_>>();
-            let input2_center = knob_centers[1];
+            let input2_center = knob_centers[2];
             let green = output
                 .shapes
                 .iter()

@@ -1157,3 +1157,40 @@ To regenerate the documentation picture on a Linux developer machine, run `pytho
 Final normal-app resources: rebuilt debug --dry-run, Regular, private1000×760 Xvfb/Mesa software OpenGL, pointer away,3s warmup and5s idle samples. Monitor1 **4.00% of one core /173.46MiB RSS**, versus preceding4.20%/173.03 (−0.20 percentage points,+0.43MiB), stable. Meters **4.00% /177.04MiB**, versus its previous3s-warmup4.00%/170.68 (same CPU,+6.36MiB); short renderer/allocator residency varies and is not isolated by this run. Evidence:analysis/documentation/final_gui_resources.json.
 
 The separate temporary animated illustration producer used1440×780 software rendering,4s warmup and5s sampling:275.78% of one core /183.53MiB RSS. This is a new producer-workload baseline, including repeated synthetic-scene initialization; it is not normal controller performance or a hardware measurement.
+
+
+## 2026-12-05 · Investigate Windows VM device discovery
+
+Owner reports no device detection with the vendor console open or closed. Read-only VirtualBox inspection confirms matching USB pass-through, and the VM’s current USBPcap view shows successful 320-byte IN transfers. Saved full configuration/report descriptors confirm HID interface 3 with 320-byte unnumbered input/output payloads. No current Windows PnP/driver inventory or exact d8control error is available yet, so this is not diagnosed as exclusivity, missing HID binding or a transport bug.
+
+Add a standalone read-only PowerShell/batch helper that combines `d8ctl devices --json` with Antelope-specific PnP/driver/CIM metadata and writes d8-usb-diagnostics.json. Package it beside the unchanged executables; no transport/API selection changes, driver replacement or vendor queries are introduced. The helper’s Windows execution remains pending the owner’s run; native PowerShell is unavailable on this Linux host. Review cmdlets/property names against Microsoft documentation and preserve command failures in the JSON. Exact GUI error plus this inventory is the next required evidence.
+
+Hardware-free check of the unchanged GUI: existing debug --dry-run, Regular, private1000×760 Xvfb/Mesa OpenGL,3s warmup/5s idle samples, pointer away. Monitor1 **4.00% of one core /173.63MiB RSS**, versus preceding4.00%/173.46 (same CPU,+0.17MiB); stable. Meters **4.00% /171.25MiB**, versus4.00%/177.04 (same CPU,−5.79MiB process/renderer variation). Evidence:analysis/windows/discovery_diagnostic_gui_resources.json. Diagnostic helper/launcher paths and byte-identical packaged copies verify; ZIP CRC/member checks pass. PowerShell execution and hardware diagnosis await Windows-side evidence.
+
+
+## 2026-12-05 · Windows HID compatibility build after owner report
+
+Owner report confirms expected interface3/HIDClass/usageFFA0:1, Microsoft HidUsb, no PnP errors and working PnP/CIM queries, while d8ctl returns an empty device list. Preserve a sanitized summary/hash, excluding unique instance/serial identifiers. This resolves the earlier uncertainty about HID registration; exact metadata-open/enumeration failure remains unproven.
+
+Switch the Windows-only dependency from hidapi’s Rust-native feature to its statically linked upstream Windows C backend. Keep Linux transport and Windows observation-only guards unchanged, retain strict VID/PID validation and interface preference, and add expanded Windows discovery JSON with backend/count/candidate metadata. Diagnostic path hints never authorize opening an otherwise unmatched device. Native C ABI/API behavior is a compatibility hypothesis requiring the owner’s hardware check, not a validated fix.
+
+Extend the PowerShell report with a direct HID/Configuration Manager metadata probe: list actual device-interface paths, record native enumeration return codes and test metadata/read/read-write handle permissions plus attributes. Probes use shared handles and never call input/feature/output report APIs. The earlier PnP/CIM helper has now run successfully on the owner’s Windows5.1 installation; the new native-probe extension remains untested there.
+
+Validation so far:202 Linux workspace tests and Linux Clippy with warnings denied pass; Windows all-target compilation and GUI/CLI builds with the C backend pass. An additional Windows Clippy attempt hit the host’s Arch/official-rustc metadata mismatch in a cached build dependency, not a project diagnostic; it is not counted as a successful check. Native Windows hardware discovery remains for the owner’s test.
+
+Private Wine smoke checks pass for the C-backend CLI help/discovery JSON and GUI dry-run. A separate minimal same-environment A/B test enumerates two virtual HID devices with both backends; it does not reproduce the physical VM failure or validate D8 detection. Record this limit rather than claiming a general Rust-native bug (analysis/windows/hid_backend_ab_wine.json). No actual interface was opened by these tests.
+
+Native resource check: rebuilt debug --dry-run, Regular, private1000×760 Xvfb/Mesa software OpenGL, pointer away,3s warmup and5s idle samples. Monitor1 **4.00% of one core /173.45MiB RSS**, versus preceding4.00%/173.63 (same CPU,−0.18MiB). Meters **4.00% /171.05MiB**, versus4.00%/171.25 (same CPU,−0.20MiB); stable as expected for a Windows-only transport change. Evidence:analysis/windows/hid_compat_gui_resources.json. Windows resource use and actual D8 detection remain unmeasured; Wine only validates loading and generic virtual-HID enumeration.
+
+
+## 2026-12-05 · Restore AuraVerb send pans
+
+Owner confirms the originally implemented PANs were correct, superseding the previous removal request. Restore all32 in the AuraVerb send strips using the shared Small Rotary/Pan mode, pink styling and empty-source fading. The same source serves Linux and Windows; Windows hardware mode remains an observer and does not expose editable mix/AuraVerb tabs. Windows dry-run displays these controls. No Windows write authorization or new readback path is inferred.
+
+PAN−30..30 maps to raw byte21=pan+32; level remains byte20. Add typed pan getter/editing while preserving unrecognized raw bytes, complete pair updates and untouched slots. CLI adds optional --pan, validates before device access and reports pan/raw_pan. Rendering/reconnecting never writes defaults. Tests cover all61 positions, invalid ranges, unknown raw preservation and slot/level isolation; existing layout/focus tests now distinguish both rotaries per strip.
+
+Validation: 204 workspace tests pass with socket access and serial execution (16 CLI,31 engine,25 capture,132 GUI); a parallel run expired the existing500ms meter-freshness test, which passed alone and in the serial suite. Sandbox-only runs cannot create the existing Unix notification sockets. Clippy passes with warnings denied except the newly introduced Rust1.100 `needless_range_loop` lint, suppressed for unchanged tests. Formatting passes. Private native preview visually shows separate SEND and PAN controls, shared small rotaries, source fading and unobstructed parameters/returns.
+
+Resources: debug --dry-run, Regular, private1000×760 Xvfb/Mesa software GL, pointer away,3s warmup/5s idle sample. Monitor1 **4.20% one core /183.81MiB RSS**, compared with previous **4.00% /173.45MiB** (+0.20 percentage points,+10.36MiB). Current host Rust1.100.1 and rebuilt dependencies differ from the previous recorded setup, so the memory increase is not isolated to this UI change. AuraVerb **6.00% /183.43MiB**, a new baseline for its additional32 pan rotaries. No hardware was opened. Evidence:analysis/auraverb/restored_pan_gui_resources.json.
+
+Windows follow-through: official Rust1.99.1 with matching Windows GNU std and LLVM-MinGW20261202 passes all-target checking and builds both executables. Refresh the portable ZIP with the restored pan source; CRC verification passes. The previous USB compatibility/backend changes and diagnostic helper are retained. Windows hardware Observe stays read-only; actual shared-device compatibility remains pending. No new Wine GUI or physical-device claim is made for this build.

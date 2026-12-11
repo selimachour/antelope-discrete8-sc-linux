@@ -9,7 +9,7 @@ pub struct AuraSend {
 
 impl AuraSend {
     pub const MIN: i16 = -96;
-    /// The companion byte has no established meaning on D8; preserve readback verbatim.
+    /// Construct a raw send pair, preserving out-of-range pan readback verbatim.
     pub fn new(level_db: i16, companion: u8) -> Result<Self> {
         if !(Self::MIN..=0).contains(&level_db) {
             return Err(Error::InvalidValue(
@@ -26,6 +26,18 @@ impl AuraSend {
     }
     pub fn companion(self) -> u8 {
         self.companion
+    }
+    /// Pan is encoded as an unsigned value with centre at 32.
+    /// Unrecognised raw values remain preserved until an explicit valid edit.
+    pub fn pan(self) -> Option<i16> {
+        let pan = i16::from(self.companion) - 32;
+        (-30..=30).contains(&pan).then_some(pan)
+    }
+    pub fn with_pan(self, pan: i16) -> Result<Self> {
+        if !(-30..=30).contains(&pan) {
+            return Err(Error::InvalidValue("AuraVerb pan must be -30..30".into()));
+        }
+        Self::new(self.level_db, (pan + 32) as u8)
     }
     pub fn with_level(self, level_db: i16) -> Result<Self> {
         Self::new(level_db, self.companion)
@@ -116,6 +128,22 @@ mod tests {
     use super::*;
     use crate::{Command, Engine, MixerSlot, SimulatedTransport};
     use std::time::Duration;
+    #[test]
+    fn pan_roundtrips_and_preserves_unrecognised_readback() {
+        for pan in -30..=30 {
+            let state = AuraSend::new(-42, 255).unwrap().with_pan(pan).unwrap();
+            assert_eq!(state.pan(), Some(pan));
+            assert_eq!(state.companion(), (pan + 32) as u8);
+            assert_eq!(state.level_db(), -42);
+            assert_eq!(state.with_level(-20).unwrap().pan(), Some(pan));
+        }
+        let raw = AuraSend::new(-42, 255).unwrap();
+        assert_eq!(raw.pan(), None);
+        assert_eq!(raw.with_level(-20).unwrap().companion(), 255);
+        for pan in [-31, 31, i16::MIN, i16::MAX] {
+            assert!(raw.with_pan(pan).is_err());
+        }
+    }
     #[test]
     fn config_and_returns_roundtrip_and_preserve_density_and_companions() {
         let mut engine = Engine::new(SimulatedTransport::default());

@@ -1,0 +1,14 @@
+{
+  "c": {
+    "exit": 0,
+    "stdout": "backend=upstream-c count=2\n845e:0001 usage=0001:2 interface=-1\n845e:0002 usage=0001:6 interface=-1",
+    "stderr": ""
+  },
+  "rust": {
+    "exit": 0,
+    "stdout": "backend=rust-native count=2\n845e:0001 usage=0001:2 interface=0\n845e:0002 usage=0001:6 interface=0",
+    "stderr": ""
+  },
+  "hardware_access": false,
+  "finding": "Both backends enumerate the same two virtual Wine HID devices; the physical Windows VM omission is not reproduced here. C-backend device compatibility remains to be confirmed."
+}

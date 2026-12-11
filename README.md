@@ -17,7 +17,7 @@ Early development: tested on Omarchy; other Linux distributions have not been ve
 | **Matrix** | Four mixes together, direct level/pan editing, hover mute/solo controls, input meters, AuraVerb sends/returns and shared horizontal navigation. |
 | **Routing** | Preamp, Emu Mic, Computer Play, ADAT, S/PDIF, oscillator and mute sources; 16 independent ADAT output selectors. Duplicate source assignments are supported. |
 | **Main outputs** | Four level controls with Mute/Dim; Monitor 2/Reamp mode and independent Reamp L/R source selection. |
-| **AuraVerb** | 32 shared send levels, eight parameters, enable toggle, four return faders/mutes and input/stereo return meters. The room drawing follows Room Size. |
+| **AuraVerb** | 32 shared send levels/pans, eight parameters, enable toggle, four return faders/mutes and input/stereo return meters. The room drawing follows Room Size. |
 | **Settings** | Sample rate, oscillators, monitor/line trim, brightness, themes, three saved layout sizes, preamp meter cutoff and optional REV send controls in mixes. |
 | **Meters** | Grouped preamp, mirror, mixer-input, stereo-bus and AuraVerb readings. ADAT output source mirrors where routing/readings are available; future groups are marked **(soon)**. |
 | **Variables** | Unknown cyclic data from `0x73` and `0x83`, with packet-prefixed IDs, decimal/hex/binary, Count/range, partial-bit masks, filtering, pause and reset. |
@@ -64,7 +64,7 @@ Control mode edits live hardware immediately. Use preview to explore the interfa
 
 ## Windows observer
 
-Windows x64 builds use native HID access in **read-only Observe mode**, intended for running beside Antelope’s console. They send no vendor queries or settings and need no replacement USB driver. Shared access depends on the vendor console and driver permitting another reader.
+Windows x64 builds use upstream HIDAPI’s statically linked Windows C backend in **read-only Observe mode**, intended for running beside Antelope’s console. They send no vendor queries or settings and need no replacement USB driver. Shared access depends on the vendor console and driver permitting another reader.
 
 Use a locally built `dist/windows` folder or `dist/d8control-windows-x64.zip` when available. Run `launch-observe.bat` or `d8control.exe`, then open **Variables** or **Meters**. Executables and local ZIPs are build artifacts, not versioned release downloads.
 
@@ -74,6 +74,10 @@ To build on Windows with Rust and the MSVC C++ build tools:
 .\scripts\build-windows.ps1
 .\target\release\d8control.exe --observe
 ```
+
+A compatibility build replaces the earlier Rust-native HID backend after a VM report showed a healthy HID collection but empty application enumeration. This change still needs confirmation on that device.
+
+If Windows cannot detect/open the interface, run `diagnose-usb.bat` from the packaged folder and provide `d8-usb-diagnostics.json` plus the GUI’s exact error. It compares our HID discovery with Windows PnP/driver entries without changing drivers or sending vendor commands. From a source checkout, use `scripts/diagnose-windows-usb.bat` after building the release CLI.
 
 The [Windows workflow](.github/workflows/windows.yml) tests/builds both executables and uploads artifacts when it runs. Linux can also use `d8control --observe`. `--dry-run` always uses the simulated device.
 

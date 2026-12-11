@@ -34,6 +34,10 @@ pub use readback::{DeviceSnapshot, Incoming, PreampState, Query, decode_report, 
 pub use simulator::SimulatedTransport;
 
 pub use device::{DeviceInfo, HidTransport, discover_devices};
+#[cfg(windows)]
+pub use device::{
+    WINDOWS_HID_BACKEND, WindowsHidCandidate, WindowsHidInventory, windows_hid_inventory,
+};
 pub use mixer::{Mix, MixerSlot, MixerState};
 pub use protocol::{
     Channel, Command, CommandKey, CommandKind, Gain, InputType, REPORT_LEN, Report, Setting,

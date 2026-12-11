@@ -2,6 +2,8 @@
 
 ## UX
 
+- [ ] Verify the Windows C-HIDAPI compatibility build in the VM. Owner report confirms healthy Microsoft HidUsb/interface3 with expected VID/PID and usage, while the previous Rust-native backend lists no device; exact enumeration/open failure stage and shared-stream behavior still need confirmation.
+
 - [ ] Verify screen-meter SET on the D8 and capture Talkback source changes: owner confirms TB press/release works, but the inferred source SET has no effect. Correct source encoding from evidence. Windows Observe stays read-only; 73#37 and Talkback bits0–2 remain unknown.
 - [ ] Correlate AuraVerb meter scale and taps against its global level and individual return levels/mutes; the shared stereo pair is displayed without per-return scaling.
 
@@ -67,3 +69,7 @@ FX/ClearQ are deferred to the second development phase. Polish existing non-FX c
 
 ## Reaper Integration
  * /plan i want to be able in a reaper session to add a plugin that saves and recals the interface state (preamps and routing) so that opening the session and pressing load on the plugin restores last state.
+
+## New readouts for FX
+* bypassing instance x => send byte002C = x (instance number  from 0-7) and byte002E = 1 for on and 0 for bypass
+* send parameter to instance x => set byte002E = x,

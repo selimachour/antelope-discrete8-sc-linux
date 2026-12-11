@@ -2,6 +2,10 @@
 
 ## 2026-12-05
 
+- Restore independent PAN controls for all 32 AuraVerb sends using the shared rotary; add optional CLI pan editing and include it in the Windows GUI source.
+
+- Add Windows USB diagnostics and a C-HIDAPI compatibility build after a healthy-PnP/empty-enumeration report; device verification remains pending.
+
 - Add a Windows read-only observer and compact Variables cards for both cyclic packet families, with stable IDs, partial-bit masks, counters, ranges and local filtering/pause/reset.
 - Group the meter overview into compact wrapping blocks, add unknown-value change highlights and place identified AuraVerb meters in their views. Add ADAT source mirrors and labelled future meter groups.
 - Add interface-screen meter readback and inline Talkback controls; Talkback source writing remains unresolved.

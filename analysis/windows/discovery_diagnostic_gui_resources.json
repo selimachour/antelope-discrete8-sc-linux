@@ -1,0 +1,19 @@
+{
+  "local_time": "2026-12-05 09:46 Africa/Tunis",
+  "build": "rebuilt debug",
+  "mode": "hardware-free --dry-run",
+  "environment": "Regular layout; private1000x760 Xvfb/Mesa software OpenGL; pointer away",
+  "warmup_seconds": 3,
+  "monitor1": {
+    "observation_seconds": 5.0003290550012025,
+    "cpu_percent_one_core": 3.999736773322248,
+    "rss_initial_mib": 173.6484375,
+    "rss_final_mib": 173.62890625
+  },
+  "meters": {
+    "observation_seconds": 5.000310379000439,
+    "cpu_percent_one_core": 3.9997517122123063,
+    "rss_initial_mib": 171.32421875,
+    "rss_final_mib": 171.24609375
+  }
+}

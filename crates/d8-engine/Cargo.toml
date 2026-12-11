@@ -9,7 +9,8 @@ publish.workspace = true
 rustix = { version = "1.1", features = ["fs"] }
 
 [target.'cfg(windows)'.dependencies]
-hidapi = { version = "2.6.7", default-features = false, features = ["windows-native"] }
+# Use upstream HIDAPI's statically linked Windows C backend for compatibility.
+hidapi = { version = "2.6.7", default-features = false }
 
 [lints]
 workspace = true

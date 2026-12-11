@@ -1,0 +1,29 @@
+{
+  "source_sha256": "c48e9abbc9906e79a193078d764de6572e9af5cabf8ac4ea637e2011d56b45a2",
+  "source_basename": "d8-usb-diagnostics.json",
+  "powershell": "5.1.22621.6133",
+  "process64": true,
+  "cli": {
+    "devices": [],
+    "ok": true
+  },
+  "hid_collection": {
+    "class": "HIDClass",
+    "status": "OK",
+    "problem_code": 0,
+    "usage_page": "ffa0",
+    "usage": 1,
+    "interface_number": 3,
+    "driver_provider": "Microsoft",
+    "driver_version": "10.0.22621.4111"
+  },
+  "usb_interface": {
+    "service": "HidUsb",
+    "status": "OK",
+    "problem_code": 0
+  },
+  "diagnostic_errors": [],
+  "identity_fields_redacted": true,
+  "finding": "Expected healthy HID collection exists in PnP; application filtered enumeration is empty. Exact skipped-enumeration stage remains unknown.",
+  "compatibility_change": "Upstream Windows C HIDAPI backend; hardware confirmation pending."
+}
